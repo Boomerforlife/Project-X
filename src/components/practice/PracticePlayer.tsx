@@ -8,7 +8,7 @@ import { RichText } from "@/components/content/RichText";
 import { DifficultyChip, SourceTag, SubjectTag, TypeChip, VerificationBadge } from "@/components/ui/Badges";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { Dialog, Kbd } from "@/components/ui/Primitives";
+import { Dialog, Kbd, PixelBar } from "@/components/ui/Primitives";
 import { DemoBadge } from "@/components/app/ModeBadge";
 import { LoadingScreen, SESSION_MESSAGES } from "@/components/states/Loading";
 import { cn } from "@/lib/cn";
@@ -480,9 +480,20 @@ function Player({ attempt: a, state: s, backHref }: { attempt: Attempt; state: D
         {submitState && (
           <div className="text-sm" role="status" aria-live="polite">
             <p className="font-medium tabular-nums">
-              Submitting {submitState.done}/{submitState.total}
+              {submitState.done >= submitState.total
+                ? submitState.phase === "paused"
+                  ? "Every answer is sent; the last step is waiting"
+                  : "Finishing your submission"
+                : `${submitState.phase === "paused" ? "Paused at" : "Sending"} ${submitState.done} of ${submitState.total} answers`}
             </p>
-            <p className="mt-2 text-fg-muted">{submitState.message ?? "Please keep this tab open."}</p>
+            {/* Real progress: one step per unsent answer the server has confirmed. */}
+            <PixelBar
+              value={submitState.total ? submitState.done / submitState.total : 1}
+              className="mt-3"
+              colorClass={submitState.phase === "paused" ? "bg-review" : "bg-fg"}
+              label={`${submitState.done} of ${submitState.total} answers sent`}
+            />
+            <p className="mt-3 text-fg-muted">{submitState.message ?? "Please keep this tab open. Answers already saved stay saved."}</p>
             {submitState.phase === "paused" && (
               <div className="mt-5 flex justify-end">
                 <Button onClick={() => void finish()}>Retry</Button>

@@ -75,8 +75,8 @@ export default function TermsPage() {
 
         <LegalSection title="Answers, solutions and AI">
           <p>
-            Explanations drafted with AI may contain errors, and they are labelled as AI-generated. Always check
-            important work against your textbook or teacher.
+            Some explanations are drafted with AI, and any explanation may contain errors. Individual solutions are not
+            labelled with how they were written. Always check important work against your textbook or teacher.
           </p>
           <p>
             Where we show it, each question and solution carries its source and verification status. We only call

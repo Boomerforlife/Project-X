@@ -362,3 +362,76 @@ main:has([data-error-screen]) { padding-bottom: 0; min-height: 0; }
 @media (max-width: 1023.98px) {
   html[data-tabbar] { --tabbar-h: calc(4rem + env(safe-area-inset-bottom)); }
 }
+
+/* ---------- Diagnostic + Tabby Plus moments (components/app/diagnostic) ---------- */
+/* Transform and opacity only, so it stays on the compositor. Every animation here is off under reduced motion. */
+
+/* A slow highlight that travels along the top edge of a featured panel. */
+.edge-sheen { position: relative; overflow: hidden; }
+.edge-sheen::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--sheen, var(--fg)), transparent);
+  opacity: 0.55;
+  transform: translateX(-100%);
+  animation: edge-sheen 5.5s cubic-bezier(0.45, 0, 0.25, 1) 0.8s infinite;
+  pointer-events: none;
+}
+@keyframes edge-sheen {
+  0% { transform: translateX(-100%); }
+  45%, 100% { transform: translateX(260%); }
+}
+
+/* A bar that fills once, from the left. Set --fill (0..1) and --delay inline. */
+.fill-in {
+  transform-origin: left center;
+  transform: scaleX(var(--fill, 1));
+  animation: fill-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay, 0s) both;
+}
+@keyframes fill-in { from { transform: scaleX(0); } }
+
+/* Staggered entrance for a list of highlights. Set --i inline. */
+.stagger-in { animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 70ms + 0.1s) both; }
+
+/* A soft pulse behind the step that is currently being worked on. */
+.step-pulse { position: relative; }
+.step-pulse::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 1px solid currentColor;
+  opacity: 0;
+  animation: step-pulse 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+}
+@keyframes step-pulse {
+  0% { opacity: 0.6; transform: scale(0.85); }
+  100% { opacity: 0; transform: scale(1.35); }
+}
+
+/* A primary CTA whose arrow nudges on hover, and a faint glow under a Plus CTA. */
+.cta-arrow { transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.group:hover .cta-arrow, .group:focus-visible .cta-arrow { transform: translateX(3px); }
+.plus-glow { position: relative; isolation: isolate; }
+.plus-glow::after {
+  content: "";
+  position: absolute;
+  inset: 20% 8% -30%;
+  z-index: -1;
+  border-radius: 9999px;
+  background: var(--plus);
+  filter: blur(22px);
+  opacity: 0.18;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+.plus-glow:hover::after, .plus-glow:focus-visible::after { opacity: 0.32; }
+
+@media (prefers-reduced-motion: reduce) {
+  .edge-sheen::before, .step-pulse::after { animation: none; display: none; }
+  .cta-arrow { transition: none; }
+}

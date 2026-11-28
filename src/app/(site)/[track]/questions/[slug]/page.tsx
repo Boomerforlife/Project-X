@@ -168,11 +168,18 @@ export default async function QuestionPage({ params }: PageProps<"/[track]/quest
               <h2 id="rel-h" className="mb-3 font-pixel text-xs uppercase tracking-[0.2em] text-fg-muted">
                 More from this chapter
               </h2>
-              <ul className="space-y-2">
-                {related.map((r) => (
+              <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line">
+                {related.map((r, i) => (
                   <li key={r.id}>
-                    <Link href={`/${track}/questions/${r.slug}/`} className="line-clamp-2 text-fg-soft hover:text-fg">
-                      {richTextToPlain(r.stem)}
+                    <Link
+                      href={`/${track}/questions/${r.slug}/`}
+                      className="group flex min-w-0 items-start gap-3 px-4 py-3.5 leading-relaxed text-fg-soft transition-colors hover:bg-surface hover:text-fg focus-visible:bg-surface focus-visible:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 motion-reduce:transition-none"
+                    >
+                      <span className="w-5 shrink-0 pt-0.5 font-pixel text-[0.6rem] tabular-nums text-fg-subtle">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="line-clamp-3 min-w-0 flex-1 break-words">{richTextToPlain(r.stem)}</span>
+                      <span aria-hidden className="shrink-0 pt-0.5 text-fg-subtle opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none">
+                        →
+                      </span>
                     </Link>
                   </li>
                 ))}
@@ -268,8 +275,12 @@ function SolutionBlock({ sol }: { sol: Solution | null }) {
           <SolutionSteps solution={sol} />
         </div>
         <p className={cn("flex flex-wrap items-center gap-2 border-t border-line pt-4 text-xs text-fg-muted")}>
-          <span>{AUTHOR[sol.generatedBy]}</span>
-          <span aria-hidden>·</span>
+          {AUTHOR[sol.generatedBy] && (
+            <>
+              <span>{AUTHOR[sol.generatedBy]}</span>
+              <span aria-hidden>·</span>
+            </>
+          )}
           <VerificationBadge status={sol.verification.status} note={sol.verification.note} />
         </p>
       </div>

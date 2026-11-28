@@ -1,5 +1,6 @@
 "use client";
 
+import { DiagnosticFeature, useHasDiagnostic } from "@/components/app/diagnostic/DiagnosticFeature";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { PremiumUpgradePrompt } from "@/components/billing/PremiumUpgradePrompt";
 import Link from "next/link";
@@ -72,6 +73,7 @@ function Home({ s, user }: { s: DemoState; user: DemoUser }) {
             ? `Answer a question today to keep your ${st.current}-day streak going.`
             : `${Math.max(0, STREAK_MIN_QUESTIONS - td.answered)} more question${STREAK_MIN_QUESTIONS - td.answered === 1 ? "" : "s"} keeps your ${st.current}-day streak going.`
           : "Ten focused questions is a good way to start the day.";
+  const hasDiagnostic = useHasDiagnostic();
   const dateLabel = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
 
   return (
@@ -100,6 +102,9 @@ function Home({ s, user }: { s: DemoState; user: DemoUser }) {
           <TodayPanel s={s} user={user} />
         </div>
       </section>
+
+      {/* The way into a study plan, until this student has started a diagnostic (or is already following a plan). */}
+      {hasDiagnostic === false && action.kind !== "plan" && <DiagnosticFeature />}
 
       {firstRun ? (
         <FirstSteps track={track} starting={starting} onStart={start} />

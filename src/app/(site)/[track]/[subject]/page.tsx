@@ -2,6 +2,7 @@ import Link from "next/link";
 import { isSubjectIndexable } from "@/lib/indexing";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { ChapterLinkList } from "@/components/site/ChapterLinkList";
 import { ChapterProgress } from "@/components/site/ChapterProgress";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -99,24 +100,19 @@ export default async function SubjectPage({ params }: PageProps<"/[track]/[subje
                 <h2 id={`g${g}${grade}`} className="mb-4 font-pixel text-xs uppercase tracking-[0.2em] text-fg-muted">
                   {[g, label].filter(Boolean).join(" · ")}
                 </h2>
-                <ul className="grid gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-2">
-                  {list.map((c) => {
-                    const n = counts.byChapter.get(`${s.id}/${c.slug}`) ?? 0;
-                    return (
-                      <li key={c.slug} className="bg-bg">
-                        <Link href={`/${track}/${s.id}/${c.slug}/`} className="group flex h-full min-h-11 flex-col gap-2 p-5 transition-colors hover:bg-surface">
-                          <div className="flex items-start justify-between gap-4">
-                            <h3 className="text-lg font-semibold underline-offset-4 group-hover:underline">{c.name}</h3>
-                            <span className={cn("shrink-0 text-xs tabular-nums", n ? style.text : "text-fg-subtle")}>{n ? `${n} question${n === 1 ? "" : "s"}` : "Coming soon"}</span>
-                          </div>
-                          {c.summary && <p className="text-sm text-fg-muted">{c.summary}</p>}
-                          <p className="mt-1 text-xs text-fg-subtle">{c.topics.map((x) => x.name).join(" · ")}</p>
-                          <ChapterProgress subject={s.id} chapter={c.slug} />
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
+                <ChapterLinkList
+                  subject={s.id}
+                  variant="detailed"
+                  items={list.map((c) => ({
+                    slug: c.slug,
+                    href: `/${track}/${s.id}/${c.slug}/`,
+                    name: c.name,
+                    count: counts.byChapter.get(`${s.id}/${c.slug}`) ?? 0,
+                    summary: c.summary || undefined,
+                    topics: c.topics.map((x) => x.name).join(" · ") || undefined,
+                    extra: <ChapterProgress subject={s.id} chapter={c.slug} />,
+                  }))}
+                />
               </section>
             );
           }),
