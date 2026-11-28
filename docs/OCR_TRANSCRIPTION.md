@@ -146,3 +146,18 @@ those papers should be re-ingested from the official NTA PDF; this is a source/l
 - 29 flagged Chemistry items and the 377 Chemistry questions that keep the scan inline.
 - Papers mirrored from a third-party site carry a "Prepp" watermark (seen in Chemistry and in Mathematics, e.g. 1058):
   decide whether to re-ingest those papers from NTA's own PDFs.
+
+## Phase B (2026-11-28 evening): full Chemistry coverage
+
+- The 377 questions that had kept their scan were converted too, and 260 more were transcribed (234 paper-only plus the
+  ones flagged in phase A; batches 101–118). Result: **1,607 of 1,614** published Chemistry PYQs render as text; 7 stay
+  scan-only (unreadable parts or low confidence).
+- Questions with a structure, graph or apparatus show the text, then the drawing inline (image caption
+  `Figure from the paper`), plus the usual hidden `Original question` copy for "View original". Option drawings stay
+  images. Tables and match-the-column lists render as line-by-line text.
+- Applied in 5 transactions (`applyb-0N.sql` in the bucket's `applyb/` folder); ledger batch `chem-2026-11-28b`
+  (old values for these questions, which for the 377 already had phase-A alt text; the phase-A ledger holds the scans'
+  original state). 630 questions changed.
+- Some paper-only questions are **Hindi-language** copies of the papers; they were transcribed in Devanagari as printed.
+  Whether Hindi duplicates should be published at all is an open question.
+
