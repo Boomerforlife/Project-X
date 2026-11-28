@@ -6,8 +6,8 @@ re-transcribes the **Chemistry** questions from the images with Claude Haiku sub
 **Mathematics** (1,407 published PYQs, PR #70, which also added the web side); this file maps the Chemistry output onto
 that convention so both subjects are applied the same way.
 
-**Production is unchanged.** Nothing below writes to the database or the public bucket. Outputs live in the private
-`source-docs` bucket until both owners agree how to apply them.
+**Applied 2026-11-28 (owner's go-ahead).** The 1,351 accepted items are in the live database (rules below); the raw
+outputs stay in the private `source-docs` bucket.
 
 ## Scope
 
@@ -41,7 +41,7 @@ that convention so both subjects are applied the same way.
  "issues":["HEADER_IN_IMAGE","OPTION_STRUCTURE_ONLY","STRUCTURE_ONLY_STEM","TABLE","MATCH_THE_COLUMN","UNREADABLE_PART","IMAGE_MISSING"]}
 ```
 
-## How it should be applied (proposal, not done): Owner A's PR #70 convention
+## How it was applied: Owner A's PR #70 convention
 
 PR #70 (live once Owner A deploys it) renders a transcribed question as **text by default** and keeps the scans behind a
 "View original" toggle. A question counts as transcribed when its content holds image blocks captioned exactly
@@ -57,9 +57,16 @@ PR #70 (live once Owner A deploys it) renders a transcribed question as **text b
   or `has_diagram`, keep the stem image visible inline (no caption) under the text, because the drawing carries part of the
   question.
 - Only accepted items (validator passed, no flags). The 29 flagged items go to review first.
-- Write through a reviewed script with a ledger and rollback, the way Owner A did for Mathematics (one transaction per
-  batch, an `audit_log` row per question, `content_hash`/dedupe rules intact). Nothing is applied yet; coordinate with
-  Owner A so both subjects use one tool.
+- Applied 2026-11-28 in 4 transactions of ≤350 (`apply-0N.sql` in the bucket's `apply/` folder, run by one-off
+  `pyq-official` job executions). Before each write the old values went to `app_private.transcription_ledger`
+  (batch `chem-2026-11-28`), and each question got an `audit_log` row (`question.transcription_applied`).
+  Slug, `content_hash`, dedupe text, answers, status and sitemap flags were not touched. Only image-only stems/options
+  were converted.
+- Result: **974** questions text-by-default (+ "View original"); **377** keep the scan inline (structures, tables,
+  match-the-column, medium confidence) and only got clean `question_text` and image `alt`; 2,284 options have text.
+- **Rollback** (per question or all): `update public.questions q set structured_content = l.old_structured_content,
+  question_text = l.old_question_text from app_private.transcription_ledger l where l.question_id = q.id and
+  l.batch = 'chem-2026-11-28';` then restore each option's `content`/`content_text` from `l.old_options` by label.
 
 ## Results (Chemistry, 2026-11-28)
 
