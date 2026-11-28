@@ -2,8 +2,9 @@
 
 Published JEE Main PYQs are scanned images. Their `question_text` (and the image `alt` that feeds the "Text version"
 and SEO excerpts) is RapidOCR output: chemical formulas, charges, arrows and structures come out garbled. This run
-re-transcribes the **Chemistry** questions from the images with Claude Haiku sub-agents. Owner A runs the same idea for
-**Physics**; this file is the shared format so both can be applied the same way.
+re-transcribes the **Chemistry** questions from the images with Claude Haiku sub-agents. Owner A ran the same idea for
+**Mathematics** (1,407 published PYQs, PR #70, which also added the web side); this file maps the Chemistry output onto
+that convention so both subjects are applied the same way.
 
 **Production is unchanged.** Nothing below writes to the database or the public bucket. Outputs live in the private
 `source-docs` bucket until both owners agree how to apply them.
@@ -40,17 +41,25 @@ re-transcribes the **Chemistry** questions from the images with Claude Haiku sub
  "issues":["HEADER_IN_IMAGE","OPTION_STRUCTURE_ONLY","STRUCTURE_ONLY_STEM","TABLE","MATCH_THE_COLUMN","UNREADABLE_PART","IMAGE_MISSING"]}
 ```
 
-## How it should be applied (proposal, not done)
+## How it should be applied (proposal, not done): Owner A's PR #70 convention
 
-The image stays the source of truth on the page. Text only improves what is read from it:
-- `questions.question_text` ← `stem_text` (search, SEO excerpt, dedupe), and the stem image block's `alt` ← `stem_text`
-  (the public "Text version").
-- `question_options.content_text` ← option `text` **only when** the option is not `OPTION_STRUCTURE_ONLY` (a description
-  of a drawing is fine as alt text, not as the option's text).
-- `stem_latex` / option `latex` are kept for a later rich text version (KaTeX), not shown yet.
-- Only accepted items (validator passed, no flags). Flagged items go to `/admin/questions/` review first.
-- Must go through the API/worker publish path or a reviewed migration-style script with an audit row per question,
-  never ad-hoc SQL, and must keep `content_hash`/dedupe rules intact.
+PR #70 (live once Owner A deploys it) renders a transcribed question as **text by default** and keeps the scans behind a
+"View original" toggle. A question counts as transcribed when its content holds image blocks captioned exactly
+`Original question` (stem) or `Original option A`–`E` (`src/components/content/originals.ts`). Mapping for Chemistry:
+
+- **Stem** (`questions.structured_content`): a text block from `stem_latex` (KaTeX renders the `$…$`), followed by the
+  existing stem image block(s) with `caption: "Original question"`. `questions.question_text` ← `stem_text` (search, SEO
+  excerpt, dedupe).
+- **Options** (`question_options.content` / `content_text`): a text block from the option `latex` plus the original image
+  with `caption: "Original option X"`; `content_text` ← option `text`.
+- **Structure drawings stay images.** If an option is `OPTION_STRUCTURE_ONLY`, keep that option as its plain image (no
+  "Original" caption, so it shows inline) and do not use the description as its text. If the stem is `STRUCTURE_ONLY_STEM`
+  or `has_diagram`, keep the stem image visible inline (no caption) under the text, because the drawing carries part of the
+  question.
+- Only accepted items (validator passed, no flags). The 29 flagged items go to review first.
+- Write through a reviewed script with a ledger and rollback, the way Owner A did for Mathematics (one transaction per
+  batch, an `audit_log` row per question, `content_hash`/dedupe rules intact). Nothing is applied yet; coordinate with
+  Owner A so both subjects use one tool.
 
 ## Results (Chemistry, 2026-11-28)
 
