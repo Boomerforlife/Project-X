@@ -40,7 +40,7 @@ Local dev on the Windows workstation: start `next dev` from **PowerShell**. From
       team addresses, so real sign-ups would get stuck. The web already handles it (`emailSignUp` → "Check your email"), and the
       redirect `https://tabbyprep.in/onboarding/` is covered by the `https://tabbyprep.in/**` allow-list. Also turn on
       **Secure email change**.
-   3. **Password policy** (same page): minimum length **8**, requirements **letters and digits**. This matches the sign-up form,
+   3. **Password policy** (done 2026-11-28): minimum length **8**, requirements **letters and digits**. This matches the sign-up form,
       which since PR #69 also rejects common passwords and passwords containing the email name (`src/lib/auth/password.ts`).
    4. **Leaked-password protection** (HaveIBeenPwned check) is a Pro-plan feature; the project is on Free, so it stays off
       (Supabase advisor warning `auth_leaked_password_protection`).
@@ -61,7 +61,7 @@ Local dev on the Windows workstation: start `next dev` from **PowerShell**. From
 4. **JWT signing keys.** Asymmetric keys (the API verifies through JWKS, `AUTH_MODE=jwks`). Nothing to copy.
 5. **API keys.** Copy the **publishable** key (`sb_publishable_…`) for the web build. Never use the secret/service-role key in the web app.
 6. **First admin.** After the admin signs up, run in the SQL editor: `insert into public.user_roles (user_id, role) select id, 'ADMIN' from auth.users where email = '<admin email>' on conflict do nothing;`
-   Then `/admin/` (system overview, PR #69) and `/admin/questions/` open for that account. As of 2026-11-28 no account has a role yet.
+   Then `/admin/` (system overview, PR #69) and `/admin/questions/` open for that account. Done for the owner's account on 2026-11-28.
 7. **Backups.** Payments are live and orders are financial records: confirm daily backups (or PITR on a paid plan) in Supabase → Database → Backups, and take one before each migration.
 
 ## 2. Google Cloud Run API (owner: Owner B)
