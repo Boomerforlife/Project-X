@@ -14,6 +14,7 @@ import { createSessionCheckingVerifier } from './auth/session-check';
 import { parseConfig } from './config';
 import { createConsoleLogger } from './deps';
 import { createPostgresRateLimiter } from './lib/pg-rate-limit';
+import { meterDb } from './lib/db-meter';
 
 const config = parseConfig(process.env);
 if (config.APP_ENV !== 'staging' && config.APP_ENV !== 'production') {
@@ -21,7 +22,11 @@ if (config.APP_ENV !== 'staging' && config.APP_ENV !== 'production') {
 }
 if (config.DB_DRIVER !== 'postgres' || !config.DATABASE_URL) throw new Error('server.ts requires DB_DRIVER=postgres and DATABASE_URL');
 
-const db = createPostgresDb({ url: config.DATABASE_URL, max: config.DB_POOL_MAX });
+const rawDb = createPostgresDb({ url: config.DATABASE_URL, max: config.DB_POOL_MAX });
+// Measures bytes read from Postgres (estimate of Supabase pooler egress) for the admin limits panel; flushed every 5 min.
+const meter = meterDb(rawDb, { flushEveryMs: 5 * 60_000, onError: (e) => console.warn('db meter flush failed', String(e)) });
+const db = meter.db;
+for (const sig of ['SIGTERM', 'SIGINT'] as const) process.once(sig, () => void meter.flush());
 
 function buildStorage(): StorageSet {
   if (config.STORAGE_DRIVER === 'gcs') {

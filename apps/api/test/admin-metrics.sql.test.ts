@@ -76,3 +76,20 @@ describe('parseReport', () => {
     expect(parseReport('Why is the answer 4?')).toBeNull();
   });
 });
+
+describe('GET /admin/limits', () => {
+  it('is admin only and reports Supabase usage against the Free plan', async () => {
+    expect((await h.req('/admin/limits')).status).toBe(401);
+    expect((await h.req('/admin/limits', { token: studentT })).status).toBe(403);
+    const r = await h.req('/admin/limits', { token: adminT });
+    expect(r.status).toBe(200);
+    const l = ((await r.json()) as J).data;
+    expect(l.supabase).toMatchObject({ plan: 'Free', cycle_start: '2026-11-13', cycle_end: '2026-12-13', mau_limit: 50000 });
+    expect(l.supabase.db_size_bytes).toBeGreaterThan(0);
+    expect(l.supabase.egress_limit_bytes).toBe(5 * 1024 ** 3);
+    // Not on Cloud Run in tests: the GCP panel says so instead of failing.
+    expect(l.gcp).toMatchObject({ available: false, services: [], buckets: [] });
+    expect(l.gcp.note).toMatch(/Cloud Run/);
+  });
+});
+

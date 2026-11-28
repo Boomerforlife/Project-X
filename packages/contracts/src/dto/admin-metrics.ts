@@ -82,3 +82,39 @@ export const AdminMetricsSchema = z.object({
   database: z.object({ size_bytes: Count, last_migration: z.string().nullable() }),
 }).openapi('AdminMetrics');
 export type AdminMetrics = z.infer<typeof AdminMetricsSchema>;
+
+/**
+ * Admin service limits (GET /admin/limits): usage against the plan limits of each service we run.
+ * Supabase has no public egress API, so egress is an estimate measured by the API (bytes read from Postgres).
+ */
+const Bytes = z.number().nonnegative();
+export const AdminLimitsSchema = z.object({
+  generated_at: z.string(),
+  supabase: z.object({
+    plan: z.string(),
+    cycle_start: z.string(),
+    cycle_end: z.string(),
+    db_size_bytes: Bytes,
+    db_limit_bytes: Bytes,
+    mau: Count,
+    mau_limit: Count,
+    egress_limit_bytes: Bytes,
+    read_bytes_est_cycle: Bytes,
+    read_bytes_est_daily: z.array(z.object({ day: z.string(), bytes: Bytes })),
+    dashboard_url: z.string(),
+  }),
+  gcp: z.object({
+    available: z.boolean(),
+    note: z.string().nullable(),
+    services: z.array(z.object({
+      name: z.string(),
+      requests_30d: Count,
+      instance_seconds_30d: z.number().nonnegative(),
+      daily_requests: z.array(z.object({ day: z.string(), count: Count })),
+    })),
+    buckets: z.array(z.object({ name: z.string(), bytes: Bytes })),
+    free_requests_per_month: Count,
+    free_vcpu_seconds_per_month: Count,
+  }),
+}).openapi('AdminLimits');
+export type AdminLimits = z.infer<typeof AdminLimitsSchema>;

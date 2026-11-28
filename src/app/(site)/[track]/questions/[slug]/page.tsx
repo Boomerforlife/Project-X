@@ -8,6 +8,7 @@ import { DifficultyChip, SubjectTag, TypeChip, VERIFICATION_COPY, VerificationBa
 import { ContinueInPlayer } from "@/components/practice/ContinueInPlayer";
 import { AUTHOR, DisputedNote, PROVENANCE, SolutionSteps } from "@/components/practice/SolutionPanel";
 import { PublicTry } from "@/components/practice/PublicTry";
+import { ReportButton } from "@/components/practice/ReportButton";
 import type { AnswerKey, Question, Solution } from "@/contracts";
 import { cn } from "@/lib/cn";
 import { getChapter, getPublicQuestions, getQuestionPage, getQuestions, getRelatedQuestions, getSubjects } from "@/lib/data";
@@ -146,6 +147,7 @@ export default async function QuestionPage({ params }: PageProps<"/[track]/quest
 
           <div className="mt-6 flex flex-wrap gap-3">
             <ContinueInPlayer exam={q.exams[0] ?? TRACK_INFO[track].primaryExam} subject={s.id} chapter={c.slug} chapterName={c.name} ids={ordered.map((x) => x.id)} startId={q.id} />
+            <ReportButton questionId={q.id} className="ml-auto" />
           </div>
 
           <SolutionBlock sol={sol} />

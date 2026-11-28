@@ -6,6 +6,7 @@ import { corsMiddleware, errorResponse, onError, onNotFound, requestContext } fr
 import { createRoleResolver } from './middleware/guards';
 import { createSqlStore } from './repositories/sql/store';
 import { registerAdminMetrics } from './admin-metrics/routes';
+import { registerAdminLimits } from './admin-metrics/limits';
 import { registerAnalytics } from './analytics/routes';
 import { registerBilling } from './billing/routes';
 import { registerClassify } from './classify/routes';
@@ -21,7 +22,8 @@ import { registerPractice, registerStudent } from './routes/student';
 export const JSON_BODY_LIMIT = 1024 * 1024;
 
 export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
-  const store = deps.store ?? createSqlStore(deps.db);
+  // Taxonomy + chapter counts cached for 5 minutes outside tests (Supabase egress, 2026-11-28).
+  const store = deps.store ?? createSqlStore(deps.db, { taxonomyCacheMs: deps.config.APP_ENV === 'test' ? 0 : 5 * 60_000 });
   const root = new OpenAPIHono<AppEnv>();
   root.use('*', requestContext(deps, store));
   root.use('*', corsMiddleware(deps));
@@ -63,6 +65,7 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   registerBilling(v1, guards);
   registerAnalytics(v1, guards);
   registerAdminMetrics(v1, guards);
+  registerAdminLimits(v1, guards);
   registerProblems(v1, guards);
   registerPlans(v1, guards);
   registerEntitlements(v1, guards);
