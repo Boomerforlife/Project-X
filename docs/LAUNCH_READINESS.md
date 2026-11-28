@@ -73,7 +73,7 @@ billing / ads / classification `docs/MONETIZATION_HANDOVER.md`, SEO `docs/SEO_LA
 9. Question reports from students land in the `doubts` table as `[REPORT:reason] …`. Since 2026-11-28 the latest 10 and the open count show on `/admin/` (Support).
 10. **Sign-in security** (security audit 2026-11-22, medium): password policy is set (2026-11-28). Still open: create a free Resend or Brevo account, verify `tabbyprep.in`, enter its SMTP details in Supabase → Authentication → Emails → SMTP Settings, then turn on Confirm email (`PRODUCTION_SETUP.md` §1.3). Leaked-password protection needs the Supabase Pro plan.
 11. **Broken and watermarked question images** (found by the Chemistry transcription run, `docs/OCR_TRANSCRIPTION.md`): 3 published 2025 Chemistry questions show a broken-image icon as an option, and some 2020/2021 option images carry a third-party "Prepp" watermark (at least one also shows all four options in one crop). Re-cut from the official PDFs or unpublish; the watermark also raises a source question (`CONTENT_SOURCES.md`).
-12. Chemistry transcription: applied 2026-11-28 (974 text-by-default, 377 scan kept). Review the 29 flagged items (`report.json` in the bucket) and Physics is still to do. Mathematics: done 2026-11-28 (1,527 of 1,536 live as text; 9 figure questions keep the scan).
+12. Chemistry transcription: applied 2026-11-28 (974 text-by-default, 377 scan kept). Phase B then covered the rest (1,607 of 1,614). Physics: done 2026-11-29 (1,605 of 1,606 live as text, diagrams kept as pictures). Mathematics: done 2026-11-28 (1,527 of 1,536 live as text; 9 figure questions keep the scan).
 
 ## Needs legal
 

@@ -1,16 +1,15 @@
-# Question transcription with Haiku sub-agents (Mathematics and Chemistry, 2026-11-28)
+# Question transcription with Haiku sub-agents (Mathematics, Chemistry, Physics, 2026-11-28/29)
 
 Published JEE Main PYQs are scanned images. Their `question_text` (and the image `alt` that fed the old "Text version"
 box and SEO excerpts) was RapidOCR output: fractions, powers, chemical formulas, charges and arrows came out garbled.
-Both subjects were re-transcribed from the images with Claude Haiku sub-agents and are live as text by default, with the
+All three subjects were re-transcribed from the images with Claude Haiku sub-agents and are live as text by default, with the
 scan behind a "View original question" toggle (PR #70 added the web side and removed the "Text version" box).
 
 | Subject | Live as text | Kept as scan | Notes |
 |---|---|---|---|
 | Mathematics | 1,527 of 1,536 published PYQs | 9 with graphs/figures | Section "Mathematics run" below |
-| Chemistry | 974 text-by-default (+3 fixed by hand) | 377 keep the scan inline (structures, tables, match-the-column) | Sections below |
-
-Physics is not transcribed yet.
+| Chemistry | 1,607 of 1,614 (phase A + phase B) | 7 | Sections below |
+| Physics | 1,605 of 1,606 published PYQs (339 show their diagram) | 1 (an option missing from the source paper) | Section "Physics run" below |
 
 **Applied 2026-11-28 (owner's go-ahead).** Chemistry: the 1,351 accepted items are in the live database (rules below);
 the raw outputs stay in the private `source-docs` bucket.
@@ -141,8 +140,7 @@ those papers should be re-ingested from the official NTA PDF; this is a source/l
 
 ## Open
 
-- Physics transcription (same pipeline).
-- The 9 Mathematics figure questions: crop the figure out so the text can sit next to it.
+- The 9 Mathematics figure questions: the Physics figure cropper (`figcrop.cjs`) can now give them text plus the drawing.
 - 29 flagged Chemistry items and the 377 Chemistry questions that keep the scan inline.
 - Papers mirrored from a third-party site carry a "Prepp" watermark (seen in Chemistry and in Mathematics, e.g. 1058):
   decide whether to re-ingest those papers from NTA's own PDFs.
@@ -161,3 +159,29 @@ those papers should be re-ingested from the official NTA PDF; this is a source/l
 - Some paper-only questions are **Hindi-language** copies of the papers; they were transcribed in Devanagari as printed.
   Whether Hindi duplicates should be published at all is an open question.
 
+
+## Physics run (2026-11-29)
+
+- **Scope:** all 1,606 published JEE Main Physics PYQs, including the 40 paper-only ones in the hidden "Not yet tagged"
+  chapter (the list and image URLs came straight from the database, because the public API hides paper-only questions).
+- **Transcribe:** same pipeline as Mathematics (one labelled image per question, 41 Haiku batches of 40, tagged text).
+  Physics additions to the brief: units in `\mathrm`, vectors, nuclear symbols, and diagrams are never described:
+  the transcript holds a `[FIGURE: label]` line where each drawing sits.
+- **Diagrams stay pictures.** `figcrop.cjs` splits the scan into whitespace-separated bands; a band taller than about 2.6
+  text lines, plus the narrow label bands touching it, is a drawing. If the number of drawings found equals the number of
+  `[FIGURE]` lines, each one is cropped (279 questions, 281 crops); otherwise the whole stem scan is shown in its place
+  (60 questions, the stem's first line can then repeat inside the picture). Crops are new `question_assets` rows
+  (kind `DIAGRAM`, `PUBLIC_ASSETS`, key `assets/<sha[0:2]>/<sha256>.png`) shown with caption `Figure from the paper`.
+  Options that are drawings (27 questions) keep their own image, visible, with no "Original" caption.
+- **QC:** 1,200 passed every check, 337 had diagrams, 69 were flagged. Audit: the low-overlap flags were false alarms (the old
+  OCR is the garbled part), the "one unsure symbol" flags matched the printed paper. Fixed by hand: 0362 (an option crop
+  had caught two other options) and five 2025 questions whose English option is the paper's broken-image icon
+  (1238 A, 1285 A, 1334 B, 1358 D, 1373 C, read from the Hindi copy on the same PDF page; the broken crop is left out of
+  "View original"). Truth-table options are real tables.
+- **Not converted:** `an-infinitely-long-wire-has-uniform-linear-charge-density…-jee-main-2025` (local 1266): option C is
+  the broken-image icon in both the English and Hindi copies, so it cannot be recovered and the question stays a scan.
+- **Written:** 1,605 questions, one transaction each, `audit_log` action `question.transcribe_text`,
+  `details.source = 'ocr-physics-2026-11-29'`, previous state in `details.old`. Rollback:
+  `SOURCE=ocr-physics-2026-11-29 node rollback.cjs <all|ids> apply` (the crop asset rows stay; they are unreferenced after a rollback).
+- **Working files** (local, not in git): `.claude/ocr/` (`phys-fetch.cjs`, `BRIEF-physics.md`, `figcrop.cjs`,
+  `figplan.cjs`, `payload-phys.cjs`, `prep-assets.cjs`, `write-phys.cjs`, `purge.cjs`, `physics/`).
