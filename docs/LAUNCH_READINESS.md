@@ -9,8 +9,8 @@ billing / ads / classification `docs/MONETIZATION_HANDOVER.md`, SEO `docs/SEO_LA
 
 | Piece | Where | State |
 |---|---|---|
-| Website | https://tabbyprep.in (Firebase Hosting → Cloud Run `projectx-web`, revision `projectx-web-00055-yoq`, image tag `web-ownerb-20261128-transcribed`, built from `main` 2aa73f8 with the same build settings as the `web-w1-20261128-loading`; rollback `projectx-web-00053-guf`) | Live from `main`. 2026-11-28: admin overview at `/admin/` (PR #69), transcribed questions render as text with a "View original" toggle (PR #70); 1,527 Mathematics and 974 Chemistry PYQs are transcribed, and 10 questions whose option image was broken in the source paper were fixed from the PDF (`docs/OCR_TRANSCRIPTION.md`). 2026-11-28 UX overhaul (PR #64): `/tests/` merged into `/jee/pyq/` with year and paper pages, chapter Practise sheet replaces `/practice/new/`, phone bottom tab bar. Also live: 10 guides under `/resources/`, public question pages, study plans, question links open the exact question, Free/Plus pricing, security headers, past-year questions with official keys, NTA/JAB credits and takedown terms |
-| API | Cloud Run `projectx-api`, revision `projectx-api-00033-nud` (image `api:staging-24`, 2026-11-28: adds `GET /admin/metrics`; rollback `projectx-api-00031-kiz`) | Everything on `main` incl. `public_page`, premium filter, 1 MiB body cap, worker publish paths. Jobs `pyq-official`, `rate-difficulty` (live mode; nightly schedule needs one IAM grant, see Needs you) and `publish-official` (dry run). Rewarded credits off |
+| Website | https://tabbyprep.in (Firebase Hosting → Cloud Run `projectx-web`, revision `projectx-web-00057-deq`, image tag `web-ownerb-20261128-limits`, built from `main` a55461e with the same build settings as the `web-w1-20261128-loading`; rollback `projectx-web-00055-yoq`) | Live from `main`. 2026-11-28: admin overview at `/admin/` (PR #69), transcribed questions render as text with a "View original" toggle (PR #70); 1,527 Mathematics and 974 Chemistry PYQs are transcribed, and 10 questions whose option image was broken in the source paper were fixed from the PDF (`docs/OCR_TRANSCRIPTION.md`). 2026-11-28 UX overhaul (PR #64): `/tests/` merged into `/jee/pyq/` with year and paper pages, chapter Practise sheet replaces `/practice/new/`, phone bottom tab bar. Also live: 10 guides under `/resources/`, public question pages, study plans, question links open the exact question, Free/Plus pricing, security headers, past-year questions with official keys, NTA/JAB credits and takedown terms |
+| API | Cloud Run `projectx-api`, revision `projectx-api-00035-lak` (image `api:staging-25`, 2026-11-28: `GET /admin/metrics`, `GET /admin/limits`, 5-minute taxonomy cache to cut Supabase egress, DB read meter; rollback `projectx-api-00033-nud`) | Everything on `main` incl. `public_page`, premium filter, 1 MiB body cap, worker publish paths. Jobs `pyq-official`, `rate-difficulty` (live mode; nightly schedule needs one IAM grant, see Needs you) and `publish-official` (dry run). Rewarded credits off |
 | Database | Supabase (Mumbai, Free plan) | Migrations 0001–0031 applied (0031 on 2026-11-28: practice sessions hold up to 200 questions). 150 MB, about 18 of 60 connections in use |
 | Payments | Razorpay, **Live mode** since 2026-11-19 | Account activated, tabbyprep.in approved, live keys in Secret Manager, `BILLING_ALLOW_LIVE=true`, live webhook (4 events) |
 | Ads | AdSense publisher `ca-pub-2970121715798701` | AdSense ad code site-wide. Approval status: check the AdSense console |
@@ -88,3 +88,14 @@ billing / ads / classification `docs/MONETIZATION_HANDOVER.md`, SEO `docs/SEO_LA
 2. Add the ad build args from `MONETIZATION_HANDOVER.md` §5 to `Dockerfile.web` / `cloudbuild.web.yaml` before AdSense units can be switched on (the publisher id defaults in `src/lib/ads/config.ts`, so verification and `ads.txt` already work). `deploy-api-staging.sh` now keeps `BILLING_ALLOW_LIVE=true` while live keys are stored.
 3. Open known issues: two source questions with byte-identical images share one `question_assets` row (needs a join table); problem excerpts lose LaTeX for some auto titles (contract item C1); per-chapter totals on `/problems/summary` (C4).
 4. Done 2026-11-19: `www.tabbyprep.in` points at Firebase Hosting and redirects to the apex.
+
+## Supabase egress (2026-11-28)
+
+Free plan quota is 5 GB per cycle (13th to 13th). On 2026-11-28 the cycle stood at 3.41 GB with 15 days left, at up to
+~600 MB/day on busy days. Cause: the API re-read the whole taxonomy and per-chapter counts on nearly every request
+(about 75k times in two weeks). API `staging-25` caches both for 5 minutes and keeps DB connections open longer.
+Watch `/admin/` → Service limits (API estimate) and the Supabase usage page (exact). If it still runs high, the next
+levers are caching public API responses at the CDN and fewer full web rebuilds (each prerenders thousands of pages).
+**Needs you:** grant `roles/monitoring.viewer` to `projectx-api@projectx-staging-a7k2.iam.gserviceaccount.com` so the
+Google Cloud half of the limits panel can read Cloud Run and Storage usage.
+
