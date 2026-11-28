@@ -243,7 +243,7 @@ SolutionVersionFull = { id, version, final_answer: AnswerKey, summary, steps, fo
 
 Document registration/upload is done by the Python CLI (`pxw ingest register`, INGESTION_PIPELINE §5), not by the API.
 
-### 3.8 Problem set (Owner B, migrations 0022/0023; contracts `dto/problems.ts`)
+### 3.8 Problem set (migrations 0022/0023; contracts `dto/problems.ts`)
 A *problem* is a family of questions that differ only in their numbers (template variants); a one-off question is a family of
 one. Signed-out responses are publicly cacheable; anything with a viewer is PRIVATE.
 
@@ -257,7 +257,7 @@ one. Signed-out responses are publicly cacheable; anything with a viewer is PRIV
 
 Web: `/practice/` (problem library) reads these; answers go through `POST /practice/attempts` as usual.
 
-### 3.9 Diagnostic + study plans (Owner A, migration 0024; contracts `dto/plans.ts`; algorithm `packages/plans`)
+### 3.9 Diagnostic + study plans (migration 0024; contracts `dto/plans.ts`; algorithm `packages/plans`)
 All routes are `user`, PRIVATE.
 The algorithm is pure and deterministic; the server gathers evidence only from attempts it graded itself.
 

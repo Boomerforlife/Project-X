@@ -22,7 +22,7 @@ Current status of every piece: `docs/LAUNCH_READINESS.md`.
 
 Local dev on the Windows workstation: start `next dev` from **PowerShell**. From Git Bash, Turbopack's CSS worker dies with `0xc0000142`.
 
-## 1. Supabase (owner: Owner B, with the user for the dashboard)
+## 1. Supabase (dashboard steps need the user)
 
 1. **Migrations.** The live DB has 0001–0029 (0026–0029 applied 2026-11-20; 0028 and 0029 recorded in `supabase_migrations.schema_migrations`). If the local network blocks the pooler ports, run a migration from Google Cloud: a one-off `pyq-official` execution with `--args` running a `node -e` script and the SQL in an env var (it has the DATABASE_URL secret). For a new migration, back up first (see
    `docs/MONETIZATION_HANDOVER.md` §6). `supabase link --project-ref gardheietftxyforposh` then `supabase db push`
@@ -64,7 +64,7 @@ Local dev on the Windows workstation: start `next dev` from **PowerShell**. From
    Then `/admin/` (system overview, PR #69) and `/admin/questions/` open for that account. Done for the owner's account on 2026-11-28.
 7. **Backups.** Payments are live and orders are financial records: confirm daily backups (or PITR on a paid plan) in Supabase → Database → Backups, and take one before each migration.
 
-## 2. Google Cloud Run API (owner: Owner B)
+## 2. Google Cloud Run API
 
 Project `projectx-staging-a7k2`, service `projectx-api`. Runbook: `docs/DEPLOYMENT_GCP.md`. Deploy with `infra/gcp/deploy-api-staging.sh`, which sets all of the below.
 
@@ -79,7 +79,7 @@ Project `projectx-staging-a7k2`, service `projectx-api`. Runbook: `docs/DEPLOYME
 5. **Cold starts.** Scales to zero; the first request after idle takes about 2 s (precompiled `dist/server.mjs`). `--min-instances=1` removes it (small cost).
 6. Budget alert ≈ ₹450 stays the safety net.
 
-## 3. Web app on Cloud Run (owner: Owner B)
+## 3. Web app on Cloud Run
 
 Hosting decision (2026-11-16): Cloud Run, served through Firebase Hosting.
 Full runbook: **`docs/DEPLOY_WEB_CLOUD_RUN.md`** (`Dockerfile.web`, `cloudbuild.web.yaml`, build-time `NEXT_PUBLIC_*` substitutions,
@@ -110,9 +110,9 @@ Never set `DEV_TEST_JWT_SECRET` or `NEXT_PUBLIC_AUTH_MODE=dev` in a deployed bui
 
 | Credential | Where it lives | Who |
 |---|---|---|
-| Supabase DB password / pooler URI | Secret Manager `database-url` | Owner B |
-| Supabase publishable key | Cloud Build substitution for the web image (+ local `.env.local`, git-ignored) | Owner B |
-| Signing / IP-hash / revalidate secrets (≥ 32 chars) | Secret Manager (API + web `REVALIDATE_SECRET`) | Owner B |
+| Supabase DB password / pooler URI | Secret Manager `database-url` | Team |
+| Supabase publishable key | Cloud Build substitution for the web image (+ local `.env.local`, git-ignored) | Team |
+| Signing / IP-hash / revalidate secrets (≥ 32 chars) | Secret Manager (API + web `REVALIDATE_SECRET`) | Team |
 | Razorpay live key id / secret / webhook secret | Secret Manager `razorpay-key-id`, `razorpay-key-secret`, `razorpay-webhook-secret` | User (script) |
-| GCP service-account key (optional ingest) | GitHub secret `GCP_SA_KEY` | Owner B |
+| GCP service-account key (optional ingest) | GitHub secret `GCP_SA_KEY` | Team |
 | gcloud login on this workstation | `gcloud auth login` (works from PowerShell) | User |

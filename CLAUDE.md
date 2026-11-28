@@ -1,6 +1,17 @@
 # CLAUDE.md — JEE / NEET Learning Platform
 
-You are the implementation partner for the **frontend and SEO workstream (Person 1)** of a JEE/NEET exam-preparation platform. This file is the product, UX, design, architecture, and integration handoff. Read it before making changes.
+You are an implementation partner on TabbyPrep, a JEE/NEET exam-preparation platform. Two developers work across the whole stack (web, API, database, content pipeline); there is no fixed frontend/backend split, so pick up whatever the task needs. This file is the product, UX, design, architecture, and integration handoff. Read it before making changes.
+
+## 0. Current state (2026-11-28)
+
+Everything below is built and live on https://tabbyprep.in (web and API on Google Cloud Run, Firebase Hosting for the domain, Supabase Postgres). Detailed status, open items and owner-only tasks: `docs/LAUNCH_READINESS.md`. Before redoing anything, check that doc and `git log`.
+
+- **Public site and SEO:** landing page, JEE hub, subject and chapter pages, PYQ hub with year and paper pages, public question pages, guides, sitemap and robots, structured data.
+- **Student app:** email and Google sign-in, onboarding, Home, practice library, Learning and Test modes, full-paper CBT with results and review, Notebook (bookmarks, review list, mistakes), Progress, Plus study plans (`/plan/`).
+- **Content:** about 5,250 published questions, mostly JEE Main PYQs with official answer keys; worked solutions on about 4,700 of them.
+- **Readable questions:** scanned PYQs are transcribed to text (KaTeX) with the scan behind a "View original question" toggle: Mathematics 1,527, Chemistry 974. See `docs/OCR_TRANSCRIPTION.md`.
+- **Money and admin:** Razorpay (live), AdSense (live, kept out of CBT and practice sessions), admin overview at `/admin/`.
+- **Navigation:** the five-item signed-in layout from the 2026-11-28 UX audit (§9).
 
 ## 1. Product in one sentence
 
@@ -16,7 +27,7 @@ The product should feel serious enough for high-stakes exam preparation, but dis
 4. **No fake performance promises:** do not invent predicted ranks, percentiles, or guaranteed outcomes.
 5. **Mobile-ready, desktop-excellent:** responsive web app/PWA. CBT should be especially comfortable on laptop/desktop, while remaining usable on tablets.
 6. **Build for JEE Main first, without blocking JEE Advanced or NEET later.**
-7. **Separate responsibilities:** Person 1 owns frontend and SEO. Person 2 owns backend, database, ingestion, and AI verification. Agree contracts; do not guess them.
+7. **Explicit layer contracts:** the web and the API share typed contracts (`packages/contracts`). Change both sides together; never guess a field the API does not return.
 
 ## 3. Target scope and roadmap
 
@@ -32,7 +43,7 @@ The product should feel serious enough for high-stakes exam preparation, but dis
 - Bookmarks, review list, mistake notebook.
 - Results and basic performance analytics.
 - Responsive layouts and accessible interactions.
-- Admin-facing functionality is owned primarily by Person 2; coordinate any UI needs rather than building an independent backend.
+- Admin tools live at `/admin/` (web) on the `/admin/*` API; extend them rather than building a parallel backend.
 
 ### Later phases
 1. Personalization and adaptive study plans.
@@ -43,9 +54,9 @@ The product should feel serious enough for high-stakes exam preparation, but dis
 
 Do not overbuild future features into the MVP. Keep architecture extensible without implementing speculative complexity.
 
-## 4. Person 1 ownership
+## 4. Web and SEO scope
 
-### Frontend
+### Web
 - Landing page and public-facing pages.
 - Authentication and onboarding UI.
 - Student dashboard.
@@ -66,7 +77,7 @@ Do not overbuild future features into the MVP. Keep architecture extensible with
 - 404/redirect handling.
 - Search Console and analytics integration.
 
-Person 1 does **not** own database schema, ingestion jobs, OCR, solution generation, answer verification, or backend business logic.
+The database schema, ingestion jobs, OCR and transcription, solution generation, answer verification and backend business logic are worked on by the same team. Keep them behind the API; the web never reads the database directly (see §14).
 
 ## 5. Information architecture and routes
 
@@ -322,7 +333,7 @@ If the image-generation workflow cannot faithfully preserve the mascot, use the 
 
 ## 12. Content trust and verification UI
 
-The content/backend workstream may expose statuses such as:
+The content pipeline and API may expose statuses such as:
 - Extracted.
 - Processed.
 - AI checked.
@@ -339,7 +350,7 @@ Potential evidence behind verification (backend-owned):
 - Human review for ambiguity or conflicting sources.
 - Provenance and verification history.
 
-The UI should support uncertainty honestly. A “verified” badge must have a clearly agreed meaning with Person 2.
+The UI should support uncertainty honestly. A “verified” badge must have one agreed meaning, written down in `packages/contracts` and used the same way by the API and the web.
 
 ## 13. Frontend technical approach
 
@@ -361,7 +372,7 @@ Do not add libraries without a clear need. First inspect the existing repository
 ### State management
 - Keep ephemeral UI state local where possible.
 - Keep attempt/answer state in a robust shared practice-session layer.
-- Persist answers through backend APIs according to Person 2's contract.
+- Persist answers through the backend API according to its contract.
 - Do not treat browser local storage as the authoritative source of test attempts.
 - Make optimistic updates only when rollback/error behavior is defined.
 
@@ -371,17 +382,17 @@ Do not add libraries without a clear need. First inspect the existing repository
 - Enforce authorization on the server/API; frontend route guards are not security.
 - Avoid leaking private question attempts or student analytics in public cache/SEO pages.
 
-## 14. Person 1 ↔ Person 2 integration contract
+## 14. Web ↔ API integration contract
 
-This is a critical project boundary.
+This is a critical layer boundary, even though the same people work on both sides of it.
 
-### Ownership
-**Person 1**
+### Layers
+**Web (`src/`, Next.js)**
 - Page layouts, components, visual system, client-side interactions.
 - Frontend routing, metadata, public rendering, SEO.
 - API client integration and user-facing loading/error/empty states.
 
-**Person 2**
+**API, database and pipeline (`apps/api`, `packages/*`, `supabase/`, `workers/`)**
 - Database schema and migrations.
 - Authentication backend and authorization rules.
 - Question ingestion, OCR/extraction, normalization, deduplication.
@@ -392,8 +403,8 @@ This is a critical project boundary.
 
 ### Non-negotiable integration rules
 1. Agree API contracts before wiring real data.
-2. Person 1 must not invent response fields or backend capabilities.
-3. Person 2 should not need to dictate the visual design.
+2. The web must not invent response fields or backend capabilities: add them to the API and `packages/contracts` first.
+3. The API should not dictate the visual design.
 4. Keep shared TypeScript types/schemas in a documented shared location or generate them from the API schema.
 5. Mock data must conform to the agreed contract, not a parallel frontend-only model.
 6. Use stable IDs for questions, users, papers, and attempts.
@@ -403,7 +414,7 @@ This is a critical project boundary.
 10. If a contract changes, update shared types, mocks, and consuming UI together.
 
 ### Draft domain concepts — not final API schemas
-These are conceptual entities to discuss with Person 2. Do not assume these exact fields are available until both people agree.
+These were the early conceptual entities. Most are now implemented: the real shapes live in `packages/contracts` and `docs/API_CONTRACTS.md`, so check there before assuming a field exists.
 
 - `Question`: stable ID, exam, subject, chapter/topic, question type, stem, options, figures/assets, difficulty, year/source, answer/solution visibility, verification metadata.
 - `Attempt`: stable ID, user, mode, paper/session, start/end timestamps, status, responses, timing, review flags, score/result summary.
@@ -434,7 +445,7 @@ Before integration, agree:
 - Versioning/compatibility strategy.
 
 ### Example API surface for discussion only
-Do not implement these endpoint names unless Person 2 agrees:
+These were early names for discussion; the real routes are in `apps/api` and `docs/API_CONTRACTS.md`:
 - `GET /questions`
 - `GET /questions/{questionId}`
 - `GET /papers/{paperId}`
@@ -526,6 +537,8 @@ Test important flows:
 
 Work in deliberate stages. Do not try to build the entire platform in one giant pass.
 
+Status 2026-11-28: stages 0–7 are largely done and live (§0). New work follows the same habit: inspect, make a small change, verify, then summarise.
+
 ### Stage 0 — Inspect and report
 - Inspect repository, package manager, framework, conventions, and existing code.
 - Identify what already exists.
@@ -570,7 +583,7 @@ Work in deliberate stages. Do not try to build the entire platform in one giant 
 - Streaks/achievements without noisy gamification.
 
 ### Stage 7 — Integration and hardening
-- Integrate Person 2's agreed API contracts.
+- Integrate the agreed API contracts.
 - Validate loading/error/authorization behavior.
 - Test attempt persistence and reconnect flows.
 - Accessibility, performance, responsive QA, SEO validation.

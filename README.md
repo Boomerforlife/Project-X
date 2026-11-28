@@ -1,7 +1,7 @@
 # TabbyPrep (ProjectX)
 
 JEE / NEET practice platform ("LeetCode for JEE/NEET"), live at **https://tabbyprep.in**. One repo for the web app
-(Next.js, Owner A) and the backend (Owner B): Supabase/Postgres schema, Hono API, AI pipeline (Gemini, batch/CLI only) and
+(Next.js) and the backend: Supabase/Postgres schema, Hono API, AI pipeline (Gemini, batch/CLI only) and
 Python ingestion workers.
 
 Where to start:
@@ -57,7 +57,7 @@ served at tabbyprep.in through Firebase Hosting; the database is Supabase. Steps
 Razorpay is in **Live** mode (real payments). Never commit secrets: `.env`, `.env.local` and `.dev.vars` are git-ignored, and
 payment keys go into Secret Manager with `infra/gcp/set-razorpay-secrets.ps1`.
 
-## Frontend & SEO (Owner A)
+## Frontend & SEO
 
 Next.js 16 (App Router, Cache Components) · TypeScript strict · Tailwind CSS v4 · KaTeX · Zod · Vitest.
 

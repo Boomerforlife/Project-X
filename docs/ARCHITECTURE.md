@@ -1,4 +1,4 @@
-# ProjectX Backend — Architecture (Owner B)
+# ProjectX Backend — Architecture
 
 Status: binding for Milestone 1+. Source of requirements: `docs/BRIEF.md`. If any doc conflicts, precedence is
 `DATABASE_SCHEMA.md` (names/types) > `API_CONTRACTS.md` (wire shapes) > this file > others.
@@ -24,7 +24,7 @@ Deploy steps and current URLs: `DEPLOYMENT_GCP.md`.
 * **Job queue = Postgres table** `pipeline_jobs` claimed with `FOR UPDATE SKIP LOCKED`. AI and ingestion
   workers are CLIs run locally/on demand (later: optional cron). Never OCR or LLM calls inside API requests.
 * **Supabase** = Postgres + Auth (JWT issuer) + migrations. We do **not** use PostgREST/supabase-js for data;
-  Owner A uses supabase-js **only for auth**. RLS still guards every private table (anon key is public).
+  The web app uses supabase-js **only for auth**. RLS still guards every private table (anon key is public).
 
 ## 2. Repo layout and ownership
 
@@ -156,23 +156,23 @@ Worker is created per request and ended in `ctx.waitUntil(sql.end())`.
    `Strict-Transport-Security`. Audit log for every admin mutation (`audit_log`) + `review_events` for editorial decisions.
 9. Backups: a Supabase plan setting (daily backups on Pro).
 
-## 8. Owner A / Owner B integration agreement
+## 8. Web app / API integration agreement
 
-* Owner A consumes **only** the API at `https://projectx-api-989800061583.asia-south1.run.app/api/v1` (no `api.` subdomain; OpenAPI 3.1 at `/api/v1/openapi.json`) and may import
+* The web app consumes **only** the API at `https://projectx-api-989800061583.asia-south1.run.app/api/v1` (no `api.` subdomain; OpenAPI 3.1 at `/api/v1/openapi.json`) and may import
   `@projectx/contracts` for types/Zod. No direct PostgREST data access; supabase-js only for auth session; send
   `Authorization: Bearer <access_token>` on user routes.
 * SSR of public pages calls public endpoints **without** Authorization (so they are edge-cacheable); per-user
   overlays (bookmarked/attempted) are fetched client-side from `/users/me/*`.
-* SEO: Owner A must render `seo.robots`, `seo.title`, `seo.description`, `canonical_path` from the DTO; handle
+* SEO: The web app must render `seo.robots`, `seo.title`, `seo.description`, `canonical_path` from the DTO; handle
   `301 MOVED_PERMANENTLY` (body gives new `canonical_path`) as an HTTP 301; build sitemaps only from
   `GET /public/sitemap/questions` (which already excludes non-indexable / non-opted-in questions).
 * Canonical paths (fixed): exam `/{exam.slug}`, subject `/{exam.slug}/{subject.segment}`, chapter
   `/{exam.slug}/{subject.segment}/{chapter.segment}`, topic `…/{topic.segment}`, question `/questions/{question.slug}`.
-* Cache coherence: public responses carry `X-Cache-Tags` (copy of `Cache-Tag`). Owner A's web app copies them into
+* Cache coherence: public responses carry `X-Cache-Tags` (copy of `Cache-Tag`). The web app copies them into
   its Next cache tags, and the API's revalidate webhook drops those pages; Firebase Hosting's CDN is cleared by a new Hosting release.
-* Math is LaTeX inside ContentBlocks (`$…$` inline, `math` blocks display) — Owner A renders (e.g. KaTeX). Asset URLs are absolute.
+* Math is LaTeX inside ContentBlocks (`$…$` inline, `math` blocks display) — the web app renders (e.g. KaTeX). Asset URLs are absolute.
 * Contract changes: additive-only within v1; `packages/contracts/CHANGELOG.md` + semver bump; breaking → `/api/v2`.
-* Mock server for Owner A: `npm run dev -w @projectx/api` with dev fixtures (clearly fake `demo-` questions,
+* Mock server for the web app: `npm run dev -w @projectx/api` with dev fixtures (clearly fake `demo-` questions,
   origin `EDITORIAL`, never PYQs, never loaded in production).
 
 ## 9. Environment variables (canonical list — `.env.example` must contain all; W5 owns the file)

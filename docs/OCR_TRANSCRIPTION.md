@@ -1,13 +1,19 @@
-# Question transcription with Haiku sub-agents (Chemistry run, 2026-11-28)
+# Question transcription with Haiku sub-agents (Mathematics and Chemistry, 2026-11-28)
 
-Published JEE Main PYQs are scanned images. Their `question_text` (and the image `alt` that feeds the "Text version"
-and SEO excerpts) is RapidOCR output: chemical formulas, charges, arrows and structures come out garbled. This run
-re-transcribes the **Chemistry** questions from the images with Claude Haiku sub-agents. Owner A ran the same idea for
-**Mathematics** (1,407 published PYQs, PR #70, which also added the web side); this file maps the Chemistry output onto
-that convention so both subjects are applied the same way.
+Published JEE Main PYQs are scanned images. Their `question_text` (and the image `alt` that fed the old "Text version"
+box and SEO excerpts) was RapidOCR output: fractions, powers, chemical formulas, charges and arrows came out garbled.
+Both subjects were re-transcribed from the images with Claude Haiku sub-agents and are live as text by default, with the
+scan behind a "View original question" toggle (PR #70 added the web side and removed the "Text version" box).
 
-**Applied 2026-11-28 (owner's go-ahead).** The 1,351 accepted items are in the live database (rules below); the raw
-outputs stay in the private `source-docs` bucket.
+| Subject | Live as text | Kept as scan | Notes |
+|---|---|---|---|
+| Mathematics | 1,527 of 1,536 published PYQs | 9 with graphs/figures | Section "Mathematics run" below |
+| Chemistry | 974 text-by-default (+3 fixed by hand) | 377 keep the scan inline (structures, tables, match-the-column) | Sections below |
+
+Physics is not transcribed yet.
+
+**Applied 2026-11-28 (owner's go-ahead).** Chemistry: the 1,351 accepted items are in the live database (rules below);
+the raw outputs stay in the private `source-docs` bucket.
 
 ## Scope
 
@@ -41,9 +47,9 @@ outputs stay in the private `source-docs` bucket.
  "issues":["HEADER_IN_IMAGE","OPTION_STRUCTURE_ONLY","STRUCTURE_ONLY_STEM","TABLE","MATCH_THE_COLUMN","UNREADABLE_PART","IMAGE_MISSING"]}
 ```
 
-## How it was applied: Owner A's PR #70 convention
+## How it was applied: the PR #70 convention
 
-PR #70 (live once Owner A deploys it) renders a transcribed question as **text by default** and keeps the scans behind a
+PR #70 (live since web revision 00055) renders a transcribed question as **text by default** and keeps the scans behind a
 "View original" toggle. A question counts as transcribed when its content holds image blocks captioned exactly
 `Original question` (stem) or `Original option A`–`E` (`src/components/content/originals.ts`). Mapping for Chemistry:
 
@@ -86,13 +92,16 @@ sub-agent prompt), `validate.mjs`, `broken_images.json`, `watermark_suspects.jso
 
 ## Content defects found on the way
 
-Three published 2025 Chemistry questions show the source paper's **broken-image icon** (a 39×39 placeholder) as one
-option, so students see a broken option:
-- `the-number-of-species-from-the-following-that-are-involved-in-sp-d-jee-main-2025` (option C)
-- `match-the-list-i-with-list-ii-list-i-list-ii-complex-species-shape-magnetic-mome-jee-main-2025` (option C)
-- `the-correct-decreasing-order-of-spin-only-magnetic-moment-values-bm-of-jee-main-2025` (option D)
+Three published 2025 Chemistry questions showed the source paper's **broken-image icon** (a 39×39 placeholder) as one
+option:
+- `the-number-of-species-from-the-following-that-are-involved-in-sp-d-jee-main-2025` (option C = 5)
+- `match-the-list-i-with-list-ii-list-i-list-ii-complex-species-shape-magnetic-mome-jee-main-2025` (option C = A-IV, B-I, C-III, D-II)
+- `the-correct-decreasing-order-of-spin-only-magnetic-moment-values-bm-of-jee-main-2025` (option D = Cu²⁺ > Cu⁺ > Cr²⁺ > Cr³⁺)
 
-Fix: re-cut the option from the official PDF, or unpublish the three questions until it is fixed.
+**Fixed 2026-11-28.** The icon is in the source PDF's English version, but the Hindi version of the same question on the
+same page prints the missing option (same option id). The three questions are now text (stem, list table and all four
+options) with the scan behind "View original"; the broken option crop is left out of "View original". Script:
+`.claude/ocr/fix-chem3.cjs` (local), audit rows `question.transcribe_text` with the old content in `details.old`.
 
 **Third-party watermark.** Some option images carry a light-blue "Prepp — Your Personal Exam Guide" watermark (a
 commercial exam site), so those crops did not come from NTA's own paper. One of them
@@ -100,3 +109,40 @@ commercial exam site), so those crops did not come from NTA's own paper. One of 
 all four options in one crop. A colour heuristic finds **36 Chemistry questions** with a watermark-like overlay
 (`watermark_suspects.json`; it also catches the broken-image icons above, so treat it as a review list). Decide whether
 those papers should be re-ingested from the official NTA PDF; this is a source/licence question as well as a quality one.
+
+## Mathematics run (2026-11-28)
+
+- **Scope:** all 1,536 published JEE Main Mathematics PYQs (2020, 2021, 2024, 2025, 2026), every one image-only.
+  The 161 AI practice questions were already text.
+- **Prepare:** the public API gave each question's stem and option images. They were joined into **one labelled image
+  per question** (stem on top, dark "OPTION A–D" tags, a red "NUMBER nnnn" stamp), so a sub-agent opens one image per
+  question instead of five. The stamp stops answers landing under the wrong question, which happened once in the pilot.
+- **Transcribe:** 38 Haiku sub-agents, 40 questions each (about 70 s and 115k tokens per batch). Plain tagged-text output
+  (`@@nnnn h|m|l`, `#S`, `#A`–`#D`, `#X`), so LaTeX needs no escaping.
+- **Convert and check (script):** paragraphs, display maths and tables become content blocks; top-level `\frac` becomes
+  `\dfrac` (readable size); lines split only by the printed line wrap are rejoined. Checks: KaTeX parses every formula,
+  option count matches, no TeX outside `$…$`, no NTA header left, word overlap with the old OCR (a weak signal: the old
+  OCR is the garbled part), self-reported confidence.
+- **Results:** 1,407 passed every check; 113 more were flagged only for one unsure symbol or low overlap with the old OCR.
+  A side-by-side audit of about 55 questions (original next to the rendered text) found every checked transcription
+  exact, so those 113 were applied too. 9 questions with graphs or geometric figures stay as scans.
+- **Seven broken crops fixed by hand from the source PDF:** 0952 and 0984 (option C is the paper's broken-image icon;
+  the Hindi version on the same page prints it), 1058, 1197, 1479, 0744, 0759 (an option crop had captured other
+  questions' text or several options). Options were read from the PDF page; the broken crop is left out of
+  "View original".
+- **Written:** `questions.structured_content` = text blocks + the old image block(s) captioned `Original question`;
+  `question_text` = the rich text; each option = text block + its old image captioned `Original option X`,
+  `content_text` = the option text. One transaction per question; anything not in the expected image-only state was
+  skipped. Slug, answers, status and sitemap flags untouched.
+- **Rollback:** every question has an `audit_log` row (`question.transcribe_text`, `details.source =
+  'ocr-maths-2026-11-28'`) holding the previous content in `details.old` (the three Chemistry fixes above use the same
+  source tag). `.claude/ocr/rollback.cjs <all|id,id> apply` restores from those rows.
+- **Working files** (local, not in git): `.claude/ocr/` (brief, scripts, manifest, per-batch outputs, QC report, ledger).
+
+## Open
+
+- Physics transcription (same pipeline).
+- The 9 Mathematics figure questions: crop the figure out so the text can sit next to it.
+- 29 flagged Chemistry items and the 377 Chemistry questions that keep the scan inline.
+- Papers mirrored from a third-party site carry a "Prepp" watermark (seen in Chemistry and in Mathematics, e.g. 1058):
+  decide whether to re-ingest those papers from NTA's own PDFs.

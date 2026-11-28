@@ -46,7 +46,7 @@ Until both hold, every page is `noindex` and `sitemap.xml` is empty. Turn it on 
   answers. Breadcrumb JSON-LD stays.
 - [ ] Search Console: verify the **domain property** (DNS TXT on tabbyprep.in), submit `https://tabbyprep.in/sitemap.xml`,
   and request indexing for `/`, `/jee/` and a few chapter pages. Same for Bing Webmaster Tools (it can import from Search Console).
-- [ ] When Owner A's OCR lands clean text/LaTeX in `structured_content`, the text version disappears automatically (the stem
+- [ ] When OCR lands clean text/LaTeX in `structured_content`, the text version disappears automatically (the stem
   then has text blocks) and titles improve; slugs built from garbled OCR can be renamed (old slugs redirect).
 
 ## After launch

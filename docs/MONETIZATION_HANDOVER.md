@@ -62,7 +62,7 @@ Pricing kept exactly as configured: Monthly ₹59/30 d, Quarterly ₹149/90 d (R
 - `billing_orders`: + `refunded_paise integer not null default 0` (metadata-only change).
 - New tables `ad_reward_rules` (seeded `extra_full_paper`) and `ad_reward_claims`, with RLS on and no client grants.
 - Rollback statements are at the bottom of the migration. Generated types (`packages/database-types`) and `packages/contracts/openapi/openapi.json` are regenerated.
-- Numbering: 0026 was free on `main` at `77fff97`. If Owner B lands another 0026 first, rename this file to the next number (no content depends on the number).
+- Numbering: 0026 was free on `main` at `77fff97`. If another 0026 lands first, rename this file to the next number (no content depends on the number).
 
 ## 3. Testing report (all run on this branch, 2026-11-19)
 | Suite | Result |
@@ -99,7 +99,7 @@ All variables are in `.env.example`.
 
 **Supabase**: Auth URL configuration for tabbyprep.in is done (see `docs/DEPLOYMENT_GCP.md` → Custom domain).
 
-**Owner B, two deploy files (not edited, per our boundary).** Additive; defaults keep ads off. `_ADSENSE_CLIENT` is now optional (the publisher id is built in):
+**Open: two deploy files (not edited yet).** Additive; defaults keep ads off. `_ADSENSE_CLIENT` is now optional (the publisher id is built in):
 ```dockerfile
 # Dockerfile.web: after ARG NEXT_PUBLIC_AUTH_GOOGLE=off
 ARG NEXT_PUBLIC_ADS=off
@@ -139,17 +139,17 @@ To turn rewarded on, deploy the API with `REWARDED_ADS_ENABLED=true infra/gcp/de
 2. Back up first: Supabase Dashboard → Database → Backups (confirm a recent daily backup or take one; PITR if on a paid plan). The migration is additive and has rollback SQL, but back up anyway.
 3. `npx supabase link --project-ref gardheietftxyforposh` then `npx supabase db push` (applies 0026 only; don't use `config push`).
 4. Check: `npx supabase db query --remote=gardheietftxyforposh --read-only "select count(*) from questions"` matches before/after (7,790), and `select code from ad_reward_rules`.
-5. Owner B redeploys the API from `main` (brings `/plans`, `/entitlements`, `/rewards`, `/admin/classify`, verify), then the web with the ad build args (section 5).
+5. Redeploy the API from `main` (brings `/plans`, `/entitlements`, `/rewards`, `/admin/classify`, verify), then the web with the ad build args (section 5).
 6. Payments are **Live**: make one real ₹29 Launch Pass purchase on a fresh account → success page shows Plus within seconds (verify path) → Razorpay webhook delivery shows 200 → refund from the Razorpay dashboard → refund webhook → back to Free.
 7. Grant yourself the REVIEWER/ADMIN role (`insert into user_roles …` as before), open `/admin/questions/`, classify a few drafts.
 
 ## 7. Outstanding issues and decisions
-- **Content**: 5,834 drafts still need chapter + difficulty + a solution + verification before publishing. The classification tool handles chapter/difficulty; solutions and verification are the existing pipeline (Owner B). Hard is still 0 in the published bank, so plans and diagnostics say so honestly.
+- **Content**: 5,834 drafts still need chapter + difficulty + a solution + verification before publishing. The classification tool handles chapter/difficulty; solutions and verification are the existing pipeline. Hard is still 0 in the published bank, so plans and diagnostics say so honestly.
 - **Recurring subscriptions**: kept prepaid passes (your existing design). Razorpay Subscriptions (auto-debit/UPI mandates) is a separate build and a product call.
 - **Rewarded ads trust limit** (above): acceptable for a one-paper reward; don't attach bigger rewards without server-verifiable inventory.
 - **Ads on minors' devices**: non-personalised by default; get a legal view (DPDP) before turning that off.
 - AdSense on signed-in pages: allowed, but Google can only judge content it can crawl; public hubs carry the multiplex unit.
-- Owner B's deploy files need the patch in section 5 before any ad can appear in production (unit ids and `NEXT_PUBLIC_ADS`).
+- The deploy files need the patch in section 5 before any ad can appear in production (unit ids and `NEXT_PUBLIC_ADS`).
 - Passes granted by the two Test-mode purchases on the live DB (valid to mid-December) are still active; decide whether to revoke them.
 - Pre-existing dev-only warning on `/pricing/` (Next "instant shell" from `searchParams` outside Suspense). Unrelated, not changed.
 - Promo `redeemed` can still exceed `max_redemptions` if two payments for codes reserved more than 30 minutes apart both complete (paid users keep access; only the count is off).
@@ -168,4 +168,4 @@ To turn rewarded on, deploy the API with `REWARDED_ADS_ENABLED=true infra/gcp/de
 - [ ] AdSense approved; Auto ads OFF; consent message on; units created; `NEXT_PUBLIC_ADS=live`; `/ads.txt` shows your pub id
 - [ ] (Optional) Ad Manager rewarded unit; test with `NEXT_PUBLIC_ADS=test`; then `REWARDED_ADS_ENABLED=true`
 - [ ] Spot check: no ad in CBT, practice session, tests, pricing, checkout, account, admin; Plus account sees none
-- [ ] Reviewer classifies the first batch of drafts; Owner B's pipeline adds solutions; publish
+- [ ] Reviewer classifies the first batch of drafts; the pipeline adds solutions; publish

@@ -1,4 +1,4 @@
-# Backend contracts the UX overhaul still needs (for Owner B)
+# Backend contracts the UX overhaul still needs
 
 The UX/IA overhaul (branch `feat/ux-ia-overhaul`, audit 2026-11-28) shipped everything the existing API already
 supports. Verified during implementation, so these are **not** needed:

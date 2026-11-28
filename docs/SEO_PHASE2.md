@@ -102,7 +102,7 @@ What Autocomplete shows students type (verbatim suggestions):
 | Subject pages (3) | **[DONE]** | Title "JEE Main Physics PYQs Chapter-wise, with Answers" (no number: the subject count includes practice questions); description "1,726 ... questions, most of them PYQs"; H1 "JEE Main Physics Chapter-wise previous-year questions"; link to weightage. |
 | `/jee/` hub | **[DONE]** | Title "JEE Main Chapter-wise Questions: Physics, Chemistry & Maths PYQs" and H1 "JEE Main chapter-wise practice" while JEE Main is the only exam with content (falls back automatically when Advanced ships); weightage link. |
 | `/jee/chapter-weightage/` | **[DONE] new** | Title "JEE Main Chapter-wise Weightage: PYQs per Chapter, Year by Year". Counts **PYQs only** (4,482 today: Physics 1,566 · Chemistry 1,380 · Maths 1,536). Most-asked 5 chapters per subject; full table per subject (PYQs, share, per-year columns); methodology & limits; links to every chapter. In sitemap. NEET variant returns 404/noindex. |
-| Mock tests landing | **[REC] P1** | `/jee/mock-tests/`: what the CBT simulates, marking, free allowance (2 full papers/month), list of available papers. Needs `getPublicPapers` to return real papers (papers endpoint, Person 2). |
+| Mock tests landing | **[REC] P1** | `/jee/mock-tests/`: what the CBT simulates, marking, free allowance (2 full papers/month), list of available papers. Needs `getPublicPapers` to return real papers (papers endpoint). |
 | JEE Advanced practice | **[REC] not now** | 0 published questions; a page would be thin and misleading. |
 | Physics/Chemistry/Maths "practice" pages | covered by subject pages | Separate pages would cannibalise the subject hubs. |
 
@@ -120,15 +120,15 @@ What Autocomplete shows students type (verbatim suggestions):
 | Answers | official key matched 4,825 · AI-consensus 433 |
 | Worked solutions (steps) | 433, all `noindex`; **0 of the 4,449 sitemap questions** |
 | Origin | PYQ 4,825 (all have a year) · AI_GENERATED practice questions 433 (none has a year). The year field therefore separates PYQs from practice questions in the frontend. |
-| Public API counts | 4,915 questions (1,726 / 1,492 / 1,697), of which 4,482 PYQs. The DB has 5,258 published; the API exposes fewer (backend filter, Person 2 to confirm which). |
+| Public API counts | 4,915 questions (1,726 / 1,492 / 1,697), of which 4,482 PYQs. The DB has 5,258 published; the API exposes fewer (backend filter; which one is not confirmed yet). |
 | Access | all FREE; papers in DB: JEE Main 74, JEE Advanced 20, NEET 2 |
 
 **Opportunities, in order**
-1. **[REC][Person 2] Worked solutions for indexed questions.** Biggest quality lever for 4,449 pages and for "questions with solutions" queries.
+1. **[REC] Worked solutions for indexed questions.** Biggest quality lever for 4,449 pages and for "questions with solutions" queries.
    Start with the most-asked chapters. Until then, consider indexing only questions with clean text (see 3).
-2. **[REC][Person 2] Ingest 2022–2023 papers.** Closes the year gap that weakens every "2020–2026" style query and the weightage table.
-3. **[REC][Person 2] Strip paper-template OCR noise** ("Orientation : Vertical Correct Marks : 4 Wrong Marks : 1") from stems.
-4. **[REC][Person 2] Topic tagging** (0 today). Unlocks "most-asked topics" per chapter like PrepWiser, and topic pages later.
+2. **[REC] Ingest 2022–2023 papers.** Closes the year gap that weakens every "2020–2026" style query and the weightage table.
+3. **[REC] Strip paper-template OCR noise** ("Orientation : Vertical Correct Marks : 4 Wrong Marks : 1") from stems.
+4. **[REC] Topic tagging** (0 today). Unlocks "most-asked topics" per chapter like PrepWiser, and topic pages later.
 5. **[REC] Repeat-question detection** (`question_families` has 94 rows): "came back in a later paper" is a strong, unique fact per chapter.
 6. **Year pages** (`/jee/pyq/2026/`) are live with the `/jee/pyq/` hub (2026-11-28 UX overhaul).
 
@@ -259,14 +259,14 @@ Then: URL Inspection → Request indexing for `/`, `/jee/`, `/jee/chapter-weight
 | 2 | Chapter page titles/H1 + analysis | high (57 long-tail pages) | medium | S | **[DONE]** |
 | 3 | Weightage page | high | high but data-unique | S | **[DONE]** |
 | 4 | Homepage positioning | high (brand + entity) | n/a | S | **[DONE]** |
-| 5 | Worked solutions for indexed questions | very high | medium | L (Person 2) | [REC] |
-| 6 | OCR noise cleanup in stems | medium | | S (Person 2) | [REC] |
+| 5 | Worked solutions for indexed questions | very high | medium | L | [REC] |
+| 6 | OCR noise cleanup in stems | medium | | S | [REC] |
 | 7 | Bing Webmaster + GSC baseline + request indexing | medium | | XS (manual) | [REC] |
 | 8 | Official social profiles + sameAs | medium (entity/AI) | | S | [REC] |
 | 9 | Mock-test landing page | medium–high (commercial) | high | M (needs papers API) | [REC] |
-| 10 | 2022–2023 papers | medium | | M (Person 2) | [REC] |
+| 10 | 2022–2023 papers | medium | | M | [REC] |
 | 11 | PYQ guide series (calendar 4–20) | medium, compounding | medium | M each | [REC] |
-| 12 | Topic tagging + repeat questions | medium | | M (Person 2) | [REC] |
+| 12 | Topic tagging + repeat questions | medium | | M | [REC] |
 
 ## 11. Production testing (local production build, live API, 2026-11-21)
 
@@ -290,7 +290,7 @@ Then: URL Inspection → Request indexing for `/`, `/jee/`, `/jee/chapter-weight
 - **Transient API counts.** The first build rendered `/about/`, `/llms.txt` and the homepage with **433** questions (Physics 160) while `/jee/`
   rendered 4,915 in the same build: the API's `published_question_count` briefly reflected a different published set (probably a backend job
   running mid-build). Rebuilt minutes later, all pages agreed; the live site showed 4,915. Risk: a deploy built during a publishing job can bake
-  wrong counts into brand-fact pages for up to the revalidate window. **[REC][Person 2]** make the counts endpoint consistent during jobs, or
+  wrong counts into brand-fact pages for up to the revalidate window. **[REC]** make the counts endpoint consistent during jobs, or
   rebuild/revalidate after publishing jobs.
 - **[pre-existing]** Unknown chapter URLs (e.g. `/jee/physics/no-such-chapter/`) return **HTTP 200** with a "Page not found" noindex page, on
   live too (soft 404). Harmless for indexing (noindex) but GSC will flag soft 404s. Fix separately (streaming + `notFound()` under cacheComponents).
@@ -299,7 +299,7 @@ Then: URL Inspection → Request indexing for `/`, `/jee/`, `/jee/chapter-weight
 ## 12. 90-day roadmap
 
 **Days 0–14**: deploy this phase; GSC baseline; request indexing for key pages; Bing Webmaster; create official YouTube/Instagram and fill
-`SITE_PROFILES`; first 6 reels linking chapter pages; Person 2: OCR-noise cleanup, start worked solutions for the 10 most-asked chapters.
+`SITE_PROFILES`; first 6 reels linking chapter pages; OCR-noise cleanup, start worked solutions for the 10 most-asked chapters.
 **Days 15–45**: mock-test landing page (with papers endpoint); PYQ guides #4–#11; community participation (weekly, genuine answers); Product Hunt
 + AlternativeTo listings; outreach to 20 education bloggers with the weightage data; ingest 2022–2023 papers.
 **Days 46–90**: PYQ guides #12–#20 and #21–#26; topic tagging → "most-asked topics" on chapter pages; year pages when papers go public; review GSC:
