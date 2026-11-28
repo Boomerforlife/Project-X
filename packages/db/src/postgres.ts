@@ -35,7 +35,9 @@ export function createPostgresDb(opts: PostgresDbOptions): Db {
   const sql = postgres(opts.url, {
     max: opts.max ?? 5,
     prepare: opts.prepare ?? false,
-    idle_timeout: opts.idleTimeout ?? 20,
+    // Each new connection re-runs postgres.js's type lookup; a longer idle timeout keeps connections (and their type
+    // cache) alive instead of reconnecting every 20 s (thousands of lookups and a large share of DB egress).
+    idle_timeout: opts.idleTimeout ?? 300,
     onnotice: opts.onNotice ?? (() => undefined),
     // keep numeric/int8 as strings (postgres.js default); dates/timestamps parse to Date.
     // Our contract passes JSON params as JSON.stringify(x) + `$n::jsonb`. postgres.js would JSON.stringify the string a

@@ -121,6 +121,8 @@ export async function submitAttempt(body: SubmitAttemptInput) {
 }
 
 /** Question reports ride on doubts until a reports endpoint exists: `[REPORT:<reason>] <text>`. */
+/** POST /doubts accepts guests (rate-limited, never public), so a signed-out visitor can still report a question. */
 export async function postDoubt(body: { body: string; question_id?: string }) {
-  return (await authed("/doubts", { schema: DoubtCreatedSchema, method: "POST", body })).data;
+  const token = await getToken();
+  return (await apiFetch("/doubts", { schema: DoubtCreatedSchema, method: "POST", body, token, base: "browser" })).data;
 }

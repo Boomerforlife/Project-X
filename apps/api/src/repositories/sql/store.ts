@@ -560,12 +560,54 @@ function adminRepo(tx: Tx): AdminRepo {
 }
 
 /** SQL store: one DB unit of work per call; user-scoped reads/writes run under RLS via `withUser`. */
-export function createSqlStore(db: Db): Store {
+export interface SqlStoreOptions {
+  /**
+   * Keep the taxonomy (exams/subjects/chapters/topics) and the published per-chapter counts in process memory for this
+   * long. Both change rarely (admin edits, publishing) but were re-read on nearly every request, which was the largest
+   * share of Supabase egress (2026-11-28: ~75k full taxonomy loads in two weeks). 0 = no cache (tests).
+   */
+  taxonomyCacheMs?: number;
+  now?: () => number;
+}
+
+type Cached<T> = { at: number; value: Promise<T> };
+
+/** Wraps a TaxonomyRepo so concurrent and repeated calls share one result for `ttlMs`. Failed loads are not cached. */
+export function cachedTaxonomy(inner: (tx: Tx) => TaxonomyRepo, ttlMs: number, now: () => number = Date.now) {
+  let load: Cached<Awaited<ReturnType<TaxonomyRepo['load']>>> | null = null;
+  let counts: Cached<Awaited<ReturnType<TaxonomyRepo['publishedCounts']>>> | null = null;
+  const fresh = (c: { at: number } | null) => c !== null && now() - c.at < ttlMs;
+  return (tx: Tx): TaxonomyRepo => {
+    if (ttlMs <= 0) return inner(tx);
+    const repo = inner(tx);
+    return {
+      load: () => {
+        if (!fresh(load)) {
+          const value = repo.load();
+          load = { at: now(), value };
+          value.catch(() => { load = null; });
+        }
+        return load!.value;
+      },
+      publishedCounts: () => {
+        if (!fresh(counts)) {
+          const value = repo.publishedCounts();
+          counts = { at: now(), value };
+          value.catch(() => { counts = null; });
+        }
+        return counts!.value;
+      },
+    };
+  };
+}
+
+export function createSqlStore(db: Db, opts: SqlStoreOptions = {}): Store {
+  const taxonomy = cachedTaxonomy(taxonomyRepo, opts.taxonomyCacheMs ?? 0, opts.now);
   return {
     service: (fn) =>
       db.withService((tx) => {
         const repos: ServiceRepos = {
-          taxonomy: taxonomyRepo(tx),
+          taxonomy: taxonomy(tx),
           content: contentRepo(tx),
           practice: practiceRepo(tx),
           students: studentServiceRepo(tx),

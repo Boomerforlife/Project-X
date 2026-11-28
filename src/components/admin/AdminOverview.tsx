@@ -6,11 +6,12 @@
  */
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import type { AdminMetrics } from "@projectx/contracts";
+import type { AdminLimits, AdminMetrics } from "@projectx/contracts";
 import { Button } from "@/components/ui/Button";
 import { Card, Stat } from "@/components/ui/Primitives";
 import { ago, alertsFor, bucket, bytes, fmt, inr, pct, sumBuckets } from "@/lib/admin/overview";
-import { adminMetrics, apiHealth, type ApiHealth } from "@/lib/api/admin";
+import { adminLimits, adminMetrics, apiHealth, type ApiHealth } from "@/lib/api/admin";
+import { BarList, ColumnChart, Meter } from "./Charts";
 import { apiEnabled } from "@/lib/api/env";
 import { isApiError } from "@/lib/api/errors";
 import { me } from "@/lib/api/student";
@@ -68,19 +69,21 @@ function Notice({ title, children }: { title: string; children: React.ReactNode 
 function Overview() {
   const [m, setM] = useState<AdminMetrics | null>(null);
   const [health, setHealth] = useState<ApiHealth | null>(null);
+  const [limits, setLimits] = useState<AdminLimits | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
     let live = true;
-    void Promise.allSettled([adminMetrics(), apiHealth()]).then(([metrics, h]) => {
+    void Promise.allSettled([adminMetrics(), apiHealth(), adminLimits()]).then(([metrics, h, l]) => {
       if (!live) return;
       if (metrics.status === "fulfilled") {
         setM(metrics.value);
         setError(null);
       } else setError(isApiError(metrics.reason) ? metrics.reason.message : "Could not load the metrics.");
       if (h.status === "fulfilled") setHealth(h.value);
+      if (l.status === "fulfilled") setLimits(l.value);
       setLoading(false);
     });
     return () => {
@@ -117,12 +120,12 @@ function Overview() {
         </Card>
       )}
       {!m && !error && <p className="py-16 text-center text-fg-muted">Loading…</p>}
-      {m && <Body m={m} health={health} />}
+      {m && <Body m={m} health={health} limits={limits} />}
     </div>
   );
 }
 
-function Body({ m, health }: { m: AdminMetrics; health: ApiHealth | null }) {
+function Body({ m, health, limits }: { m: AdminMetrics; health: ApiHealth | null; limits: AdminLimits | null }) {
   const alerts = alertsFor(m, health ? health.ok : null);
   const examTotals = m.content.by_exam_subject;
   return (
@@ -164,6 +167,8 @@ function Body({ m, health }: { m: AdminMetrics; health: ApiHealth | null }) {
         </p>
       </Section>
 
+      <Limits limits={limits} />
+
       <Section title="Students">
         <Grid>
           <Stat label="Accounts" value={fmt(m.users.total)} sub={`+${fmt(m.users.new_7d)} this week · +${fmt(m.users.new_30d)} in 30 days`} />
@@ -176,9 +181,9 @@ function Body({ m, health }: { m: AdminMetrics; health: ApiHealth | null }) {
           <Stat label="Admins" value={fmt(m.users.admins)} />
         </Grid>
         <div className="mt-6 grid gap-6 md:grid-cols-3">
-          <Daily title="Sign-ups per day" rows={m.daily.signups} />
-          <Daily title="Answers per day" rows={m.daily.attempts} />
-          <Daily title="Active students per day" rows={m.daily.active_users} />
+          <ColumnChart title="Sign-ups per day" points={m.daily.signups.map((r) => ({ label: r.day.slice(5), value: r.count }))} />
+          <ColumnChart title="Answers per day" points={m.daily.attempts.map((r) => ({ label: r.day.slice(5), value: r.count }))} />
+          <ColumnChart title="Active students per day" points={m.daily.active_users.map((r) => ({ label: r.day.slice(5), value: r.count }))} />
         </div>
       </Section>
 
@@ -193,7 +198,7 @@ function Body({ m, health }: { m: AdminMetrics; health: ApiHealth | null }) {
           <Stat label="Open mistakes" value={fmt(m.activity.mistakes_open)} />
           <Stat label="Study plans" value={fmt(m.activity.study_plans)} />
         </Grid>
-        {m.activity.sessions_by_mode_30d.length > 0 && <Buckets title="Sessions by mode, 30 days" rows={m.activity.sessions_by_mode_30d} />}
+        {m.activity.sessions_by_mode_30d.length > 0 && <BarList title="Sessions by mode, 30 days" rows={m.activity.sessions_by_mode_30d} />}
       </Section>
 
       <Section title="Content">
@@ -205,6 +210,10 @@ function Body({ m, health }: { m: AdminMetrics; health: ApiHealth | null }) {
           <Stat label="Published, image only" value={fmt(m.content.published_without_text)} sub="no readable text" />
           <Stat label="Archived" value={fmt(m.content.archived)} />
         </Grid>
+        <div className="mt-6 grid gap-6 md:grid-cols-2">
+          <BarList title="Published by subject" rows={examTotals.map((r) => ({ key: `${r.exam} · ${r.subject}`, count: r.published }))} />
+          <BarList title="Drafts by subject" rows={examTotals.filter((r) => r.draft > 0).map((r) => ({ key: `${r.exam} · ${r.subject}`, count: r.draft }))} />
+        </div>
         <div className="mt-6 overflow-x-auto">
           <table className="w-full min-w-[28rem] text-left text-sm">
             <caption className="sr-only">Questions by exam and subject</caption>
@@ -229,9 +238,9 @@ function Body({ m, health }: { m: AdminMetrics; health: ApiHealth | null }) {
           </table>
         </div>
         <div className="mt-6 grid gap-6 md:grid-cols-3">
-          <Buckets title="Verification (all questions)" rows={m.content.by_verification} label={VERIFICATION_LABEL} />
-          <Buckets title="Difficulty (published)" rows={m.content.by_difficulty_published} />
-          <Buckets title="Who set the difficulty (published)" rows={m.pipeline.difficulty_by_source} label={DIFFICULTY_SOURCE_LABEL} />
+          <BarList title="Verification (all questions)" rows={m.content.by_verification} label={VERIFICATION_LABEL} />
+          <BarList title="Difficulty (published)" rows={m.content.by_difficulty_published} />
+          <BarList title="Who set the difficulty (published)" rows={m.pipeline.difficulty_by_source} label={DIFFICULTY_SOURCE_LABEL} />
         </div>
       </Section>
 
@@ -244,7 +253,7 @@ function Body({ m, health }: { m: AdminMetrics; health: ApiHealth | null }) {
           <Stat label="Last payment" value={ago(m.billing.last_paid_at)} />
           <Stat label="Last Razorpay webhook" value={ago(m.billing.last_webhook_at)} sub={`${fmt(m.billing.webhooks_unprocessed)} unprocessed`} />
         </Grid>
-        {m.billing.orders_by_status.length > 0 && <Buckets title="Orders by status" rows={m.billing.orders_by_status} />}
+        {m.billing.orders_by_status.length > 0 && <BarList title="Orders by status" rows={m.billing.orders_by_status} />}
       </Section>
 
       <Section title="Support">
@@ -280,14 +289,14 @@ function Body({ m, health }: { m: AdminMetrics; health: ApiHealth | null }) {
           <Stat label="Ingestion jobs" value={fmt(sumBuckets(m.pipeline.jobs_by_status))} sub={`last ${ago(m.pipeline.last_job_at)}`} />
           <Stat label="AI runs, 30 days" value={fmt(m.pipeline.ai_runs_30d)} sub={`$${m.pipeline.ai_cost_usd_30d.toFixed(2)} recorded cost`} />
         </Grid>
-        {m.pipeline.jobs_by_status.length > 0 && <Buckets title="Jobs by status" rows={m.pipeline.jobs_by_status} />}
+        {m.pipeline.jobs_by_status.length > 0 && <BarList title="Jobs by status" rows={m.pipeline.jobs_by_status} />}
       </Section>
 
       <Section title="Site events, 30 days">
         {m.analytics_30d.length === 0 ? (
           <p className="text-sm text-fg-muted">No events recorded.</p>
         ) : (
-          <Buckets title="Counted events (cookieless daily counters)" rows={m.analytics_30d.map((e) => ({ key: e.event, count: e.count }))} />
+          <BarList title="Counted events (cookieless daily counters)" rows={m.analytics_30d.map((e) => ({ key: e.event, count: e.count }))} />
         )}
       </Section>
     </div>
@@ -326,54 +335,70 @@ function Grid({ children }: { children: React.ReactNode }) {
   return <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-4">{children}</div>;
 }
 
-function Buckets({ title, rows, label }: { title: string; rows: { key: string; count: number }[]; label?: Record<string, string> }) {
-  const total = Math.max(1, sumBuckets(rows));
-  return (
-    <div className="mt-4">
-      <h3 className="text-sm font-medium">{title}</h3>
-      <ul className="mt-2 space-y-1.5 text-sm">
-        {rows.map((r) => (
-          <li key={r.key}>
-            <div className="flex justify-between gap-3">
-              <span className="truncate">{label?.[r.key] ?? r.key}</span>
-              <span className="tabular-nums text-fg-muted">{fmt(r.count)}</span>
-            </div>
-            <div className="mt-0.5 h-1.5 overflow-hidden rounded-full bg-surface-3" aria-hidden>
-              <div className="h-full rounded-full bg-fg" style={{ width: `${(r.count / total) * 100}%` }} />
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
 
-/** 30 daily bars; the exact numbers are in a visually hidden list for screen readers. */
-function Daily({ title, rows }: { title: string; rows: { day: string; count: number }[] }) {
-  const max = Math.max(1, ...rows.map((r) => r.count));
-  const total = rows.reduce((a, r) => a + r.count, 0);
+const SERVICE_LABEL: Record<string, string> = { "projectx-web": "Website (Cloud Run)", "projectx-api": "API (Cloud Run)" };
+
+/** Usage against each service's plan limits (GET /admin/limits). */
+function Limits({ limits }: { limits: AdminLimits | null }) {
+  if (!limits) {
+    return (
+      <Section title="Service limits">
+        <p className="text-sm text-fg-muted">Loading usage…</p>
+      </Section>
+    );
+  }
+  const sb = limits.supabase;
+  const g = limits.gcp;
+  const run30 = g.services.reduce((a, s) => a + s.requests_30d, 0);
+  const inst30 = g.services.reduce((a, s) => a + s.instance_seconds_30d, 0);
+  const days = new Map<string, number>();
+  for (const s of g.services) for (const p of s.daily_requests) days.set(p.day, (days.get(p.day) ?? 0) + p.count);
   return (
-    <figure>
-      <figcaption className="flex justify-between text-sm">
-        <span className="font-medium">{title}</span>
-        <span className="tabular-nums text-fg-muted">{fmt(total)} total</span>
-      </figcaption>
-      <div className="mt-2 flex h-16 items-end gap-[2px]" aria-hidden>
-        {rows.map((r) => (
-          <div key={r.day} title={`${r.day}: ${r.count}`} className={cn("flex-1 rounded-t-sm", r.count ? "bg-fg" : "bg-surface-3")} style={{ height: `${r.count ? Math.max(6, (r.count / max) * 100) : 4}%` }} />
-        ))}
+    <Section title="Service limits">
+      <p className="-mt-2 mb-5 text-xs text-fg-muted">
+        Supabase {sb.plan} plan · billing cycle {sb.cycle_start} → {sb.cycle_end}
+      </p>
+      <div className="grid gap-6 md:grid-cols-3">
+        <Meter
+          label="Supabase egress (estimate)"
+          used={sb.read_bytes_est_cycle}
+          limit={sb.egress_limit_bytes}
+          format={bytes}
+          estimate
+          note={
+            <>
+              Measured by the API since the meter went live; it misses sign-in traffic and builds.{" "}
+              <a className="underline" href={sb.dashboard_url} target="_blank" rel="noreferrer">
+                Exact figure on Supabase
+              </a>
+            </>
+          }
+        />
+        <Meter label="Supabase database size" used={sb.db_size_bytes} limit={sb.db_limit_bytes} format={bytes} />
+        <Meter label="Supabase monthly active users" used={sb.mau} limit={sb.mau_limit} format={fmt} note="Approximate: sign-ins, refreshed sessions and answers this cycle." />
       </div>
-      <div className="mt-1 flex justify-between text-[0.65rem] text-fg-subtle" aria-hidden>
-        <span>{rows[0]?.day.slice(5)}</span>
-        <span>{rows.at(-1)?.day.slice(5)}</span>
-      </div>
-      <ul className="sr-only">
-        {rows.map((r) => (
-          <li key={r.day}>
-            {r.day}: {r.count}
-          </li>
-        ))}
-      </ul>
-    </figure>
+      {sb.read_bytes_est_daily.length > 0 && (
+        <ColumnChart className="mt-6" title="Data read from Supabase per day (estimate)" points={sb.read_bytes_est_daily.map((d) => ({ label: d.day.slice(5), value: d.bytes }))} format={bytes} />
+      )}
+
+      <h3 className="mt-8 text-sm font-medium">Google Cloud</h3>
+      {!g.available ? (
+        <p className="mt-2 text-sm text-fg-muted">{g.note}</p>
+      ) : (
+        <>
+          <div className="mt-3 grid gap-6 md:grid-cols-2">
+            <Meter label="Cloud Run requests, 30 days" used={run30} limit={g.free_requests_per_month} format={fmt} note="Against the monthly free tier (2 million requests)." />
+            <Meter label="Cloud Run instance time, 30 days" used={inst30} limit={g.free_vcpu_seconds_per_month} format={(n) => `${fmt(Math.round(n / 3600))} h`} note="Billable instance seconds against the 180,000 vCPU-second free tier (1 vCPU per instance)." />
+          </div>
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            <ColumnChart title="Cloud Run requests per day" points={[...days.entries()].sort().map(([day, value]) => ({ label: day.slice(5), value }))} />
+            <BarList title="Requests by service, 30 days" rows={g.services.map((s) => ({ key: SERVICE_LABEL[s.name] ?? s.name, count: s.requests_30d }))} />
+          </div>
+          <div className="mt-6">
+            <BarList title="Cloud Storage by bucket" rows={g.buckets.map((b) => ({ key: b.name, count: b.bytes }))} format={bytes} />
+          </div>
+        </>
+      )}
+    </Section>
   );
 }
