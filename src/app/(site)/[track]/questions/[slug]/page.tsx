@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Blocks } from "@/components/content/Blocks";
+import { ViewOriginal } from "@/components/content/ViewOriginal";
 import { richTextToPlain } from "@/components/content/RichText";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { DifficultyChip, SubjectTag, TypeChip, VERIFICATION_COPY, VerificationBadge } from "@/components/ui/Badges";
@@ -125,17 +126,7 @@ export default async function QuestionPage({ params }: PageProps<"/[track]/quest
           <div className="text-lg leading-relaxed">
             <Blocks blocks={q.blocks} fallback={q.stem} />
           </div>
-          {q.textVersion && (
-            <section aria-labelledby="tv-h" className="mt-4 rounded-md border border-line bg-surface/40 p-4">
-              <h2 id="tv-h" className="text-xs font-medium uppercase tracking-wider text-fg-muted">
-                Text version
-              </h2>
-              <p className="mt-2 leading-relaxed text-fg-soft">{q.textVersion}</p>
-              <p className="mt-2 text-xs text-fg-subtle">
-                Read automatically from the question paper, so symbols and formulas may be garbled. The image above is the original.
-              </p>
-            </section>
-          )}
+          <ViewOriginal stem={q.blocks} options={q.options} className="mt-4" />
 
           {/* Answer right here, no account needed (the answer is public on this page anyway); signed-out visitors are
               invited to sign up after a few questions. Options stay server-rendered for crawlers and KaTeX. */}

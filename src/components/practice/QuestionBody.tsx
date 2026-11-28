@@ -2,6 +2,7 @@
 
 import type { Question, ResponseValue, Solution } from "@/contracts";
 import { Blocks } from "@/components/content/Blocks";
+import { ViewOriginal } from "@/components/content/ViewOriginal";
 import { figuresNotInBlocks } from "@/lib/api/adapters/blocks";
 import { acceptedOptionIds } from "@/lib/practice/check";
 import { Icon } from "@/components/ui/Icon";
@@ -53,6 +54,7 @@ export function QuestionBody({
         {numberLabel && <span className="sr-only">{numberLabel}. </span>}
         <Blocks blocks={q.blocks} fallback={q.stem} />
       </div>
+      <ViewOriginal stem={q.blocks} options={q.options} className="mt-3" />
 
       {figuresNotInBlocks(q.assets, q.blocks).map((a) => (
         // eslint-disable-next-line @next/next/no-img-element -- figure URLs come from the content API
