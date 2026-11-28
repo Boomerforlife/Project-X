@@ -3,6 +3,7 @@ import type { PublicContentBlock } from "@/contracts";
 import { cn } from "@/lib/cn";
 import { RichText, parseRichText, renderTex } from "./RichText";
 import { ZoomImage } from "./ZoomImage";
+import { visibleBlocks } from "./originals";
 
 /**
  * Renders structured API content blocks (API mode). Prefers `blocks`; when
@@ -108,9 +109,10 @@ function Block({ block, zoom }: { block: PublicContentBlock; zoom: boolean }) {
 /** `zoom={false}` inside interactive containers (answer options are buttons): figures then render without the zoom control. */
 export function Blocks({ blocks, fallback, className, zoom = true }: { blocks?: PublicContentBlock[]; fallback: string; className?: string; zoom?: boolean }) {
   if (!blocks || blocks.length === 0) return <RichText value={fallback} className={className} />;
+  // Original scan cut-outs of a transcribed question live behind <ViewOriginal>, not inline.
   return (
     <div className={cn("space-y-3", className)}>
-      {blocks.map((b, i) => (
+      {visibleBlocks(blocks).map((b, i) => (
         <Block key={i} block={b} zoom={zoom} />
       ))}
     </div>
