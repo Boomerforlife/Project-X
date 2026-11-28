@@ -9,3 +9,5 @@ infra
 supabase/.temp
 .env*
 !.env.example
+.claude
+todo.md
