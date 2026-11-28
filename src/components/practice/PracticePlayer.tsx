@@ -20,6 +20,9 @@ import type { Attempt, DemoState } from "@/lib/demo/types";
 import { EXAMS } from "@/lib/exams";
 import { routes, safeNext } from "@/lib/routes";
 import { SUBJECT_STYLE } from "@/lib/subjects";
+import { AnimatedCheck, ParticleBurst } from "./FeedbackMarks";
+import { lightHaptic, pickFeedback } from "./feedback";
+import "./feedback.css";
 import { QuestionBody } from "./QuestionBody";
 import { ReportDialog } from "./ReportDialog";
 import { SolutionPanel } from "./SolutionPanel";
@@ -206,6 +209,19 @@ function Player({ attempt: a, state: s, backHref }: { attempt: Attempt; state: D
   const checking = usePending(a.id, qid);
   const outcome = q && learning && resp?.checked ? outcomeFor(a, q, resp).outcome : null;
 
+  // Encouragement line, chosen on the client only after the student checks an answer (never on SSR or resume).
+  const justChecked = useRef<string | null>(null);
+  const [feedback, setFeedback] = useState<{ qid: string; msg: string } | null>(null);
+  useEffect(() => {
+    if (!outcome || justChecked.current !== qid) return;
+    justChecked.current = null;
+    const msg = pickFeedback(outcome === "correct" || outcome === "partial" ? outcome : "wrong");
+    setFeedback({ qid, msg });
+    setAnnounce(`Answer checked. ${msg} The result and solution are shown below.`);
+    if (outcome === "correct") lightHaptic();
+  }, [outcome, qid]);
+  const feedbackMsg = feedback && feedback.qid === qid ? feedback.msg : null;
+
   const onAnswer = (answer: ResponseValue | null) => {
     setResponse(a.id, qid, { answer });
     if (!learning) setAnnounce("Answer saved");
@@ -213,9 +229,11 @@ function Player({ attempt: a, state: s, backHref }: { attempt: Attempt; state: D
 
   const check = async () => {
     if (!q || !isAnswered(resp?.answer) || checking) return;
+    justChecked.current = qid;
     await checkAnswer(a.id, qid);
     // The outcome comes from the store (the server in API mode) once the check settles.
-    setAnnounce("Answer checked. The result and solution are shown below.");
+    // If the feedback effect has not announced yet, fall back to the plain message.
+    if (justChecked.current === qid) setAnnounce("Answer checked. The result and solution are shown below.");
   };
 
   // Keyboard shortcuts (ignored while typing in a field).
@@ -291,7 +309,7 @@ function Player({ attempt: a, state: s, backHref }: { attempt: Attempt; state: D
             <Icon name="clock" className="size-3.5" />
             {formatClock(remaining ?? elapsed)}
           </div>
-          <Button size="sm" variant={done || (!learning && last) ? "primary" : "secondary"} onClick={() => (learning ? void finish() : setConfirm(true))}>
+          <Button size="sm" variant={done || (!learning && last) ? "primary" : "secondary"} className={cn("fb-press", done && "fb-finish")} onClick={() => (learning ? void finish() : setConfirm(true))}>
             {learning ? "Finish" : "Submit"}
           </Button>
         </div>
@@ -316,7 +334,7 @@ function Player({ attempt: a, state: s, backHref }: { attempt: Attempt; state: D
           {chapter && <p className={cn("mt-2 text-sm", SUBJECT_STYLE[q.subject].text)}>{chapter.name}</p>}
 
           <div className="rise mt-5" key={qid}>
-            <QuestionBody question={q} answer={resp?.answer ?? null} onChange={onAnswer} disabled={Boolean(resp?.checked)} solution={sol} numberLabel={`Question ${a.current + 1}`} />
+            <QuestionBody question={q} answer={resp?.answer ?? null} onChange={onAnswer} disabled={Boolean(resp?.checked)} solution={sol} reveal={learning} numberLabel={`Question ${a.current + 1}`} />
           </div>
 
           {learning && resp?.checked && outcome && (
@@ -327,11 +345,13 @@ function Player({ attempt: a, state: s, backHref }: { attempt: Attempt; state: D
                 outcome === "correct" ? "border-ok/50 bg-ok/[0.07]" : outcome === "partial" ? "border-review/50 bg-review/[0.07]" : "border-bad/50 bg-bad/[0.07]",
               )}
             >
-              <span className={cn("grid size-8 place-items-center rounded-full text-bg", outcome === "correct" ? "bg-ok" : outcome === "partial" ? "bg-review" : "bg-bad")}>
-                <Icon name={outcome === "correct" ? "check" : "x"} className="size-4" />
+              <span className={cn("fb-badge relative grid size-8 place-items-center rounded-full text-bg", outcome === "correct" ? "bg-ok" : outcome === "partial" ? "bg-review" : "bg-bad")}>
+                {outcome === "correct" ? <AnimatedCheck className="size-4" /> : <Icon name="x" className="size-4" />}
+                {outcome === "correct" && feedbackMsg && <ParticleBurst />}
               </span>
               <div className="text-sm">
                 <p className="font-medium">{outcome === "correct" ? "Correct" : outcome === "partial" ? "Partially correct" : "Not quite"}</p>
+                {feedbackMsg && <p className="text-fg-soft">{feedbackMsg}</p>}
                 <p className="text-fg-muted">
                   {outcome === "correct" ? "+10 XP" : outcome === "partial" ? "Some correct options are missing. +5 XP" : "Added to your mistake notebook. Read the solution, then try a similar one."}
                 </p>
@@ -351,7 +371,7 @@ function Player({ attempt: a, state: s, backHref }: { attempt: Attempt; state: D
           )}
 
           {sol !== null && (
-            <div className="rise mt-6">
+            <div className="fb-reveal mt-6">
               <SolutionPanel question={q} solution={sol} />
             </div>
           )}
@@ -437,15 +457,15 @@ function Player({ attempt: a, state: s, backHref }: { attempt: Attempt; state: D
           )}
           <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2 sm:flex-none">
             {learning && !resp?.checked ? (
-              <Button pixel onClick={check} disabled={!isAnswered(resp?.answer) || checking} className="min-w-0 flex-1 sm:min-w-36 sm:flex-none">
+              <Button pixel onClick={check} disabled={!isAnswered(resp?.answer) || checking} className="fb-press min-w-0 flex-1 sm:min-w-36 sm:flex-none">
                 {checking ? "Checking…" : "Check answer"}
               </Button>
             ) : last ? (
-              <Button pixel onClick={() => (learning ? void finish() : setConfirm(true))} className="min-w-0 flex-1 sm:min-w-36 sm:flex-none">
+              <Button pixel onClick={() => (learning ? void finish() : setConfirm(true))} className="fb-press min-w-0 flex-1 sm:min-w-36 sm:flex-none">
                 {learning ? "Finish" : "Submit"}
               </Button>
             ) : (
-              <Button pixel onClick={() => go(a.current + 1)} className="min-w-0 flex-1 sm:min-w-36 sm:flex-none">
+              <Button pixel onClick={() => go(a.current + 1)} className="fb-press min-w-0 flex-1 sm:min-w-36 sm:flex-none">
                 {learning ? "Next question" : "Save & next"} <Icon name="chevronRight" className="size-4" />
               </Button>
             )}
@@ -551,15 +571,22 @@ function ItemLoading({ attempt: a, backHref, onGo }: { attempt: Attempt; backHre
 }
 
 function ToolButton({ icon, label, active, onClick, shortcut, className }: { icon: IconName; label: string; active?: boolean; onClick: () => void; shortcut?: string; className?: string }) {
+  const [pop, setPop] = useState(false);
+  const toggles = icon === "bookmark" || icon === "flag";
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={() => {
+        if (toggles && !active) setPop(true);
+        onClick();
+      }}
       aria-pressed={active}
       title={shortcut ? `${label} (${shortcut})` : label}
       className={cn("inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-sm transition-colors max-sm:h-11", active ? "bg-surface-2 text-fg" : "text-fg-muted hover:bg-surface-2 hover:text-fg", className)}
     >
-      <Icon name={icon} className={cn("size-4", active && icon === "bookmark" && "fill-current")} />
+      <span className={cn("inline-grid", pop && "fb-icon-pop")} onAnimationEnd={() => setPop(false)}>
+        <Icon name={icon} className={cn("size-4", active && icon === "bookmark" && "fill-current")} />
+      </span>
       {label}
     </button>
   );

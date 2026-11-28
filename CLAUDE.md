@@ -301,13 +301,13 @@ The user-provided reference image is included at:
 **Use this image as the canonical mascot reference.** Do not replace it with a generic generated cat or invent a different cat identity.
 
 The mascot personality is a combination of:
-- A silent companion.
+- A quiet companion (mostly silent; an occasional one-line cameo).
 - A mysterious guide.
 
-Absolute rules:
-- The kitty does not speak.
-- No speech bubbles.
-- No dialogue, sarcastic copy, motivational quotes, or chatty messages.
+Rules (owner decision 2026-11-29: the kitty may now speak, rarely):
+- The kitty may occasionally appear with one short speech bubble (a gentle observation, joke or piece of wisdom; see `src/components/mascot/cameo-lines.ts`). At most once per session, with a long cool-down, and only on calm browsing pages (`CatCameo`).
+- Never in the practice player, CBT/tests, results, the diagnostic or study-plan flow, pricing, checkout or payment pages, onboarding, auth or admin.
+- No sarcasm or shame, no chatty back-and-forth, never blocks content or navigation, always dismissible.
 - No interruptions during study.
 - No mascot presence anywhere in the CBT exam interface.
 - The kitty is a visual companion, not a support chatbot.

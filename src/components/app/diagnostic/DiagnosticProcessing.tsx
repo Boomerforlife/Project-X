@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
+import { Reassurance } from "@/components/ui/Reassurance";
 import { cn } from "@/lib/cn";
 import { routes } from "@/lib/routes";
 
@@ -74,6 +75,8 @@ export function DiagnosticProcessing({ status, answered, total, attemptId, onRet
         </ol>
         <span className="sr-only">{status === "ready" ? "Report ready." : status === "failed" ? "The report could not be built." : "Building your report."}</span>
       </div>
+
+      {active && <Reassurance pool="diagnostic" className="mt-4 text-center" />}
 
       {status === "failed" && (
         <div className="mt-6 flex flex-wrap gap-3">

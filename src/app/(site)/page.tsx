@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Kitty } from "@/components/brand/Kitty";
 import { RichText } from "@/components/content/RichText";
+import { UpcomingExams } from "@/components/site/UpcomingExams";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { tryQuestionHref } from "@/components/site/try-target";
 import { VERIFICATION_COPY } from "@/components/ui/Badges";
@@ -58,6 +59,7 @@ export default async function HomePage() {
     <>
       <JsonLd data={siteJsonLd()} />
       <Hero exams={live} neet={neet} tryHref={tryHref} nums={nums} />
+      <UpcomingExams live={liveExamIds} className="pt-8 sm:pt-10" />
       {jee && <Inside facts={jee} />}
       <HowItWorks />
       <ExamsSection subjects={subjects} chapters={chapters} liveExamIds={liveExamIds} />
@@ -291,7 +293,7 @@ function ClosingCta({ tryHref }: { tryHref: string }) {
 }
 
 function ExamsSection({ subjects, chapters, liveExamIds }: { subjects: Subject[]; chapters: Chapter[]; liveExamIds: Set<ExamId> }) {
-  // Only exams with content are shown: no "Coming soon" cards for exams that are gated off (NEET, JEE Advanced).
+  // Only exams with content get cards here; gated exams (NEET, JEE Advanced) appear only in the quiet UpcomingExams strip.
   const exams = EXAM_LIST.filter((e) => liveExamIds.has(e.id));
   if (exams.length === 0) return null;
   const hasNeet = exams.some((e) => e.track === "neet");

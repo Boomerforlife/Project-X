@@ -6,6 +6,9 @@ import { EmptyState, PageHeader } from "@/components/layout/PageHeader";
 import { ChapterLinkList } from "@/components/site/ChapterLinkList";
 import { PracticeStrip } from "@/components/site/PracticeStrip";
 import { SignedOutOnly } from "@/components/site/SignedOutOnly";
+import { UpcomingExams } from "@/components/site/UpcomingExams";
+import type { ExamId } from "@/contracts";
+import { liveTracks } from "@/lib/live-tracks";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
@@ -32,6 +35,7 @@ const COPY = {
       description: (n: string) =>
         `${n} JEE Main questions, most of them previous-year questions (PYQs), sorted by chapter across Physics, Chemistry and Mathematics, with answers. Practise free online in learning or timed mode, then sit full papers in an exam-style CBT.`,
       heading: "JEE Main chapter-wise practice",
+      lede: "Practise chapter by chapter, then sit full JEE Main papers in the exam-style interface.",
     },
     lede: "One syllabus, two exams. Practise chapter by chapter, then sit full JEE Main or JEE Advanced papers in the exam-style interface.",
     ledeNoPapers: "One syllabus, two exams. Practise chapter by chapter and check every answer.",
@@ -69,6 +73,7 @@ export default async function TrackHubPage({ params }: PageProps<"/[track]">) {
   if (!isTrack(track)) notFound();
   const info = TRACK_INFO[track];
   const [exams, subjects, chapters, counts, papers] = await Promise.all([getExams(track), getSubjects(track), getChapters({ track }), getQuestionCounts(track), getPublicPapers({ track })]);
+  const upcomingLive: ExamId[] = track === "jee" && (await liveTracks()).includes("neet") ? [...exams, "neet"] : exams;
 
   const chapterNames = Object.fromEntries(chapters.map((c) => [`${c.subject}/${c.slug}`, c.name]));
 
@@ -81,7 +86,7 @@ export default async function TrackHubPage({ params }: PageProps<"/[track]">) {
         ]}
         eyebrow={(exams.length ? exams : info.exams).map((e) => EXAMS[e].name).join(" · ")}
         title={track === "jee" && exams.length === 1 && exams[0] === "jee-main" && counts.total > 0 ? COPY.jee.mainOnly.heading : COPY[track].heading}
-        lede={papers.some((p) => !p.isDemo) ? COPY[track].lede : COPY[track].ledeNoPapers}
+        lede={papers.some((p) => !p.isDemo) ? (track === "jee" && !exams.includes("jee-advanced") ? COPY.jee.mainOnly.lede : COPY[track].lede) : COPY[track].ledeNoPapers}
       >
         <div className="mt-8 flex flex-wrap gap-2">
           {subjects.map((s) => (
@@ -207,6 +212,7 @@ export default async function TrackHubPage({ params }: PageProps<"/[track]">) {
           );
         })}
       </div>
+      {track === "jee" && <UpcomingExams live={upcomingLive} className="pb-14" />}
     </>
   );
 }
