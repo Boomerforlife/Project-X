@@ -29,7 +29,23 @@ Local dev on the Windows workstation: start `next dev` from **PowerShell**. From
    (the CLI uses a temporary login role; no DB password needed). Check after 0026: `select code from ad_reward_rules` returns `extra_full_paper`.
 2. **Auth → URL configuration** (done). Site URL `https://tabbyprep.in`. Redirect URLs: `https://tabbyprep.in/**`, `https://projectx-staging-a7k2.web.app/**`, `https://projectx-web-*.run.app/**`, `http://localhost:3000/**`.
    The `/**` patterns already cover the Google return URL (`/login/?oauth=1&next=…`).
-3. **Auth → providers.** Email on; decide on email confirmation (on is safer). Custom SMTP before launch (Supabase's default sender is rate-limited).
+3. **Auth → providers.** Email and Google on. **Sign-in hardening (2026-11-28, open: needs the dashboard).** Today email sign-ups are
+   auto-confirmed (`mailer_autoconfirm: true`), so anyone can register an address they do not own, and Supabase would link that
+   person's later Google sign-in to the attacker's password account (security audit 2026-11-22, finding 1). In this order:
+   1. **Custom SMTP** (Authentication → Emails → SMTP settings). Free options: Resend (3,000/month) or Brevo (300/day). Verify the
+      `tabbyprep.in` domain with the provider (SPF/DKIM records at GoDaddy DNS), then enter host, port, user, the provider's SMTP
+      password/API key and sender `no-reply@tabbyprep.in`. The owner enters the password; it never goes in git or chat.
+      Raise Authentication → Rate limits → emails per hour to at least 30.
+   2. **Confirm email ON** (Authentication → Sign In / Providers → Email). Only after step 1: the built-in sender delivers only to
+      team addresses, so real sign-ups would get stuck. The web already handles it (`emailSignUp` → "Check your email"), and the
+      redirect `https://tabbyprep.in/onboarding/` is covered by the `https://tabbyprep.in/**` allow-list. Also turn on
+      **Secure email change**.
+   3. **Password policy** (same page): minimum length **8**, requirements **letters and digits**. This matches the sign-up form,
+      which since PR #69 also rejects common passwords and passwords containing the email name (`src/lib/auth/password.ts`).
+   4. **Leaked-password protection** (HaveIBeenPwned check) is a Pro-plan feature; the project is on Free, so it stays off
+      (Supabase advisor warning `auth_leaked_password_protection`).
+   5. Check: `curl -s https://gardheietftxyforposh.supabase.co/auth/v1/settings -H "apikey: <publishable key>"` shows
+      `"mailer_autoconfirm": false`; sign up with a fresh address → email arrives → link lands on `/onboarding/`.
    **Google** (on since 2026-11-19; the button is behind the build flag `NEXT_PUBLIC_AUTH_GOOGLE=on`, Cloud Build substitution
    `_AUTH_GOOGLE=on`; the steps below are how it was set up):
    1. Google Cloud Console → APIs & Services → OAuth consent screen: External, app name "Tabby", support email, the production
@@ -44,7 +60,8 @@ Local dev on the Windows workstation: start `next dev` from **PowerShell**. From
       filled from the Google account if empty).
 4. **JWT signing keys.** Asymmetric keys (the API verifies through JWKS, `AUTH_MODE=jwks`). Nothing to copy.
 5. **API keys.** Copy the **publishable** key (`sb_publishable_…`) for the web build. Never use the secret/service-role key in the web app.
-6. **First admin.** After the admin signs up: `insert into user_roles (user_id, role) values ('<auth user id>', 'ADMIN');`
+6. **First admin.** After the admin signs up, run in the SQL editor: `insert into public.user_roles (user_id, role) select id, 'ADMIN' from auth.users where email = '<admin email>' on conflict do nothing;`
+   Then `/admin/` (system overview, PR #69) and `/admin/questions/` open for that account. As of 2026-11-28 no account has a role yet.
 7. **Backups.** Payments are live and orders are financial records: confirm daily backups (or PITR on a paid plan) in Supabase → Database → Backups, and take one before each migration.
 
 ## 2. Google Cloud Run API (owner: Owner B)

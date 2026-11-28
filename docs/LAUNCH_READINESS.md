@@ -9,12 +9,15 @@ billing / ads / classification `docs/MONETIZATION_HANDOVER.md`, SEO `docs/SEO_LA
 
 | Piece | Where | State |
 |---|---|---|
-| Website | https://tabbyprep.in (Firebase Hosting → Cloud Run `projectx-web`, revision `projectx-web-00037-tcr`, image tag `web-w1-20261128-uxia`) | Live from `main`. 2026-11-28 UX overhaul (PR #64): `/tests/` merged into `/jee/pyq/` with year and paper pages, chapter Practise sheet replaces `/practice/new/`, phone bottom tab bar. Also live: 10 guides under `/resources/`, public question pages, study plans, question links open the exact question, Free/Plus pricing, security headers, past-year questions with official keys, NTA/JAB credits and takedown terms |
-| API | Cloud Run `projectx-api`, revision `projectx-api-00031-kiz` (image `api:staging-23`) | Everything on `main` incl. `public_page`, premium filter, 1 MiB body cap, worker publish paths. Jobs `pyq-official`, `rate-difficulty` (live mode; nightly schedule needs one IAM grant, see Needs you) and `publish-official` (dry run). Rewarded credits off |
-| Database | Supabase (Mumbai) | Migrations 0001–0027 applied (0026 and 0027 on 2026-11-20; 0027: publish guard allows null difficulty for official-key PYQs, PYQs stay out of problem families, `difficulty_source` accepts STATS) |
+| Website | https://tabbyprep.in (Firebase Hosting → Cloud Run `projectx-web`, revision `projectx-web-00053-guf`, image tag `web-ownerb-20261128-admin`, built from `main` 844e84c with the same build settings as Owner A's `web-w1-20261128-loading`; rollback `projectx-web-00039-5vp`) | Live from `main`. 2026-11-28 (PR #69): admin overview at `/admin/`, sign-up password rules. 2026-11-28 UX overhaul (PR #64): `/tests/` merged into `/jee/pyq/` with year and paper pages, chapter Practise sheet replaces `/practice/new/`, phone bottom tab bar. Also live: 10 guides under `/resources/`, public question pages, study plans, question links open the exact question, Free/Plus pricing, security headers, past-year questions with official keys, NTA/JAB credits and takedown terms |
+| API | Cloud Run `projectx-api`, revision `projectx-api-00033-nud` (image `api:staging-24`, 2026-11-28: adds `GET /admin/metrics`; rollback `projectx-api-00031-kiz`) | Everything on `main` incl. `public_page`, premium filter, 1 MiB body cap, worker publish paths. Jobs `pyq-official`, `rate-difficulty` (live mode; nightly schedule needs one IAM grant, see Needs you) and `publish-official` (dry run). Rewarded credits off |
+| Database | Supabase (Mumbai, Free plan) | Migrations 0001–0031 applied (0031 on 2026-11-28: practice sessions hold up to 200 questions). 150 MB, about 18 of 60 connections in use |
 | Payments | Razorpay, **Live mode** since 2026-11-19 | Account activated, tabbyprep.in approved, live keys in Secret Manager, `BILLING_ALLOW_LIVE=true`, live webhook (4 events) |
 | Ads | AdSense publisher `ca-pub-2970121715798701` | AdSense ad code site-wide. Approval status: check the AdSense console |
-| Sign-in | Supabase Auth | Email and Google |
+| Sign-in | Supabase Auth | Email and Google. **Email sign-ups are still auto-confirmed** until custom SMTP is set up (see Needs you). Sign-up form enforces 8+ characters with a letter and a number (PR #69) |
+| Admin | `/admin/` (overview) and `/admin/questions/` | Overview of students, practice, content, revenue, support reports, pipeline and live API health from `GET /admin/metrics` (aggregates only, no student identities). Needs an account with the ADMIN role; none has one yet |
+| Monitoring | Cloud Monitoring | Uptime checks every 5 min on `tabbyprep.in/` and the API `/api/v1/health` (must report `db: ok`), from 3 regions. Alert policies "Website down" and "API or database down" email the owner after 10 min of failures. Budget alert ₹450/month |
+| CI | GitHub Actions `ci.yml` | Typecheck, lint and all tests (incl. the SymPy bridge) on every PR to `main` and every push to `main` |
 | Legal | `/terms/`, `/privacy/`, `/refund-policy/`, `/contact/` | Live. Terms add NTA/JAB credit, official-key accuracy and a copyright takedown procedure (2026-11-20); footer credit; PYQ pages credit their paper. Business facts in `src/lib/legal.ts` |
 | Content | Live DB | About **4,800 official-key JEE Main PYQs** are published (answers from NTA's official keys). Difficulty is an AI estimate and is labelled "Estimated". **56 full JEE Main papers** (2020–2026) are listed at `/jee/pyq/` |
 
@@ -63,11 +66,14 @@ billing / ads / classification `docs/MONETIZATION_HANDOVER.md`, SEO `docs/SEO_LA
 2. Decide whether the Plus passes granted by the Test-mode purchases (valid to mid-December) stay or are revoked.
 3. When AdSense approves the site: create the display, in-feed and multiplex units and send their ids (`MONETIZATION_HANDOVER.md` §5).
 4. Rewarded ads: create a Google Ad Manager account and rewarded unit, or leave them off.
-5. Give your account the ADMIN or REVIEWER role (`insert into user_roles …`, `PRODUCTION_SETUP.md` §1.6), then tag the remaining PYQ chapters in `/admin/questions/` and re-run `pyq-official` (publish).
+5. Give your account the ADMIN role (SQL in `PRODUCTION_SETUP.md` §1.6; still not done on 2026-11-28, so `/admin/` says "No access"), then tag the remaining PYQ chapters in `/admin/questions/` and re-run `pyq-official` (publish).
 6. Spot-check a few published PYQ pages per chapter (wrong chapter → change it in the question editor; wrong question → unpublish).
 7. Before switching on search indexing: decide whether PYQ pages should be indexed at all (licence risk accepted 2026-11-20, see `CONTENT_SOURCES.md` §3).
 8. Done 2026-11-20: the scheduler can start `rate-difficulty` (`roles/run.invoker` for `projectx-api@…` on the job); `rate-difficulty-nightly` runs at 03:00 IST (verified with a forced run).
-9. Question reports from students land in the `doubts` table as `[REPORT:reason] …`; there is no admin screen for them yet. Read them with `select created_at, question_id, body from doubts where body like '[REPORT:%' order by created_at desc`.
+9. Question reports from students land in the `doubts` table as `[REPORT:reason] …`. Since 2026-11-28 the latest 10 and the open count show on `/admin/` (Support).
+10. **Sign-in security** (security audit 2026-11-22, medium): set up custom SMTP, then turn on Confirm email and set the password policy. Steps in `PRODUCTION_SETUP.md` §1.3. Leaked-password protection needs the Supabase Pro plan.
+11. **Broken and watermarked question images** (found by the Chemistry transcription run, `docs/OCR_TRANSCRIPTION.md`): 3 published 2025 Chemistry questions show a broken-image icon as an option, and some 2020/2021 option images carry a third-party "Prepp" watermark (at least one also shows all four options in one crop). Re-cut from the official PDFs or unpublish; the watermark also raises a source question (`CONTENT_SOURCES.md`).
+12. Chemistry transcription output: review the flagged items and decide with Owner A how to apply it (`docs/OCR_TRANSCRIPTION.md`).
 
 ## Needs legal
 
