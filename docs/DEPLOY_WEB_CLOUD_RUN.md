@@ -1,4 +1,4 @@
-# Deploy the web app to Cloud Run (handover for Owner B)
+# Deploy the web app to Cloud Run
 
 Decision (2026-11-16): the website runs on **Google Cloud Run**, next to the API, to stay on the free tier.
 Cloud Run's free tier (2M requests/month) covers early traffic, and commercial use is allowed.

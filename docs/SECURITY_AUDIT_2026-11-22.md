@@ -13,7 +13,7 @@ confirmation). The rest are low/informational hardening items.
 |---|---|---|---|
 | 1 | Medium | Email signups are auto-confirmed (`mailer_autoconfirm: true`) while Google sign-in is on | Owner (Supabase dashboard + SMTP) |
 | 2 | Low | Expired Vercel OIDC token in public git history (c7e2759, 2026-11-15) | Closed 2026-11-28: Cloudflare and Vercel removed from the codebase |
-| 3 | Low | 8 moderate transitive npm advisories, none reachable in our usage | Person 2 (dependency bumps) |
+| 3 | Low | 8 moderate transitive npm advisories, none reachable in our usage | Open (dependency bumps) |
 | 4 | Low | Web HSTS has no `includeSubDomains` (API has it) | Owner (check subdomains first) |
 | 5 | Info | Script CSP is report-only (documented trade-off for PPR static shells) | — |
 | 6 | Info | Rate limiter is in-memory per instance (max 3 instances, so effective limits are up to 3x) | — |

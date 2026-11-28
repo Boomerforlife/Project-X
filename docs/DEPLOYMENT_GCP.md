@@ -28,7 +28,7 @@ Checked: `/api/v1/health` -> db ok; `/api/v1/taxonomy/exams` returns JEE Main fr
 Gotcha fixed: `.gcloudignore` uses gitignore semantics, so a bare `src` also excluded `apps/api/src`; the root web app dir must be written `/src`.
 Database URL = Supabase transaction pooler (port 6543) held in Secret Manager `database-url`.
 
-## Hardening after Owner A's review (2026-11-15, image `staging-4`)
+## Hardening after review (2026-11-15, image `staging-4`)
 * **Background work no longer runs after the response.** `server.ts` collects each request's `waitUntil()` tasks
   (AsyncLocalStorage) and releases the response only after they settle, so Cloud Run's post-response CPU throttling
   can't stall them. Chosen over `--no-cpu-throttling` because that bills for idle CPU. Purge/webhook calls have their own timeouts.
@@ -122,11 +122,11 @@ site is served through Firebase Hosting (same GCP project; Firebase was added to
   `https://tabbyprep.in` (the redirect URI stays Supabase's `/auth/v1/callback`).
 * Search Console (for SEO later): add a Domain property and its TXT record; indexing stays off until content is publishable.
 
-## Access for Owner A (2026-11-19)
-Owner A uses their own Google account (no shared keys or tokens): `gcloud auth login`, then
+## Access for the second developer (2026-11-19)
+The second developer uses their own Google account (no shared keys or tokens): `gcloud auth login`, then
 `gcloud config set project projectx-staging-a7k2`. Full access since 2026-11-19: `editor`, `secretmanager.admin`
 (reads secret values) and `resourcemanager.projectIamAdmin` on the project. `owner` itself cannot be granted from the CLI
-on a project outside an organization (SOLO_MUST_INVITE_OWNERS): send it from IAM & Admin -> IAM -> Grant access; Owner A
+on a project outside an organization (SOLO_MUST_INVITE_OWNERS): send it from IAM & Admin -> IAM -> Grant access; the invitee
 accepts the emailed invite. The earlier deploy-only grants below are still in place:
 `run.developer`, `cloudbuild.builds.editor`, `artifactregistry.reader`, `serviceusage.serviceUsageConsumer`,
 `logging.viewer`, `firebasehosting.admin` (project); `iam.serviceAccountUser` on `projectx-web@`, `projectx-api@`,

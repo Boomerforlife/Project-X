@@ -1,8 +1,8 @@
-# ProjectX — Backend Brief (Owner B) — condensed from the master prompt
+# ProjectX — Backend Brief — condensed from the master prompt
 
 Product: "LeetCode for JEE/NEET", AI-verified. First release = JEE Main (Physics, Chemistry, Maths); schema must also fit JEE Advanced + NEET UG (Physics, Chemistry, Biology/Botany/Zoology). Two engines: (A) public SEO question/answer pages (high-volume anonymous reads, CDN-cached), (B) student practice/retention (attempts, bookmarks, mistakes, streaks, progress, weak areas). Monetisation is now built (Razorpay one-time prepaid Plus passes, live since 2026-11-19; AdSense ad code site-wide); see `MONETIZATION_HANDOVER.md`.
 
-Ownership: Owner A = frontend + SEO rendering (do NOT build UI). Owner B (us) = Supabase/Postgres, auth, taxonomy, question bank, REST API, AI (Gemini, server-side only), ingestion (PDF/OCR/dedupe), admin backend, Google Cloud hosting and storage, security, cost. Deliver stable documented API contracts (OpenAPI + shared Zod/TS types).
+Scope: frontend + SEO rendering are in the web app. Backend scope = Supabase/Postgres, auth, taxonomy, question bank, REST API, AI (Gemini, server-side only), ingestion (PDF/OCR/dedupe), admin backend, Google Cloud hosting and storage, security, cost. Deliver stable documented API contracts (OpenAPI + shared Zod/TS types).
 
 Stack (see `DEPLOYMENT_GCP.md`): Supabase (Postgres, Auth, RLS, SQL migrations) as source of truth; Cloud Run (API and web), Firebase Hosting (CDN in front of the web app), Google Cloud Storage; TypeScript + Hono + Zod + OpenAPI; Gemini API (structured outputs, schema-validated); Python (PyMuPDF, PaddleOCR or alternative, SymPy) for processing, run locally/on-demand; Postgres FTS for search. NO Redis, Elasticsearch, vector DB, microservices or always-on workers. Keep business logic portable (not tied to one cloud); adapters only where genuinely useful.
 
