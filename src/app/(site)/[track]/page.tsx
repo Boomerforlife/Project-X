@@ -3,6 +3,7 @@ import { isTrackIndexable } from "@/lib/indexing";
 import { notFound } from "next/navigation";
 import { Kitty } from "@/components/brand/Kitty";
 import { EmptyState, PageHeader } from "@/components/layout/PageHeader";
+import { ChapterLinkList } from "@/components/site/ChapterLinkList";
 import { PracticeStrip } from "@/components/site/PracticeStrip";
 import { SignedOutOnly } from "@/components/site/SignedOutOnly";
 import { ButtonLink } from "@/components/ui/Button";
@@ -193,21 +194,13 @@ export default async function TrackHubPage({ params }: PageProps<"/[track]">) {
               {groups.map((g) => (
                 <div key={g}>
                   {g && <h3 className="mt-6 font-pixel text-[0.68rem] uppercase tracking-[0.18em] text-fg-muted">{g}</h3>}
-                  <ul className="mt-2 grid sm:grid-cols-2 lg:grid-cols-3">
-                    {list
+                  <ChapterLinkList
+                    className="mt-3"
+                    subject={s.id}
+                    items={list
                       .filter((c) => (c.group ?? "") === g)
-                      .map((c) => {
-                        const n = counts.byChapter.get(`${s.id}/${c.slug}`) ?? 0;
-                        return (
-                          <li key={c.slug}>
-                            <Link href={`/${track}/${s.id}/${c.slug}/`} className="group flex items-center justify-between gap-4 border-b border-line py-3 pr-4 text-sm">
-                              <span className="text-fg-soft group-hover:text-fg">{c.name}</span>
-                              <span className="shrink-0 text-xs tabular-nums text-fg-subtle group-hover:text-fg-muted">{n > 0 ? `${n} Q` : "Soon"}</span>
-                            </Link>
-                          </li>
-                        );
-                      })}
-                  </ul>
+                      .map((c) => ({ slug: c.slug, href: `/${track}/${s.id}/${c.slug}/`, name: c.name, count: counts.byChapter.get(`${s.id}/${c.slug}`) ?? 0 }))}
+                  />
                 </div>
               ))}
             </section>

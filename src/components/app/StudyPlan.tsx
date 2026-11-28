@@ -8,7 +8,7 @@ import { PlusBadge } from "@/components/billing/PlusBadge";
 import { useAds } from "@/components/ads/AdsProvider";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SubjectId } from "@/contracts";
 import { TabbyMascot } from "@/components/mascot/TabbyMascot";
 import { DifficultyChip } from "@/components/ui/Badges";
@@ -18,6 +18,8 @@ import { PixelIcon } from "@/components/ui/PixelIcon";
 import { Card, Eyebrow, PageSkeleton, PixelBar, Segmented } from "@/components/ui/Primitives";
 import { toast } from "@/components/ui/Toast";
 import { DemoGate } from "@/components/app/DemoGate";
+import { DiagnosticProcessing, type ProcessingStatus } from "@/components/app/diagnostic/DiagnosticProcessing";
+import { PlusUnlock } from "@/components/app/diagnostic/PlusUnlock";
 import { isApiError } from "@/lib/api/errors";
 import { cn } from "@/lib/cn";
 import { catalog } from "@/lib/data/catalog";
@@ -52,41 +54,115 @@ type Phase =
   | { kind: "error"; message: string }
   | { kind: "setup" }
   | { kind: "diagnostic"; attemptId: string; done: number; total: number }
+  | { kind: "processing"; status: ProcessingStatus; attemptId: string; answered: number; total: number }
   | { kind: "report"; report: ReportView }
   | { kind: "plan"; plan: PlanView; report: ReportView | null };
+
+/** What to show before this load's first result: the processing screen for a just-submitted diagnostic, else a skeleton. */
+function pendingPhase(s: S): Phase {
+  const diag = currentDiagnostic();
+  const a = diag ? s.attempts[diag.attemptId] : undefined;
+  if (!diag || a?.status !== "submitted" || reportSeen(diag.attemptId)) return { kind: "loading" };
+  return { kind: "processing", status: "working", attemptId: diag.attemptId, answered: a.questionIds.filter((q) => a.responses[q]?.answer).length, total: a.questionIds.length };
+}
+
+/** Report fetches while the server may still be finishing a submission (seconds). Then we stop and offer a retry. */
+const REPORT_WAITS = [1.5, 3, 5, 8];
+const seenKey = (attemptId: string) => `tabby:diag-report-seen:${attemptId}`;
+function reportSeen(attemptId: string): boolean {
+  try {
+    return localStorage.getItem(seenKey(attemptId)) === "1";
+  } catch {
+    return true; // storage blocked: skip the processing screen rather than show it on every visit
+  }
+}
+function markReportSeen(attemptId: string) {
+  try {
+    localStorage.setItem(seenKey(attemptId), "1");
+  } catch {
+    /* storage blocked: nothing to remember */
+  }
+}
 
 export function StudyPlanPage() {
   return <DemoGate>{(s) => <PlanRoot s={s} />}</DemoGate>;
 }
 
 function PlanRoot({ s }: { s: S }) {
-  const [phase, setPhase] = useState<Phase>({ kind: "loading" });
+  // Each phase remembers which load it came from. The router can keep this page alive between visits, so a phase from an
+  // earlier load would otherwise paint for a frame before the effect below replaces it.
+  const [state, setState] = useState<{ key: string; phase: Phase }>({ key: "", phase: { kind: "loading" } });
   const [nonce, setNonce] = useState(0);
   const reload = useCallback(() => setNonce((n) => n + 1), []);
+  // Whether this opens a just-submitted diagnostic's report for the first time. Decided once per diagnostic state (id and
+  // status), not per run: the effect below can run more than once, and the page instance can outlive a visit (the router
+  // keeps it alive), so neither a per-run nor a per-mount answer is right.
+  const freshRef = useRef<{ key: string; fresh: boolean } | null>(null);
   // Reload only when attempts start or finish, not on every local state tick (each reload is an API call).
   const attempts = Object.values(s.attempts);
   const progressKey = `${s.user.exam}|${attempts.length}|${attempts.filter((a) => a.status === "submitted").length}`;
+  const runKey = `${progressKey}|${nonce}`;
 
   useEffect(() => {
     let live = true;
-    (async (): Promise<Phase> => {
-      const plan = await getPlan(s);
-      if (plan) return { kind: "plan", plan, report: await getReport(s).catch(() => null) };
+    const set = (p: Phase) => live && setState({ key: runKey, phase: p });
+    const sleep = (sec: number) => new Promise((r) => setTimeout(r, sec * 1000));
+    (async (): Promise<Phase | null> => {
       const diag = currentDiagnostic();
+      const a = diag ? s.attempts[diag.attemptId] : undefined;
+      const answered = a ? a.questionIds.filter((q) => a.responses[q]?.answer).length : 0;
+      const total = a?.questionIds.length ?? 0;
+      // A diagnostic just submitted on this device whose report hasn't been opened yet: show the processing screen
+      // instead of a skeleton while the server builds it. It is a read only; nothing is submitted again from here.
+      const freshKey = `${diag?.attemptId ?? ""}|${a?.status ?? ""}`;
+      if (freshRef.current?.key !== freshKey) freshRef.current = { key: freshKey, fresh: Boolean(diag && a?.status === "submitted" && !reportSeen(diag.attemptId)) };
+      const fresh = freshRef.current.fresh;
+      const done = () => {
+        markReportSeen(diag!.attemptId);
+        freshRef.current = { key: freshKey, fresh: false };
+      };
+      const processing = (status: ProcessingStatus): Phase => ({ kind: "processing", status, attemptId: diag!.attemptId, answered, total });
+      if (fresh) set(processing("working"));
+
+      const plan = await getPlan(s);
+      if (plan) {
+        if (fresh) done();
+        return { kind: "plan", plan, report: await getReport(s).catch(() => null) };
+      }
       if (!diag) return { kind: "setup" };
-      const report = await getReport(s).catch(() => null);
+
+      let report: ReportView | null;
+      try {
+        report = await getReport(s);
+        // Submitted here but not yet complete on the server: it is still saving the last answers. Wait, then ask again.
+        for (const wait of a?.status === "submitted" ? REPORT_WAITS : []) {
+          if (!report || report.completed || !live) break;
+          set(processing("waiting"));
+          await sleep(wait);
+          report = await getReport(s);
+        }
+      } catch (e) {
+        // The server doesn't know this diagnostic (another account or a reset): start afresh, as before.
+        if (isApiError(e) && e.status === 404) return { kind: "setup" };
+        // Anything else is worth a retry. Never fall back to setup, which would look like the diagnostic was lost.
+        return a?.status === "submitted" ? processing("failed") : { kind: "error", message: "We couldn't load your diagnostic. Your answers are saved." };
+      }
       if (!report) return { kind: "setup" };
       if (!report.completed) {
-        const a = s.attempts[diag.attemptId];
-        const done = a ? a.questionIds.filter((q) => a.responses[q]?.answer).length : 0;
-        return { kind: "diagnostic", attemptId: diag.attemptId, done, total: a?.questionIds.length ?? 0 };
+        if (a?.status === "submitted") return processing("failed");
+        return { kind: "diagnostic", attemptId: diag.attemptId, done: answered, total };
+      }
+      if (fresh) {
+        set(processing("ready"));
+        await sleep(0.7); // let "Report ready" register before the page changes
+        if (!live) return null; // superseded by a newer run, which shows this step itself
+        done();
       }
       return { kind: "report", report };
     })().then(
-      (p) => live && setPhase(p),
+      (p) => p && set(p),
       (e) =>
-        live &&
-        setPhase({
+        set({
           kind: "error",
           message: isApiError(e) && e.status === 404 ? "Study plans aren't switched on for this server yet." : "We couldn't load your study plan.",
         }),
@@ -100,8 +176,10 @@ function PlanRoot({ s }: { s: S }) {
 
   const startOver = () => {
     resetDemoPlan();
-    setPhase({ kind: "setup" });
+    setState({ key: runKey, phase: { kind: "setup" } });
   };
+
+  const phase: Phase = state.key === runKey ? state.phase : pendingPhase(s);
 
   return (
     <div className="mx-auto max-w-5xl px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
@@ -121,6 +199,7 @@ function PlanRoot({ s }: { s: S }) {
       )}
       {phase.kind === "setup" && <SetupView s={s} />}
       {phase.kind === "diagnostic" && <InProgress phase={phase} onDiscard={startOver} />}
+      {phase.kind === "processing" && <DiagnosticProcessing status={phase.status} answered={phase.answered} total={phase.total} attemptId={phase.attemptId} onRetry={reload} />}
       {phase.kind === "report" && <ReportScreen s={s} report={phase.report} onPlan={reload} onRestart={startOver} />}
       {phase.kind === "plan" && <PlanScreen s={s} plan={phase.plan} report={phase.report} onChanged={reload} onRestart={startOver} />}
     </div>
@@ -407,7 +486,16 @@ function ReportBody({ report }: { report: ReportView }) {
           ))}
         </ul>
       ) : (
-        <LockedCard title="The full breakdown is part of Tabby Plus" body="See every chapter you were tested on, with the answers behind each judgement." />
+        <PlusUnlock
+          title="See every chapter you were tested on"
+          body="Your summary and focus chapters are free. Plus opens the full breakdown behind them."
+          highlights={[
+            "Every chapter marked Needs work, Getting there or Strong",
+            "The answers behind each judgement, including correct-but-slow chapters",
+            "Study plans up to two weeks, at up to two hours a day",
+            "Every version of each library problem",
+          ]}
+        />
       )}
     </>
   );
@@ -415,21 +503,6 @@ function ReportBody({ report }: { report: ReportView }) {
 
 function PlusTag() {
   return <PlusBadge />;
-}
-
-function LockedCard({ title, body }: { title: string; body: string }) {
-  return (
-    <div className="mt-4 flex flex-wrap items-center gap-4 rounded-2xl border border-dashed border-line-strong p-5">
-      <PixelIcon name="lock" className="size-6 text-fg-muted" />
-      <div className="min-w-0 flex-1">
-        <p className="font-medium">{title}</p>
-        <p className="text-sm text-fg-muted">{body}</p>
-      </div>
-      <ButtonLink href="/pricing/" size="sm">
-        See pricing
-      </ButtonLink>
-    </div>
-  );
 }
 
 function ReportScreen({ s, report, onPlan, onRestart }: { s: S; report: ReportView; onPlan: () => void; onRestart: () => void }) {
@@ -486,7 +559,11 @@ function ReportScreen({ s, report, onPlan, onRestart }: { s: S; report: ReportVi
             </Button>
           </div>
         ) : needsPlus ? (
-          <LockedCard title="Day-by-day study plans are part of Tabby Plus" body="Your study plan picks practice sessions, specific problems and mistakes to redo, and adjusts after every session." />
+          <PlusUnlock
+            title="Day-by-day study plans are part of Tabby Plus"
+            body="Your study plan picks practice sessions, specific problems and mistakes to redo, and adjusts after every session."
+            highlights={["A plan for each day, sized to your time", "Checkpoint tests that re-weight the rest of the plan", "The full chapter-by-chapter diagnostic report"]}
+          />
         ) : (
           <Card className="mt-4 flex flex-wrap items-end gap-8 p-6">
             <div>

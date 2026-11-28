@@ -185,10 +185,11 @@ export default async function ChapterPage({ params }: PageProps<"/[track]/[subje
 function RowBody({ q }: { q: QuestionCard }) {
   return (
     <>
-      <p className="line-clamp-3 leading-relaxed text-fg-soft group-hover:text-fg">
+      {/* The question leads; generous leading and padding keep inline maths from being clipped by the clamp. */}
+      <p className="line-clamp-4 break-words py-1 text-base leading-[1.75] text-fg-soft group-hover:text-fg sm:text-[1.0625rem]">
         <RichText value={q.stem} inline />
       </p>
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-line pt-3 text-xs text-fg-muted">
         {/* Only previous-year questions carry a year. */}
         {q.year ? <span className="rounded-sm border border-line px-1.5 py-0.5 text-[11px] text-fg-muted">PYQ {q.year}</span> : null}
         <TypeChip type={q.type} />

@@ -30,6 +30,7 @@ import { routes } from "@/lib/routes";
 import { sourceLabel } from "@/lib/source";
 import { chapterSummary, chaptersToWorkOn } from "@/lib/results/chapters";
 import { isDiagnosticAttempt } from "@/lib/plans";
+import { DiagnosticResultCta } from "@/components/app/diagnostic/DiagnosticResultCta";
 import { SUBJECT_STYLE } from "@/lib/subjects";
 
 type Filter = "all" | "incorrect" | "correct" | "unattempted";
@@ -97,6 +98,7 @@ function Results({ attempt: a, bookmarks, allAttempts }: { attempt: Attempt; boo
   const [filter, setFilter] = useState<Filter>("all");
   const [open, setOpen] = useState<string | null>(null);
   const isPractice = a.kind === "practice";
+  const isDiagnostic = isDiagnosticAttempt(a.id);
   const pct = r.max ? Math.max(0, r.score) / r.max : 0;
   const prev = a.paperId
     ? allAttempts
@@ -196,11 +198,6 @@ function Results({ attempt: a, bookmarks, allAttempts }: { attempt: Attempt; boo
           </Eyebrow>
           <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">{a.title}</h1>
           {a.retryOf && <p className="mt-1 text-sm text-fg-muted">Retry attempt — your earlier attempt is kept unchanged.</p>}
-          {isDiagnosticAttempt(a.id) && (
-            <Link href="/plan/" className="mt-3 inline-flex items-center gap-2 rounded-lg border border-line-strong px-3 py-2 text-sm font-medium hover:border-fg hover:bg-surface-2">
-              See your diagnostic report and plan →
-            </Link>
-          )}
         </div>
         <div className="flex items-end gap-5">
           {/* Celebrates finishing, not the score: no shame for a low mark. */}
@@ -267,6 +264,9 @@ function Results({ attempt: a, bookmarks, allAttempts }: { attempt: Attempt; boo
           </p>
         </Card>
       </div>
+
+      {/* A diagnostic's score leads straight into its report: the one big next step on this screen. */}
+      {isDiagnostic && <DiagnosticResultCta correct={r.correct} total={a.questionIds.length} />}
 
       {/* Chapters to work on: computed here from this attempt's own responses, so free users get it too */}
       {weak.length > 0 && (

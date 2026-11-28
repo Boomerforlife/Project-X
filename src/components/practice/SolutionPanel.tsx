@@ -11,10 +11,14 @@ export const PROVENANCE: Record<Solution["answerProvenance"], string> = {
   unknown: "Answer source not recorded",
 };
 
-export const AUTHOR: Record<Solution["generatedBy"], string> = {
+/**
+ * Who wrote the explanation. Machine-drafted explanations carry no author line (owner decision 2026-11-29: the disclosure
+ * lives in the Terms). The verification badge still reports how far the answer has been checked.
+ */
+export const AUTHOR: Record<Solution["generatedBy"], string | null> = {
   human: "Written by a subject expert",
-  ai: "AI-generated explanation",
-  ai_human_edited: "AI-assisted, edited by a person",
+  ai: null,
+  ai_human_edited: null,
   official: "From the official source",
 };
 
@@ -44,16 +48,14 @@ export function SolutionPanel({ question, solution }: { question: Question; solu
         <p className="font-pixel text-[0.65rem] uppercase tracking-[0.2em] text-fg-muted">Solution</p>
         <SolutionSteps solution={solution} />
       </div>
-      <p className="flex flex-wrap items-center gap-2 border-t border-line px-5 py-3 text-xs text-fg-muted">
-        <span>{AUTHOR[solution.generatedBy]}</span>
-        {/* API practice responses carry no verification status, so no badge is claimed. */}
-        {DATA_SOURCE !== "api" && (
-          <>
-            <span aria-hidden>·</span>
-            <VerificationBadge status={solution.verification.status} note={solution.verification.note} />
-          </>
-        )}
-      </p>
+      {/* API practice responses carry no verification status, so no badge is claimed there. */}
+      {(AUTHOR[solution.generatedBy] || DATA_SOURCE !== "api") && (
+        <p className="flex flex-wrap items-center gap-2 border-t border-line px-5 py-3 text-xs text-fg-muted">
+          {AUTHOR[solution.generatedBy] && <span>{AUTHOR[solution.generatedBy]}</span>}
+          {AUTHOR[solution.generatedBy] && DATA_SOURCE !== "api" && <span aria-hidden>·</span>}
+          {DATA_SOURCE !== "api" && <VerificationBadge status={solution.verification.status} note={solution.verification.note} />}
+        </p>
+      )}
     </section>
   );
 }
