@@ -185,3 +185,23 @@ those papers should be re-ingested from the official NTA PDF; this is a source/l
   `SOURCE=ocr-physics-2026-11-29 node rollback.cjs <all|ids> apply` (the crop asset rows stay; they are unreferenced after a rollback).
 - **Working files** (local, not in git): `.claude/ocr/` (`phys-fetch.cjs`, `BRIEF-physics.md`, `figcrop.cjs`,
   `figplan.cjs`, `payload-phys.cjs`, `prep-assets.cjs`, `write-phys.cjs`, `purge.cjs`, `physics/`).
+
+## Chemistry figures, Physics-style (2026-11-29)
+
+Phase B had shown the **whole scan** as the figure for diagram questions, so the text appeared twice. Now Chemistry
+follows the Physics convention:
+- **Cropped drawings.** `figcrop.py` (bucket `ocr/chemistry/2026-11-28/fig/`) splits each stem scan into ink bands; a band
+  taller than ~2.6 text lines is a drawing, and nearby label bands join it (spread-out labels such as "Side X  SPM  Side Y"),
+  but question-text lines (start at the left margin, densely inked, only word-sized gaps) never do. **260 questions,
+  279 crops**, new `question_assets` rows (kind `DIAGRAM`, `PUBLIC_ASSETS`, key `assets/<sha[0:2]>/<sha256>[-<id8>].png`),
+  caption `Figure from the paper`, alt text from the transcription's diagram description. 48 questions where no clean
+  drawing band was found keep the whole stem scan as the figure (as Physics does for 60).
+- **No described drawings in the text.** The transcripts had bracketed descriptions ("[Reaction scheme: …]",
+  "[benzene ring with …]") and "(see the figure)" placeholders. Lines that held a drawing are replaced by the figure at
+  that point (a real lead-in sentence on the same line is kept); `question_text` (search, list excerpts) is cleaned the
+  same way. 52 + 79 + 106 questions updated in three passes.
+- Ledger batches: `chem-2026-11-29-fig`, `-fig2`, `-clean`, `-clean2`, `-relayout` (old `structured_content` and
+  `question_text` per question). Pages were revalidated (`qslug-<slug>` tags) and the CDN purged.
+- A list session started before a change keeps its own copy of the questions in the browser; a new session shows the
+  current version.
+
