@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { CatCameo } from "@/components/mascot/CatCameo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { PublicSiteHeader } from "@/components/layout/SiteHeader";
 import { PRIVATE_METADATA } from "@/lib/seo";
@@ -23,6 +24,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <Suspense fallback={null}>
         <SiteFooter />
       </Suspense>
+      <CatCameo />
     </>
   );
 }

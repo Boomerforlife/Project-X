@@ -1,0 +1,18 @@
+.reassure {
+  min-height: 1.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  opacity: 0;
+  transform: translateY(3px);
+  transition: opacity 300ms ease, transform 300ms ease;
+}
+.reassure[data-show="true"] {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reassure {
+    transition: none;
+    transform: none;
+  }
+}

@@ -11,6 +11,16 @@ import type { Store } from '../repositories/types';
 
 const REQUEST_ID_RE = /^[A-Za-z0-9._-]{8,64}$/;
 
+/**
+ * The caller's IP for rate-limit keys. The API is served straight from Cloud Run, whose front end APPENDS the address it
+ * saw to X-Forwarded-For, so only the right-most entry is trustworthy: anything to its left (and any CF-Connecting-IP,
+ * now that Cloudflare is gone) is client-supplied and would let a script pick a fresh rate-limit bucket per request.
+ */
+export function clientIp(xff: string | undefined): string {
+  const hops = (xff ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  return hops.at(-1) ?? 'unknown';
+}
+
 /** Outermost: request id, deps/store injection, ip hash, security headers, default PRIVATE cache. */
 export function requestContext(deps: AppDeps, store: Store): MiddlewareHandler<AppEnv> {
   const ipSecret = requireSecret(deps.config, 'IP_HASH_SECRET');
@@ -22,8 +32,7 @@ export function requestContext(deps: AppDeps, store: Store): MiddlewareHandler<A
     c.set('store', store);
     c.set('user', null);
     c.set('roles', []);
-    const ip = c.req.header('cf-connecting-ip') ?? c.req.header('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
-    c.set('ipHash', await hashIp(ip, ipSecret));
+    c.set('ipHash', await hashIp(clientIp(c.req.header('x-forwarded-for')), ipSecret));
     await next();
     const h = c.res.headers;
     h.set('X-Request-Id', requestId);

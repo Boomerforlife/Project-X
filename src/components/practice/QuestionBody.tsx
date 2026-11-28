@@ -21,6 +21,7 @@ export function QuestionBody({
   solution = null,
   variant = "practice",
   numberLabel,
+  reveal = false,
 }: {
   question: Question;
   answer: ResponseValue | null;
@@ -30,6 +31,8 @@ export function QuestionBody({
   solution?: Solution | null;
   variant?: "practice" | "cbt";
   numberLabel?: string;
+  /** Learning mode only: ease in the revealed options and pulse the correct one once. */
+  reveal?: boolean;
 }) {
   const chosen = new Set(answer?.optionIds ?? []);
   const key = solution?.answer;
@@ -84,7 +87,9 @@ export function QuestionBody({
                   onClick={() => toggle(o.id)}
                   className={cn(
                     "group flex w-full items-start gap-3.5 rounded-lg border px-4 py-3.5 text-left transition-[border-color,background-color,transform] duration-150",
-                    !disabled && "active:scale-[0.995]",
+                    !disabled && "active:scale-[0.985]",
+                    reveal && state === "right" && "fb-ring fb-ease",
+                    reveal && state === "wrong" && "fb-ease",
                     state === "idle" && "border-line hover:border-line-strong hover:bg-surface-2",
                     state === "chosen" && "border-fg bg-surface-2",
                     state === "right" && "border-ok/70 bg-ok/[0.07]",

@@ -8,6 +8,9 @@ import { cn } from "@/lib/cn";
 import { recordStandaloneAttempt, useDemo, type AnswerResponseInput } from "@/lib/demo/store";
 import { acceptedOptionIds, answerLabel, isCorrect } from "@/lib/practice/check";
 import { routes } from "@/lib/routes";
+import { AnimatedCheck, ParticleBurst } from "./FeedbackMarks";
+import { lightHaptic, pickFeedback } from "./feedback";
+import "./feedback.css";
 
 /**
  * Try a public question without an account: pick an option (or type a number), check it, see the answer, move on to
@@ -68,6 +71,7 @@ export function PublicTry({
   const [picked, setPicked] = useState<string[]>([]);
   const [value, setValue] = useState("");
   const [result, setResult] = useState<"correct" | "wrong" | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
   const [prompt, setPrompt] = useState<number | null>(null);
   const inputId = useId();
 
@@ -101,6 +105,8 @@ export function PublicTry({
     if (!answer || !canCheck) return;
     const ok = isCorrect(answer, picked, value);
     setResult(ok ? "correct" : "wrong");
+    setMsg(pickFeedback(ok ? "correct" : "wrong"));
+    if (ok) lightHaptic();
     record();
     if (!signedOut) return;
     const n = rememberAnswered(slug);
@@ -115,6 +121,7 @@ export function PublicTry({
     setPicked([]);
     setValue("");
     setResult(null);
+    setMsg(null);
   }
 
   function openSolution() {
@@ -145,7 +152,9 @@ export function PublicTry({
                     disabled={answer === null}
                     aria-pressed={on}
                     className={cn(
-                      "flex w-full items-start gap-4 rounded-md border px-4 py-3 text-left transition-colors",
+                      "flex w-full items-start gap-4 rounded-md border px-4 py-3 text-left transition-[border-color,background-color,transform] duration-150 active:scale-[0.99]",
+                      isKey && result === "correct" && "fb-ring",
+                      (isKey || wrongPick) && "fb-ease",
                       answer !== null && !result && "hover:border-line-strong hover:bg-surface-2",
                       on && !result ? "border-fg bg-surface-2" : "border-line",
                       isKey && "border-ok bg-ok/5",
@@ -221,10 +230,19 @@ export function PublicTry({
       )}
 
       <p role="status" aria-live="polite" className="mt-4 min-h-6 text-sm">
-        {result === "correct" && <span className="font-semibold text-ok">Correct. Nice work.</span>}
+        {result === "correct" && (
+          <span className="inline-flex items-center gap-2 font-semibold text-ok">
+            <span className="fb-badge relative inline-grid size-5 place-items-center rounded-full bg-ok text-bg">
+              <AnimatedCheck className="size-3" />
+              <ParticleBurst />
+            </span>
+            Correct. {msg ?? "Nice work."}
+          </span>
+        )}
         {result === "wrong" && (
           <span className="font-semibold text-bad">
             Not quite. The answer is {answerText(answer)}.
+            {msg && <span className="ml-1 font-normal text-fg-soft">{msg}</span>}
           </span>
         )}
         {saved === "saved" && <span className="ml-2 text-fg-muted">{result === "wrong" ? "Saved to your progress and your mistake notebook." : "Saved to your progress."}</span>}

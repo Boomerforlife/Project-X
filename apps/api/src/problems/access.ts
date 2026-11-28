@@ -31,7 +31,10 @@ export async function assertQuestionAccessible(c: Ctx, questionId: string, plus:
       tx.query<{ access_tier: string }>('select access_tier::text as access_tier from public.questions where id = $1', [questionId]),
     );
     tier = r.rows[0]?.access_tier;
-  } catch {
+  } catch (err) {
+    // Deployed: fail closed, so a database blip never grades a premium question for a free user.
+    const env = deps(c).config.APP_ENV;
+    if (env === 'staging' || env === 'production') throw err;
     return; // no SQL store (unit tests); the SQL path is covered by integration tests
   }
   if (tier === 'PREMIUM') throw premiumRequired('This problem is part of Tabby Plus');

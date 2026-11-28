@@ -1,0 +1,64 @@
+.cat-cameo {
+  position: fixed;
+  right: 12px;
+  /* Phones: clear the signed-in five-item bottom tab bar (about 4rem) plus the home indicator. */
+  bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: calc(100vw - 24px);
+}
+@media (min-width: 1024px) {
+  .cat-cameo { right: 20px; bottom: 16px; }
+}
+.cat-cameo[data-phase="in"] { animation: cat-cameo-in 350ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.cat-cameo[data-phase="out"] { animation: cat-cameo-out 250ms ease-in both; }
+@keyframes cat-cameo-in { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes cat-cameo-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(16px); } }
+@media (prefers-reduced-motion: reduce) {
+  .cat-cameo[data-phase] { animation: none; }
+}
+.cat-cameo__bubble {
+  position: relative;
+  max-width: 240px;
+  padding: 10px 28px 10px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-fg);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
+  margin-bottom: 14px;
+}
+.cat-cameo__tail {
+  position: absolute;
+  right: -5px;
+  bottom: 10px;
+  width: 8px;
+  height: 8px;
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-line);
+  border-top: 1px solid var(--color-line);
+  transform: rotate(45deg);
+}
+.cat-cameo__close {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--color-fg-muted);
+  font-size: 16px;
+  line-height: 1;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.cat-cameo__close:hover { color: var(--color-fg); }
+.cat-cameo__close:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 1px; }
+.cat-cameo__cat { height: 64px; width: auto; flex: none; color: var(--color-fg); }

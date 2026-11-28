@@ -1,0 +1,57 @@
+/* Answer-feedback micro-interactions. Transform and opacity only; all motion is off under reduced motion. */
+/* Inside the components layer so Tailwind utilities (e.g. a button's transition-colors) still win where they overlap. */
+@layer components {
+
+/* Animated check: the stroke draws in. Under reduced motion it renders fully drawn. */
+.fb-check path { stroke-dasharray: 24; stroke-dashoffset: 0; animation: fb-draw 0.32s 0.08s ease-out backwards; }
+@keyframes fb-draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+
+/* Soft ring pulse on the correct option (box-shadow on a pseudo-element, animated via opacity/transform). */
+.fb-ring { position: relative; }
+.fb-ring::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+  border: 2px solid var(--ok); opacity: 0; animation: fb-ring 0.5s ease-out;
+}
+@keyframes fb-ring { 0% { opacity: 0.7; transform: scale(1); } 100% { opacity: 0; transform: scale(1.025); } }
+
+/* Gentle ease-in for a revealed (correct) option after an incorrect answer. */
+.fb-ease { animation: fb-ease 0.3s ease-out both; }
+@keyframes fb-ease { from { opacity: 0.55; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+
+/* Particle burst: 8 dots radiating from the badge. */
+.fb-burst { position: absolute; inset: 0; pointer-events: none; }
+.fb-burst i {
+  position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 9999px;
+  background: var(--ok); opacity: 0; animation: fb-dot 0.48s ease-out;
+  transform: rotate(var(--a)) translateX(0);
+}
+@keyframes fb-dot {
+  0% { opacity: 0.9; transform: rotate(var(--a)) translateX(10px) scale(1); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(26px) scale(0.4); }
+}
+
+/* Result badge: scale-in. */
+.fb-badge { animation: fb-badge 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+@keyframes fb-badge { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+
+/* Solution reveal: fade and rise, ~250ms. */
+.fb-reveal { animation: fb-reveal 0.25s ease-out both; }
+@keyframes fb-reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Icon pop for bookmark / review toggles. */
+.fb-icon-pop { animation: fb-icon-pop 0.2s ease-out; }
+@keyframes fb-icon-pop { 0% { transform: scale(0.8); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+
+/* Press feedback for primary buttons. */
+.fb-press:active:not(:disabled) { transform: scale(0.97); }
+.fb-press { transition: transform 0.12s ease-out; }
+
+/* End-of-set flourish: a single soft rise. */
+.fb-finish { animation: fb-finish 0.4s ease-out both; }
+@keyframes fb-finish { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fb-burst, .fb-ring::after { display: none; }
+  .fb-press:active:not(:disabled) { transform: none; }
+}
+}
