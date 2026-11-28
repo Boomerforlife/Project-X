@@ -6,3 +6,5 @@ node_modules
 workers/.venv
 /src
 .env*
+.claude
+todo.md

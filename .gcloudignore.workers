@@ -7,3 +7,5 @@ workers/.venv/
 workers/**/__pycache__/
 workers/**/*.egg-info/
 workers/tests/
+.claude
+todo.md
