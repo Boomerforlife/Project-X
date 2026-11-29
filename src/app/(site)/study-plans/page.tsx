@@ -19,7 +19,7 @@ const STEPS = [
   {
     n: "1",
     title: "A diagnostic across the whole syllabus",
-    body: "One timed test that spreads across every chapter of Physics, Chemistry and Mathematics, with subjects taking turns. You only choose the length: 15, 30 or 45 questions. It mixes Easy, Medium and Hard (we aim for about 30% Easy, 50% Medium and 20% Hard). No hints, and you can stop and come back. The diagnostic is free.",
+    body: "One timed test with a question from every chapter of Physics, Chemistry and Mathematics, so the report covers the whole syllabus, not a sample. It mixes Easy, Medium and Hard (we aim for about 30% Easy, 50% Medium and 20% Hard). No hints. The clock only runs while the test is open, so you can take it over several sittings. The diagnostic is free.",
   },
   {
     n: "2",
@@ -142,7 +142,7 @@ export default function StudyPlansPage() {
         <div className="mt-14 flex flex-wrap items-center gap-6 border-t border-line pt-10">
           <TabbyMascot state="curious" className="h-14 text-fg-subtle" />
           <div className="min-w-0 flex-1">
-            <p className="font-medium">Ready? The diagnostic takes 15 to 45 questions and you can pause it.</p>
+            <p className="font-medium">Ready? The diagnostic asks one question from every chapter, and you can pause it and come back.</p>
             <p className="text-sm text-fg-muted">The diagnostic is free with an account. The plan is part of Tabby Plus.</p>
           </div>
           <OpenPlanButton />

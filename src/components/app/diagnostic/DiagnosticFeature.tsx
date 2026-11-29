@@ -34,11 +34,11 @@ export function DiagnosticFeature() {
             Find out exactly where you stand
           </h2>
           <p className="mt-3 max-w-xl text-pretty text-lg leading-relaxed text-fg-muted">
-            One mixed, timed test across the whole syllabus. You see where you stand in each subject and which chapters need you first, and with Plus we turn
+            One timed test with a question from every chapter. You see where you stand in each subject and which chapters need you first, and with Plus we turn
             it into a 1-week, 2-week or 1-month plan built from your own results.
           </p>
           <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-fg-soft">
-            {["Every chapter covered", "15, 30 or 45 questions", "Free to take"].map((t) => (
+            {["A question from every chapter", "Pause and resume any time", "Free to take"].map((t) => (
               <li key={t} className="inline-flex items-center gap-2">
                 <Icon name="check" className="size-3.5 text-ok" /> {t}
               </li>

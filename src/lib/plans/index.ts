@@ -74,8 +74,8 @@ export type ItemView = {
 };
 export type DayView = { index: number; date: string; light: boolean; items: ItemView[] };
 export type PlanView = { id: string; exam: ExamId; startsOn: string; days: number; dailyMinutes: number; todayIndex: number; diagnosticAttemptId: string; locked: boolean; plan: DayView[] };
-/** A diagnostic always covers the whole syllabus of the exam (every chapter with questions); only its length is chosen. */
-export type Setup = { exam: ExamId; length: 15 | 30 | 45 };
+/** A diagnostic always covers the whole syllabus of the exam: one question from every chapter that has questions. */
+export type Setup = { exam: ExamId };
 export type { PlanLength };
 export type DiagnosticMeta = { attemptId: string; requestedMix: Mix; actualMix: Mix; shortBy: number };
 
@@ -356,8 +356,7 @@ export async function startDiagnostic(setup: Setup, s: DemoState): Promise<{ att
     const body: z.input<typeof CreateDiagnosticBody> = {
       client_request_id: crypto.randomUUID(),
       exam: examToApi(setup.exam),
-      length: setup.length,
-      // No subjects or chapters: the server tests the whole syllabus.
+      // No subjects, chapters or length: the server asks one question from every chapter.
     };
     const r = await authed("/plans/diagnostic", DiagnosticCreatedSchema, "POST", body);
     adoptSession(r, "Diagnostic");
@@ -366,7 +365,7 @@ export async function startDiagnostic(setup: Setup, s: DemoState): Promise<{ att
     return { attemptId: meta.attemptId, meta };
   }
   const chapters = availableChapters(setup.exam).flatMap((g) => g.chapters.map((c) => c.key));
-  const d = assembleDiagnostic(candidates(s, new Set(chapters)), { length: setup.length, seed: `${Date.now()}` });
+  const d = assembleDiagnostic(candidates(s, new Set(chapters)), { onePerChapter: true, seed: `${Date.now()}` });
   if (d.picks.length === 0) throw new Error("No questions to test yet");
   const attemptId = await startPractice({
     exam: setup.exam,

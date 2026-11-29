@@ -193,7 +193,7 @@ export async function createDiagnostic(db: Db, store: Store, deps: Deps, user: A
     const scope = await resolveScope(tx, body);
     return { ...scope, cands: await candidates(tx, user.id, scope.examId, scope.chapterIds, plus) };
   });
-  const d = assembleDiagnostic(cands, { length: body.length, seed: body.client_request_id });
+  const d = assembleDiagnostic(cands, body.length ? { length: body.length, seed: body.client_request_id } : { onePerChapter: true, seed: body.client_request_id });
   if (d.picks.length === 0) throw new ApiError('VALIDATION_ERROR', 'No eligible questions for this selection', { status: 422, details: { reason: 'NO_QUESTIONS' } });
   const session = await insertChosenSession(store, deps, user.id, {
     clientRequestId: body.client_request_id,

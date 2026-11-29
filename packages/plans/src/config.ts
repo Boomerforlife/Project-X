@@ -6,7 +6,7 @@ import type { Band, Difficulty, DifficultyCounts } from './types';
 export const PLAN_CONFIG = {
   /** Target share of each difficulty in a diagnostic. */
   mix: { EASY: 0.3, MEDIUM: 0.5, HARD: 0.2 } satisfies Record<Difficulty, number>,
-  /** Diagnostic lengths offered in the UI. */
+  /** Fixed diagnostic lengths the API still accepts. The web sends none: one question from every chapter. */
   lengths: [15, 30, 45] as const,
   /** Seconds per diagnostic question when computing its time limit. */
   diagnosticSecPerQuestion: 150,

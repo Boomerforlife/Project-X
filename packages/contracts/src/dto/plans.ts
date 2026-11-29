@@ -29,7 +29,11 @@ export const CreateDiagnosticBody = z
     subjects: z.array(SlugSchema).max(4).optional(),
     /** Chapter slugs the student has studied; default every chapter of the chosen subjects. */
     chapters: z.array(SlugSchema).max(200).optional(),
-    length: z.union([z.literal(15), z.literal(30), z.literal(45)]).default(30),
+    /**
+     * Omitted (what the web sends): one question from every chapter in scope, so every chapter is measured. A fixed length
+     * (15/30/45) is still accepted for older clients; it spreads that many questions across the chapters.
+     */
+    length: z.union([z.literal(15), z.literal(30), z.literal(45)]).optional(),
   })
   .openapi('CreateDiagnosticBody');
 export type CreateDiagnosticBody = z.infer<typeof CreateDiagnosticBody>;

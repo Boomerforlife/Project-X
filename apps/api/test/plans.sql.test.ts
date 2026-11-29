@@ -106,6 +106,22 @@ describe('diagnostic', () => {
     expect(JSON.stringify(rep.data)).not.toMatch(/mastery|alpha|beta/);
   });
 
+  it('without a length it asks one question from every chapter in the syllabus', async () => {
+    const u = await user();
+    const r = await h.req('/plans/diagnostic', { method: 'POST', token: u.t, json: { client_request_id: crypto.randomUUID(), exam: 'jee-main' } });
+    expect(r.status).toBe(201);
+    const d = (await j(r)).data;
+    const [all] = await sql<{ n: string }>(
+      `select count(*)::text as n from chapters c join subjects s on s.id = c.subject_id join exams e on e.id = s.exam_id
+        where e.slug = 'jee-main' and c.is_active
+          and exists (select 1 from questions q where q.chapter_id = c.id and q.publication_status = 'PUBLISHED' and q.answer_key is not null and q.difficulty is not null)`,
+    );
+    const chapters = await sql<{ chapter_id: string }>(`select chapter_id from questions where id = any($1::uuid[])`, [d.questions.map((q: { id: string }) => q.id)]);
+    expect(String(d.questions.length)).toBe(all!.n);
+    expect(new Set(chapters.map((c) => c.chapter_id)).size).toBe(d.questions.length);
+    expect(d.short_by).toBe(0);
+  });
+
   it("someone else's diagnostic is not found", async () => {
     const a = await user();
     const d = await takeDiagnostic(a);

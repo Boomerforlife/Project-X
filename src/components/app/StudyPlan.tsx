@@ -228,16 +228,17 @@ function SetupView({ s }: { s: S }) {
   const router = useRouter();
   const exam = s.user.exam;
   const groups = useMemo(() => availableChapters(exam).filter((g) => g.chapters.length > 0), [exam]);
-  const [length, setLength] = useState<"15" | "30" | "45">("30");
   const [busy, setBusy] = useState(false);
 
+  // One question from every chapter, at the diagnostic's 2.5 minutes a question.
   const chapterCount = groups.reduce((n, g) => n + g.chapters.length, 0);
-  const minutes = Math.round((Number(length) * 150) / 60);
+  const totalMinutes = Math.round((chapterCount * 150) / 60);
+  const duration = totalMinutes >= 60 ? `${Math.floor(totalMinutes / 60)} h ${totalMinutes % 60} min` : `${totalMinutes} min`;
 
   const start = async () => {
     setBusy(true);
     try {
-      const setup: Setup = { exam, length: Number(length) as Setup["length"] };
+      const setup: Setup = { exam };
       const { attemptId } = await startDiagnostic(setup, s);
       router.push(`/practice/session/?id=${attemptId}`);
     } catch (e) {
@@ -253,14 +254,14 @@ function SetupView({ s }: { s: S }) {
       </Eyebrow>
       <h1 className="mt-3 text-4xl font-semibold sm:text-5xl">A plan built from your own results</h1>
       <p className="mt-3 max-w-2xl text-lg text-fg-muted">
-        Take one timed diagnostic across the whole syllabus. Your plan is then built from your answers alone: weakest chapters first, every chapter covered, and it adjusts after
-        every session.
+        Take one timed diagnostic with a question from every chapter, so we see the whole syllabus, not a sample. Your plan is then built from your answers alone:
+        weakest chapters first, every chapter covered, and it adjusts after every session.
       </p>
 
       <ol className="mt-8 grid gap-3 sm:grid-cols-3">
         {(
           [
-            ["1", "Diagnostic", `${length} questions across the syllabus, timed, no hints. Free for everyone.`],
+            ["1", "Diagnostic", `One question from every chapter${chapterCount ? ` (${chapterCount} in all)` : ""}, timed, no hints. Free for everyone.`],
             ["2", "Report", "Where you stand in each subject and which chapters need you first."],
             ["3", "Plan", "Pick 1 week, 2 weeks or 1 month. What to do each day, sized to your time."],
           ] as const
@@ -277,7 +278,8 @@ function SetupView({ s }: { s: S }) {
         <div>
           <p className="text-sm font-medium">What it covers</p>
           <p className="mt-1 text-sm text-fg-muted">
-            The whole syllabus{chapterCount ? `: all ${chapterCount} chapters` : ""}. You don&rsquo;t pick chapters; the plan works out where you are.
+            The whole syllabus: one question from each of {chapterCount ? `all ${chapterCount}` : "the"} chapters. You don&rsquo;t pick chapters, so every one of them is
+            measured.
           </p>
           <ul className="mt-3 flex flex-wrap gap-2">
             {groups.map((g) => (
@@ -290,26 +292,16 @@ function SetupView({ s }: { s: S }) {
           </ul>
         </div>
 
-        <div className="flex flex-wrap items-end gap-8">
-          <div>
-            <p className="text-sm font-medium">Length</p>
-            <Segmented
-              className="mt-3"
-              label="Diagnostic length"
-              value={length}
-              onChange={setLength}
-              options={[
-                { id: "15", label: "Short · 15" },
-                { id: "30", label: "Standard · 30" },
-                { id: "45", label: "Long · 45" },
-              ]}
-            />
-          </div>
-          <p className="pb-2 text-sm text-fg-muted">Time limit: {minutes} minutes. You can stop and come back.</p>
+        <div>
+          <p className="text-sm font-medium">Time</p>
+          <p className="mt-1 text-sm text-fg-muted">
+            About {duration} in all{chapterCount ? ` for ${chapterCount} questions` : ""}. You don&rsquo;t have to do it in one go: the clock only runs while the test is
+            open, and your answers are saved, so you can take it over several sittings.
+          </p>
         </div>
 
         <div className="space-y-2">
-          <PlusNote>We aim for about 30% Easy, 50% Medium and 20% Hard. If a level runs short, the gap goes to the nearest level and the report says so.</PlusNote>
+          <PlusNote>We aim for about 30% Easy, 50% Medium and 20% Hard across the test. If a chapter has no question at the level we need, it gets its nearest one.</PlusNote>
           <PlusNote>The diagnostic and its summary are free. Study plans (1 week, 2 weeks or 1 month) and the full chapter-by-chapter report are part of Tabby Plus.</PlusNote>
         </div>
 
@@ -317,7 +309,7 @@ function SetupView({ s }: { s: S }) {
           <Icon name="play" className="size-4" /> {busy ? "Preparing…" : "Start the diagnostic"}
         </Button>
         {DATA_SOURCE === "api" && (
-          <p className="text-sm text-fg-muted">Took a diagnostic on another device or browser? It can&rsquo;t be linked here yet, so take a short new one to build a plan.</p>
+          <p className="text-sm text-fg-muted">Took a diagnostic on another device or browser? It can&rsquo;t be linked here yet, so take a new one here to build a plan.</p>
         )}
       </Card>
     </>

@@ -270,6 +270,22 @@ describe('plan', () => {
 });
 
 describe('diagnostic across the syllabus', () => {
+  it('one per chapter: every chapter gets exactly one question, even when its only level is out of quota', () => {
+    const cands: Candidate[] = ['phy', 'chem', 'math'].flatMap((s) =>
+      Array.from({ length: 19 }, (_, i) => {
+        // Some chapters only have Easy questions, some only Hard: they must still be asked.
+        const levels = i % 5 === 0 ? (['EASY'] as const) : i % 7 === 0 ? (['HARD'] as const) : (['EASY', 'MEDIUM', 'HARD'] as const);
+        return levels.map((d) => ({ familyId: `${s}-${i}-${d}`, questionIds: [`${s}-${i}-${d}`], chapterId: `${s}-ch${i}`, subjectId: s, difficulty: d, tried: false }));
+      }).flat(),
+    );
+    const d = assembleDiagnostic(cands, { onePerChapter: true, seed: 'all' });
+    expect(d.picks).toHaveLength(57);
+    expect(new Set(d.picks.map((p) => p.chapterId)).size).toBe(57);
+    expect(d.shortBy).toBe(0);
+    expect(d.actualMix.MEDIUM).toBeGreaterThan(d.actualMix.HARD);
+  });
+
+
   it('takes turns between subjects when there are more chapters than questions', () => {
     const cands: Candidate[] = ['phy', 'chem', 'math'].flatMap((s) =>
       Array.from({ length: 20 }, (_, i) =>
