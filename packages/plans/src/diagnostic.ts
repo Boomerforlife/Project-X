@@ -40,11 +40,16 @@ export function fitMix(requested: DifficultyCounts, supply: DifficultyCounts): D
 
 /**
  * Assemble a diagnostic: the requested difficulty mix where supply allows, spread across chapters round-robin (no chapter
- * gets a second question until every chapter with supply has one), untried problems first, one variant per problem.
+ * gets a second question until every chapter with supply has one, subjects taking turns), untried problems first, one
+ * variant per problem.
+ *
+ * `onePerChapter` (the whole-syllabus diagnostic): exactly one question from every chapter that has any, so the length is the
+ * number of chapters. The difficulty mix is still the target; a chapter that can't supply a difficulty still in quota gives
+ * its nearest available one, so no chapter is left out.
  */
 export function assembleDiagnostic(
   candidates: readonly Candidate[],
-  opts: { length: number; seed: string; mix?: Record<Difficulty, number> },
+  opts: { length?: number; onePerChapter?: boolean; seed: string; mix?: Record<Difficulty, number> },
 ): Diagnostic {
   const rng = new Rng(`diag:${opts.seed}`);
   const seen = new Set<string>();
@@ -52,7 +57,8 @@ export function assembleDiagnostic(
 
   const supply = zero();
   for (const c of unique) supply[c.difficulty]++;
-  const requested = requestedMix(opts.length, opts.mix);
+  const length = opts.onePerChapter ? new Set(unique.map((c) => c.chapterId)).size : (opts.length ?? 0);
+  const requested = requestedMix(length, opts.mix);
   const quota = fitMix(requested, supply);
 
   // Per chapter, per difficulty: untried first, each tier shuffled.
@@ -68,13 +74,33 @@ export function assembleDiagnostic(
       row[d] = [...rng.shuffle(xs.filter((x) => !x.tried)), ...rng.shuffle(xs.filter((x) => x.tried))];
     }
   }
-  const chapters = rng.shuffle([...byChapter.keys()].sort());
+  // Chapters in a shuffled order that rotates through subjects (physics, chemistry, maths, physics, ...), so a whole-syllabus
+  // test stays balanced across subjects even when it is shorter than the number of chapters.
+  const subjectOf = new Map(unique.map((c) => [c.chapterId, c.subjectId]));
+  const bySubject = new Map<string, string[]>();
+  for (const ch of [...byChapter.keys()].sort()) bySubject.set(subjectOf.get(ch)!, [...(bySubject.get(subjectOf.get(ch)!) ?? []), ch]);
+  const queues = rng.shuffle([...bySubject.keys()].sort()).map((s) => rng.shuffle(bySubject.get(s)!));
+  const chapters: string[] = [];
+  while (queues.some((q) => q.length)) for (const q of queues) if (q.length) chapters.push(q.shift()!);
   // Prefer untried globally: a chapter only offers a tried problem when no chapter has an untried one at that difficulty.
   const untriedLeft = (d: Difficulty) => [...byChapter.values()].some((r) => r[d].some((x) => !x.tried));
 
   const picked: Candidate[] = [];
   const left = { ...quota };
-  let progress = true;
+  if (opts.onePerChapter) {
+    // Nearest difficulty when the quota can't be met here: Medium first, then Easy, then Hard.
+    const fallback: Difficulty[] = ['MEDIUM', 'EASY', 'HARD'];
+    for (const ch of chapters) {
+      const row = byChapter.get(ch)!;
+      const inQuota = DIFFICULTIES.filter((d) => left[d] > 0 && row[d].length > 0 && (!row[d][0]!.tried || !untriedLeft(d)));
+      inQuota.sort((a, b) => left[b] - left[a] || DIFFICULTIES.indexOf(b) - DIFFICULTIES.indexOf(a));
+      const d = inQuota[0] ?? fallback.find((x) => row[x].some((c) => !c.tried)) ?? fallback.find((x) => row[x].length > 0);
+      if (!d) continue;
+      picked.push(row[d].shift()!);
+      left[d] = Math.max(0, left[d] - 1);
+    }
+  }
+  let progress = !opts.onePerChapter;
   while (progress && DIFFICULTIES.some((d) => left[d] > 0)) {
     progress = false;
     for (const ch of chapters) {
@@ -100,7 +126,7 @@ export function assembleDiagnostic(
 
   const actual = zero();
   for (const p of picks) actual[p.difficulty]++;
-  return { picks: orderPicks(picks, candidates), requestedMix: requested, actualMix: actual, shortBy: Math.max(0, opts.length - picks.length) };
+  return { picks: orderPicks(picks, candidates), requestedMix: requested, actualMix: actual, shortBy: Math.max(0, length - picks.length) };
 }
 
 /** Group by subject (in the order subjects first appear in the input), interleaving difficulties within each subject. */

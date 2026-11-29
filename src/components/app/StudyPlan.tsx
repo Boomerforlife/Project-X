@@ -1,15 +1,13 @@
 "use client";
 
 /**
- * Diagnostic + study plan (basic plan free, full plan Tabby Plus). Setup -> diagnostic (the normal test-mode player, no kitty, no hints) -> report ->
- * day-by-day plan. Copy is plain instruction: no readiness %, no rank, no motivational lines.
+ * Diagnostic (free) + study plan (Tabby Plus only). Setup -> whole-syllabus diagnostic (the normal test-mode player, no kitty, no
+ * hints) -> report -> 1-week, 2-week or 1-month day-by-day plan. Copy is plain instruction: no readiness %, no rank, no motivational lines.
  */
 import { PlusBadge } from "@/components/billing/PlusBadge";
-import { useAds } from "@/components/ads/AdsProvider";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { SubjectId } from "@/contracts";
 import { TabbyMascot } from "@/components/mascot/TabbyMascot";
 import { DifficultyChip } from "@/components/ui/Badges";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -39,6 +37,7 @@ import {
   startItem,
   type ChapterView,
   type ItemView,
+  type PlanLength,
   type PlanView,
   type ReportView,
   type Setup,
@@ -217,23 +216,29 @@ function PlusNote({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** What a Plus study plan offers. Every line is true of the product as built: keep it that way when editing. */
+export const PLAN_SELLING_POINTS = [
+  "Built only from your own results: your diagnostic, then every answer you give after it",
+  "1-week, 2-week or 1-month plans that cover every chapter, weakest first",
+  "Original practice problems made in-house for TabbyPrep and published only here, alongside official JEE Main PYQs",
+  "A checkpoint test every week that re-weights the rest of your plan",
+] as const;
+
 function SetupView({ s }: { s: S }) {
   const router = useRouter();
   const exam = s.user.exam;
   const groups = useMemo(() => availableChapters(exam).filter((g) => g.chapters.length > 0), [exam]);
-  const [subjects, setSubjects] = useState<SubjectId[]>(groups.map((g) => g.subject));
-  const [chapters, setChapters] = useState<Set<string>>(() => new Set());
-  const [length, setLength] = useState<"15" | "30" | "45">("30");
-  const [open, setOpen] = useState<SubjectId | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const chosen = groups.filter((g) => subjects.includes(g.subject)).flatMap((g) => g.chapters.filter((c) => chapters.has(c.key)).map((c) => c.key));
-  const minutes = Math.round((Number(length) * 150) / 60);
+  // One question from every chapter, at the diagnostic's 2.5 minutes a question.
+  const chapterCount = groups.reduce((n, g) => n + g.chapters.length, 0);
+  const totalMinutes = Math.round((chapterCount * 150) / 60);
+  const duration = totalMinutes >= 60 ? `${Math.floor(totalMinutes / 60)} h ${totalMinutes % 60} min` : `${totalMinutes} min`;
 
   const start = async () => {
     setBusy(true);
     try {
-      const setup: Setup = { exam, subjects, chapters: chosen, length: Number(length) as Setup["length"] };
+      const setup: Setup = { exam };
       const { attemptId } = await startDiagnostic(setup, s);
       router.push(`/practice/session/?id=${attemptId}`);
     } catch (e) {
@@ -244,18 +249,21 @@ function SetupView({ s }: { s: S }) {
 
   return (
     <>
-      <Eyebrow className="flex items-center gap-2">Study plan</Eyebrow>
-      <h1 className="mt-3 text-4xl font-semibold sm:text-5xl">Find where to focus</h1>
+      <Eyebrow className="flex items-center gap-2">
+        Study plan <PlusTag />
+      </Eyebrow>
+      <h1 className="mt-3 text-4xl font-semibold sm:text-5xl">A plan built from your own results</h1>
       <p className="mt-3 max-w-2xl text-lg text-fg-muted">
-        Take one mixed test across the chapters you have studied. We use your answers to build a day-by-day plan from the problems, practice sessions and mistakes already on Tabby.
+        Take one timed diagnostic with a question from every chapter, so we see the whole syllabus, not a sample. Your plan is then built from your answers alone:
+        weakest chapters first, every chapter covered, and it adjusts after every session.
       </p>
 
       <ol className="mt-8 grid gap-3 sm:grid-cols-3">
         {(
           [
-            ["1", "Diagnostic", `${length} questions, timed, no hints. Easy, Medium and Hard mixed.`],
-            ["2", "Report", "Each chapter marked Needs work, Getting there or Strong, with the answers behind it."],
-            ["3", "Plan", "What to do each day, sized to your time. It adjusts as you practise."],
+            ["1", "Diagnostic", `One question from every chapter${chapterCount ? ` (${chapterCount} in all)` : ""}, timed, no hints. Free for everyone.`],
+            ["2", "Report", "Where you stand in each subject and which chapters need you first."],
+            ["3", "Plan", "Pick 1 week, 2 weeks or 1 month. What to do each day, sized to your time."],
           ] as const
         ).map(([n, t, d]) => (
           <li key={n} className="surface-flat p-4">
@@ -268,125 +276,40 @@ function SetupView({ s }: { s: S }) {
 
       <Card className="mt-8 space-y-7 p-6">
         <div>
-          <p className="text-sm font-medium">Subjects</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {groups.map((g) => {
-              const on = subjects.includes(g.subject);
-              return (
-                <button
-                  key={g.subject}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setSubjects((xs) => (on ? xs.filter((x) => x !== g.subject) : [...xs, g.subject]))}
-                  className={cn("inline-flex h-10 items-center gap-2 rounded-lg border px-4 text-sm font-medium", on ? "border-fg bg-surface-2" : "border-line text-fg-muted hover:border-line-strong")}
-                >
-                  <span aria-hidden className={cn("size-2", SUBJECT_STYLE[g.subject].bg)} />
-                  {catalog.subject(g.subject)?.name}
-                </button>
-              );
-            })}
-          </div>
+          <p className="text-sm font-medium">What it covers</p>
+          <p className="mt-1 text-sm text-fg-muted">
+            The whole syllabus: one question from each of {chapterCount ? `all ${chapterCount}` : "the"} chapters. You don&rsquo;t pick chapters, so every one of them is
+            measured.
+          </p>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {groups.map((g) => (
+              <li key={g.subject} className="inline-flex h-10 items-center gap-2 rounded-lg border border-line px-4 text-sm">
+                <span aria-hidden className={cn("size-2", SUBJECT_STYLE[g.subject].bg)} />
+                <span className="font-medium">{catalog.subject(g.subject)?.name}</span>
+                <span className="tabular-nums text-fg-muted">{g.chapters.length} chapters</span>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div>
-          <p className="text-sm font-medium">Chapters you have studied</p>
-          <p className="mt-1 text-sm text-fg-muted">Tick the chapters you have covered, so the test doesn&rsquo;t mark chapters you haven&rsquo;t reached as weak.</p>
-          <div className="mt-2 flex gap-3 text-sm">
-            <button
-              type="button"
-              className="inline-flex min-h-11 items-center text-fg-muted underline-offset-2 hover:text-fg hover:underline sm:min-h-0"
-              onClick={() => setChapters(new Set(groups.filter((g) => subjects.includes(g.subject)).flatMap((g) => g.chapters.map((c) => c.key))))}
-            >
-              Select all chapters
-            </button>
-            <button type="button" className="inline-flex min-h-11 items-center text-fg-muted underline-offset-2 hover:text-fg hover:underline sm:min-h-0" onClick={() => setChapters(new Set())}>
-              Clear all
-            </button>
-          </div>
-          <div className="mt-3 divide-y divide-line rounded-xl border border-line">
-            {groups
-              .filter((g) => subjects.includes(g.subject))
-              .map((g) => {
-                const n = g.chapters.filter((c) => chapters.has(c.key)).length;
-                const expanded = open === g.subject;
-                return (
-                  <div key={g.subject}>
-                    <button type="button" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : g.subject)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-surface-2">
-                      <Icon name="chevronRight" className={cn("size-4 text-fg-muted transition-transform motion-reduce:transition-none", expanded && "rotate-90")} />
-                      <span className={cn("flex-1 font-medium", SUBJECT_STYLE[g.subject].text)}>{catalog.subject(g.subject)?.name}</span>
-                      <span className="text-sm tabular-nums text-fg-muted">
-                        {n} of {g.chapters.length} chapters
-                      </span>
-                    </button>
-                    {expanded && (
-                      <div className="px-4 pb-4">
-                        <div className="mb-2 flex gap-3 text-sm">
-                          <button type="button" className="text-fg-muted underline-offset-2 hover:text-fg hover:underline" onClick={() => setChapters((c) => new Set([...c, ...g.chapters.map((x) => x.key)]))}>
-                            Select all
-                          </button>
-                          <button type="button" className="text-fg-muted underline-offset-2 hover:text-fg hover:underline" onClick={() => setChapters((c) => new Set([...c].filter((k) => !k.startsWith(`${g.subject}/`))))}>
-                            Clear
-                          </button>
-                        </div>
-                        <ul className="grid gap-1 sm:grid-cols-2">
-                          {g.chapters.map((c) => (
-                            <li key={c.key}>
-                              <label className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-surface-2">
-                                <input
-                                  type="checkbox"
-                                  className="size-4 accent-current"
-                                  checked={chapters.has(c.key)}
-                                  onChange={(e) =>
-                                    setChapters((set) => {
-                                      const next = new Set(set);
-                                      if (e.target.checked) next.add(c.key);
-                                      else next.delete(c.key);
-                                      return next;
-                                    })
-                                  }
-                                />
-                                {c.name}
-                              </label>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-end gap-8">
-          <div>
-            <p className="text-sm font-medium">Length</p>
-            <Segmented
-              className="mt-3"
-              label="Diagnostic length"
-              value={length}
-              onChange={setLength}
-              options={[
-                { id: "15", label: "Short · 15" },
-                { id: "30", label: "Standard · 30" },
-                { id: "45", label: "Long · 45" },
-              ]}
-            />
-          </div>
-          <p className="pb-2 text-sm text-fg-muted">Time limit: {minutes} minutes. You can stop and come back.</p>
+          <p className="text-sm font-medium">Time</p>
+          <p className="mt-1 text-sm text-fg-muted">
+            About {duration} in all{chapterCount ? ` for ${chapterCount} questions` : ""}. You don&rsquo;t have to do it in one go: the clock only runs while the test is
+            open, and your answers are saved, so you can take it over several sittings.
+          </p>
         </div>
 
         <div className="space-y-2">
-          <PlusNote>We aim for about 30% Easy, 50% Medium and 20% Hard. If a level runs short, the gap goes to the nearest level and the report says so.</PlusNote>
-          <PlusNote>The diagnostic, its summary and a basic one-week plan are free. The full chapter breakdown and longer plans are part of Tabby Plus.</PlusNote>
+          <PlusNote>We aim for about 30% Easy, 50% Medium and 20% Hard across the test. If a chapter has no question at the level we need, it gets its nearest one.</PlusNote>
+          <PlusNote>The diagnostic and its summary are free. Study plans (1 week, 2 weeks or 1 month) and the full chapter-by-chapter report are part of Tabby Plus.</PlusNote>
         </div>
 
-        <Button size="lg" pixel onClick={start} disabled={busy || chosen.length === 0} className="w-full sm:w-auto">
+        <Button size="lg" pixel onClick={start} disabled={busy || chapterCount === 0} className="w-full sm:w-auto">
           <Icon name="play" className="size-4" /> {busy ? "Preparing…" : "Start the diagnostic"}
         </Button>
-        {chosen.length === 0 && <p className="text-sm text-review">Tick at least one chapter you have covered to start.</p>}
         {DATA_SOURCE === "api" && (
-          <p className="text-sm text-fg-muted">Took a diagnostic on another device or browser? It can&rsquo;t be linked here yet, so take a short new one to build a plan.</p>
+          <p className="text-sm text-fg-muted">Took a diagnostic on another device or browser? It can&rsquo;t be linked here yet, so take a new one here to build a plan.</p>
         )}
       </Card>
     </>
@@ -492,7 +415,7 @@ function ReportBody({ report }: { report: ReportView }) {
           highlights={[
             "Every chapter marked Needs work, Getting there or Strong",
             "The answers behind each judgement, including correct-but-slow chapters",
-            "Study plans up to two weeks, at up to two hours a day",
+            "A 1-week, 2-week or 1-month study plan built from these results",
             "Every version of each library problem",
           ]}
         />
@@ -505,23 +428,25 @@ function PlusTag() {
   return <PlusBadge />;
 }
 
+const PLAN_LENGTH_OPTIONS = [
+  { id: "7", label: "1 week" },
+  { id: "14", label: "2 weeks" },
+  { id: "30", label: "1 month" },
+] as const;
+
 function ReportScreen({ s, report, onPlan, onRestart }: { s: S; report: ReportView; onPlan: () => void; onRestart: () => void }) {
-  // Free users get a basic plan inside the server's limits (GET /entitlements); Plus gets every length. The API enforces it.
-  const { entitlements: ent } = useAds();
-  const maxDays = report.plus ? 14 : (ent?.limits.plan_max_days ?? 7);
-  const maxMinutes = report.plus ? 120 : (ent?.limits.plan_max_daily_minutes ?? 60);
-  const minuteOptions = (["30", "60", "90", "120"] as const).filter((m) => Number(m) <= maxMinutes);
-  const dayOptions = (["7", "14"] as const).filter((d) => Number(d) <= maxDays);
-  const [minutes, setMinutes] = useState<"30" | "60" | "90" | "120">(minuteOptions.includes("60") ? "60" : (minuteOptions[0] ?? "30"));
-  const [days, setDays] = useState<"7" | "14">(dayOptions.includes("14") ? "14" : "7");
+  // Study plans are Tabby Plus only. `report.plus` comes from the server; the API refuses POST /plans without Plus either way.
+  const [minutes, setMinutes] = useState<"30" | "60" | "90" | "120">("60");
+  const [days, setDays] = useState<"7" | "14" | "30">("14");
   const [busy, setBusy] = useState(false);
   const [needsPlus, setNeedsPlus] = useState(false);
   const [noDiagnostic, setNoDiagnostic] = useState(false);
+  const showPaywall = needsPlus || !report.plus;
 
   const build = async () => {
     setBusy(true);
     try {
-      await createPlan({ dailyMinutes: Number(minutes) as 30 | 60 | 90 | 120, days: Number(days) as 7 | 14 }, s);
+      await createPlan({ dailyMinutes: Number(minutes) as 30 | 60 | 90 | 120, days: Number(days) as PlanLength }, s);
       onPlan();
     } catch (e) {
       setBusy(false);
@@ -540,12 +465,11 @@ function ReportScreen({ s, report, onPlan, onRestart }: { s: S; report: ReportVi
 
       <section aria-labelledby="build-h" className="mt-12">
         <h2 id="build-h" className="flex items-center gap-2 text-2xl font-semibold">
-          Build your study plan {!report.plus && <span className="text-sm font-normal text-fg-muted">· free basic plan</span>}
+          Build your study plan <PlusTag />
         </h2>
-        {!report.plus && !needsPlus && (
+        {!showPaywall && (
           <p className="mt-2 max-w-2xl text-sm text-fg-muted">
-            Free study plans run up to {maxDays === 7 ? "1 week" : "2 weeks"} at up to {maxMinutes} minutes a day, using the problems on the free tier. Longer plans,
-            longer days and every problem are part of Tabby Plus <PlusTag />.
+            Your plan covers every chapter, built from this diagnostic and everything you answer from here on. Choose how long and how much time you have each day.
           </p>
         )}
         {noDiagnostic ? (
@@ -558,26 +482,26 @@ function ReportScreen({ s, report, onPlan, onRestart }: { s: S; report: ReportVi
               Take a new diagnostic
             </Button>
           </div>
-        ) : needsPlus ? (
+        ) : showPaywall ? (
           <PlusUnlock
-            title="Day-by-day study plans are part of Tabby Plus"
-            body="Your study plan picks practice sessions, specific problems and mistakes to redo, and adjusts after every session."
-            highlights={["A plan for each day, sized to your time", "Checkpoint tests that re-weight the rest of the plan", "The full chapter-by-chapter diagnostic report"]}
+            title="Your study plan is part of Tabby Plus"
+            body="Your results are in. Plus turns them into a day-by-day plan: practice sessions, specific problems and mistakes to redo, adjusted after every session."
+            highlights={[...PLAN_SELLING_POINTS]}
           />
         ) : (
           <Card className="mt-4 flex flex-wrap items-end gap-8 p-6">
             <div>
-              <p className="text-sm font-medium">Time each day</p>
-              <Segmented className="mt-3" label="Minutes a day" value={minutes} onChange={setMinutes} options={minuteOptions.map((m) => ({ id: m, label: `${m} min` }))} />
+              <p className="text-sm font-medium">Length</p>
+              <Segmented className="mt-3" label="Plan length" value={days} onChange={setDays} options={[...PLAN_LENGTH_OPTIONS]} />
             </div>
             <div>
-              <p className="text-sm font-medium">Length</p>
+              <p className="text-sm font-medium">Time each day</p>
               <Segmented
                 className="mt-3"
-                label="Plan length"
-                value={days}
-                onChange={setDays}
-                options={dayOptions.map((d) => ({ id: d, label: d === "7" ? "1 week" : "2 weeks" }))}
+                label="Minutes a day"
+                value={minutes}
+                onChange={setMinutes}
+                options={(["30", "60", "90", "120"] as const).map((m) => ({ id: m, label: `${m} min` }))}
               />
             </div>
             <Button size="lg" pixel onClick={build} disabled={busy}>
@@ -653,6 +577,9 @@ function PlanScreen({ s, plan, report, onChanged, onRestart }: { s: S; plan: Pla
   const today = plan.plan.find((d) => d.index === plan.todayIndex) ?? null;
   const finished = plan.todayIndex >= plan.days;
   const upcoming = plan.plan.filter((d) => d.index > plan.todayIndex);
+  const [showAllUpcoming, setShowAllUpcoming] = useState(false);
+  const UPCOMING_SHOWN = 6;
+  const visibleUpcoming = showAllUpcoming ? upcoming : upcoming.slice(0, UPCOMING_SHOWN);
   const past = plan.plan.filter((d) => d.index < plan.todayIndex);
 
   const start = async (it: ItemView) => {
@@ -696,13 +623,14 @@ function PlanScreen({ s, plan, report, onChanged, onRestart }: { s: S; plan: Pla
         <div role="note" className="mt-6 flex flex-wrap items-center gap-4 rounded-2xl border border-dashed border-line-strong p-5">
           <PixelIcon name="lock" className="size-6 text-fg-muted" />
           <div className="min-w-0 flex-1">
-            <p className="font-medium">Your Plus access has ended</p>
+            <p className="font-medium">Your study plan is paused</p>
             <p className="text-sm text-fg-muted">
-              Your study plan and its progress are kept exactly as they were. Plan sessions (checkpoints, plan-tracked practice and the diagnostic review) are part of Plus. Chapter practice stays free, so each task below links to it where it can.
+              Study plans are part of Tabby Plus. Your plan and its progress are kept exactly as they were and pick up again with Plus. Chapter practice stays free, so each
+              task below links to it where it can.
             </p>
           </div>
           <ButtonLink href={routes.pricing(routes.studyPlan)} size="sm">
-            Renew Plus
+            Continue with Plus
           </ButtonLink>
         </div>
       )}
@@ -742,7 +670,7 @@ function PlanScreen({ s, plan, report, onChanged, onRestart }: { s: S; plan: Pla
           </h2>
           <p className="mt-1 text-sm text-fg-muted">These adjust to how today goes. Finished days stay as they were.</p>
           <ol className="mt-4 divide-y divide-line rounded-2xl border border-line">
-            {upcoming.map((d) => (
+            {visibleUpcoming.map((d) => (
               <li key={d.index} className="grid gap-2 px-4 py-3 sm:grid-cols-[7rem_1fr] sm:px-5">
                 <span className="text-sm text-fg-muted">
                   <span className="font-medium text-fg">Day {d.index + 1}</span> · {formatDate(d.date, true)}
@@ -764,6 +692,16 @@ function PlanScreen({ s, plan, report, onChanged, onRestart }: { s: S; plan: Pla
               </li>
             ))}
           </ol>
+          {upcoming.length > UPCOMING_SHOWN && (
+            <button
+              type="button"
+              aria-expanded={showAllUpcoming}
+              onClick={() => setShowAllUpcoming((x) => !x)}
+              className="mt-3 inline-flex min-h-11 items-center text-sm text-fg-muted underline-offset-2 hover:text-fg hover:underline"
+            >
+              {showAllUpcoming ? "Show the next week only" : `Show all ${upcoming.length} upcoming days`}
+            </button>
+          )}
         </section>
       )}
 

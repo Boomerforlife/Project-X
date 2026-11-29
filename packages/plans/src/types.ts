@@ -112,11 +112,15 @@ export interface PlanDay {
   light: boolean;
 }
 
+/** Plan lengths on offer: one week, two weeks, one month (30 days). */
+export const PLAN_LENGTHS = [7, 14, 30] as const;
+export type PlanLength = (typeof PLAN_LENGTHS)[number];
+
 export interface PlanInput {
   chapters: ChapterInfo[];
   estimates: ChapterEstimate[];
   dailyMinutes: number;
-  days: 7 | 14;
+  days: PlanLength;
   /** YYYY-MM-DD, day 0 of the plan. */
   startDate: string;
   seed: string;

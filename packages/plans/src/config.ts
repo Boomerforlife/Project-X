@@ -6,11 +6,16 @@ import type { Band, Difficulty, DifficultyCounts } from './types';
 export const PLAN_CONFIG = {
   /** Target share of each difficulty in a diagnostic. */
   mix: { EASY: 0.3, MEDIUM: 0.5, HARD: 0.2 } satisfies Record<Difficulty, number>,
-  /** Diagnostic lengths offered in the UI. */
+  /** Fixed diagnostic lengths the API still accepts. The web sends none: one question from every chapter. */
   lengths: [15, 30, 45] as const,
   /** Seconds per diagnostic question when computing its time limit. */
   diagnosticSecPerQuestion: 150,
-  checkpointSize: 10,
+  /** Default checkpoint length; the planner sizes each checkpoint to the day (see checkpointQuestions). */
+  checkpointSize: 12,
+  checkpointMinQuestions: 8,
+  checkpointMaxQuestions: 20,
+  /** Share of a checkpoint day's minutes the checkpoint may take. */
+  checkpointDayShare: 0.6,
 
   /** Evidence weights for a correct answer (a correct Hard says more). */
   weightCorrect: { EASY: 0.75, MEDIUM: 1, HARD: 1.5 } satisfies DifficultyCounts,
@@ -27,9 +32,11 @@ export const PLAN_CONFIG = {
   minEvidenceForStrong: 2,
 
   /** Minutes per question including reading the solution. */
-  minutesPerQuestion: { EASY: 3, MEDIUM: 5, HARD: 7 } satisfies DifficultyCounts,
+  minutesPerQuestion: { EASY: 2, MEDIUM: 3, HARD: 5 } satisfies DifficultyCounts,
   reviewDiagnosticMinutes: 10,
-  maxChaptersPerDay: 2,
+  maxChaptersPerDay: 5,
+  /** One chapter per this many minutes of the day's budget (30 min: 2 chapters, 60: 4, 90+: 5). */
+  minutesPerChapterSlot: 15,
   /** No subject goes more than this many days without an item. */
   maxSubjectGapDays: 2,
   /** Day offsets after first scheduling, by band (expanding intervals). */
@@ -39,8 +46,10 @@ export const PLAN_CONFIG = {
   /** Step up the ladder after this accuracy on at least `stepUpMinAttempts` plan answers. */
   stepUpAccuracy: 0.7,
   stepUpMinAttempts: 4,
-  sessionMin: 4,
-  sessionMax: 12,
+  sessionMin: 5,
+  sessionMax: 20,
+  /** Most library problems named in one PROBLEMS task. */
+  problemsMax: 6,
 } as const;
 
 export type PlanConfig = typeof PLAN_CONFIG;

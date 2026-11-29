@@ -190,7 +190,7 @@ export function NextActionCard({ action, track, starting, onStart }: { action: N
 export function FirstSteps({ track, starting, onStart }: { track: Track; starting: boolean; onStart: () => void }) {
   const steps = [
     { n: 1, title: "Try 10 questions", sub: "A quick Learning session with instant feedback.", icon: "zap" as const, href: null },
-    { n: 2, title: "Build a study plan", sub: "A short diagnostic, then a plan around your weak spots.", icon: "target" as const, href: routes.studyPlan },
+    { n: 2, title: "Build a study plan", sub: "A free diagnostic, then a Plus plan built from your own results.", icon: "target" as const, href: routes.studyPlan },
     { n: 3, title: "Attempt a PYQ paper", sub: "A real previous-year paper, in the exam interface.", icon: "monitor" as const, href: routes.pyq(track) },
   ];
   return (

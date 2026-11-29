@@ -1,5 +1,4 @@
 import { OpenAPIHono, z } from '@hono/zod-openapi';
-import { planLimits } from '../entitlements/policy';
 import {
   CreateDiagnosticBody,
   CreatePlanBody,
@@ -20,7 +19,7 @@ const ExamQuery = z.object({ exam: z.string().default('jee-main') });
 
 /**
  * Diagnostic + study plans (packages/contracts/src/dto/plans.ts has the access rules). The diagnostic and its summary are free;
- * the full report, plans and plan items are Tabby Plus, enforced here.
+ * the full report, building a plan, reading it live and starting its items are Tabby Plus only, enforced here.
  */
 export function registerPlans(app: App, g: Guards): void {
   const diag = defineRoute({
@@ -49,8 +48,8 @@ export function registerPlans(app: App, g: Guards): void {
   });
 
   const create = defineRoute({
-    method: 'post', path: '/plans', summary: 'Build a study plan from a submitted diagnostic (free: basic plan; Plus: any length)', tags: ['plans'],
-    description: 'Archives any active plan for the same exam. Free users may build plans up to FREE_PLAN_MAX_DAYS days and FREE_PLAN_MAX_DAILY_MINUTES minutes a day (403 PREMIUM_REQUIRED beyond that).',
+    method: 'post', path: '/plans', summary: 'Build a 1-week, 2-week or 1-month study plan from a submitted diagnostic (Tabby Plus)', tags: ['plans'],
+    description: 'Tabby Plus only (403 PREMIUM_REQUIRED otherwise). Covers every chapter of the diagnostic. Archives any active plan for the same exam.',
     access: 'user', cache: 'PRIVATE', rl: 'RL_WRITE',
     request: { body: { content: { 'application/json': { schema: CreatePlanBody } }, required: true } },
     status: 201, replay200: true, data: StudyPlanSchema,
@@ -59,27 +58,21 @@ export function registerPlans(app: App, g: Guards): void {
     const user = requireUser(c);
     const body = valid(c, 'json', CreatePlanBody);
     const plus = await viewerPlus(c, user.id);
-    const lim = planLimits(plus ? 'PLUS' : 'FREE', deps(c).config);
-    if (!plus && (body.days > lim.maxDays || body.daily_minutes > lim.maxDailyMinutes)) {
-      throw premiumRequired(`The free plan covers up to ${lim.maxDays} days at ${lim.maxDailyMinutes} minutes a day`, {
-        max_days: lim.maxDays,
-        max_daily_minutes: lim.maxDailyMinutes,
-      });
-    }
+    if (!plus) throw premiumRequired('Study plans are part of Tabby Plus');
     const r = await plans.createPlan(deps(c).db, store(c), deps(c), user.id, body, plus);
     return send(c, r.created ? 201 : 200, r.data, r.created ? {} : { meta: { replayed: true } });
   });
 
   const current = defineRoute({
     method: 'get', path: '/plans/current', summary: 'My active plan, re-planned for today', tags: ['plans'],
-    description: 'Days before today and started items are kept; the rest is regenerated from your answers since. Without Plus the plan is returned read-only (locked).',
+    description: 'Days before today and started items are kept; the rest is regenerated from your answers since. Without Plus the stored plan is returned read-only (locked) and is not re-planned.',
     access: 'user', cache: 'PRIVATE', request: { query: ExamQuery }, data: StudyPlanSchema,
   })(g);
   app.openapi(current, async (c: Ctx) => {
     const user = requireUser(c);
     const { exam } = valid(c, 'query', ExamQuery);
     const plus = await viewerPlus(c, user.id);
-    return send(c, 200, await plans.currentPlan(deps(c).db, deps(c), user.id, plus, exam, planLimits('FREE', deps(c).config)));
+    return send(c, 200, await plans.currentPlan(deps(c).db, deps(c), user.id, plus, exam));
   });
 
   const start = defineRoute({
@@ -90,6 +83,6 @@ export function registerPlans(app: App, g: Guards): void {
     const user = requireUser(c);
     const { id, key } = valid(c, 'param', PlanItemParam);
     const plus = await viewerPlus(c, user.id);
-    return send(c, 200, await plans.startItem(deps(c).db, store(c), deps(c), user, id, key, { plus, freeLimits: planLimits('FREE', deps(c).config) }));
+    return send(c, 200, await plans.startItem(deps(c).db, store(c), deps(c), user, id, key, plus));
   });
 }

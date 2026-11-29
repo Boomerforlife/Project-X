@@ -19,6 +19,7 @@ import {
   type Evidence,
   type PlanDay,
   type PlanItem,
+  type PlanLength,
 } from "@projectx/plans";
 import {
   CreateDiagnosticBody,
@@ -73,7 +74,9 @@ export type ItemView = {
 };
 export type DayView = { index: number; date: string; light: boolean; items: ItemView[] };
 export type PlanView = { id: string; exam: ExamId; startsOn: string; days: number; dailyMinutes: number; todayIndex: number; diagnosticAttemptId: string; locked: boolean; plan: DayView[] };
-export type Setup = { exam: ExamId; subjects: SubjectId[]; chapters: string[]; length: 15 | 30 | 45 };
+/** A diagnostic always covers the whole syllabus of the exam: one question from every chapter that has questions. */
+export type Setup = { exam: ExamId };
+export type { PlanLength };
 export type DiagnosticMeta = { attemptId: string; requestedMix: Mix; actualMix: Mix; shortBy: number };
 
 export class PlusRequiredError extends Error {
@@ -106,12 +109,12 @@ const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T
 type MockState = {
   v: 1;
   exam: ExamId;
-  setup: Setup;
+  setup: Setup & { chapters: string[] };
   diagnostic: DiagnosticMeta;
   plan?: {
     id: string;
     startsOn: string;
-    days: 7 | 14;
+    days: PlanLength;
     dailyMinutes: number;
     seed: string;
     createdAt: string;
@@ -353,14 +356,7 @@ export async function startDiagnostic(setup: Setup, s: DemoState): Promise<{ att
     const body: z.input<typeof CreateDiagnosticBody> = {
       client_request_id: crypto.randomUUID(),
       exam: examToApi(setup.exam),
-      length: setup.length,
-      subjects: setup.subjects.map((x) => registry.apiSubject(setup.exam, x)?.apiSlug).filter((x): x is string => Boolean(x)),
-      chapters: setup.chapters
-        .map((k) => {
-          const { subject, chapter } = splitKey(k);
-          return registry.apiChapter(setup.exam, subject, chapter)?.apiSlug;
-        })
-        .filter((x): x is string => Boolean(x)),
+      // No subjects, chapters or length: the server asks one question from every chapter.
     };
     const r = await authed("/plans/diagnostic", DiagnosticCreatedSchema, "POST", body);
     adoptSession(r, "Diagnostic");
@@ -368,9 +364,9 @@ export async function startDiagnostic(setup: Setup, s: DemoState): Promise<{ att
     rememberDiagnostic(meta);
     return { attemptId: meta.attemptId, meta };
   }
-  const keys = new Set(setup.chapters);
-  const d = assembleDiagnostic(candidates(s, keys), { length: setup.length, seed: `${Date.now()}` });
-  if (d.picks.length === 0) throw new Error("No questions in the chosen chapters");
+  const chapters = availableChapters(setup.exam).flatMap((g) => g.chapters.map((c) => c.key));
+  const d = assembleDiagnostic(candidates(s, new Set(chapters)), { onePerChapter: true, seed: `${Date.now()}` });
+  if (d.picks.length === 0) throw new Error("No questions to test yet");
   const attemptId = await startPractice({
     exam: setup.exam,
     mode: "test",
@@ -380,7 +376,7 @@ export async function startDiagnostic(setup: Setup, s: DemoState): Promise<{ att
     durationSec: d.picks.length * PLAN_CONFIG.diagnosticSecPerQuestion,
   });
   const meta: DiagnosticMeta = { attemptId, requestedMix: upperMix(d.requestedMix), actualMix: upperMix(d.actualMix), shortBy: d.shortBy };
-  writeMock({ v: 1, exam: setup.exam, setup, diagnostic: meta });
+  writeMock({ v: 1, exam: setup.exam, setup: { ...setup, chapters }, diagnostic: meta });
   return { attemptId, meta };
 }
 
@@ -431,7 +427,7 @@ export async function getReport(s: DemoState): Promise<ReportView | null> {
   };
 }
 
-export async function createPlan(opts: { dailyMinutes: 30 | 60 | 90 | 120; days: 7 | 14 }, s: DemoState): Promise<PlanView> {
+export async function createPlan(opts: { dailyMinutes: 30 | 60 | 90 | 120; days: PlanLength }, s: DemoState): Promise<PlanView> {
   if (API) {
     const last = lastDiagnostic();
     if (!last) throw new DiagnosticMissingError();

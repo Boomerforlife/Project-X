@@ -12,7 +12,7 @@ import { ReportPreview } from "./ReportPreview";
 /**
  * Home's diagnostic feature: the way into a study plan, given real presence below the day's main action.
  * Shown only to students who haven't started a diagnostic on this device; once they have, Home's small "Study plan" link
- * and the plan task take over. The diagnostic itself, its summary and a basic plan are free (copy says only that).
+ * and the plan task take over. The diagnostic and its summary are free; the plan itself is Tabby Plus.
  */
 export function useHasDiagnostic(): boolean {
   // Local storage. Home renders inside DemoGate, which only renders children once client state has loaded, so this never
@@ -34,11 +34,11 @@ export function DiagnosticFeature() {
             Find out exactly where you stand
           </h2>
           <p className="mt-3 max-w-xl text-pretty text-lg leading-relaxed text-fg-muted">
-            One mixed, timed test across the chapters you have studied. Every chapter comes back marked Needs work, Getting there or Strong, and we turn it into a
-            day-by-day plan around your weak spots.
+            One timed test with a question from every chapter. You see where you stand in each subject and which chapters need you first, and with Plus we turn
+            it into a 1-week, 2-week or 1-month plan built from your own results.
           </p>
           <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-fg-soft">
-            {["15, 30 or 45 questions", "Easy, Medium and Hard mixed", "Free to take"].map((t) => (
+            {["A question from every chapter", "Pause and resume any time", "Free to take"].map((t) => (
               <li key={t} className="inline-flex items-center gap-2">
                 <Icon name="check" className="size-3.5 text-ok" /> {t}
               </li>

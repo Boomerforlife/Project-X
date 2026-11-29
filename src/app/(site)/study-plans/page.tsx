@@ -9,17 +9,17 @@ import { pageMetadata } from "@/lib/seo";
 
 // Indexed: the page explains how the feature actually works (no thin page). The plan itself is private and lives at /plan/.
 export const metadata = pageMetadata({
-  title: "JEE Main study plan: a diagnostic and a day-by-day practice plan",
+  title: "JEE Main study plan built from your own results: 1 week, 2 weeks or 1 month",
   description:
-    "How the JEE Main study plan works: a short timed diagnostic on the chapters you have studied, a report on where you are weak, and a day-by-day practice plan that updates as you answer. What is free and what is part of Tabby Plus.",
+    "A timed diagnostic across the whole JEE Main syllabus, then a 1-week, 2-week or 1-month day-by-day plan built only from your own answers, with original TabbyPrep problems and official PYQs. Part of Tabby Plus.",
   path: "/study-plans/",
 });
 
 const STEPS = [
   {
     n: "1",
-    title: "A diagnostic, not a mock",
-    body: "You choose the chapters you have actually studied and a length: 15, 30 or 45 questions. It mixes Easy, Medium and Hard (we aim for about 30% Easy, 50% Medium and 20% Hard; if a level runs short, the gap goes to the nearest level and the report says so). It is timed, with no hints, and you can stop and come back.",
+    title: "A diagnostic across the whole syllabus",
+    body: "One timed test with a question from every chapter of Physics, Chemistry and Mathematics, so the report covers the whole syllabus, not a sample. It mixes Easy, Medium and Hard (we aim for about 30% Easy, 50% Medium and 20% Hard). No hints. The clock only runs while the test is open, so you can take it over several sittings. The diagnostic is free.",
   },
   {
     n: "2",
@@ -28,13 +28,29 @@ const STEPS = [
   },
   {
     n: "3",
-    title: "A plan made of real practice",
-    body: "You pick the minutes per day and the length. Each day lists practice sessions in Learning mode, specific problems from the problem library, mistakes to redo and timed drills, sized to the time you have. Chapters you are weak in come back on later days.",
+    title: "A plan built from your results",
+    body: "Choose 1 week, 2 weeks or 1 month, and 30 to 120 minutes a day. The plan covers every chapter, weakest first, using only your diagnostic and your own practice answers. Each day lists practice sessions, specific problems, mistakes to redo and timed drills, sized to your time. Weak chapters come back on later days.",
   },
   {
     n: "4",
     title: "It adjusts as you go",
-    body: "Every session you finish updates the rest of the plan. Checkpoint tests on day 7 and day 14 re-weight what comes next, and you can take a new diagnostic whenever you want a fresh picture.",
+    body: "Every session you finish updates the rest of the plan. A checkpoint test at the end of every week re-weights what comes next, and you can take a new diagnostic whenever you want a fresh picture.",
+  },
+] as const;
+
+/** Why the plan is worth paying for. Each claim is true of the product as built; keep it that way. */
+const WHY = [
+  {
+    title: "Built from your results, nobody else's",
+    body: "No generic timetable. The plan is worked out from your diagnostic and every answer you give after it, so the plan follows you, not an average student.",
+  },
+  {
+    title: "1 week, 2 weeks or 1 month",
+    body: "Pick the length that fits your exam date. Every plan covers the whole syllabus, putting your weakest chapters first.",
+  },
+  {
+    title: "Problems you won't find elsewhere",
+    body: "Alongside official JEE Main previous-year questions, your plan uses original practice problems made in-house for TabbyPrep and published only here.",
   },
 ] as const;
 
@@ -56,10 +72,19 @@ export default function StudyPlansPage() {
         ]}
         eyebrow={COPY.studyPlans}
         title="JEE Main study plan"
-        lede="Find out where to focus, then follow a plan built from your own answers."
+        lede="A day-by-day plan built only from your own results: 1 week, 2 weeks or 1 month, covering every chapter."
       />
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <h2 className="text-2xl font-semibold">How it works</h2>
+        <ul className="grid gap-4 md:grid-cols-3">
+          {WHY.map((w) => (
+            <li key={w.title} className="surface edge-sheen p-6 [--sheen:var(--plus)]">
+              <h2 className="text-lg font-semibold">{w.title}</h2>
+              <p className="mt-2 text-fg-muted">{w.body}</p>
+            </li>
+          ))}
+        </ul>
+
+        <h2 className="mt-14 text-2xl font-semibold">How it works</h2>
         <ol className="mt-6 grid gap-4 md:grid-cols-2">
           {STEPS.map((s) => (
             <li key={s.n} className="surface-flat p-6">
@@ -90,14 +115,13 @@ export default function StudyPlansPage() {
               <div>
                 <dt className="font-medium text-fg">Free account</dt>
                 <dd className="mt-1">
-                  The diagnostic, its summary and a basic plan: up to one week, up to 60 minutes a day, built from the free problems. Practice itself is always
-                  free.
+                  The whole-syllabus diagnostic and its summary: your score in each subject and the chapters to work on first. Practice itself is always free.
                 </dd>
               </div>
               <div>
                 <dt className="font-medium text-fg">Tabby Plus</dt>
                 <dd className="mt-1">
-                  The full chapter-by-chapter breakdown in the report, plans up to two weeks and up to 120 minutes a day, and every problem in the library.{" "}
+                  Your study plan (1 week, 2 weeks or 1 month, up to 120 minutes a day), the full chapter-by-chapter report, and every problem in the library.{" "}
                   <Link href="/pricing/" className="text-fg underline underline-offset-2">
                     See what each plan includes
                   </Link>
@@ -118,8 +142,8 @@ export default function StudyPlansPage() {
         <div className="mt-14 flex flex-wrap items-center gap-6 border-t border-line pt-10">
           <TabbyMascot state="curious" className="h-14 text-fg-subtle" />
           <div className="min-w-0 flex-1">
-            <p className="font-medium">Ready? The diagnostic takes 15 to 45 questions and you can pause it.</p>
-            <p className="text-sm text-fg-muted">You need a free account so the plan can follow your answers.</p>
+            <p className="font-medium">Ready? The diagnostic asks one question from every chapter, and you can pause it and come back.</p>
+            <p className="text-sm text-fg-muted">The diagnostic is free with an account. The plan is part of Tabby Plus.</p>
           </div>
           <OpenPlanButton />
         </div>
