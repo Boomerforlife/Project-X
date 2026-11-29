@@ -16,8 +16,6 @@ import type { NextAction } from "@/lib/home/next-action";
 import { routes } from "@/lib/routes";
 import { SUBJECT_STYLE } from "@/lib/subjects";
 
-const linkRow = "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm text-fg-soft transition-colors hover:bg-surface-2 hover:text-fg";
-
 /* ───────── 1 · Today ───────── */
 
 /** The goal ring and the last seven days. The streak counts real practice only. */
@@ -177,11 +175,11 @@ export function NextActionCard({ action, track, starting, onStart }: { action: N
         <div className="flex gap-2">{cta}</div>
       </div>
       {action.kind !== "plan" && (
-        <p className="mt-2">
-          <Link href={routes.studyPlan} className={linkRow}>
-            <Icon name="target" className="size-4" /> Study plan
-          </Link>
-        </p>
+        <div className="mt-3">
+          <ButtonLink href={routes.studyPlan} variant="secondary" size="lg" className="w-full sm:w-auto">
+            <Icon name="target" className="size-4" /> Study plan <Icon name="arrowRight" className="size-4" />
+          </ButtonLink>
+        </div>
       )}
     </div>
   );
