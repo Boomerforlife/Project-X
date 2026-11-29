@@ -11,7 +11,7 @@ import { PracticeQuestionSchema, SessionSummarySchema } from './practice';
  *  - Diagnostic: free. Report: free users get the per-subject summary and the top 3 focus chapters (`chapters` is null);
  *    Plus gets every chapter.
  *  - Plan create / read / start item: Plus only (403 FORBIDDEN, details.reason = "PREMIUM_REQUIRED"). A plan whose owner's
- *    Plus lapsed is still returned to them, read-only, with `locked = true`; nothing is deleted.
+ *    Plus lapsed (or a basic plan from before plans became Plus-only) is returned read-only, with `locked = true`; nothing is deleted.
  * Students never see a readiness %, rank or predicted score. Bands and counts only.
  */
 
@@ -75,7 +75,8 @@ export const CreatePlanBody = z
     client_request_id: UuidSchema,
     diagnostic_session_id: UuidSchema,
     daily_minutes: z.union([z.literal(30), z.literal(60), z.literal(90), z.literal(120)]).default(60),
-    days: z.union([z.literal(7), z.literal(14)]).default(14),
+    /** Plan length: one week, two weeks or one month. */
+    days: z.union([z.literal(7), z.literal(14), z.literal(30)]).default(14),
   })
   .openapi('CreatePlanBody');
 export type CreatePlanBody = z.infer<typeof CreatePlanBody>;

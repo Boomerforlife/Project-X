@@ -21,8 +21,11 @@ export const ALL_FEATURES: readonly FeatureKey[] = [
   'diagnostic_full_report',
 ];
 
-/** Free keeps the core loop: the question bank within limits, step-by-step solutions, a basic study plan, progress. */
-const FREE: ReadonlySet<FeatureKey> = new Set<FeatureKey>(['study_plan']);
+/**
+ * Free keeps the core loop: the question bank within limits, step-by-step solutions, the diagnostic and its summary, progress.
+ * Study plans of any length are Tabby Plus (owner decision 2026-11-29).
+ */
+const FREE: ReadonlySet<FeatureKey> = new Set<FeatureKey>();
 const PLUS: ReadonlySet<FeatureKey> = new Set<FeatureKey>(ALL_FEATURES);
 
 export function hasFeature(tier: Tier, feature: FeatureKey): boolean {
@@ -34,14 +37,9 @@ export interface PlanLimits {
   maxDailyMinutes: number;
 }
 
-/** The longest plan / most minutes a day this tier may create. Plus: the largest values the plan builder supports. */
-export function planLimits(tier: Tier, config: Pick<AppConfig, 'FREE_PLAN_MAX_DAYS' | 'FREE_PLAN_MAX_DAILY_MINUTES'>): PlanLimits {
-  return tier === 'PLUS' ? { maxDays: 14, maxDailyMinutes: 120 } : { maxDays: config.FREE_PLAN_MAX_DAYS, maxDailyMinutes: config.FREE_PLAN_MAX_DAILY_MINUTES };
-}
-
-/** Does a stored plan fit inside a tier's limits (a free user keeps using a basic plan; a lapsed Plus plan locks)? */
-export function planWithinLimits(plan: { days: number; daily_minutes: number }, limits: PlanLimits): boolean {
-  return plan.days <= limits.maxDays && plan.daily_minutes <= limits.maxDailyMinutes;
+/** The longest plan / most minutes a day this tier may create: Plus gets the largest the plan builder offers, free gets none. */
+export function planLimits(tier: Tier): PlanLimits {
+  return tier === 'PLUS' ? { maxDays: 30, maxDailyMinutes: 120 } : { maxDays: 0, maxDailyMinutes: 0 };
 }
 
 export function buildEntitlements(input: {
@@ -53,7 +51,7 @@ export function buildEntitlements(input: {
 }): Entitlements {
   const { tier, config } = input;
   const features = Object.fromEntries(ALL_FEATURES.map((f) => [f, hasFeature(tier, f)])) as Entitlements['features'];
-  const limits = planLimits(tier, config);
+  const limits = planLimits(tier);
   return {
     tier,
     plus_until: tier === 'PLUS' && input.plusUntil ? input.plusUntil.toISOString() : null,

@@ -220,11 +220,12 @@ describe('entitlements', () => {
     const e = (await j(await get('/entitlements'))).data;
     expect(e.tier).toBe('FREE');
     expect(e.features.ad_free).toBe(false);
-    expect(e.features.study_plan).toBe(true);
+    // Study plans are Plus only (owner decision 2026-11-29).
+    expect(e.features.study_plan).toBe(false);
     expect(e.features.study_plan_full).toBe(false);
     expect(e.ads).toEqual({ eligible: true, rewarded_enabled: false });
     expect(e.limits.full_papers_per_month).toBe(2);
-    expect(e.limits.plan_max_days).toBe(7);
+    expect(e.limits.plan_max_days).toBe(0);
   });
 
   it('ADS_ENABLED=false turns ads off for everyone', async () => {

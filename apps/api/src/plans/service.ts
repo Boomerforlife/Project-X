@@ -1,5 +1,4 @@
 import type { Db, SqlTx } from '@projectx/db';
-import { planWithinLimits, type PlanLimits } from '../entitlements/policy';
 import { premiumRequired } from '../problems/access';
 import {
   assembleDiagnostic,
@@ -15,6 +14,7 @@ import {
   type Evidence,
   type PlanDay,
   type PlanItem as AlgoItem,
+  type PlanLength,
 } from '@projectx/plans';
 import type {
   ChapterResult,
@@ -34,7 +34,7 @@ import type { SessionRow, Store } from '../repositories/types';
 import { buildPracticeQuestions, createSession } from '../services/practice';
 
 /**
- * Diagnostic + study plans (Tabby Plus). The algorithm is @projectx/plans (pure); this module only gathers evidence from the
+ * Diagnostic (free) + study plans (Tabby Plus only). The algorithm is @projectx/plans (pure); this module only gathers evidence from the
  * database, runs it, and stores the result. Everything is recomputed from attempts the server graded; nothing the client says
  * about correctness or completion is trusted.
  */
@@ -70,9 +70,23 @@ async function chapterMeta(tx: SqlTx, ids: string[]): Promise<Map<string, Chapte
   return new Map(rows.map((r) => [r.id, r]));
 }
 
-/** Eligible problems (families) for a diagnostic in the given chapters. */
+/**
+ * Everything a diagnostic or checkpoint may draw from in the given chapters: each library problem (family; one variant is
+ * picked later) and each standalone published question (the official PYQs), with an answer key and a difficulty.
+ */
 async function candidates(tx: SqlTx, userId: string, examId: string, chapterIds: string[], plus: boolean): Promise<Candidate[]> {
-  const { rows } = await tx.query<{ family_id: string; chapter_id: string; subject_id: string; difficulty: Difficulty; qids: string[]; tried: boolean }>(
+  type Row = { family_id: string; chapter_id: string; subject_id: string; difficulty: Difficulty; qids: string[]; tried: boolean };
+  const { rows: standalone } = await tx.query<Row>(
+    `select q.id as family_id, q.chapter_id, q.subject_id, q.difficulty::text as difficulty, array[q.id] as qids,
+            exists (select 1 from public.attempts a where a.user_id = $1 and a.question_id = q.id) as tried
+       from public.questions q
+      where q.exam_id = $2 and q.chapter_id = any($3::uuid[]) and q.family_id is null
+        and q.publication_status = 'PUBLISHED' and q.answer_key is not null and q.difficulty is not null
+        and ($4::boolean or q.access_tier = 'FREE')
+      order by q.id`,
+    [userId, examId, chapterIds, plus],
+  );
+  const { rows } = await tx.query<Row>(
     `select f.id as family_id, f.chapter_id, f.subject_id, f.difficulty::text as difficulty,
             array_agg(q.id order by q.id) as qids,
             exists (select 1 from public.user_family_status u where u.user_id = $1 and u.family_id = f.id) as tried
@@ -84,7 +98,7 @@ async function candidates(tx: SqlTx, userId: string, examId: string, chapterIds:
       order by f.number`,
     [userId, examId, chapterIds, plus],
   );
-  return rows.map((r) => ({ familyId: r.family_id, questionIds: r.qids, chapterId: r.chapter_id, subjectId: r.subject_id, difficulty: r.difficulty, tried: r.tried }));
+  return [...rows, ...standalone].map((r) => ({ familyId: r.family_id, questionIds: r.qids, chapterId: r.chapter_id, subjectId: r.subject_id, difficulty: r.difficulty, tried: r.tried }));
 }
 
 /** Resolve the diagnostic's scope: exam, subjects and chapters (slugs) to chapter ids that have published problems. */
@@ -99,7 +113,7 @@ async function resolveScope(tx: SqlTx, body: CreateDiagnosticBody): Promise<{ ex
   const { rows } = await tx.query<{ id: string }>(
     `select c.id from public.chapters c join public.subjects s on s.id = c.subject_id
       where ${w.join(' and ')}
-        and exists (select 1 from public.question_families f where f.chapter_id = c.id)
+        and exists (select 1 from public.questions q where q.chapter_id = c.id and q.publication_status = 'PUBLISHED' and q.answer_key is not null and q.difficulty is not null)
       order by s.sort_order, c.sort_order`,
     p.values,
   );
@@ -242,6 +256,18 @@ async function gatherEvidence(tx: SqlTx, userId: string, diag: SessionRow, chapt
 }
 
 async function chapterInfos(tx: SqlTx, userId: string, chapterIds: string[], plus: boolean, evidence: Evidence[]): Promise<ChapterInfo[]> {
+  // Supply: every published question (official PYQs and library problems) the student hasn't answered correctly yet. That is
+  // what plan practice sessions draw from, so every chapter with something left to practise can be scheduled.
+  const { rows: open } = await tx.query<{ chapter_id: string; difficulty: Difficulty; n: string }>(
+    `select q.chapter_id, q.difficulty::text as difficulty, count(*)::text as n
+       from public.questions q
+      where q.chapter_id = any($2::uuid[]) and q.publication_status = 'PUBLISHED' and q.answer_key is not null and q.difficulty is not null
+        and ($3::boolean or q.access_tier = 'FREE')
+        and not exists (select 1 from public.attempts a where a.user_id = $1 and a.question_id = q.id and a.is_correct)
+      group by q.chapter_id, q.difficulty`,
+    [userId, chapterIds, plus],
+  );
+  // Library problems the plan can name by number (PROBLEMS tasks).
   const { rows } = await tx.query<{ chapter_id: string; subject_id: string; difficulty: Difficulty; numbers: number[] }>(
     `select f.chapter_id, f.subject_id, f.difficulty::text as difficulty, array_agg(f.number order by f.number) as numbers
        from public.question_families f
@@ -263,10 +289,8 @@ async function chapterInfos(tx: SqlTx, userId: string, chapterIds: string[], plu
     const mine = rows.filter((r) => r.chapter_id === id);
     const supply = { EASY: 0, MEDIUM: 0, HARD: 0 };
     const problems: Record<Difficulty, number[]> = { EASY: [], MEDIUM: [], HARD: [] };
-    for (const r of mine) {
-      supply[r.difficulty] = r.numbers.length;
-      problems[r.difficulty] = r.numbers.map(Number);
-    }
+    for (const r of open) if (r.chapter_id === id) supply[r.difficulty] = Number(r.n);
+    for (const r of mine) problems[r.difficulty] = r.numbers.map(Number);
     const plan = evidence.filter((e) => e.source === 'plan' && e.chapterId === id && e.outcome !== 'skipped');
     return {
       chapterId: id,
@@ -386,12 +410,13 @@ async function planInput(tx: SqlTx, userId: string, plus: boolean, diag: Session
     chapters: await chapterInfos(tx, userId, p.chapter_ids, plus, evidence),
     estimates: estimateMastery(p.chapter_ids, evidence, now),
     dailyMinutes: p.daily_minutes,
-    days: p.days as 7 | 14,
+    days: p.days as PlanLength,
     startDate: p.startsOn,
     seed: p.seed,
   };
 }
 
+/** Build a plan (Tabby Plus: the route refuses everyone else before calling this). */
 export async function createPlan(db: Db, store: Store, deps: Deps, userId: string, body: CreatePlanBody, plus = true): Promise<{ created: boolean; data: StudyPlan }> {
   const { session, chapterIds } = await loadDiagnostic(store, userId, body.diagnostic_session_id);
   if (session.status === 'ACTIVE') throw validation('Submit the diagnostic first', [{ path: 'diagnostic_session_id', message: 'diagnostic still in progress' }]);
@@ -401,7 +426,6 @@ export async function createPlan(db: Db, store: Store, deps: Deps, userId: strin
     const now = deps.clock();
     const startsOn = istDate(now);
     const seed = `${session.id}:${body.client_request_id}`;
-    // Free (basic) plans only schedule problems a free user can open; Plus plans see the whole bank.
     const input = await planInput(tx, userId, plus, session, { chapter_ids: chapterIds, daily_minutes: body.daily_minutes, days: body.days, seed, startsOn, createdAt: now }, now);
     const days = buildPlan(input);
     await tx.query(`update public.study_plans set status = 'ARCHIVED' where user_id = $1 and exam_id = $2 and status = 'ACTIVE'`, [userId, session.exam_id]);
@@ -464,14 +488,14 @@ async function refreshCompletion(tx: SqlTx, p: PlanRow, now: Date): Promise<bool
   return changed;
 }
 
-export async function currentPlan(db: Db, deps: Deps, userId: string, plus: boolean, exam: string, freeLimits?: PlanLimits): Promise<StudyPlan> {
+export async function currentPlan(db: Db, deps: Deps, userId: string, plus: boolean, exam: string): Promise<StudyPlan> {
   return db.withService(async (tx) => {
     const p = await activePlan(tx, userId, exam);
     if (!p) throw notFound('Plan');
     const now = deps.clock();
     const todayIndex = Math.max(0, Math.min(p.days, daysBetween(ymd(p.starts_on), istDate(now))));
-    // Without Plus a basic plan (inside the free limits) keeps working; a bigger plan from a lapsed Plus is read-only.
-    if (!plus && !(freeLimits && planWithinLimits(p, freeLimits))) return toDto(tx, p, todayIndex, true);
+    // Study plans are Tabby Plus. Without it (never subscribed, or lapsed) the plan is kept exactly as it was, read-only.
+    if (!plus) return toDto(tx, p, todayIndex, true);
     await refreshCompletion(tx, p, now);
     if (todayIndex < p.days) {
       // Same transaction (no nested store call: a single-connection pool would deadlock).
@@ -491,11 +515,11 @@ export async function currentPlan(db: Db, deps: Deps, userId: string, plus: bool
  * Start an item: create (or reuse) its practice session and remember it. PROBLEMS and REVIEW_DIAGNOSTIC only get a start time
  * (the client opens the problems / the diagnostic results). Idempotent: a started item returns its existing session.
  */
-export async function startItem(db: Db, store: Store, deps: Deps, user: AuthUser, planId: string, key: string, access: { plus: boolean; freeLimits: PlanLimits } = { plus: true, freeLimits: { maxDays: 14, maxDailyMinutes: 120 } }): Promise<{ item: PlanItem; session: { session: ReturnType<typeof sessionSummary>; questions: Awaited<ReturnType<typeof buildPracticeQuestions>> } | null }> {
+export async function startItem(db: Db, store: Store, deps: Deps, user: AuthUser, planId: string, key: string, plus = true): Promise<{ item: PlanItem; session: { session: ReturnType<typeof sessionSummary>; questions: Awaited<ReturnType<typeof buildPracticeQuestions>> } | null }> {
   const loaded = await db.withService(async (tx) => {
     const p = await activePlan(tx, user.id, '', planId);
     if (!p || p.status !== 'ACTIVE') throw notFound('Plan');
-    if (!access.plus && !planWithinLimits(p, access.freeLimits)) throw premiumRequired('This plan is longer than the free plan; renew Tabby Plus to continue it');
+    if (!plus) throw premiumRequired('Study plans are part of Tabby Plus');
     const it = p.plan_days.flatMap((d) => d.items).find((x) => x.key === key);
     if (!it) throw notFound('Plan item');
     return { p, it, exam: await examSlug(tx, p.exam_id), meta: await chapterMeta(tx, p.chapter_ids) };

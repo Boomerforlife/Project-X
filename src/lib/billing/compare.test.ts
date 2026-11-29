@@ -9,8 +9,11 @@ const feature = (i: CompareInput, name: string) => rows(i).find((r) => r.feature
 describe("pricing comparison (only what the server enforces and this build shows)", () => {
   it("takes free-tier numbers from the server's entitlements", () => {
     expect(feature(base, "Problem library versions")?.free.text).toBe("3 per problem");
-    expect(feature(base, "Study plan")?.free.text).toBe("Up to 7 days, 60 min a day");
-    expect(feature(base, "Study plan")?.plus.text).toBe("Up to 14 days, 120 min a day");
+  });
+
+  it("sells study plans as Plus only, in three lengths", () => {
+    expect(feature(base, "Study plan")?.free.kind).toBe("no");
+    expect(feature(base, "Study plan")?.plus.text).toBe("1 week, 2 weeks or 1 month");
   });
 
   it("never sells full papers / CBT when the build hides them", () => {
@@ -33,7 +36,8 @@ describe("pricing comparison (only what the server enforces and this build shows
   it("drops capped rows when the server could not be reached, instead of guessing numbers", () => {
     const off = { ...base, free: null };
     expect(feature(off, "Problem library versions")).toBeUndefined();
-    expect(feature(off, "Study plan")).toBeUndefined();
+    // The study plan row has no server numbers in it, so it stays.
+    expect(feature(off, "Study plan")?.free.kind).toBe("no");
     expect(feature(off, "Practice questions")?.free.text).toBe("Unlimited");
   });
 

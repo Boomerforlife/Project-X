@@ -35,7 +35,7 @@ const no = (text = "Not included"): Cell => ({ kind: "no", text });
 const limited = (text: string): Cell => ({ kind: "limited", text });
 
 /** Plus plan-builder limits (API: planLimits("PLUS")). */
-export const PLUS_PLAN_MAX_DAYS = 14;
+export const PLUS_PLAN_MAX_DAYS = 30;
 export const PLUS_PLAN_MAX_DAILY_MINUTES = 120;
 
 export function compareGroups(i: CompareInput): CompareGroup[] {
@@ -68,15 +68,13 @@ export function compareGroups(i: CompareInput): CompareGroup[] {
   }
 
   const planning: CompareRow[] = [];
-  if (lim) {
-    planning.push({
-      feature: "Study plan",
-      detail: "Built from your diagnostic",
-      free: limited(`Up to ${lim.plan_max_days} days, ${lim.plan_max_daily_minutes} min a day`),
-      plus: yes(`Up to ${PLUS_PLAN_MAX_DAYS} days, ${PLUS_PLAN_MAX_DAILY_MINUTES} min a day`),
-      highlight: `Study plans up to ${PLUS_PLAN_MAX_DAYS} days, ${PLUS_PLAN_MAX_DAILY_MINUTES} min a day`,
-    });
-  }
+  planning.push({
+    feature: "Study plan",
+    detail: "Built from your own diagnostic and practice results, covering every chapter",
+    free: no(),
+    plus: yes("1 week, 2 weeks or 1 month"),
+    highlight: "A 1-week, 2-week or 1-month study plan built from your own results",
+  });
   planning.push({
     feature: "Diagnostic report",
     free: limited("Subject summary + top 3 focus chapters"),

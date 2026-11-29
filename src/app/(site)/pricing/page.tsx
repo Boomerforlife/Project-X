@@ -43,7 +43,7 @@ export default async function PricingPage() {
     {
       q: "What stays free?",
       a:
-        "Every practice question with its answer (and step-by-step solution where one is written), bookmarks, the review list, the mistake notebook, progress tracking, the diagnostic and a basic study plan." +
+        "Every practice question with its answer (and step-by-step solution where one is written), bookmarks, the review list, the mistake notebook, progress tracking, and the diagnostic with its summary. Study plans are part of Plus." +
         (FULL_PAPERS && data ? ` Free accounts also get ${data.free.full_papers_per_month} full papers a month.` : ""),
     },
     { q: "Does it renew automatically?", a: "No. Every pass is a single payment. When it ends you go back to Free; your history, bookmarks, plans and results stay." },

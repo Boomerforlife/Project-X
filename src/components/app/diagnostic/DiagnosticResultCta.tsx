@@ -12,7 +12,7 @@ import { routes } from "@/lib/routes";
 /**
  * After a diagnostic is submitted: the score sits just above this, and this is the one big next step, into the report on
  * /plan/. What's free and what's Plus is stated as the server enforces it (the report endpoint withholds the full chapter
- * breakdown and longer plans from free accounts); this card only describes it and never unlocks anything itself.
+ * breakdown from free accounts and refuses study plans without Plus); this card only describes it and never unlocks anything itself.
  */
 export function DiagnosticResultCta({ correct, total }: { correct: number; total: number }) {
   const { entitlements } = useEntitlements();
@@ -20,9 +20,8 @@ export function DiagnosticResultCta({ correct, total }: { correct: number; total
   const items: { text: string; plus: boolean }[] = [
     { text: "Your score in each subject", plus: false },
     { text: "The chapters to focus on first", plus: false },
-    { text: "A basic study plan to start on", plus: false },
     { text: "Every chapter, with the answers behind it", plus: true },
-    { text: "Plans up to two weeks long", plus: true },
+    { text: "A 1-week, 2-week or 1-month plan from your results", plus: true },
   ];
   return (
     <section aria-labelledby="diag-cta-h" className="surface edge-sheen rise mt-4 grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">

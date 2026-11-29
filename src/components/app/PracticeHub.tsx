@@ -258,14 +258,14 @@ function Hub({ s }: { s: S }) {
         </section>
       )}
 
-      {/* Study plan entry: the diagnostic and a basic plan are free; longer plans and the full report are Tabby Plus. */}
+      {/* Study plan entry: the diagnostic and its summary are free; study plans and the full report are Tabby Plus. */}
       <Link href={routes.studyPlan} className="surface-flat group mt-14 flex items-center gap-4 p-4 transition-colors hover:border-line-strong sm:p-5">
         <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-surface-2">
           <PixelIcon name="target" className="size-5" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-medium">Not sure where to start? Take a diagnostic</span>
-          <span className="block text-sm text-fg-muted">A short mixed test across your chapters, then a day-by-day plan built from your results.</span>
+          <span className="block text-sm text-fg-muted">A free test across the whole syllabus, then a Plus study plan built from your own results.</span>
         </span>
         <Icon name="arrowRight" className="size-4 text-fg-subtle transition-transform group-hover:translate-x-0.5" />
       </Link>

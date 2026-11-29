@@ -83,7 +83,8 @@ describe('diagnostic', () => {
     expect(d.questions.length + d.short_by).toBe(15);
     expect(d.actual_mix.EASY + d.actual_mix.MEDIUM + d.actual_mix.HARD).toBe(d.questions.length);
     expect(JSON.stringify(d.questions)).not.toMatch(/answer_key|correct_option|final_answer/);
-    const fams = await sql<{ family_id: string }>(`select family_id from questions where id = any($1::uuid[])`, [d.questions.map((q: { id: string }) => q.id)]);
+    // One variant per library problem; standalone questions (PYQs, no family) appear once each.
+    const fams = (await sql<{ family_id: string | null }>(`select family_id from questions where id = any($1::uuid[])`, [d.questions.map((q: { id: string }) => q.id)])).filter((f) => f.family_id);
     expect(new Set(fams.map((f) => f.family_id)).size).toBe(fams.length);
 
     const again = await h.req('/plans/diagnostic', { method: 'POST', token: u.t, json: { client_request_id: id, exam: 'jee-main', length: 15 } });
@@ -114,44 +115,36 @@ describe('diagnostic', () => {
 });
 
 describe('study plan (Plus)', () => {
-  it('free users cannot create a plan beyond the free limits (default 14 days)', async () => {
+  it('free users cannot create a study plan of any length', async () => {
     const u = await user();
     const d = await takeDiagnostic(u);
-    const r = await h.req('/plans', { method: 'POST', token: u.t, json: { client_request_id: crypto.randomUUID(), diagnostic_session_id: d.session.id } });
-    expect(r.status).toBe(403);
-    const e = (await j(r)).error;
-    expect(e.details.reason).toBe('PREMIUM_REQUIRED');
-    expect(e.details.max_days).toBe(7);
-    expect(e.details.max_daily_minutes).toBe(60);
-    const long = await h.req('/plans', { method: 'POST', token: u.t, json: { client_request_id: crypto.randomUUID(), diagnostic_session_id: d.session.id, days: 7, daily_minutes: 90 } });
-    expect(long.status).toBe(403);
+    for (const body of [{}, { days: 7, daily_minutes: 30 }, { days: 14, daily_minutes: 60 }, { days: 30, daily_minutes: 120 }]) {
+      const r = await h.req('/plans', { method: 'POST', token: u.t, json: { client_request_id: crypto.randomUUID(), diagnostic_session_id: d.session.id, ...body } });
+      expect(r.status).toBe(403);
+      expect((await j(r)).error.details.reason).toBe('PREMIUM_REQUIRED');
+    }
+    expect(await sql(`select 1 from study_plans where user_id = $1`, [u.id])).toHaveLength(0);
   });
 
-  it('free users get a working basic plan (7 days, up to 60 minutes) linked to real questions', async () => {
+  it('a one-month plan covers the syllabus with a checkpoint every week', async () => {
     const u = await user();
+    await makePlus(u.id);
     const d = await takeDiagnostic(u);
-    const created = await h.req('/plans', { method: 'POST', token: u.t, json: { client_request_id: crypto.randomUUID(), diagnostic_session_id: d.session.id, days: 7, daily_minutes: 60 } });
-    expect(created.status).toBe(201);
-    const plan = (await j(created)).data;
-    expect(plan.plan_days).toHaveLength(7);
-    const cur = (await j(await h.req('/plans/current', { token: u.t }))).data;
-    expect(cur.locked).toBe(false);
-    const item = cur.plan_days.flatMap((x: { items: { key: string; kind: string }[] }) => x.items).find((i: { kind: string }) => ['PRACTICE', 'TIMED', 'MISTAKES'].includes(i.kind));
-    if (item) {
-      const s1 = await h.req(`/plans/${plan.id}/items/${item.key}/start`, { method: 'POST', token: u.t });
-      expect(s1.status).toBe(200);
-      const b = (await j(s1)).data;
-      // The session holds real published questions from the database, never premium ones for a free user.
-      const ids = (b.session?.questions ?? []).map((q: { id: string }) => q.id);
-      if (ids.length) {
-        const rows = await sql<{ n: string; prem: string }>(
-          `select count(*)::text as n, count(*) filter (where access_tier = 'PREMIUM')::text as prem from questions where id = any($1::uuid[]) and publication_status = 'PUBLISHED'`,
-          [ids],
-        );
-        expect(Number(rows[0]!.n)).toBe(ids.length);
-        expect(rows[0]!.prem).toBe('0');
-      }
-    }
+    const r = await h.req('/plans', { method: 'POST', token: u.t, json: { client_request_id: crypto.randomUUID(), diagnostic_session_id: d.session.id, days: 30, daily_minutes: 60 } });
+    expect(r.status).toBe(201);
+    const plan = (await j(r)).data;
+    expect(plan.days).toBe(30);
+    expect(plan.plan_days).toHaveLength(30);
+    const checkpoints = plan.plan_days.filter((x: { items: { kind: string }[] }) => x.items.some((i) => i.kind === 'CHECKPOINT')).map((x: { index: number }) => x.index);
+    expect(checkpoints).toEqual([6, 13, 20, 27]);
+    // The plan's scope is every chapter of the exam that has questions, not a hand-picked list.
+    const [row] = await sql<{ n: number }>(`select cardinality(chapter_ids) as n from study_plans where id = $1`, [plan.id]);
+    const [all] = await sql<{ n: string }>(
+      `select count(*)::text as n from chapters c join subjects s on s.id = c.subject_id join exams e on e.id = s.exam_id
+        where e.slug = 'jee-main' and c.is_active
+          and exists (select 1 from questions q where q.chapter_id = c.id and q.publication_status = 'PUBLISHED' and q.answer_key is not null and q.difficulty is not null)`,
+    );
+    expect(String(row!.n)).toBe(all!.n);
   });
 
   it('builds a plan, re-plans on read, starts items idempotently, and goes read-only when Plus lapses', async () => {

@@ -178,11 +178,31 @@ describe('plan', () => {
     expect(p[13]!.date).toBe('2026-11-30');
   });
 
-  it('touches at most 2 chapters a day and roughly respects the daily budget', () => {
-    for (const day of buildPlan(sampleInput())) {
-      expect(new Set(day.items.map((i) => i.chapterId).filter(Boolean)).size).toBeLessThanOrEqual(2);
-      expect(day.items.reduce((s, i) => s + i.minutes, 0)).toBeLessThanOrEqual(60 + 20);
+  it('fits each day to its minutes (one chapter per 15 minutes, at most 5) and never leaves a day empty', () => {
+    for (const mins of [30, 60, 90, 120]) {
+      for (const day of buildPlan(sampleInput({ dailyMinutes: mins }))) {
+        expect(new Set(day.items.map((i) => i.chapterId).filter(Boolean)).size).toBeLessThanOrEqual(Math.min(5, mins / 15));
+        expect(day.items.reduce((s, i) => s + i.minutes, 0)).toBeLessThanOrEqual(mins + 5);
+        expect(day.items.length).toBeGreaterThan(0);
+      }
     }
+  });
+
+  it('one-month plans have a checkpoint at the end of every week', () => {
+    const p = buildPlan(sampleInput({ days: 30 }));
+    expect(p).toHaveLength(30);
+    expect(p.filter((d) => d.items.some((i) => i.kind === 'CHECKPOINT')).map((d) => d.index)).toEqual([6, 13, 20, 27]);
+  });
+
+  it('a long plan reaches the whole syllabus while weak chapters still come back', () => {
+    const subjects = ['phy', 'chem', 'math'];
+    const chapters = subjects.flatMap((s) => Array.from({ length: 18 }, (_, i) => info(`${s}${i}`, s, { EASY: 30, MEDIUM: 40, HARD: 5 })));
+    const estimates = chapters.map((c, i) => (i % 4 === 0 ? est(c.chapterId, 'weak', 0.3) : i % 4 === 1 ? est(c.chapterId, 'shaky', 0.6) : est(c.chapterId, 'unmeasured', 0.5)));
+    const p = buildPlan({ chapters, estimates, dailyMinutes: 90, days: 30, startDate: '2026-11-29', seed: 'syllabus' });
+    const visits = (id: string) => p.filter((d) => d.items.some((i) => i.chapterId === id)).length;
+    expect(chapters.filter((c) => visits(c.chapterId) > 0).length).toBe(54);
+    const weak = estimates.filter((e) => e.band === 'weak');
+    expect(weak.reduce((s, e) => s + visits(e.chapterId), 0) / weak.length).toBeGreaterThanOrEqual(3);
   });
 
   it('no subject goes more than 2 days without an item', () => {
@@ -246,6 +266,20 @@ describe('plan', () => {
     expect(ladderStep(e, info('a', 'phy', undefined, { stepAttempts: 5, stepCorrect: 4 }))).toBe('MEDIUM');
     expect(ladderStep(est('b', 'strong', 0.9), info('b', 'phy'))).toBe('MEDIUM');
     expect(ladderStep(e, info('a', 'phy', { EASY: 0, MEDIUM: 0, HARD: 0 }))).toBeNull();
+  });
+});
+
+describe('diagnostic across the syllabus', () => {
+  it('takes turns between subjects when there are more chapters than questions', () => {
+    const cands: Candidate[] = ['phy', 'chem', 'math'].flatMap((s) =>
+      Array.from({ length: 20 }, (_, i) =>
+        (['EASY', 'MEDIUM', 'HARD'] as const).map((d) => ({ familyId: `${s}-${i}-${d}`, questionIds: [`${s}-${i}-${d}`], chapterId: `${s}-ch${i}`, subjectId: s, difficulty: d, tried: false })),
+      ).flat(),
+    );
+    const d = assembleDiagnostic(cands, { length: 30, seed: 'balance' });
+    const per = (s: string) => d.picks.filter((p) => p.subjectId === s).length;
+    expect([per('phy'), per('chem'), per('math')]).toEqual([10, 10, 10]);
+    expect(new Set(d.picks.map((p) => p.chapterId)).size).toBe(30);
   });
 });
 

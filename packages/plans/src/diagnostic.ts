@@ -40,7 +40,8 @@ export function fitMix(requested: DifficultyCounts, supply: DifficultyCounts): D
 
 /**
  * Assemble a diagnostic: the requested difficulty mix where supply allows, spread across chapters round-robin (no chapter
- * gets a second question until every chapter with supply has one), untried problems first, one variant per problem.
+ * gets a second question until every chapter with supply has one, subjects taking turns), untried problems first, one
+ * variant per problem.
  */
 export function assembleDiagnostic(
   candidates: readonly Candidate[],
@@ -68,7 +69,14 @@ export function assembleDiagnostic(
       row[d] = [...rng.shuffle(xs.filter((x) => !x.tried)), ...rng.shuffle(xs.filter((x) => x.tried))];
     }
   }
-  const chapters = rng.shuffle([...byChapter.keys()].sort());
+  // Chapters in a shuffled order that rotates through subjects (physics, chemistry, maths, physics, ...), so a whole-syllabus
+  // test stays balanced across subjects even when it is shorter than the number of chapters.
+  const subjectOf = new Map(unique.map((c) => [c.chapterId, c.subjectId]));
+  const bySubject = new Map<string, string[]>();
+  for (const ch of [...byChapter.keys()].sort()) bySubject.set(subjectOf.get(ch)!, [...(bySubject.get(subjectOf.get(ch)!) ?? []), ch]);
+  const queues = rng.shuffle([...bySubject.keys()].sort()).map((s) => rng.shuffle(bySubject.get(s)!));
+  const chapters: string[] = [];
+  while (queues.some((q) => q.length)) for (const q of queues) if (q.length) chapters.push(q.shift()!);
   // Prefer untried globally: a chapter only offers a tried problem when no chapter has an untried one at that difficulty.
   const untriedLeft = (d: Difficulty) => [...byChapter.values()].some((r) => r[d].some((x) => !x.tried));
 

@@ -263,11 +263,11 @@ The algorithm is pure and deterministic; the server gathers evidence only from a
 
 | Method & path | Access | Request | Response `data` |
 |---|---|---|---|
-| POST `/plans/diagnostic` | user (free) | `{ client_request_id, exam, subjects?: slug[], chapters?: slug[], length: 15\|30\|45 }` | `{ session, questions, requested_mix, actual_mix, short_by }`; 201 / 200 replay; 422 `NO_QUESTIONS` |
+| POST `/plans/diagnostic` | user (free) | `{ client_request_id, exam, subjects?: slug[], chapters?: slug[], length: 15\|30\|45 }` | `{ session, questions, requested_mix, actual_mix, short_by }`; 201 / 200 replay; 422 `NO_QUESTIONS`. Without `subjects`/`chapters` (what the web sends) it covers every active chapter with published questions; draws from library problems and standalone PYQs, subjects taking turns |
 | GET `/plans/diagnostic/:sessionId/report` | user | — | `{ session_id, completed, actual_mix, subjects[], focus[≤3], chapters: ChapterResult[] \| null, plus }` (`chapters` is null without Plus) |
-| POST `/plans` | user (free within limits; **Plus** for longer) | `{ client_request_id, diagnostic_session_id, daily_minutes: 30\|60\|90\|120, days: 7\|14 }` | `StudyPlan`; archives the active plan for the exam. Free: up to `FREE_PLAN_MAX_DAYS` (default 7) days and `FREE_PLAN_MAX_DAILY_MINUTES` (default 60) a day. Plus: up to 14 days and 120 min a day. Beyond the limit: 403 `PREMIUM_REQUIRED` |
-| GET `/plans/current` | user | `exam` | `StudyPlan`, re-planned for today (past days and started items kept); 404 when none; `locked: true` (read-only, nothing re-planned) when Plus has lapsed and the plan is longer than the free limits |
-| POST `/plans/:id/items/:key/start` | user (free within limits; **Plus** for longer plans) | — | `{ item, session \| null }`; creates or replays the item's practice session (idempotent per item); PROBLEMS / REVIEW_DIAGNOSTIC only record a start |
+| POST `/plans` | **Plus only** | `{ client_request_id, diagnostic_session_id, daily_minutes: 30\|60\|90\|120, days: 7\|14\|30 }` | `StudyPlan`; archives the active plan for the exam. Without Plus: 403 `PREMIUM_REQUIRED` (owner decision 2026-11-29: no free plans) |
+| GET `/plans/current` | user | `exam` | `StudyPlan`, re-planned for today (past days and started items kept); 404 when none; `locked: true` (read-only, nothing re-planned) whenever the viewer is not on Plus |
+| POST `/plans/:id/items/:key/start` | **Plus only** | — | `{ item, session \| null }`; creates or replays the item's practice session (idempotent per item); PROBLEMS / REVIEW_DIAGNOSTIC only record a start |
 
 Diagnostic sessions are ordinary `practice_sessions` (`mode MIXED`, `ui_mode test`, `filters.diagnostic = true` plus scope and
 mix), so answers use `POST /practice/attempts` and the normal complete endpoint. Students never see a readiness percentage,
