@@ -7,6 +7,7 @@ import { createRoleResolver } from './middleware/guards';
 import { createSqlStore } from './repositories/sql/store';
 import { registerAdminMetrics } from './admin-metrics/routes';
 import { registerAdminLimits } from './admin-metrics/limits';
+import { registerAdminSearch } from './admin-metrics/search';
 import { registerAnalytics } from './analytics/routes';
 import { registerBilling } from './billing/routes';
 import { registerClassify } from './classify/routes';
@@ -66,6 +67,7 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   registerAnalytics(v1, guards);
   registerAdminMetrics(v1, guards);
   registerAdminLimits(v1, guards);
+  registerAdminSearch(v1, guards);
   registerProblems(v1, guards);
   registerPlans(v1, guards);
   registerEntitlements(v1, guards);

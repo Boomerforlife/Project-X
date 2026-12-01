@@ -3,7 +3,7 @@
  * The API enforces the ADMIN role; this module only attaches the signed-in user's token.
  */
 import { z } from "zod";
-import { AdminLimitsSchema, AdminMetricsSchema } from "@projectx/contracts";
+import { AdminLimitsSchema, AdminMetricsSchema, AdminSearchSchema } from "@projectx/contracts";
 import { getToken } from "./auth";
 import { browserBaseUrl } from "./env";
 import { ApiError } from "./errors";
@@ -19,6 +19,12 @@ export async function adminLimits() {
   const token = await getToken();
   if (!token) throw new ApiError(401, "UNAUTHENTICATED", "Not signed in");
   return (await apiFetch("/admin/limits", { schema: AdminLimitsSchema, token, base: "browser", retry: 1 })).data;
+}
+
+export async function adminSearch() {
+  const token = await getToken();
+  if (!token) throw new ApiError(401, "UNAUTHENTICATED", "Not signed in");
+  return (await apiFetch("/admin/search", { schema: AdminSearchSchema, token, base: "browser", retry: 1 })).data;
 }
 
 const HealthSchema = z.object({ data: z.object({ status: z.string(), version: z.string().optional(), db: z.string().optional() }) });

@@ -93,3 +93,16 @@ describe('GET /admin/limits', () => {
   });
 });
 
+describe('GET /admin/search', () => {
+  it('is admin only and explains itself when not on Cloud Run', async () => {
+    expect((await h.req('/admin/search')).status).toBe(401);
+    expect((await h.req('/admin/search', { token: studentT })).status).toBe(403);
+    const r = await h.req('/admin/search', { token: adminT });
+    expect(r.status).toBe(200);
+    const s = ((await r.json()) as J).data;
+    expect(s).toMatchObject({ available: false, property: 'sc-domain:tabbyprep.in', daily: [], queries: [] });
+    expect(s.note).toMatch(/Cloud Run/);
+    expect(s.range.start < s.range.end).toBe(true);
+  });
+});
+

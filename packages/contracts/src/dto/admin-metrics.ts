@@ -118,3 +118,21 @@ export const AdminLimitsSchema = z.object({
   }),
 }).openapi('AdminLimits');
 export type AdminLimits = z.infer<typeof AdminLimitsSchema>;
+
+/** Admin Google Search performance (GET /admin/search), from the Search Console API. Data lags about 2–3 days. */
+const SearchRow = z.object({ key: z.string(), clicks: Count, impressions: Count, ctr: z.number(), position: z.number() });
+export const AdminSearchSchema = z.object({
+  generated_at: z.string(),
+  available: z.boolean(),
+  note: z.string().nullable(),
+  property: z.string(),
+  service_account: z.string().nullable(),
+  range: z.object({ start: z.string(), end: z.string() }),
+  totals: z.object({ clicks: Count, impressions: Count, ctr: z.number(), position: z.number() }),
+  daily: z.array(z.object({ day: z.string(), clicks: Count, impressions: Count })),
+  queries: z.array(SearchRow),
+  pages: z.array(SearchRow),
+  devices: z.array(SearchRow),
+  countries: z.array(SearchRow),
+}).openapi('AdminSearch');
+export type AdminSearch = z.infer<typeof AdminSearchSchema>;

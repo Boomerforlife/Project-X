@@ -6330,6 +6330,238 @@
           "gcp"
         ]
       },
+      "AdminSearch": {
+        "type": "object",
+        "properties": {
+          "generated_at": {
+            "type": "string"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "property": {
+            "type": "string"
+          },
+          "service_account": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "range": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string"
+              },
+              "end": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ]
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "clicks": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "impressions": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "ctr": {
+                "type": "number"
+              },
+              "position": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "clicks",
+              "impressions",
+              "ctr",
+              "position"
+            ]
+          },
+          "daily": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "type": "string"
+                },
+                "clicks": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "impressions": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "day",
+                "clicks",
+                "impressions"
+              ]
+            }
+          },
+          "queries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "clicks": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "impressions": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "ctr": {
+                  "type": "number"
+                },
+                "position": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "key",
+                "clicks",
+                "impressions",
+                "ctr",
+                "position"
+              ]
+            }
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "clicks": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "impressions": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "ctr": {
+                  "type": "number"
+                },
+                "position": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "key",
+                "clicks",
+                "impressions",
+                "ctr",
+                "position"
+              ]
+            }
+          },
+          "devices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "clicks": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "impressions": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "ctr": {
+                  "type": "number"
+                },
+                "position": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "key",
+                "clicks",
+                "impressions",
+                "ctr",
+                "position"
+              ]
+            }
+          },
+          "countries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "clicks": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "impressions": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "ctr": {
+                  "type": "number"
+                },
+                "position": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "key",
+                "clicks",
+                "impressions",
+                "ctr",
+                "position"
+              ]
+            }
+          }
+        },
+        "required": [
+          "generated_at",
+          "available",
+          "note",
+          "property",
+          "service_account",
+          "range",
+          "totals",
+          "daily",
+          "queries",
+          "pages",
+          "devices",
+          "countries"
+        ]
+      },
       "ProblemList": {
         "type": "object",
         "properties": {
@@ -6704,8 +6936,7 @@
                   45
                 ]
               }
-            ],
-            "default": 30
+            ]
           }
         },
         "required": [
@@ -7109,6 +7340,12 @@
                 "type": "number",
                 "enum": [
                   14
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  30
                 ]
               }
             ],
@@ -18010,6 +18247,112 @@
         }
       }
     },
+    "/admin/search": {
+      "get": {
+        "summary": "Google Search performance (Search Console, last 28 days)",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (cache: PRIVATE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AdminSearch"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/problems": {
       "get": {
         "summary": "Problem set: numbered problems with difficulty, acceptance and your status",
@@ -18946,8 +19289,8 @@
     },
     "/plans": {
       "post": {
-        "summary": "Build a study plan from a submitted diagnostic (free: basic plan; Plus: any length)",
-        "description": "Archives any active plan for the same exam. Free users may build plans up to FREE_PLAN_MAX_DAYS days and FREE_PLAN_MAX_DAILY_MINUTES minutes a day (403 PREMIUM_REQUIRED beyond that).",
+        "summary": "Build a 1-week, 2-week or 1-month study plan from a submitted diagnostic (Tabby Plus)",
+        "description": "Tabby Plus only (403 PREMIUM_REQUIRED otherwise). Covers every chapter of the diagnostic. Archives any active plan for the same exam.",
         "tags": [
           "plans"
         ],
@@ -19085,7 +19428,7 @@
     "/plans/current": {
       "get": {
         "summary": "My active plan, re-planned for today",
-        "description": "Days before today and started items are kept; the rest is regenerated from your answers since. Without Plus the plan is returned read-only (locked).",
+        "description": "Days before today and started items are kept; the rest is regenerated from your answers since. Without Plus the stored plan is returned read-only (locked) and is not re-planned.",
         "tags": [
           "plans"
         ],
