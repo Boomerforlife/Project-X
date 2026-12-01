@@ -6,11 +6,11 @@
  */
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import type { AdminLimits, AdminMetrics } from "@projectx/contracts";
+import type { AdminLimits, AdminMetrics, AdminSearch } from "@projectx/contracts";
 import { Button } from "@/components/ui/Button";
 import { Card, Stat } from "@/components/ui/Primitives";
 import { ago, alertsFor, bucket, bytes, fmt, inr, pct, sumBuckets } from "@/lib/admin/overview";
-import { adminLimits, adminMetrics, apiHealth, type ApiHealth } from "@/lib/api/admin";
+import { adminLimits, adminMetrics, adminSearch, apiHealth, type ApiHealth } from "@/lib/api/admin";
 import { BarList, ColumnChart, Meter } from "./Charts";
 import { apiEnabled } from "@/lib/api/env";
 import { isApiError } from "@/lib/api/errors";
@@ -70,13 +70,14 @@ function Overview() {
   const [m, setM] = useState<AdminMetrics | null>(null);
   const [health, setHealth] = useState<ApiHealth | null>(null);
   const [limits, setLimits] = useState<AdminLimits | null>(null);
+  const [search, setSearch] = useState<AdminSearch | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
     let live = true;
-    void Promise.allSettled([adminMetrics(), apiHealth(), adminLimits()]).then(([metrics, h, l]) => {
+    void Promise.allSettled([adminMetrics(), apiHealth(), adminLimits(), adminSearch()]).then(([metrics, h, l, sr]) => {
       if (!live) return;
       if (metrics.status === "fulfilled") {
         setM(metrics.value);
@@ -84,6 +85,7 @@ function Overview() {
       } else setError(isApiError(metrics.reason) ? metrics.reason.message : "Could not load the metrics.");
       if (h.status === "fulfilled") setHealth(h.value);
       if (l.status === "fulfilled") setLimits(l.value);
+      if (sr.status === "fulfilled") setSearch(sr.value);
       setLoading(false);
     });
     return () => {
@@ -120,12 +122,12 @@ function Overview() {
         </Card>
       )}
       {!m && !error && <p className="py-16 text-center text-fg-muted">Loading…</p>}
-      {m && <Body m={m} health={health} limits={limits} />}
+      {m && <Body m={m} health={health} limits={limits} search={search} />}
     </div>
   );
 }
 
-function Body({ m, health, limits }: { m: AdminMetrics; health: ApiHealth | null; limits: AdminLimits | null }) {
+function Body({ m, health, limits, search }: { m: AdminMetrics; health: ApiHealth | null; limits: AdminLimits | null; search: AdminSearch | null }) {
   const alerts = alertsFor(m, health ? health.ok : null);
   const examTotals = m.content.by_exam_subject;
   return (
@@ -186,6 +188,8 @@ function Body({ m, health, limits }: { m: AdminMetrics; health: ApiHealth | null
           <ColumnChart title="Active students per day" points={m.daily.active_users.map((r) => ({ label: r.day.slice(5), value: r.count }))} />
         </div>
       </Section>
+
+      <SearchSection search={search} />
 
       <Section title="Practice">
         <Grid>
@@ -402,3 +406,101 @@ function Limits({ limits }: { limits: AdminLimits | null }) {
     </Section>
   );
 }
+
+/** Google Search performance from Search Console (last 28 days, data lags 2-3 days). */
+function SearchSection({ search }: { search: AdminSearch | null }) {
+  if (!search) {
+    return (
+      <Section title="Google Search">
+        <p className="text-sm text-fg-muted">Loading Search Console data…</p>
+      </Section>
+    );
+  }
+  const consoleUrl = `https://search.google.com/search-console/performance/search-analytics?resource_id=${encodeURIComponent(search.property)}`;
+  return (
+    <Section title="Google Search">
+      <p className="-mt-2 mb-5 text-xs text-fg-muted">
+        Search Console · {search.property} · {search.range.start} → {search.range.end} (Google reports with a 2–3 day delay) ·{" "}
+        <a className="underline" href={consoleUrl} target="_blank" rel="noreferrer">
+          Open Search Console
+        </a>
+      </p>
+      {!search.available ? (
+        <div className="rounded-lg border border-line p-4 text-sm">
+          <p className="font-medium">Not connected yet</p>
+          <p className="mt-1 text-fg-muted">{search.note}</p>
+          {search.service_account && (
+            <p className="mt-2 text-fg-muted">
+              In Search Console: Settings → Users and permissions → Add user → <code className="rounded bg-surface-2 px-1">{search.service_account}</code>, permission
+              Restricted. The data appears here within an hour.
+            </p>
+          )}
+        </div>
+      ) : (
+        <>
+          <Grid>
+            <Stat label="Clicks from Google" value={fmt(search.totals.clicks)} sub="people who opened the site from a search" />
+            <Stat label="Impressions" value={fmt(search.totals.impressions)} sub="times the site appeared in results" />
+            <Stat label="Click-through rate" value={pct(search.totals.ctr)} />
+            <Stat label="Average position" value={search.totals.position ? search.totals.position.toFixed(1) : "—"} sub="1 = top result" />
+          </Grid>
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            <ColumnChart title="Clicks per day" points={search.daily.map((d) => ({ label: d.day.slice(5), value: d.clicks }))} />
+            <ColumnChart title="Impressions per day" points={search.daily.map((d) => ({ label: d.day.slice(5), value: d.impressions }))} />
+          </div>
+          <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            <SearchTable title="Top searches" rows={search.queries} />
+            <SearchTable title="Top pages" rows={search.pages} link />
+          </div>
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            <BarList title="Impressions by device" rows={search.devices.map((d) => ({ key: d.key.toLowerCase(), count: d.impressions }))} />
+            <BarList title="Impressions by country" rows={search.countries.map((d) => ({ key: d.key.toUpperCase(), count: d.impressions }))} />
+          </div>
+        </>
+      )}
+    </Section>
+  );
+}
+
+function SearchTable({ title, rows, link }: { title: string; rows: AdminSearch["queries"]; link?: boolean }) {
+  return (
+    <div className="min-w-0">
+      <h3 className="text-sm font-medium">{title}</h3>
+      {rows.length === 0 ? (
+        <p className="mt-2 text-sm text-fg-muted">No data yet.</p>
+      ) : (
+        <div className="mt-2 overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="text-xs text-fg-muted">
+              <tr>
+                <th className="py-1.5 pr-3 font-medium">{link ? "Page" : "Search"}</th>
+                <th className="py-1.5 pr-3 text-right font-medium">Clicks</th>
+                <th className="py-1.5 pr-3 text-right font-medium">Impr.</th>
+                <th className="py-1.5 text-right font-medium">Pos.</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.slice(0, 15).map((r) => (
+                <tr key={r.key} className="border-t border-line">
+                  <td className="max-w-[18rem] truncate py-1.5 pr-3" title={r.key}>
+                    {link ? (
+                      <a className="underline-offset-2 hover:underline" href={r.key} target="_blank" rel="noreferrer">
+                        {r.key}
+                      </a>
+                    ) : (
+                      r.key
+                    )}
+                  </td>
+                  <td className="py-1.5 pr-3 text-right tabular-nums">{fmt(r.clicks)}</td>
+                  <td className="py-1.5 pr-3 text-right tabular-nums">{fmt(r.impressions)}</td>
+                  <td className="py-1.5 text-right tabular-nums">{r.position.toFixed(1)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
