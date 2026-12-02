@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { INDEXABLE, SITE, absoluteUrl } from "@/lib/site";
+import { INDEXABLE, SITE, absoluteUrl, SOCIAL_PROFILES } from "@/lib/site";
 
 /**
  * Metadata for public pages. Always sets a canonical URL. Pages that should
@@ -120,5 +120,5 @@ export function articleJsonLd(a: { title: string; description: string; path: str
   };
 }
 
-/** Official social/brand profiles (Instagram, YouTube, X, LinkedIn...). Add each URL here once the account exists. */
-export const SITE_PROFILES: string[] = [];
+/** Official social/brand profiles, from SOCIAL_PROFILES in site.ts (add new accounts there). */
+export const SITE_PROFILES: string[] = SOCIAL_PROFILES.map((p) => p.url);

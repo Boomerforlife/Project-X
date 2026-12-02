@@ -3,7 +3,8 @@ import { getExams, getSubjects } from "@/lib/data";
 import { FooterAccountLink } from "./FooterAccountLink";
 import { TRACK_INFO, examLabel } from "@/lib/exams";
 import { liveTracks } from "@/lib/live-tracks";
-import { SITE } from "@/lib/site";
+import { SITE, SOCIAL_PROFILES } from "@/lib/site";
+import { Icon } from "@/components/ui/Icon";
 import { Wordmark } from "./Wordmark";
 
 export async function SiteFooter() {
@@ -65,6 +66,24 @@ export async function SiteFooter() {
         <div className="space-y-3">
           <Wordmark />
           <p className="max-w-xs text-sm text-fg-muted">{SITE.tagline}.</p>
+          {SOCIAL_PROFILES.length > 0 && (
+            <ul aria-label={`${SITE.name} on social media`} className="flex gap-2 pt-1">
+              {SOCIAL_PROFILES.map((p) => (
+                <li key={p.id}>
+                  <a
+                    href={p.url}
+                    target="_blank"
+                    rel="noopener noreferrer me"
+                    aria-label={`${SITE.name} on ${p.name} (${p.handle}), opens in a new tab`}
+                    title={`${p.name} · ${p.handle}`}
+                    className="inline-flex size-10 items-center justify-center rounded-lg border border-line text-fg-muted transition-colors hover:border-fg-muted hover:text-fg"
+                  >
+                    <Icon name={p.id} className="size-5" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         {cols.map((col) => (
           <nav key={col.title} aria-label={col.title}>
