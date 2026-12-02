@@ -15,12 +15,14 @@ export const SITE = {
 } as const;
 
 /**
- * Official TabbyPrep social accounts, shown in the footer and listed as `sameAs` in the Organization JSON-LD.
- * Add an account here only once it exists and is public.
+ * Official TabbyPrep social accounts, shown in the footer. Profiles with `sameAs: true` are also listed as `sameAs` in
+ * the Organization JSON-LD (a profile page, not an invite link). Add an account here only once it exists and is public;
+ * invite links must never expire.
  */
 export const SOCIAL_PROFILES = [
-  { id: "youtube", name: "YouTube", handle: "@TabbyPrep", url: "https://www.youtube.com/@TabbyPrep" },
-  { id: "instagram", name: "Instagram", handle: "@tabbyprep", url: "https://www.instagram.com/tabbyprep/" },
+  { id: "youtube", name: "YouTube", handle: "@TabbyPrep", url: "https://www.youtube.com/@TabbyPrep", sameAs: true },
+  { id: "instagram", name: "Instagram", handle: "@tabbyprep", url: "https://www.instagram.com/tabbyprep/", sameAs: true },
+  { id: "discord", name: "Discord", handle: "TabbyPrep community", url: "https://discord.gg/hDPXUgu8CR", sameAs: false },
 ] as const;
 
 /**

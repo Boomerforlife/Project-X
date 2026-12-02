@@ -121,4 +121,4 @@ export function articleJsonLd(a: { title: string; description: string; path: str
 }
 
 /** Official social/brand profiles, from SOCIAL_PROFILES in site.ts (add new accounts there). */
-export const SITE_PROFILES: string[] = SOCIAL_PROFILES.map((p) => p.url);
+export const SITE_PROFILES: string[] = SOCIAL_PROFILES.filter((p) => p.sameAs).map((p) => p.url);
