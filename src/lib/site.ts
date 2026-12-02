@@ -15,6 +15,15 @@ export const SITE = {
 } as const;
 
 /**
+ * Official TabbyPrep social accounts, shown in the footer and listed as `sameAs` in the Organization JSON-LD.
+ * Add an account here only once it exists and is public.
+ */
+export const SOCIAL_PROFILES = [
+  { id: "youtube", name: "YouTube", handle: "@TabbyPrep", url: "https://www.youtube.com/@TabbyPrep" },
+  { id: "instagram", name: "Instagram", handle: "@tabbyprep", url: "https://www.instagram.com/tabbyprep/" },
+] as const;
+
+/**
  * Where content comes from. "api" only when a base URL is also configured, so a
  * half-configured build falls back to whole-app mock mode (never per entity).
  */
