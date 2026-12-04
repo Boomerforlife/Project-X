@@ -205,3 +205,26 @@ follows the Physics convention:
 - A list session started before a change keeps its own copy of the questions in the browser; a new session shows the
   current version.
 
+## NEET (UG) 2020 and 2021 (2026-12-05)
+
+The first NEET questions on the site: NEET 2020 (13 Sep, code E5, 180 questions) and NEET 2021 (code N2, 200), 380 in all.
+- **Answers:** NTA's final keys, code-wise (2021 from neet.nta.nic.in, `2022021699.pdf`; 2020 from ntaneet.nic.in via the
+  Internet Archive, "Final Answer Keys on which the Result Declared on 16.10.2020"), stored as `official_answer_keys`
+  (source documents under `sources/NTA/2021/` and `sources/NTA_MIRROR/2020/`) and linked with
+  `app_private.link_official_answer_keys`. Option (1)-(4) = label A-D; checked by hand on 2021 Q1.
+- **Chapters:** seed `0006_chapters_neet_ug.sql` (NMC 2026 syllabus; older-syllabus chapters kept and labelled). A Biology
+  question's subject follows its chapter (NCERT convention): NEET 2020 prints one Biology block, and NEET 2021's Zoology
+  section also asks cell division and molecular biology. 42 low-confidence tags were reviewed and corrected by hand.
+- **Transcription, chapter, difficulty, blind solve:** Claude Code subagents (sonnet) read each question crop and wrote
+  text (KaTeX), options, figure region, chapter, difficulty and a worked solution **without the key**
+  (`$CLAUDE_JOB_DIR/tmp/neet/INSTRUCTIONS.md`). Checked by a validator, a KaTeX render of all 1,266 maths segments, and a
+  scan for shell backslash damage (44 damaged answers were redone). Figures: 12 cropped drawings (`question_assets`
+  DIAGRAM, public bucket), 13 questions whose options are drawings keep the printed question inline; every question keeps
+  the scan behind "View original question". Ledger batch `neet-2026-12-05-text`; audit `question.transcribe_text`.
+- **Publishing:** `pyq-official` (PYQ_STEP=publish, PYQ_EXAM=neet-ug) published all 380 answer-only; then 376 AI worked
+  solutions whose blind answer equals NTA's key were attached (`question.attach_ai_solution`, note "automated check, not
+  human-reviewed"). 4 disagreed and show the official answer only: 2020 Q22, Q103; 2021 Q8, Q46. The `neet-ug` exam was
+  then activated.
+- **Not yet:** NEET 2021 is held out of full-paper mode (`apps/api/src/content/paper-rules.ts`) until Section B
+  scoring (10 of 15 per subject) exists. NEET 2019, 2022-2025 need NTA's own booklets (only re-typed copies found).
+

@@ -66,7 +66,7 @@ Current state (2026-11-19):
 * The mirror's watermark (large or corner images repeated on most pages, and its name in the text) is removed before cropping.
 * The mirror's own re-typed papers are excluded.
 * English only. A bilingual paper keeps the version whose stem reads as English (checked by OCR); unconfirmed ones are held.
-* NEET booklets (`neet_booklet`) follow the same rules. NEET 2020 and 2021 are loaded; NEET 2022 and 2024 have only re-typed copies, so they are not loaded.
+* NEET booklets (`neet_booklet`) follow the same rules. NEET 2020 (code E5) and 2021 (code N2) are loaded and published (2026-12-05); NEET 2022 and 2024 have only re-typed copies, so they are not loaded. NTA's own archive (neet.nta.nic.in/archive) holds the 2020 English booklets of every code as text PDFs and the final keys for 2021 and 2022; NTA's 2020 site (ntaneet.nic.in, via the Internet Archive) holds the 2020 final keys of all 48 codes (13 Sep codes E-H, 14 Oct re-exam codes W-Z; the re-exam booklets were not archived).
 * Some sets are held back (a blank copy, incomplete files, or an NTA name with no date or shift). The list is in `docs/DEPLOYMENT_GCP.md`.
 
 ## 4. What must never be imported
