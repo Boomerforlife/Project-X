@@ -136,3 +136,188 @@ export const AdminSearchSchema = z.object({
   countries: z.array(SearchRow),
 }).openapi('AdminSearch');
 export type AdminSearch = z.infer<typeof AdminSearchSchema>;
+
+/**
+ * Admin insights (GET /admin/insights?range=&exclude_staff=): growth, sign-in, engagement, retention and revenue for one
+ * date range, with the previous equivalent period for comparison. Days are Asia/Kolkata calendar days.
+ * Aggregates only: no emails, names or user ids. A field is null when the data behind it is not recorded.
+ */
+export const AdminRangeSchema = z.enum(['7d', '30d', '90d', 'all']);
+export type AdminRange = z.infer<typeof AdminRangeSchema>;
+export const AdminInsightsQuery = z.object({
+  range: AdminRangeSchema.default('30d'),
+  exclude_staff: z.enum(['true', 'false']).default('false'),
+});
+
+const Paise = z.int().nonnegative();
+const Rate = z.number().min(0).max(1).nullable();
+const Compare = z.object({ current: Count, previous: Count.nullable() });
+const PeriodSchema = z.object({
+  start: z.string(),
+  end: z.string(),
+  registrations: Count,
+  active_users: Count,
+  new_active: Count,
+  returning_active: Count,
+  attempts: Count,
+  correct_rate: Rate,
+  sessions_started: Count,
+  papers_started: Count,
+  papers_submitted: Count,
+  papers_abandoned: Count,
+  paper_participants: Count,
+  avg_paper_accuracy: Rate,
+  paid_orders: Count,
+  revenue_paise: Paise,
+  refunded_paise: Paise,
+  failed_orders: Count,
+  plus_started: Count,
+});
+const Ranked = z.object({ key: z.string(), label: z.string(), attempts: Count, students: Count, correct_rate: Rate });
+
+export const AdminInsightsSchema = z.object({
+  generated_at: z.string(),
+  timezone: z.string(),
+  range: AdminRangeSchema,
+  exclude_staff: z.boolean(),
+  excluded_accounts: Count,
+  /** What the platform records: features that need missing instrumentation are false and their fields null. */
+  capabilities: z.object({
+    last_sign_in: z.boolean(),
+    auth_sessions: z.boolean(),
+    sign_in_providers: z.boolean(),
+    login_events: z.boolean(),
+    question_views: z.boolean(),
+  }),
+  today: z.object({
+    date: z.string(),
+    registrations: Compare,
+    active_users: Compare,
+    attempts: Compare,
+    papers_started: Compare,
+    revenue_paise: Compare,
+  }),
+  users: z.object({
+    total: Count,
+    total_at_range_start: Count,
+    signed_in_ever: Count.nullable(),
+    never_signed_in: Count.nullable(),
+    signed_in_today: Count.nullable(),
+    signed_in_7d: Count.nullable(),
+    signed_in_30d: Count.nullable(),
+    signed_in_in_range: Count.nullable(),
+    sessions_open: Count.nullable(),
+    sessions_refreshed_60m: Count.nullable(),
+    answering_15m: Count,
+    /** Accounts that have answered at least one question, ever. */
+    answered_ever: Count,
+    by_provider: z.array(Bucket),
+  }),
+  /** DAU = distinct students who answered a question on the latest IST day; WAU 7 days; MAU 30 days. */
+  active: z.object({ dau: Compare, wau: Compare, mau: Compare }),
+  /** Registrations in the last 7 and 30 IST days (today included) against the 7 and 30 days before. */
+  registrations: z.object({ d7: Compare, d30: Compare }),
+  funnel: z.object({
+    registered: Count,
+    onboarded: Count,
+    answered_once: Count,
+    answered_two_days: Count,
+    submitted_paper: Count,
+    paid: Count,
+  }),
+  period: z.object({ current: PeriodSchema, previous: PeriodSchema.nullable() }),
+  daily: z.array(z.object({
+    day: z.string(),
+    registrations: Count,
+    active_users: Count,
+    new_active: Count,
+    returning_active: Count,
+    attempts: Count,
+    papers_started: Count,
+    papers_submitted: Count,
+    revenue_paise: Paise,
+  })),
+  /** Weekly sign-up cohorts (weeks start Monday, IST): how many of each cohort answered a question in week 0, 1, 2… */
+  retention: z.array(z.object({ week_start: z.string(), size: Count, active: z.array(Count) })),
+  engagement: z.object({
+    top_subjects: z.array(Ranked),
+    top_chapters: z.array(Ranked),
+    top_questions: z.array(Ranked),
+    sessions_by_mode: z.array(Bucket),
+    papers_in_progress: Count,
+  }),
+  revenue: z.object({
+    gross_paise_total: Paise,
+    refunded_paise_total: Paise,
+    month_paise: Paise,
+    prev_month_paise: Paise,
+    recognised_paise_to_date: Paise,
+    deferred_paise: Paise,
+    paying_users: Count,
+    plus_active: Count,
+    plus_active_by_source: z.array(Bucket),
+    plus_expiring_7d: Count,
+    plus_expiring_30d: Count,
+    plus_revoked: Count,
+    expiry_by_month: z.array(Bucket),
+    orders_by_status: z.array(Bucket),
+    pending_orders: Count,
+    last_failed_at: z.string().nullable(),
+  }),
+  content: z.object({
+    total: Count,
+    published: Count,
+    by_exam: z.array(Bucket),
+    by_chapter: z.array(z.object({ subject: z.string(), chapter: z.string(), published: Count, draft: Count })),
+    published_with_answer: Count,
+    published_without_answer: Count,
+    published_without_solution: Count,
+    published_without_chapter: Count,
+    published_without_difficulty: Count,
+    published_without_year: Count,
+  }),
+}).openapi('AdminInsights');
+export type AdminInsights = z.infer<typeof AdminInsightsSchema>;
+
+/** Admin activity feed (GET /admin/activity?before=&limit=): newest first. `who` is an anonymous tag, never a name. */
+export const AdminActivityQuery = z.object({
+  before: z.iso.datetime({ offset: true }).optional(),
+  limit: z.coerce.number().int().min(1).max(50).default(25),
+  exclude_staff: z.enum(['true', 'false']).default('false'),
+});
+export const AdminActivityKindSchema = z.enum([
+  'signup', 'last_sign_in', 'paper_started', 'paper_submitted', 'order_paid', 'order_failed', 'plus_started', 'report',
+]);
+export const AdminActivitySchema = z.object({
+  items: z.array(z.object({ at: z.string(), kind: AdminActivityKindSchema, who: z.string().nullable(), detail: z.string() })),
+  next_before: z.string().nullable(),
+}).openapi('AdminActivity');
+export type AdminActivity = z.infer<typeof AdminActivitySchema>;
+
+/**
+ * Admin traffic and health (GET /admin/traffic) from Cloud Monitoring: requests by status class, 429s, latency and
+ * error-log counts per Cloud Run service. Cloud Run records no route, so there is no per-endpoint breakdown.
+ */
+export const AdminTrafficSchema = z.object({
+  generated_at: z.string(),
+  available: z.boolean(),
+  note: z.string().nullable(),
+  services: z.array(z.object({
+    name: z.string(),
+    requests_today: Count,
+    requests_yesterday: Count,
+    requests_last_hour: Count,
+    requests_7d: Count,
+    status_7d: z.object({ s2xx: Count, s3xx: Count, s4xx: Count, s5xx: Count }),
+    rate_limited_7d: Count,
+    mean_ms_24h: z.number().nonnegative().nullable(),
+    p95_ms_24h: z.number().nonnegative().nullable(),
+  })),
+  daily: z.array(z.object({ day: z.string(), service: z.string(), requests: Count, s4xx: Count, s5xx: Count, error_logs: Count })),
+  recent_errors: z.object({
+    available: z.boolean(),
+    note: z.string().nullable(),
+    items: z.array(z.object({ at: z.string(), service: z.string(), message: z.string() })),
+  }),
+}).openapi('AdminTraffic');
+export type AdminTraffic = z.infer<typeof AdminTrafficSchema>;

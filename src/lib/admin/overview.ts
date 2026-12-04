@@ -59,3 +59,55 @@ export function alertsFor(m: AdminMetrics, apiOk: boolean | null): Alert[] {
   if (m.users.active_7d === 0) out.push({ level: "info", text: "No student answered a question in the last 7 days." });
   return out;
 }
+
+/** Change from a previous period. `previous` null = no comparable period (shown as no badge, never as 0 %). */
+export type Delta = { dir: "up" | "down" | "flat"; text: string };
+export function delta(current: number, previous: number | null | undefined): Delta | null {
+  if (previous === null || previous === undefined) return null;
+  if (current === previous) return { dir: "flat", text: "no change" };
+  const dir = current > previous ? "up" : "down";
+  if (previous === 0) return { dir, text: `+${fmt(current)} from 0` };
+  const p = ((current - previous) / previous) * 100;
+  const rounded = Math.abs(p) >= 10 ? Math.round(p) : Math.round(p * 10) / 10;
+  return { dir, text: `${rounded > 0 ? "+" : ""}${rounded}%` };
+}
+
+/** Quota warning levels (share of a limit used). Text labels go with the colour so colour is never the only cue. */
+export type UsageLevel = { key: "normal" | "approaching" | "high" | "critical" | "reached"; label: string };
+export function usageLevel(used: number, limit: number): UsageLevel {
+  const r = limit > 0 ? used / limit : 0;
+  if (r >= 1) return { key: "reached", label: "Limit reached" };
+  if (r >= 0.95) return { key: "critical", label: "Critical" };
+  if (r >= 0.85) return { key: "high", label: "High usage" };
+  if (r >= 0.7) return { key: "approaching", label: "Approaching limit" };
+  return { key: "normal", label: "Normal" };
+}
+
+/**
+ * Days until a quota runs out at the average daily rate so far, or null when that is not meaningful (no usage yet,
+ * or the limit resets before it would be reached).
+ */
+export function daysToLimit(used: number, limit: number, daysElapsed: number, daysLeftInCycle: number | null): number | null {
+  if (used <= 0 || daysElapsed <= 0) return null;
+  if (used >= limit) return 0;
+  const days = (limit - used) / (used / daysElapsed);
+  if (daysLeftInCycle !== null && days > daysLeftInCycle) return null;
+  return Math.max(0, Math.floor(days));
+}
+
+/** Share as "41%" or "41.2%" below 10 %; "—" when the denominator is zero. */
+export function share(part: number, whole: number): string {
+  if (whole <= 0) return "—";
+  const p = (part / whole) * 100;
+  return `${p >= 10 || p === 0 ? Math.round(p) : p.toFixed(1)}%`;
+}
+
+/** "4 Dec, 9:03 pm" in India time. */
+export function istTime(isoTs: string): string {
+  return new Date(isoTs).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+}
+
+/** "2026-12-04" → "4 Dec". */
+export function shortDay(day: string): string {
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString("en-IN", { timeZone: "UTC", day: "numeric", month: "short" });
+}

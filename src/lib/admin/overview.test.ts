@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AdminMetrics } from "@projectx/contracts";
-import { ago, alertsFor, bytes, inr, pct } from "./overview";
+import { ago, alertsFor, bytes, daysToLimit, delta, inr, pct, share, usageLevel } from "./overview";
 
 const base: AdminMetrics = {
   generated_at: "2026-11-28T06:00:00.000Z",
@@ -44,5 +44,39 @@ describe("admin overview helpers", () => {
       "No account has the ADMIN role.",
     ]);
     expect(bad.some((a) => a.text.startsWith("No student answered"))).toBe(true);
+  });
+});
+
+describe("delta", () => {
+  it("compares with the previous period and never fakes a percentage from zero", () => {
+    expect(delta(24, 17)).toEqual({ dir: "up", text: "+41%" });
+    expect(delta(9, 10)).toEqual({ dir: "down", text: "-10%" });
+    expect(delta(103, 100)).toEqual({ dir: "up", text: "+3%" });
+    expect(delta(5, 0)).toEqual({ dir: "up", text: "+5 from 0" });
+    expect(delta(0, 0)).toEqual({ dir: "flat", text: "no change" });
+    expect(delta(3, null)).toBeNull();
+  });
+});
+
+describe("usageLevel", () => {
+  it("uses the five warning bands", () => {
+    expect(usageLevel(69, 100).key).toBe("normal");
+    expect(usageLevel(70, 100).key).toBe("approaching");
+    expect(usageLevel(85, 100).key).toBe("high");
+    expect(usageLevel(95, 100).key).toBe("critical");
+    expect(usageLevel(100, 100).key).toBe("reached");
+    expect(usageLevel(5, 0).key).toBe("normal");
+  });
+});
+
+describe("daysToLimit and share", () => {
+  it("projects only when the limit would be hit before it resets", () => {
+    expect(daysToLimit(50, 100, 10, 30)).toBe(10);
+    expect(daysToLimit(10, 100, 10, 30)).toBeNull(); // 90 days away, cycle resets first
+    expect(daysToLimit(0, 100, 10, null)).toBeNull();
+    expect(daysToLimit(120, 100, 10, null)).toBe(0);
+    expect(share(1, 3)).toBe("33%");
+    expect(share(1, 40)).toBe("2.5%");
+    expect(share(1, 0)).toBe("—");
   });
 });
