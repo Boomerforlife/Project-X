@@ -214,7 +214,9 @@ function contentRepo(s: MemoryState): ContentRepo {
       return keyset(rows, (q) => [q.rank], (q) => q.id, 'desc', f.after, f.limit) as never;
     },
     sitemap: async (after, limit) => {
-      const rows = s.questions.filter((q) => q.is_indexable && q.sitemap_include);
+      // Same rule as the SQL store: only questions whose current solution has worked steps.
+      const worked = (q: QuestionRow) => (s.solutions.find((x) => x.id === q.current_solution_id)?.steps.length ?? 0) > 0;
+      const rows = s.questions.filter((q) => q.is_indexable && q.sitemap_include && worked(q));
       return keyset(rows, (q) => [iso(q.updated_at)], (q) => q.id, 'asc', after, limit).map((q) => Object.assign(q, { slug: q.slug, exam_id: q.exam_id, updated_at: q.updated_at })) as never;
     },
     listPractice: async (f, after, limit) => {
