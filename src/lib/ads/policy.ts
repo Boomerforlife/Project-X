@@ -4,7 +4,10 @@
  * overrides that. Retention and learning come first: these defaults are deliberately conservative.
  *
  * Free users see ads on every content page (Auto ads + the manual placements below). Never shown:
- *   - in the CBT exam shell or on a test's limit page (accidental taps next to exam controls = invalid traffic),
+ *   - in the CBT exam shell or on a test's limit page (accidental taps next to exam controls = invalid traffic); the
+ *     exam layout also reloads the page once if an ad script came along from a client-side navigation (ExamAdGuard),
+ *   - in Test mode (timed or untimed): the practice-session unit renders in Learning mode only,
+ *   - on the CBT results page (the end of a full mock paper) and in the study plan / diagnostic flow (/plan/),
  *   - on sign-in, onboarding, pricing, checkout, payment links, account/billing, admin (no publisher content),
  *   - on the legal pages (privacy, terms, refund policy, contact, about),
  *   - on error / not-found pages (they render at arbitrary paths, so they mark themselves with <NoAds />),
@@ -12,8 +15,10 @@
  * One deliberate exception: the opt-in REWARDED offer ("watch one short ad for one extra paper") may appear on a
  * test's limit page, because the student starts it themselves. Display and in-feed ads stay banned there.
  * `pathAllowsRewarded` is the single place that says so.
- * Practice sessions (the question screen) carry one small manual unit below the question tools, untimed sessions
- * only; Auto ads placements are hidden there (MANUAL_ONLY_PREFIXES) so nothing jumps into the question.
+ * Practice sessions (the question screen) carry one small manual unit below the question tools, untimed Learning
+ * mode only; Auto ads placements are hidden there (MANUAL_ONLY_PREFIXES) so nothing jumps into the question.
+ * Public question pages carry one unit after the worked solution (never inside it); chapter lists carry in-feed units
+ * between question cards. Every unit sits outside the content it follows, labelled "Advertisement".
  */
 
 export type Device = "mobile" | "desktop";
@@ -25,6 +30,8 @@ export type PlacementId =
   | "results-bottom"
   | "notebook-bottom"
   | "content-bottom"
+  | "content-infeed"
+  | "solution-end"
   | "question-bottom";
 
 export interface Placement {
@@ -41,6 +48,10 @@ export const PLACEMENTS: Record<PlacementId, Placement> = {
   "results-bottom": { id: "results-bottom", format: "display", routes: ["/results/"] },
   "notebook-bottom": { id: "notebook-bottom", format: "display", routes: ["exact:/mistakes/", "exact:/bookmarks/", "exact:/review/", "exact:/progress/"] },
   "content-bottom": { id: "content-bottom", format: "multiplex", routes: ["/jee/", "/neet/", "/resources/", "/study-plans/"] },
+  // Between question cards on public chapter pages (and any other public list under a track).
+  "content-infeed": { id: "content-infeed", format: "infeed", routes: ["/jee/", "/neet/"] },
+  // After the worked solution on a public question page: the reader has finished the question, eyes are on the page.
+  "solution-end": { id: "solution-end", format: "display", routes: ["/jee/questions/", "/neet/questions/"] },
   "question-bottom": { id: "question-bottom", format: "display", routes: ["/practice/session/"] },
 };
 
@@ -48,6 +59,8 @@ export const PLACEMENTS: Record<PlacementId, Placement> = {
 export const BLOCKED_PREFIXES = [
   "/cbt/",
   "/practice/new/",
+  // Study plan and its diagnostic: a guided, Plus-only flow (CLAUDE.md §11 keeps it calm).
+  "/plan/",
   "/tests/limit/",
   "/login/",
   "/signup/",
@@ -93,9 +106,9 @@ export interface AdPolicy {
 }
 
 export const DEFAULT_POLICY: AdPolicy = {
-  maxSlotsPerPage: { mobile: 1, desktop: 2 },
-  infeedEvery: { mobile: 15, desktop: 12 },
-  infeedMaxPerList: 2,
+  maxSlotsPerPage: { mobile: 2, desktop: 3 },
+  infeedEvery: { mobile: 10, desktop: 8 },
+  infeedMaxPerList: 3,
   maxDisplayPerSession: 40,
   rewardedMinIntervalSec: 90,
   rewardedMaxPerSession: 3,

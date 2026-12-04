@@ -2,19 +2,19 @@
 /**
  * Admin command centre (/admin/): growth, sign-ins, engagement, revenue, content, API health and activity.
  * Data (all ADMIN-only on the API, aggregates only): /admin/metrics, /admin/insights, /admin/limits, /admin/traffic,
- * /admin/search, /admin/activity, plus the public /health check. Read-only: nothing on this page changes data except
+ * /admin/search, /admin/ads, /admin/activity, plus the public /health check. Read-only: nothing on this page changes data except
  * Sign out, which ends this browser's session with the app's normal sign-out.
  * State lives in the URL (?tab=&range=&staff=) so a view can be bookmarked or shared with another admin.
  */
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import type { AdminInsights, AdminLimits, AdminMetrics, AdminRange, AdminSearch, AdminTraffic } from "@projectx/contracts";
+import type { AdminAds, AdminInsights, AdminLimits, AdminMetrics, AdminRange, AdminSearch, AdminTraffic } from "@projectx/contracts";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Primitives";
 import { Icon } from "@/components/ui/Icon";
 import { ago, istTime } from "@/lib/admin/overview";
-import { adminInsights, adminLimits, adminMetrics, adminSearch, adminTraffic, apiHealth, type ApiHealth } from "@/lib/api/admin";
+import { adminAds, adminInsights, adminLimits, adminMetrics, adminSearch, adminTraffic, apiHealth, type ApiHealth } from "@/lib/api/admin";
 import { apiEnabled } from "@/lib/api/env";
 import { isApiError } from "@/lib/api/errors";
 import { me } from "@/lib/api/student";
@@ -145,6 +145,7 @@ function Dashboard() {
   const [limits, setLimits] = useState<Loaded<AdminLimits>>(empty);
   const [traffic, setTraffic] = useState<Loaded<AdminTraffic>>(empty);
   const [search, setSearch] = useState<Loaded<AdminSearch>>(empty);
+  const [ads, setAds] = useState<Loaded<AdminAds>>(empty);
   const [health, setHealth] = useState<ApiHealth | null>(null);
   const [doneKey, setDoneKey] = useState<string | null>(null);
   const [loadedAt, setLoadedAt] = useState<string | null>(null);
@@ -153,13 +154,14 @@ function Dashboard() {
   // Everything except insights: loads once and on Refresh.
   useEffect(() => {
     let live = true;
-    void Promise.allSettled([adminMetrics(), apiHealth(), adminLimits(), adminSearch(), adminTraffic()]).then(([m, h, l, s, t]) => {
+    void Promise.allSettled([adminMetrics(), apiHealth(), adminLimits(), adminSearch(), adminTraffic(), adminAds()]).then(([m, h, l, s, t, a]) => {
       if (!live) return;
       setMetrics(m.status === "fulfilled" ? { value: m.value, error: null } : { value: null, error: errText(m.reason, "Metrics") });
       setHealth(h.status === "fulfilled" ? h.value : null);
       setLimits(l.status === "fulfilled" ? { value: l.value, error: null } : { value: null, error: errText(l.reason, "Service limits") });
       setSearch(s.status === "fulfilled" ? { value: s.value, error: null } : { value: null, error: errText(s.reason, "Google Search") });
       setTraffic(t.status === "fulfilled" ? { value: t.value, error: null } : { value: null, error: errText(t.reason, "Traffic") });
+      setAds(a.status === "fulfilled" ? { value: a.value, error: null } : { value: null, error: errText(a.reason, "Ad revenue") });
     });
     return () => {
       live = false;
@@ -185,7 +187,7 @@ function Dashboard() {
   }, [range, excludeStaff, tick]);
 
   const refresh = useCallback(() => setTick((t) => t + 1), []);
-  const data: Data = { metrics, insights, limits, traffic, search, health, range, excludeStaff, loadedAt, go: (t: string) => setParam("tab", t === "overview" ? null : t) };
+  const data: Data = { metrics, insights, limits, traffic, search, ads, health, range, excludeStaff, loadedAt, go: (t: string) => setParam("tab", t === "overview" ? null : t) };
   const rangeMatters = tab !== "content" && tab !== "system" && tab !== "activity";
 
   return (

@@ -6,6 +6,7 @@ import { richTextToPlain } from "@/components/content/RichText";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { DifficultyChip, SubjectTag, TypeChip, VERIFICATION_COPY, VerificationBadge } from "@/components/ui/Badges";
 import { ContinueInPlayer } from "@/components/practice/ContinueInPlayer";
+import { AdSlot } from "@/components/ads/AdSlot";
 import { AUTHOR, DisputedNote, PROVENANCE, SolutionSteps } from "@/components/practice/SolutionPanel";
 import { PublicTry } from "@/components/practice/PublicTry";
 import { ReportButton } from "@/components/practice/ReportButton";
@@ -152,6 +153,8 @@ export default async function QuestionPage({ params }: PageProps<"/[track]/quest
           </div>
 
           <SolutionBlock sol={sol} />
+          {/* After the worked solution, outside it: the reader has finished the question. Free users only (AdSlot). */}
+          {sol && <AdSlot placement="solution-end" className="mt-10" />}
         </article>
 
         <aside className="space-y-8 text-sm lg:pt-1">

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, type ReactNode } from "react";
+import { Fragment, useMemo, useState, type ReactNode } from "react";
 import type { Difficulty, ExamId, QuestionType, SubjectId } from "@/contracts";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -14,6 +14,7 @@ import { routes } from "@/lib/routes";
 import { QUESTION_TYPE_LABEL } from "@/lib/subjects";
 import { applyFilters, filterOptions, type ChapterRow } from "@/lib/chapter-filter";
 import { useQueryState } from "./useQueryState";
+import { AdSlot, useInfeedPositions } from "@/components/ads/AdSlot";
 import { useWhenLoaded } from "@/lib/useWhenLoaded";
 
 export type { ChapterRow } from "@/lib/chapter-filter";
@@ -63,6 +64,7 @@ export function ChapterQuestions({
   const key = [year, type, difficulty, topic, mine].join("|");
   const [limit, setLimit] = useState<{ key: string; n: number }>({ key, n: PAGE });
   const shown = limit.key === key ? limit.n : PAGE;
+  const cuts = useInfeedPositions(Math.min(shown, filtered.length), "content-infeed");
   const [busy, setBusy] = useState(false);
   const any = Boolean(year || type || difficulty || topic || mine);
 
@@ -145,6 +147,8 @@ export function ChapterQuestions({
       ) : (
         <ol className="mt-4 space-y-3 sm:space-y-4">
           {filtered.slice(0, shown).map((r, i) => {
+            // In-feed unit BETWEEN two cards (never inside one), at the positions the ad policy allows.
+            const adAfter = cuts.includes(i);
             const badges = (
               <>
                 {signedIn && isMistake(r.id) && <span className="rounded-sm border border-bad/50 px-1.5 py-0.5 text-[11px] text-bad">Wrong earlier</span>}
@@ -161,7 +165,8 @@ export function ChapterQuestions({
               </>
             );
             return (
-              <li key={r.id}>
+              <Fragment key={r.id}>
+              <li>
                 {r.publicPage ? (
                   <Link href={routes.question(track, r.slug)} className="group flex min-w-0 gap-3 rounded-lg border border-line bg-surface/30 p-4 transition-colors hover:border-line-strong hover:bg-surface focus-visible:border-line-strong focus-visible:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none sm:gap-4 sm:p-5">
                     {inner}
@@ -173,6 +178,12 @@ export function ChapterQuestions({
                   </button>
                 )}
               </li>
+              {adAfter && (
+                <li className="list-none">
+                  <AdSlot placement="content-infeed" className="my-2" />
+                </li>
+              )}
+              </Fragment>
             );
           })}
         </ol>

@@ -5,7 +5,7 @@
  */
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import type { AdminActivity, AdminInsights, AdminLimits, AdminMetrics, AdminRange, AdminSearch, AdminTraffic } from "@projectx/contracts";
+import type { AdminActivity, AdminAds, AdminInsights, AdminLimits, AdminMetrics, AdminRange, AdminSearch, AdminTraffic } from "@projectx/contracts";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Primitives";
 import { ago, alertsFor, bucket, bytes, daysToLimit, fmt, inr, istTime, pct, share, sumBuckets, usageLevel, type Alert } from "@/lib/admin/overview";
@@ -21,6 +21,7 @@ export type Data = {
   limits: Loaded<AdminLimits>;
   traffic: Loaded<AdminTraffic>;
   search: Loaded<AdminSearch>;
+  ads: Loaded<AdminAds>;
   health: ApiHealth | null;
   range: AdminRange;
   excludeStaff: boolean;
@@ -174,6 +175,11 @@ export function OverviewTab({ d }: { d: Data }) {
             <h2 className="text-sm font-semibold uppercase tracking-wide text-fg-muted">Business and health</h2>
             <KpiGrid>
               <Kpi label="Payments this month" value={rupees(i.revenue.month_paise)} current={i.revenue.month_paise} previous={i.revenue.prev_month_paise} vs="last month" hint="Money captured since the 1st (IST), before refunds." />
+              <Kpi
+                label="Ad earnings this month"
+                value={d.ads.value?.available ? adMoney(d.ads.value.month_to_date.earnings, d.ads.value.currency) : "—"}
+                hint={d.ads.value ? (d.ads.value.available ? `AdSense estimate · today ${adMoney(d.ads.value.today.earnings, d.ads.value.currency)}` : "AdSense not connected yet (Revenue tab)") : "Loading…"}
+              />
               <Kpi label="Plus right now" value={fmt(i.revenue.plus_active)} hint={`${share(i.revenue.plus_active, i.users.total)} of accounts · ${fmt(i.revenue.paying_users)} have ever paid`} />
               <Kpi
                 label="API"
@@ -575,6 +581,8 @@ export function RevenueTab({ d }: { d: Data }) {
           />
         </div>
       </Panel>
+
+      <AdsPanel l={d.ads} paymentsMonthPaise={r.month_paise} />
 
       <Panel title="Plus subscribers" description="Plus is a pass for a fixed period (it does not auto-renew), so 'cancelled' here means a pass that was revoked or refunded.">
         <KpiGrid>
@@ -1120,6 +1128,75 @@ function ActivityList({ excludeStaff, pageSize, paged }: { excludeStaff: boolean
         </p>
       )}
     </div>
+  );
+}
+
+/* ================================================================== AD REVENUE (ADSENSE) */
+
+/** Money in the AdSense reporting currency (decimal units, not paise). */
+function adMoney(v: number, currency: string): string {
+  try {
+    return new Intl.NumberFormat("en-IN", { style: "currency", currency, minimumFractionDigits: v && v < 100 ? 2 : 0, maximumFractionDigits: 2 }).format(v);
+  } catch {
+    return `${v.toFixed(2)} ${currency}`;
+  }
+}
+
+const SITE_STATE: Record<string, string> = {
+  READY: "Ready (ads serving)",
+  GETTING_READY: "Getting ready (under review)",
+  REQUIRES_REVIEW: "Requires review",
+  NEEDS_ATTENTION: "Needs attention",
+};
+
+function AdsPanel({ l, paymentsMonthPaise }: { l: Loaded<AdminAds>; paymentsMonthPaise: number }) {
+  const a = l.value;
+  if (!a) return <Pending l={l} what="Ad revenue" />;
+  const site = a.sites.find((s) => s.domain.replace(/^www./, "") === "tabbyprep.in") ?? a.sites[0];
+  const combined = a.currency === "INR" ? inr(paymentsMonthPaise + Math.round(a.month_to_date.earnings * 100)) : null;
+  return (
+    <Panel
+      title="Ad revenue (AdSense)"
+      description={
+        <>
+          Estimated earnings as AdSense reports them (final figures are confirmed by Google after the month ends). Plus users and exam screens never see ads. ·{" "}
+          <a className="underline" href="https://adsense.google.com/adsense/" target="_blank" rel="noreferrer">
+            Open AdSense
+          </a>
+        </>
+      }
+    >
+      {!a.available ? (
+        <div className="rounded-xl border border-line p-4 text-sm">
+          <p className="font-medium">Not connected yet</p>
+          <p className="mt-1 text-fg-muted">{a.note}</p>
+        </div>
+      ) : (
+        <>
+          {site && (
+            <p className="mb-4 text-sm text-fg-muted">
+              Site <span className="text-fg">{site.domain}</span>: <span className={cn("font-medium", site.state === "READY" ? "text-ok" : "text-review")}>{SITE_STATE[site.state] ?? site.state}</span>
+            </p>
+          )}
+          <KpiGrid>
+            <Kpi label="Ad earnings today" value={adMoney(a.today.earnings, a.currency)} current={a.today.earnings} previous={a.yesterday.earnings} vs="yesterday" />
+            <Kpi label="Ad earnings this month" value={adMoney(a.month_to_date.earnings, a.currency)} hint={combined ? `Payments + ads this month: ${combined}` : undefined} />
+            <Kpi label="Ad earnings, 30 days" value={adMoney(a.last_30_days.earnings, a.currency)} hint={`${fmt(a.last_30_days.clicks)} clicks · ${fmt(a.last_30_days.impressions)} impressions`} />
+            <Kpi label="Page RPM, 30 days" value={adMoney(a.last_30_days.page_rpm, a.currency)} hint={`Per 1,000 ad page views · ${fmt(a.last_30_days.page_views)} page views`} />
+          </KpiGrid>
+          <div className="mt-8">
+            <TimeSeries
+              title="Ad earnings per day"
+              question="Is ad revenue growing with traffic?"
+              days={a.daily.map((x) => x.day)}
+              series={[{ label: "Earnings", values: a.daily.map((x) => x.earnings), color: C.green }]}
+              format={(n) => adMoney(n, a.currency)}
+              summary={adMoney(a.last_30_days.earnings, a.currency)}
+            />
+          </div>
+        </>
+      )}
+    </Panel>
   );
 }
 

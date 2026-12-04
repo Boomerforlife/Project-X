@@ -451,8 +451,8 @@ function Results({ attempt: a, bookmarks, allAttempts }: { attempt: Attempt; boo
       <div className="mt-10">
         <PremiumUpgradePrompt context="results" />
       </div>
-      {/* After the whole review (never between a question and its solution). */}
-      <AdSlot placement="results-bottom" />
+      {/* After the whole review (never between a question and its solution), and never at the end of a CBT mock. */}
+      {a.mode !== "cbt" && <AdSlot placement="results-bottom" />}
     </div>
   );
 }

@@ -92,9 +92,10 @@ export default function PrivacyPage() {
 
         <LegalSection title="Advertising">
           <p>
-            Free accounts may see a small number of ads from Google AdSense, only at the end of pages and between list
-            items. We never show ads during a question, practice session, test or CBT, or on sign-in, payment and
-            account pages. Plus passes remove ads.
+            Free accounts may see a small number of ads from Google AdSense: at the end of pages, after a worked
+            solution, between list items, and once below the tools in a Learning-mode practice session. We never show
+            ads between a question&rsquo;s options or inside a solution, in Test mode, in the CBT or on its results, in
+            the study plan, or on sign-in, payment and account pages. Plus passes remove ads.
           </p>
           <p>
             Google, as a third-party vendor, uses cookies and similar identifiers to serve ads on this site, to limit

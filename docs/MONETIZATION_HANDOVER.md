@@ -50,7 +50,9 @@ Pricing kept exactly as configured: Monthly ₹59/30 d, Quarterly ₹149/90 d (R
 
 ### Advertising formats: what is and isn't possible (checked 2026-11-19)
 - AdSense manual units: display, in-feed, in-article, multiplex. Implemented: display, in-feed, multiplex. In-article is not used, because ads never go inside explanations.
-- **Vignette (interstitial) and anchor ads are AdSense Auto ads only.** In a single-page app they can't be kept out of the CBT/tests, so **keep Auto ads OFF**. Interstitials are deliberately not implemented.
+- **Vignette (interstitial) and anchor ads are AdSense Auto ads only.** Vignettes stay OFF. Since 2026-12-05 the CBT is protected without relying on Auto ads settings: `ExamAdGuard` (exam layout) reloads the page once if a client-side navigation carried ad scripts into `/cbt/`, so the exam never runs with ad code loaded. Auto ads in the console (2026-11-20 setup): anchor + side rail ON, vignette OFF, page exclusions for exam/auth/payment routes. Interstitials are deliberately not implemented.
+- **Manual placements (2026-12-05):** `solution-end` (display, after the worked solution on public question pages), `content-infeed` (between chapter-list question cards), `content-bottom` (multiplex), `question-bottom` (Learning mode only, never Test mode), `results-bottom` (not after a CBT). `/plan/` is ad-free. Budgets: 2 units/page on mobile, 3 on desktop; in-feed every 10 (mobile) / 8 (desktop) cards, at most 3 per list.
+- **Ad revenue in the admin dashboard:** `GET /admin/ads` (AdSense Management API v2, read-only) feeds the Revenue tab's "Ad revenue (AdSense)" panel and the Overview's "Ad earnings this month". Connect it once with `infra/gcp/adsense-oauth.mjs` (OAuth as the AdSense owner; stores `adsense-oauth-*` secrets); `deploy-api-staging.sh` attaches them when present.
 - **Rewarded ads on the web need Google Ad Manager (GPT), not AdSense.** Google offers server-side reward verification for apps only. On the web, completion is GPT's browser event `rewardedSlotGranted`. That's why the reward is small, capped, nonce-bound and time-checked: a forged claim gains at most one extra paper a day.
 - AdSense Offerwall is a Google-run content gate with no reward callback for app benefits, so it is not used.
 - Skipping: rewarded ads can be closed any time in Google's player (the student just forfeits the reward); display/in-feed units never block anything.
@@ -93,7 +95,7 @@ All variables are in `.env.example`.
 ## 5. Manual configuration
 **Razorpay (done 2026-11-19, Live)**: account activated and `https://tabbyprep.in/` approved. Webhooks exist in **both** Test and Live mode (they are separate in Razorpay) at `https://projectx-api-989800061583.asia-south1.run.app/api/v1/billing/webhooks/razorpay` with `order.paid`, `payment.captured`, `payment.failed`, `refund.processed`; both must use the secret stored in `razorpay-webhook-secret`. Keys are stored by running `infra/gcp/set-razorpay-secrets.ps1` yourself (values never in chat or git), then the API is redeployed so new instances read them. The API runs with `BILLING_ALLOW_LIVE=true`. To go back to Test mode: re-run the script with test keys and route traffic to revision `projectx-api-00013-qtl`.
 
-**AdSense**: site `tabbyprep.in` added and review requested 2026-11-19 (meta tag live) → wait for approval (days to weeks; payment details are only needed once earnings start) → create Display, In-feed and Multiplex units → **Ads → By site → Auto ads: OFF** (critical: Auto ads/vignettes can't be kept out of the CBT) → Privacy & messaging: set up the GDPR/consent message (Google's CMP; only EEA/UK traffic sees it) → keep "personalised ads" off, or leave `NEXT_PUBLIC_ADS_NPA=on` (the default).
+**AdSense**: site `tabbyprep.in` added and review requested 2026-11-19 (meta tag live) → wait for approval (days to weeks; payment details are only needed once earnings start) → create Display, In-feed and Multiplex units → **Ads → By site → Auto ads: vignette OFF** (anchor allowed; the CBT reloads ad-free via ExamAdGuard) → Privacy & messaging: set up the GDPR/consent message (Google's CMP; only EEA/UK traffic sees it) → keep "personalised ads" off, or leave `NEXT_PUBLIC_ADS_NPA=on` (the default).
 
 **Google Ad Manager (only for rewarded)**: create an account (linked to AdSense) → new ad unit, Out-of-page format **Rewarded**, web → line item / AdSense backfill as offered → put the unit path in `NEXT_PUBLIC_GAM_REWARDED_UNIT`. Test first with `NEXT_PUBLIC_ADS=test` (it uses Google's sample unit). Never click your own ads.
 
@@ -165,7 +167,7 @@ To turn rewarded on, deploy the API with `REWARDED_ADS_ENABLED=true infra/gcp/de
 - [x] Razorpay KYC → live keys → `BILLING_ALLOW_LIVE=true` (2026-11-19)
 - [ ] One real ₹29 Live purchase and refund
 - [x] AdSense account, site added, review requested (2026-11-19)
-- [ ] AdSense approved; Auto ads OFF; consent message on; units created; `NEXT_PUBLIC_ADS=live`; `/ads.txt` shows your pub id
+- [ ] AdSense approved; vignettes OFF; consent message on; units created; `NEXT_PUBLIC_ADS=live`; `/ads.txt` shows your pub id
 - [ ] (Optional) Ad Manager rewarded unit; test with `NEXT_PUBLIC_ADS=test`; then `REWARDED_ADS_ENABLED=true`
 - [ ] Spot check: no ad in CBT, practice session, tests, pricing, checkout, account, admin; Plus account sees none
 - [ ] Reviewer classifies the first batch of drafts; the pipeline adds solutions; publish

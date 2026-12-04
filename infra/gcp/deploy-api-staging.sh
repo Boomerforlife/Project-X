@@ -30,6 +30,11 @@ else
   echo "Razorpay secrets not set: billing OFF (pricing page shows 'Payments are not open yet')"
 fi
 
+# AdSense reporting for /admin/ads (created once by infra/gcp/adsense-oauth.mjs). Without them the panel says "not connected".
+if have adsense-oauth-client-id && have adsense-oauth-client-secret && have adsense-oauth-refresh-token; then
+  SECRETS="$SECRETS,ADSENSE_OAUTH_CLIENT_ID=adsense-oauth-client-id:latest,ADSENSE_OAUTH_CLIENT_SECRET=adsense-oauth-client-secret:latest,ADSENSE_OAUTH_REFRESH_TOKEN=adsense-oauth-refresh-token:latest"
+fi
+
 ENV="APP_ENV=staging@AUTH_MODE=jwks@DB_DRIVER=postgres@STORAGE_DRIVER=gcs"
 ENV="$ENV@SUPABASE_URL=https://gardheietftxyforposh.supabase.co"
 ENV="$ENV@GCS_BUCKET_SOURCE_DOCS=$P-source-docs@GCS_BUCKET_PUBLIC_ASSETS=$P-public-assets@GCS_BUCKET_USER_UPLOADS=$P-user-uploads"

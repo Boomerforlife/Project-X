@@ -3,7 +3,7 @@
  * The API enforces the ADMIN role; this module only attaches the signed-in user's token.
  */
 import { z } from "zod";
-import { AdminActivitySchema, AdminInsightsSchema, AdminLimitsSchema, AdminMetricsSchema, AdminSearchSchema, AdminTrafficSchema, type AdminRange } from "@projectx/contracts";
+import { AdminActivitySchema, AdminInsightsSchema, AdminLimitsSchema, AdminMetricsSchema, AdminSearchSchema, AdminTrafficSchema, AdminAdsSchema, type AdminRange } from "@projectx/contracts";
 import { getToken } from "./auth";
 import { browserBaseUrl } from "./env";
 import { ApiError } from "./errors";
@@ -25,6 +25,12 @@ export async function adminSearch() {
   const token = await getToken();
   if (!token) throw new ApiError(401, "UNAUTHENTICATED", "Not signed in");
   return (await apiFetch("/admin/search", { schema: AdminSearchSchema, token, base: "browser", retry: 1 })).data;
+}
+
+export async function adminAds() {
+  const token = await getToken();
+  if (!token) throw new ApiError(401, "UNAUTHENTICATED", "Not signed in");
+  return (await apiFetch("/admin/ads", { schema: AdminAdsSchema, token, base: "browser", retry: 1 })).data;
 }
 
 /** Growth, sign-ins, engagement, retention, revenue and content quality for one range (cached by the API for a minute). */

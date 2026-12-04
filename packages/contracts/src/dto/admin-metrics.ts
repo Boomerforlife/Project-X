@@ -138,6 +138,37 @@ export const AdminSearchSchema = z.object({
 export type AdminSearch = z.infer<typeof AdminSearchSchema>;
 
 /**
+ * Admin ad revenue (GET /admin/ads), from the AdSense Management API v2 for the TabbyPrep publisher account. Money is in
+ * the account's reporting currency (`currency`, ISO 4217) as decimal units (e.g. 12.34 = ₹12.34), "estimated" exactly as
+ * AdSense labels it: final earnings are confirmed by Google at month end. `available` is false until the AdSense
+ * account is connected (OAuth refresh token stored as an API secret); `note` then says what is missing. `sites` gives
+ * each site's AdSense approval state (READY, GETTING_READY, REQUIRES_REVIEW, NEEDS_ATTENTION).
+ */
+const Money = z.number().nonnegative();
+const AdsTotals = z.object({
+  earnings: Money,
+  page_views: Count,
+  impressions: Count,
+  clicks: Count,
+  /** Earnings per 1,000 page views, in `currency`. */
+  page_rpm: Money,
+});
+export const AdminAdsSchema = z.object({
+  generated_at: z.string(),
+  available: z.boolean(),
+  note: z.string().nullable(),
+  account: z.string(),
+  currency: z.string(),
+  sites: z.array(z.object({ domain: z.string(), state: z.string() })),
+  today: AdsTotals,
+  yesterday: AdsTotals,
+  month_to_date: AdsTotals,
+  last_30_days: AdsTotals,
+  daily: z.array(z.object({ day: z.string(), earnings: Money, page_views: Count, impressions: Count, clicks: Count })),
+}).openapi('AdminAds');
+export type AdminAds = z.infer<typeof AdminAdsSchema>;
+
+/**
  * Admin insights (GET /admin/insights?range=&exclude_staff=): growth, sign-in, engagement, retention and revenue for one
  * date range, with the previous equivalent period for comparison. Days are Asia/Kolkata calendar days.
  * Aggregates only: no emails, names or user ids. A field is null when the data behind it is not recorded.

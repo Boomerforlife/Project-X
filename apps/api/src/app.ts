@@ -8,6 +8,7 @@ import { createSqlStore } from './repositories/sql/store';
 import { registerAdminMetrics } from './admin-metrics/routes';
 import { registerAdminLimits } from './admin-metrics/limits';
 import { registerAdminSearch } from './admin-metrics/search';
+import { registerAdminAds } from './admin-metrics/ads';
 import { registerAdminInsights } from './admin-metrics/insights';
 import { registerAdminActivity } from './admin-metrics/activity';
 import { registerAdminTraffic } from './admin-metrics/traffic';
@@ -71,6 +72,7 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   registerAdminMetrics(v1, guards);
   registerAdminLimits(v1, guards);
   registerAdminSearch(v1, guards);
+  registerAdminAds(v1, guards);
   registerAdminInsights(v1, guards);
   registerAdminActivity(v1, guards);
   registerAdminTraffic(v1, guards);

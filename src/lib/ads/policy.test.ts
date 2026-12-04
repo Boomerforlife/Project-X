@@ -34,6 +34,7 @@ describe("ad placement policy", () => {
       "/refund-policy",
       "/contact/",
       "/about/",
+      "/plan/",
     ]) {
       expect(pathAllowsAds(p), p).toBe(false);
     }
@@ -41,7 +42,7 @@ describe("ad placement policy", () => {
   });
 
   it("allows free users ads on content pages, and only the manual unit inside a practice session", () => {
-    for (const p of ["/", "/jee/", "/plan/", "/resources/", "/practice/session/", "/dashboard/"]) expect(pathAllowsAds(p), p).toBe(true);
+    for (const p of ["/", "/jee/", "/resources/", "/practice/session/", "/dashboard/"]) expect(pathAllowsAds(p), p).toBe(true);
     expect(pathManualOnly("/practice/session")).toBe(true);
     expect(pathManualOnly("/jee/physics/")).toBe(false);
     expect(placementAllowed("question-bottom", "/practice/session/")).toBe(true);
@@ -75,14 +76,20 @@ describe("ad placement policy", () => {
     expect(placementAllowed("content-bottom", "/jee/physics/")).toBe(true);
     expect(placementAllowed("content-bottom", "/")).toBe(false);
     expect(placementAllowed("notebook-bottom", "/mistakes/")).toBe(true);
+    expect(placementAllowed("solution-end", "/jee/questions/some-slug/")).toBe(true);
+    expect(placementAllowed("solution-end", "/jee/physics/")).toBe(false);
+    expect(placementAllowed("solution-end", "/practice/session/")).toBe(false);
+    expect(placementAllowed("content-infeed", "/jee/physics/electrostatics/")).toBe(true);
+    expect(placementAllowed("content-infeed", "/practice/")).toBe(false);
+    expect(placementAllowed("content-infeed", "/cbt/")).toBe(false);
   });
 
   it("puts in-feed units between rows, capped, never after the last row", () => {
     expect(infeedPositions(5, DEFAULT_POLICY, "desktop")).toEqual([]);
-    expect(infeedPositions(12, DEFAULT_POLICY, "desktop")).toEqual([]);
-    expect(infeedPositions(13, DEFAULT_POLICY, "desktop")).toEqual([11]);
-    expect(infeedPositions(100, DEFAULT_POLICY, "desktop")).toEqual([11, 23]);
-    expect(infeedPositions(100, DEFAULT_POLICY, "mobile")).toEqual([14, 29]);
+    expect(infeedPositions(8, DEFAULT_POLICY, "desktop")).toEqual([]);
+    expect(infeedPositions(9, DEFAULT_POLICY, "desktop")).toEqual([7]);
+    expect(infeedPositions(100, DEFAULT_POLICY, "desktop")).toEqual([7, 15, 23]);
+    expect(infeedPositions(100, DEFAULT_POLICY, "mobile")).toEqual([9, 19, 29]);
   });
 
   it("paces display and rewarded ads per session", () => {
