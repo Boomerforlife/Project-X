@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next";
+import { loadCuetMocks, loadCuetOverview } from "@/components/cuet/site/data";
+import { CUET_ROUTES, cuetSubjectIndexable } from "@/components/cuet/meta";
 import { GUIDES } from "@/content/guides";
 import { getChapters, getPyqPapers, getQuestionCounts, getSitemapQuestions, getSubjects } from "@/lib/data";
 import { routes } from "@/lib/routes";
@@ -44,6 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     out.push(...[...new Set(real.map((p) => p.year))].map((y) => ({ url: absoluteUrl(`/${track}/pyq/${y}/`), priority: 0.7 })));
     out.push(...real.map((p) => ({ url: absoluteUrl(routes.pyqPaper(track, p.year, p.slug)), priority: 0.6 })));
   }
+  out.push(...(await cuetEntries()));
   // API mode: exactly the backend's /public/sitemap/questions (sitemap_include); mock: indexable fixtures.
   const questions = await getSitemapQuestions();
   out.push(
@@ -54,4 +57,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   );
   return out;
+}
+
+/**
+ * CUET UG pages, mirroring their robots decisions: the landing and syllabus hub once subjects exist, a subject page once
+ * it has a syllabus, the mock-test hub once a mock is published. A CUET failure never takes the rest of the sitemap down.
+ */
+async function cuetEntries(): Promise<MetadataRoute.Sitemap> {
+  try {
+    const [o, mocks] = await Promise.all([loadCuetOverview(), loadCuetMocks()]);
+    if (!o || o.subjects.length === 0) return [];
+    const out: MetadataRoute.Sitemap = [{ url: absoluteUrl(CUET_ROUTES.landing), priority: 0.8 }];
+    if (o.subjects.some((s) => s.unit_count > 0)) out.push({ url: absoluteUrl(CUET_ROUTES.syllabus), priority: 0.7 });
+    out.push(...o.subjects.filter(cuetSubjectIndexable).map((s) => ({ url: absoluteUrl(CUET_ROUTES.subject(s.segment)), priority: 0.7 })));
+    if (mocks.length) out.push({ url: absoluteUrl(CUET_ROUTES.mocks), priority: 0.6 });
+    return out;
+  } catch {
+    return [];
+  }
 }

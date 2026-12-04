@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestDb, createTestUser, type TestDb } from '@projectx/db/testing';
 import { createSqlStore } from '../src/repositories/sql/store';
@@ -154,6 +155,14 @@ describe('CUET question import and verification', () => {
     expect(ov.content.awaiting_verification).toBeGreaterThanOrEqual(1);
   });
 
+  it('the pilot draft file (research/cuet/pilot) passes a dry-run import against the real syllabus', async () => {
+    const pilot = JSON.parse(readFileSync(new URL('../../../research/cuet/pilot/physics-pilot.json', import.meta.url), 'utf8'));
+    expect(pilot.dry_run).toBe(true);
+    const r = await j(await h.req('/admin/cuet/questions/import', { method: 'POST', token: adminT, json: pilot }));
+    expect(r.data.items.filter((x: { status: string }) => x.status !== 'VALID')).toEqual([]);
+    expect(r.data.created).toBe(0);
+  });
+
   it('AI-generated imports carry an AI_GENERATED solution and origin', async () => {
     const r = await j(await h.req('/admin/cuet/questions/import', {
       method: 'POST', token: adminT, json: { subject: 'physics', items: [item(20, { origin: 'AI_GENERATED' })] },
@@ -195,7 +204,9 @@ describe('CUET mocks, practice and dashboard', () => {
       method: 'POST', token: adminT, json: { subject: 'physics', title: 'Practice mock 1', question_ids: qids },
     }));
     const slug = created.data.slug;
-    expect(created.data).toMatchObject({ publication_status: 'DRAFT', question_count: 3, duration_min: 60, marks_correct: 5, marks_wrong: 1 });
+    // 3 questions at the pattern pace (60 min / 50) -> the 5-minute floor; instructions describe this mock, not the full paper.
+    expect(created.data).toMatchObject({ publication_status: 'DRAFT', question_count: 3, duration_min: 5, marks_correct: 5, marks_wrong: 1 });
+    expect(created.data.instructions[0]).toBe('3 questions, all compulsory, one correct option each.');
     expect((await j(await h.req('/cuet/mocks'))).data).toHaveLength(0);
     expect((await h.req(`/admin/cuet/mocks/${slug}/publish`, { method: 'POST', token: adminT })).status).toBe(200);
     const listed = (await j(await h.req('/cuet/mocks?subject=physics'))).data;
@@ -206,7 +217,7 @@ describe('CUET mocks, practice and dashboard', () => {
     const st = await h.req(`/cuet/mocks/${slug}/sessions`, { method: 'POST', token: s.t, json: { client_request_id: crid } });
     expect(st.status).toBe(201);
     const body = (await j(st)).data;
-    expect(body.session).toMatchObject({ ui_mode: 'test', time_limit_sec: 3600, total: 3 });
+    expect(body.session).toMatchObject({ ui_mode: 'test', time_limit_sec: 300, total: 3 });
     expect(JSON.stringify(body.questions)).not.toMatch(/answer_key|correct_option|final_answer/);
     const replay = await h.req(`/cuet/mocks/${slug}/sessions`, { method: 'POST', token: s.t, json: { client_request_id: crid } });
     expect(replay.status).toBe(200);
@@ -257,6 +268,23 @@ describe('CUET mocks, practice and dashboard', () => {
       [s.id],
     );
     expect((await start()).status).toBe(201);
+  });
+
+  it('a FREE mock never serves PREMIUM questions to free users', async () => {
+    await sql(`update questions set access_tier = 'PREMIUM' where id = $1`, [qids[0]]);
+    const bad = await h.req('/admin/cuet/mocks', { method: 'POST', token: adminT, json: { subject: 'physics', title: 'Free but premium q', question_ids: qids } });
+    expect(bad.status).toBe(400);
+    // A question that turns PREMIUM after a free mock was published locks the mock for free users.
+    const free = await j(await h.req('/admin/cuet/mocks', {
+      method: 'POST', token: adminT, json: { subject: 'physics', title: 'Free mock two', question_ids: [qids[1], qids[2]] },
+    }));
+    await h.req(`/admin/cuet/mocks/${free.data.slug}/publish`, { method: 'POST', token: adminT });
+    await sql(`update questions set access_tier = 'PREMIUM' where id = $1`, [qids[1]]);
+    const s = await student();
+    const st = await h.req(`/cuet/mocks/${free.data.slug}/sessions`, { method: 'POST', token: s.t, json: { client_request_id: crypto.randomUUID() } });
+    expect(st.status).toBe(403);
+    expect((await j(st)).error.details.reason).toBe('PREMIUM_REQUIRED');
+    await sql(`update questions set access_tier = 'FREE' where id = any($1::uuid[])`, [qids]);
   });
 
   it('subject selection is limited to the pattern maximum and drives the dashboard', async () => {

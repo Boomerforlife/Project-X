@@ -92,7 +92,7 @@ export function registerCuet(app: App, g: Guards): void {
 
   const sel = defineRoute({
     method: 'put', path: '/me/cuet/subjects', summary: 'Set the CUET subjects you are preparing for (at most the pattern maximum)', tags: T,
-    access: 'user', cache: 'PRIVATE', rl: 'RL_PUBLIC', request: { body: body(CuetSelectSubjectsBody) }, data: z.object({ subjects: z.array(z.string()) }),
+    access: 'user', cache: 'PRIVATE', rl: 'RL_WRITE', request: { body: body(CuetSelectSubjectsBody) }, data: z.object({ subjects: z.array(z.string()) }),
   })(g);
   app.openapi(sel, async (c: Ctx) => {
     const b = valid(c, 'json', CuetSelectSubjectsBody);
@@ -104,7 +104,7 @@ export function registerCuet(app: App, g: Guards): void {
     description:
       'Idempotent on client_request_id. Answer with POST /practice/attempts (session_id) and finish with the session complete endpoint; ' +
       'GET /cuet/sessions/{id}/analysis gives the CUET-marked result. Premium mocks: 403 PREMIUM_REQUIRED.',
-    access: 'user', cache: 'PRIVATE', rl: 'RL_PUBLIC', status: 201, replay200: true,
+    access: 'user', cache: 'PRIVATE', rl: 'RL_WRITE', status: 201, replay200: true,
     request: { params: CuetMockParam, body: body(CuetStartMockBody) }, data: CuetMockSessionSchema,
   })(g);
   app.openapi(start, async (c: Ctx) => {

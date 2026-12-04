@@ -16,7 +16,7 @@ import { LEADERBOARD_ENABLED } from "@/lib/demo/progress";
 import { routes } from "@/lib/routes";
 import { availableExams } from "@/lib/session/exams";
 import { DATA_SOURCE } from "@/lib/site";
-import { examSections, isActive, navItems, type AuthView, type ExamSection, type NavItem } from "./nav";
+import { ACCOUNT_MENU_EXTRAS, examSections, isActive, navItems, type AuthView, type ExamSection, type NavItem } from "./nav";
 
 const SIGNUP_LABEL = DATA_SOURCE === "api" ? "Sign up" : "Try the demo";
 const SIGN_OUT_LABEL = DATA_SOURCE === "mock" ? "Sign out of demo" : "Sign out";
@@ -209,6 +209,7 @@ function Avatar({ name }: { name: string }) {
 /** Account links shared by the desktop avatar menu and the phone menu. */
 const ACCOUNT_LINKS: { href: string; label: string; icon: IconName }[] = [
   { href: routes.studyPlan, label: COPY.studyPlan, icon: "list" },
+  ...ACCOUNT_MENU_EXTRAS,
   { href: routes.account, label: COPY.account, icon: "settings" },
   ...(LEADERBOARD_ENABLED ? [{ href: routes.leaderboard, label: "Leaderboard", icon: "trophy" as const }] : []),
 ];

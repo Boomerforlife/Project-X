@@ -391,6 +391,7 @@ export async function dashboard(db: Db, userId: string): Promise<CuetDashboard> 
       id: string;
       mock_test_id: string | null;
       mock_title: string | null;
+      mock_slug: string | null;
       mock_marks: string | null;
       subject_segment: string | null;
       subject_name: string | null;
@@ -403,7 +404,7 @@ export async function dashboard(db: Db, userId: string): Promise<CuetDashboard> 
       score: string;
     }>(
       tx,
-      `select ps.id, ps.mock_test_id, m.title as mock_title, m.marks_correct as mock_marks, s.segment as subject_segment,
+      `select ps.id, ps.mock_test_id, m.title as mock_title, m.slug as mock_slug, m.marks_correct as mock_marks, s.segment as subject_segment,
               s.name as subject_name, c.name as chapter_name, ps.started_at, ps.status::text as status, ps.attempted_count,
               ps.correct_count, cardinality(ps.question_ids) as total, ps.score
          from public.practice_sessions ps
@@ -456,6 +457,7 @@ export async function dashboard(db: Db, userId: string): Promise<CuetDashboard> 
       recent: recent.map((r) => ({
         session_id: r.id,
         kind: r.mock_test_id ? ('MOCK' as const) : ('PRACTICE' as const),
+        mock_slug: r.mock_slug,
         title: r.mock_title ?? r.chapter_name ?? (r.subject_name ? `${r.subject_name} practice` : 'CUET practice'),
         subject: r.subject_segment ? { segment: r.subject_segment, name: r.subject_name ?? r.subject_segment } : null,
         started_at: iso(r.started_at),
@@ -549,13 +551,17 @@ export async function startMock(db: Db, userId: string, plus: boolean, slug: str
       if (existing.mock_test_id !== m.id) throw new ApiError('IDEMPOTENCY_CONFLICT', 'client_request_id was used for another session');
       return { sessionId: existing.id, created: false, mock };
     }
-    const ids = await rows<{ question_id: string }>(
+    const ids = await rows<{ question_id: string; access_tier: string }>(
       tx,
-      `select mq.question_id from public.mock_test_questions mq join public.questions q on q.id = mq.question_id
+      `select mq.question_id, q.access_tier::text as access_tier from public.mock_test_questions mq join public.questions q on q.id = mq.question_id
         where mq.mock_test_id = $1 and q.publication_status = 'PUBLISHED' and q.answer_key is not null order by mq.position`,
       [m.id],
     );
     if (ids.length === 0) throw new ApiError('VALIDATION_ERROR', 'This mock has no questions', { status: 422, details: { reason: 'NO_QUESTIONS' } });
+    // A question that became PREMIUM after the mock was built still needs Plus: never serve premium content to free users.
+    if (!plus && ids.some((i) => i.access_tier === 'PREMIUM')) {
+      throw new ApiError('FORBIDDEN', 'This mock test includes Tabby Plus questions', { details: { reason: 'PREMIUM_REQUIRED' } });
+    }
     const ins = await one<{ id: string }>(
       tx,
       `insert into public.practice_sessions

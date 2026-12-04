@@ -157,6 +157,7 @@ export const CuetRecentTestSchema = z
   .object({
     session_id: z.uuid(),
     kind: z.enum(['MOCK', 'PRACTICE']),
+    mock_slug: z.string().nullable().openapi({ description: 'Mock sessions: the mock, so an unfinished one can be resumed.' }),
     title: z.string(),
     subject: z.object({ segment: z.string(), name: z.string() }).nullable(),
     started_at: TsSchema,

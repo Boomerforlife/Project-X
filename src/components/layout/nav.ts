@@ -39,6 +39,12 @@ export const NAV: readonly NavItem[] = [
   { id: "pricing", href: "/pricing/", label: COPY.pricing, match: ["/pricing"], audience: "signedOut", icon: "zap" },
 ];
 
+/**
+ * Extra destinations in the signed-in avatar menu (desktop) and the phone menu, listed after Study plan. They are not
+ * tabs: the signed-in bar keeps its five items.
+ */
+export const ACCOUNT_MENU_EXTRAS: readonly { href: string; label: string; icon: IconName }[] = [{ href: "/dashboard/cuet/", label: "CUET UG", icon: "grid" }];
+
 export type AuthView = "loading" | "signedOut" | "signedIn";
 
 /**

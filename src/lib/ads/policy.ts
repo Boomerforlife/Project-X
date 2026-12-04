@@ -58,6 +58,8 @@ export const PLACEMENTS: Record<PlacementId, Placement> = {
 /** No ad of any kind on these paths, whatever a component asks for. */
 export const BLOCKED_PREFIXES = [
   "/cbt/",
+  // CUET UG results (mock and practice): the end of a timed mock, kept as calm as the CBT results.
+  "/results/cuet/",
   "/practice/new/",
   // Study plan and its diagnostic: a guided, Plus-only flow (CLAUDE.md §11 keeps it calm).
   "/plan/",

@@ -120,10 +120,10 @@ describe('questions.answer_key and solutions are unreachable', () => {
 describe('taxonomy visibility', () => {
   it('anon sees only active exams', async () => {
     const anon = await db.withAnon((tx) => tx.query<{ slug: string }>('select slug from exams order by slug'));
-    expect(anon.rows.map((r) => r.slug)).toEqual(['jee-main']);
+    expect(anon.rows.map((r) => r.slug)).toEqual(['cuet-ug', 'jee-main']);
     const all = await asSuperuser<{ slug: string; is_active: boolean }>(db, 'select slug, is_active from exams order by slug');
-    expect(all.map((r) => r.slug)).toEqual(['jee-advanced', 'jee-main', 'neet-ug']);
-    expect(all.filter((r) => r.is_active).map((r) => r.slug)).toEqual(['jee-main']);
+    expect(all.map((r) => r.slug)).toEqual(['cuet-ug', 'jee-advanced', 'jee-main', 'neet-ug']);
+    expect(all.filter((r) => r.is_active).map((r) => r.slug)).toEqual(['cuet-ug', 'jee-main']);
   });
 
   it('subjects/chapters/topics: anon and authenticated see only active rows', async () => {
@@ -141,14 +141,14 @@ describe('taxonomy visibility', () => {
       expect(sub.rows).toEqual([]);
       const top = await run((tx) => tx.query<{ slug: string }>(`select slug from topics where slug = 'jee-main-physics-kinematics-motion-graphs'`));
       expect(top.rows).toEqual([]);
-      const active = await run((tx) => tx.query<{ c: string }>(`select count(*) as c from chapters`));
+      const active = await run((tx) => tx.query<{ c: string }>(`select count(*) as c from chapters where slug not like 'cuet-ug-%'`));
       // 54 JEE Main + 91 NEET (seed 0006) chapters, minus the one switched off above and NEET's 4 hidden "Not yet tagged"
       expect(active.rows[0]?.c).toBe('140');
       const kin = await run((tx) => tx.query<{ c: string }>(`select count(*) as c from topics where slug like 'jee-main-physics-kinematics-%'`));
       expect(kin.rows[0]?.c).toBe('6');
     }
     // still present for the service role
-    const raw = await asSuperuser<{ c: string }>(db, `select count(*) as c from chapters`);
+    const raw = await asSuperuser<{ c: string }>(db, `select count(*) as c from chapters where slug not like 'cuet-ug-%'`);
     expect(raw[0]?.c).toBe('145');
   });
 

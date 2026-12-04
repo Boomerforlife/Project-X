@@ -5,11 +5,12 @@
  */
 import { GUIDES } from "@/content/guides";
 import { brandFacts, fmt } from "@/lib/brand-facts";
+import { loadCuetOverview } from "@/components/cuet/site/data";
 import { FULL_PAPERS } from "@/lib/data";
 import { SITE, absoluteUrl } from "@/lib/site";
 
 export async function GET() {
-  const facts = await brandFacts().catch(() => []);
+  const [facts, cuet] = await Promise.all([brandFacts().catch(() => []), loadCuetOverview().catch(() => null)]);
   const lines: string[] = [
     `# ${SITE.name}`,
     "",
@@ -31,6 +32,19 @@ export async function GET() {
     lines.push("");
     for (const s of subjects) lines.push(`- [${f.name} ${s.name} chapters](${absoluteUrl(`/${f.track}/${s.id}/`)})`);
     lines.push(`- [${f.name} previous-year papers](${absoluteUrl(`/${f.track}/pyq/`)})`, "");
+  }
+  // CUET UG: listed only when the API serves it; no question counts (it states what the pages show, nothing more).
+  if (cuet && cuet.subjects.length) {
+    lines.push(
+      "## CUET UG",
+      "",
+      "CUET UG (Common University Entrance Test, undergraduate) is conducted by NTA. " +
+        `${SITE.name}'s CUET UG section lists every subject with its NTA paper code, a unit-wise syllabus taken from NTA's syllabus documents, and the NTA test pattern.`,
+      "",
+      `- [CUET UG subjects, NTA paper codes and test pattern](${absoluteUrl("/cuet/")})`,
+      `- [CUET UG syllabus for every subject](${absoluteUrl("/cuet/syllabus/")})`,
+      "",
+    );
   }
   lines.push(
     "## Key pages",

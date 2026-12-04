@@ -525,17 +525,24 @@ describe('promote_source_question / link_official_answer_keys / find_near_duplic
 });
 
 describe('seed data', () => {
-  it('has the documented taxonomy: 3 exams (only JEE_MAIN active), 10 subjects, 54 JEE Main chapters (20/20/14) + 91 NEET (seed 0006), 28 topics', async () => {
+  it('has the documented taxonomy: 4 exams (JEE_MAIN and CUET_UG active), 10 JEE/NEET subjects, 54 JEE Main chapters (20/20/14) + 91 NEET (seed 0006), 28 topics; CUET 37/270/1157 (0034/0035)', async () => {
     const exams = await asSuperuser<{ code: string; slug: string; is_active: boolean }>(db, `select code, slug, is_active from exams order by sort_order`);
     expect(exams).toEqual([
       { code: 'JEE_MAIN', slug: 'jee-main', is_active: true },
       { code: 'JEE_ADVANCED', slug: 'jee-advanced', is_active: false },
       { code: 'NEET_UG', slug: 'neet-ug', is_active: false },
+      { code: 'CUET_UG', slug: 'cuet-ug', is_active: true },
     ]);
-    expect((await one<{ n: string }>(db, `select count(*) n from subjects`)).n).toBe('10');
+    expect((await one<{ n: string }>(db, `select count(*) n from subjects where slug not like 'cuet-ug-%'`)).n).toBe('10');
     const per = await asSuperuser<{ slug: string; n: string }>(db, `select s.slug, count(c.id) n from subjects s left join chapters c on c.subject_id = s.id group by s.slug order by s.slug`);
     expect(Object.fromEntries(per.map((r) => [r.slug, r.n]))).toMatchObject({ 'jee-main-physics': '20', 'jee-main-chemistry': '20', 'jee-main-mathematics': '14', 'neet-ug-physics': '21', 'neet-ug-chemistry': '30', 'neet-ug-botany': '23', 'neet-ug-zoology': '17' });
-    expect((await one<{ n: string }>(db, `select count(*) n from topics`)).n).toBe('28');
+    expect((await one<{ n: string }>(db, `select count(*) n from topics where slug not like 'cuet-ug-%'`)).n).toBe('28');
+    const cuet = await one<{ s: string; c: string; t: string; v: string }>(
+      db,
+      `select (select count(*) from subjects where slug like 'cuet-ug-%') s, (select count(*) from chapters where slug like 'cuet-ug-%') c,
+              (select count(*) from topics where slug like 'cuet-ug-%') t, (select count(*) from syllabus_versions) v`,
+    );
+    expect(cuet).toEqual({ s: '37', c: '270', t: '1157', v: '37' });
   });
   it('chapter names/segments/slugs follow the documented derivation', async () => {
     const r = await asSuperuser<{ slug: string; segment: string; unit_number: number }>(
@@ -547,7 +554,7 @@ describe('seed data', () => {
       { slug: 'jee-main-mathematics-co-ordinate-geometry', segment: 'co-ordinate-geometry', unit_number: 10 },
       { slug: 'jee-main-physics-work-energy-and-power', segment: 'work-energy-and-power', unit_number: 4 },
     ]);
-    expect((await one<{ slug: string }>(db, `select slug from topics where slug like '%newton-s-laws%'`)).slug).toBe('jee-main-physics-laws-of-motion-newton-s-laws-of-motion');
+    expect((await one<{ slug: string }>(db, `select slug from topics where slug like 'jee-main-%newton-s-laws%'`)).slug).toBe('jee-main-physics-laws-of-motion-newton-s-laws-of-motion');
   });
   it('sources: NTA unapproved; editorial and AI approved', async () => {
     const rows = await asSuperuser<{ code: string; reuse_permitted: boolean; approved: boolean }>(

@@ -292,6 +292,7 @@ export type Database = {
           note: string | null
           created_by: string | null
           created_at: string
+          product_family: string
         };
         Insert: {
           id?: string
@@ -304,6 +305,7 @@ export type Database = {
           note?: string | null
           created_by?: string | null
           created_at?: string
+          product_family?: string
         };
         Update: {
           id?: string
@@ -316,6 +318,7 @@ export type Database = {
           note?: string | null
           created_by?: string | null
           created_at?: string
+          product_family?: string
         };
         Relationships: [];
       };
@@ -489,6 +492,7 @@ export type Database = {
           features: string[]
           created_at: string
           updated_at: string
+          product_family: string
         };
         Insert: {
           code: string
@@ -503,6 +507,7 @@ export type Database = {
           features?: string[]
           created_at?: string
           updated_at?: string
+          product_family?: string
         };
         Update: {
           code?: string
@@ -517,6 +522,7 @@ export type Database = {
           features?: string[]
           created_at?: string
           updated_at?: string
+          product_family?: string
         };
         Relationships: [];
       };
@@ -778,6 +784,66 @@ export type Database = {
         };
         Relationships: [];
       };
+      exam_test_configs: {
+        Row: {
+          id: string
+          exam_id: string
+          subject_id: string | null
+          year: number
+          label: string
+          questions_per_test: number
+          questions_to_attempt: number | null
+          duration_min: number
+          marks_correct: number
+          marks_wrong: number
+          max_subjects: number | null
+          instructions: Json
+          source_url: string | null
+          verified: boolean
+          is_active: boolean
+          created_at: string
+          updated_at: string
+        };
+        Insert: {
+          id?: string
+          exam_id: string
+          subject_id?: string | null
+          year: number
+          label: string
+          questions_per_test: number
+          questions_to_attempt?: number | null
+          duration_min: number
+          marks_correct: number
+          marks_wrong: number
+          max_subjects?: number | null
+          instructions?: Json
+          source_url?: string | null
+          verified?: boolean
+          is_active?: boolean
+          created_at?: string
+          updated_at?: string
+        };
+        Update: {
+          id?: string
+          exam_id?: string
+          subject_id?: string | null
+          year?: number
+          label?: string
+          questions_per_test?: number
+          questions_to_attempt?: number | null
+          duration_min?: number
+          marks_correct?: number
+          marks_wrong?: number
+          max_subjects?: number | null
+          instructions?: Json
+          source_url?: string | null
+          verified?: boolean
+          is_active?: boolean
+          created_at?: string
+          updated_at?: string
+        };
+        Relationships: [];
+      };
       exams: {
         Row: {
           id: string
@@ -790,6 +856,7 @@ export type Database = {
           sort_order: number
           created_at: string
           updated_at: string
+          product_family: string
         };
         Insert: {
           id?: string
@@ -802,6 +869,7 @@ export type Database = {
           sort_order?: number
           created_at?: string
           updated_at?: string
+          product_family?: string
         };
         Update: {
           id?: string
@@ -814,6 +882,7 @@ export type Database = {
           sort_order?: number
           created_at?: string
           updated_at?: string
+          product_family?: string
         };
         Relationships: [];
       };
@@ -895,6 +964,87 @@ export type Database = {
           resolved_at?: string | null
           created_at?: string
           updated_at?: string
+        };
+        Relationships: [];
+      };
+      mock_test_questions: {
+        Row: {
+          mock_test_id: string
+          position: number
+          question_id: string
+        };
+        Insert: {
+          mock_test_id: string
+          position: number
+          question_id: string
+        };
+        Update: {
+          mock_test_id?: string
+          position?: number
+          question_id?: string
+        };
+        Relationships: [];
+      };
+      mock_tests: {
+        Row: {
+          id: string
+          exam_id: string
+          subject_id: string
+          slug: string
+          title: string
+          description: string | null
+          duration_min: number
+          marks_correct: number
+          marks_wrong: number
+          instructions: Json
+          access_tier: Database['public']['Enums']['access_tier']
+          publication_status: Database['public']['Enums']['publication_status']
+          syllabus_version_id: string | null
+          sort_order: number
+          created_by: string | null
+          created_at: string
+          updated_at: string
+          published_at: string | null
+        };
+        Insert: {
+          id?: string
+          exam_id: string
+          subject_id: string
+          slug: string
+          title: string
+          description?: string | null
+          duration_min: number
+          marks_correct: number
+          marks_wrong: number
+          instructions?: Json
+          access_tier?: Database['public']['Enums']['access_tier']
+          publication_status?: Database['public']['Enums']['publication_status']
+          syllabus_version_id?: string | null
+          sort_order?: number
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+          published_at?: string | null
+        };
+        Update: {
+          id?: string
+          exam_id?: string
+          subject_id?: string
+          slug?: string
+          title?: string
+          description?: string | null
+          duration_min?: number
+          marks_correct?: number
+          marks_wrong?: number
+          instructions?: Json
+          access_tier?: Database['public']['Enums']['access_tier']
+          publication_status?: Database['public']['Enums']['publication_status']
+          syllabus_version_id?: string | null
+          sort_order?: number
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+          published_at?: string | null
         };
         Relationships: [];
       };
@@ -1063,6 +1213,7 @@ export type Database = {
           updated_at: string
           ui_mode: string
           time_limit_sec: number | null
+          mock_test_id: string | null
         };
         Insert: {
           id?: string
@@ -1087,6 +1238,7 @@ export type Database = {
           updated_at?: string
           ui_mode?: string
           time_limit_sec?: number | null
+          mock_test_id?: string | null
         };
         Update: {
           id?: string
@@ -1111,6 +1263,7 @@ export type Database = {
           updated_at?: string
           ui_mode?: string
           time_limit_sec?: number | null
+          mock_test_id?: string | null
         };
         Relationships: [];
       };
@@ -1832,6 +1985,10 @@ export type Database = {
           sort_order: number
           created_at: string
           updated_at: string
+          official_code: string | null
+          category: string | null
+          description: string | null
+          current_syllabus_id: string | null
         };
         Insert: {
           id?: string
@@ -1844,6 +2001,10 @@ export type Database = {
           sort_order?: number
           created_at?: string
           updated_at?: string
+          official_code?: string | null
+          category?: string | null
+          description?: string | null
+          current_syllabus_id?: string | null
         };
         Update: {
           id?: string
@@ -1856,6 +2017,59 @@ export type Database = {
           sort_order?: number
           created_at?: string
           updated_at?: string
+          official_code?: string | null
+          category?: string | null
+          description?: string | null
+          current_syllabus_id?: string | null
+        };
+        Relationships: [];
+      };
+      syllabus_versions: {
+        Row: {
+          id: string
+          exam_id: string
+          subject_id: string
+          label: string
+          official_year: number
+          target_year: number
+          is_provisional: boolean | null
+          source_url: string | null
+          source_title: string | null
+          verified: boolean
+          notes: string | null
+          units: Json
+          imported_by: string | null
+          created_at: string
+        };
+        Insert: {
+          id?: string
+          exam_id: string
+          subject_id: string
+          label: string
+          official_year: number
+          target_year: number
+          source_url?: string | null
+          source_title?: string | null
+          verified?: boolean
+          notes?: string | null
+          units: Json
+          imported_by?: string | null
+          created_at?: string
+        };
+        Update: {
+          id?: string
+          exam_id?: string
+          subject_id?: string
+          label?: string
+          official_year?: number
+          target_year?: number
+          source_url?: string | null
+          source_title?: string | null
+          verified?: boolean
+          notes?: string | null
+          units?: Json
+          imported_by?: string | null
+          created_at?: string
         };
         Relationships: [];
       };
@@ -1973,6 +2187,27 @@ export type Database = {
           target_year?: number | null
           created_at?: string
           updated_at?: string
+        };
+        Relationships: [];
+      };
+      user_exam_subjects: {
+        Row: {
+          user_id: string
+          exam_id: string
+          subject_id: string
+          created_at: string
+        };
+        Insert: {
+          user_id: string
+          exam_id: string
+          subject_id: string
+          created_at?: string
+        };
+        Update: {
+          user_id?: string
+          exam_id?: string
+          subject_id?: string
+          created_at?: string
         };
         Relationships: [];
       };

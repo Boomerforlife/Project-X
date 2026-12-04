@@ -148,7 +148,7 @@ export async function adminOverview(db: Db, now: Date): Promise<CuetAdminOvervie
       },
       monitoring: {
         note:
-          'API usage and errors are not split by exam. Request volume, latency and error rates for every route (including /cuet/*) are on the Traffic and Limits tabs and in Cloud Run logs.',
+          'Request volume, latency and error rates are not split by exam: every route (including /cuet/*) is in the main admin System & API tab and in Cloud Run logs.',
       },
       subjects,
     };
@@ -441,19 +441,21 @@ export async function createMock(db: Db, a: Actor, b: CuetCreateMockBody): Promi
       ids = [...new Set(b.question_ids)];
       const ok = await rows<{ id: string }>(
         tx,
-        `select id from public.questions where id = any($1::uuid[]) and subject_id = $2 and publication_status = 'PUBLISHED' and answer_key is not null`,
-        [ids, s.id],
+        `select id from public.questions where id = any($1::uuid[]) and subject_id = $2 and publication_status = 'PUBLISHED' and answer_key is not null
+            and ($3 = 'PREMIUM' or access_tier = 'FREE')`,
+        [ids, s.id, b.access_tier],
       );
       if (ok.length !== ids.length) {
-        throw validation('Every question must be a published question of this subject', [{ path: 'question_ids', message: `${ids.length - ok.length} not eligible` }]);
+        throw validation('Every question must be a published question of this subject (a FREE mock takes FREE questions only)', [{ path: 'question_ids', message: `${ids.length - ok.length} not eligible` }]);
       }
     } else {
       const pool = await rows<{ id: string; chapter_id: string }>(
         tx,
         `select q.id, q.chapter_id from public.questions q
           where q.subject_id = $1 and q.publication_status = 'PUBLISHED' and q.answer_key is not null
+            and ($3 = 'PREMIUM' or q.access_tier = 'FREE')
           order by q.chapter_id, md5(q.id::text || $2)`,
-        [s.id, b.title],
+        [s.id, b.title, b.access_tier],
       );
       if (pool.length < p.questions_per_test) {
         throw new ApiError('VALIDATION_ERROR', `Only ${pool.length} published questions; a full mock needs ${p.questions_per_test}`, {
@@ -475,13 +477,22 @@ export async function createMock(db: Db, a: Actor, b: CuetCreateMockBody): Promi
     const base = segmentOf(`${s.name.split('/')[0]} ${b.title}`, 90) || 'mock';
     let slug = `cuet-${base}`;
     for (let k = 2; await one(tx, `select 1 from public.mock_tests where slug = $1`, [slug]); k++) slug = `cuet-${base}-${k}`;
+    // A full-length mock follows the pattern; a shorter one keeps the same pace (pattern minutes per question), so the
+    // stored instructions describe THIS mock, never the full paper. Marking is rendered by clients from marks_*.
+    const full = ids.length >= p.questions_per_test;
+    const duration = full ? p.duration_min : Math.max(5, Math.ceil((p.duration_min * ids.length) / p.questions_per_test));
+    const instructions = [
+      `${ids.length} question${ids.length === 1 ? '' : 's'}, all compulsory, one correct option each.`,
+      `${duration} minutes.`,
+      ...(full ? [] : [`A full CUET UG paper has ${p.questions_per_test} questions in ${p.duration_min} minutes; this shorter mock keeps the same pace.`]),
+    ];
     const m = await one<{ id: string }>(
       tx,
       `insert into public.mock_tests (exam_id, subject_id, slug, title, description, duration_min, marks_correct, marks_wrong, instructions,
           access_tier, syllabus_version_id, created_by)
        select $1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10, s.current_syllabus_id, $11 from public.subjects s where s.id = $2
        returning id`,
-      [exam.id, s.id, slug, b.title, b.description ?? null, p.duration_min, p.marks_correct, p.marks_wrong, JSON.stringify(p.instructions), b.access_tier, a.userId],
+      [exam.id, s.id, slug, b.title, b.description ?? null, duration, p.marks_correct, p.marks_wrong, JSON.stringify(instructions), b.access_tier, a.userId],
     );
     for (const [i, id] of ids.entries()) {
       await tx.query(`insert into public.mock_test_questions (mock_test_id, position, question_id) values ($1, $2, $3)`, [m!.id, i + 1, id]);

@@ -9066,6 +9066,13 @@
               "PRACTICE"
             ]
           },
+          "mock_slug": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Mock sessions: the mock, so an unfinished one can be resumed."
+          },
           "title": {
             "type": "string"
           },
@@ -9120,6 +9127,7 @@
         "required": [
           "session_id",
           "kind",
+          "mock_slug",
           "title",
           "subject",
           "started_at",

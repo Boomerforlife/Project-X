@@ -209,6 +209,9 @@ function Dashboard() {
           <Link href="/admin/questions/" className="inline-flex h-9 items-center rounded-md border border-line-strong px-3 text-sm hover:border-fg hover:bg-surface-2">
             Question classification
           </Link>
+          <Link href="/admin/cuet/" className="inline-flex h-9 items-center rounded-md border border-line-strong px-3 text-sm hover:border-fg hover:bg-surface-2">
+            CUET UG
+          </Link>
           <Button variant="secondary" size="sm" onClick={refresh} disabled={loading} aria-busy={loading}>
             {loading ? "Refreshing…" : "Refresh"}
           </Button>

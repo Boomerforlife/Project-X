@@ -21,6 +21,16 @@ export function examFromApi(slug: string): ExamId | null {
   return EXAM_FROM_API[slug] ?? null;
 }
 
+/**
+ * The web exam a backend chapter belongs to, from its slug (`<exam slug>-<subject>-<chapter>`), or null for an exam this
+ * catalog does not serve (e.g. CUET UG, which has its own screens). Used to keep other exams' bookmarks and mistakes out
+ * of the JEE/NEET Notebook: a CUET "Physics" question must not be filed under JEE Physics.
+ */
+export function examOfChapterSlug(chapterSlug: string): ExamId | null {
+  for (const api of Object.keys(EXAM_FROM_API)) if (chapterSlug.startsWith(`${api}-`)) return EXAM_FROM_API[api]!;
+  return null;
+}
+
 const SUBJECT_SEGMENTS: Record<string, SubjectId> = {
   physics: "physics",
   chemistry: "chemistry",

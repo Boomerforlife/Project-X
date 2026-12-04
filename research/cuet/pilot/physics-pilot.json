@@ -1,0 +1,573 @@
+{
+  "subject": "physics",
+  "dry_run": true,
+  "items": [
+    {
+      "unit": "electrostatics",
+      "difficulty": "EASY",
+      "stem": "The force between two point charges kept at a distance $r$ in vacuum is $F$. If the distance between them is doubled and the charges are unchanged, the force becomes",
+      "options": [
+        "$\\frac{F}{2}$",
+        "$\\frac{F}{4}$",
+        "$2F$",
+        "$4F$"
+      ],
+      "correct": "B",
+      "explanation": [
+        "Coulomb's law gives $F \\propto \\frac{1}{r^2}$.",
+        "Doubling $r$ makes $r^2$ four times larger, so the force becomes $\\frac{F}{4}$.",
+        "$\\frac{F}{2}$ would result from an inverse (not inverse-square) dependence."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "electrostatics",
+      "difficulty": "EASY",
+      "stem": "Which of the following is a correct SI unit of electric field intensity?",
+      "options": [
+        "$\\mathrm{N\\,C}$",
+        "$\\mathrm{J\\,C^{-1}}$",
+        "$\\mathrm{C\\,N^{-1}}$",
+        "$\\mathrm{N\\,C^{-1}}$"
+      ],
+      "correct": "D",
+      "explanation": [
+        "Electric field is force per unit test charge: $E = \\frac{F}{q}$.",
+        "So its unit is newton per coulomb, $\\mathrm{N\\,C^{-1}}$.",
+        "$\\mathrm{J\\,C^{-1}}$ is the volt, the unit of potential, not field."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "electrostatics",
+      "difficulty": "EASY",
+      "stem": "In electrostatic equilibrium, the electric field at any point inside the material of a charged conductor is",
+      "options": [
+        "zero",
+        "uniform but non-zero",
+        "directed towards the surface",
+        "proportional to the distance from the centre"
+      ],
+      "correct": "A",
+      "explanation": [
+        "Free charges in a conductor move until the net force on them vanishes.",
+        "This happens only when the net field inside the conductor is zero.",
+        "So the field inside is zero in electrostatic equilibrium."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "electrostatics",
+      "difficulty": "EASY",
+      "stem": "Two capacitors of capacitance $3\\ \\mu\\mathrm{F}$ and $6\\ \\mu\\mathrm{F}$ are connected in series. The equivalent capacitance is",
+      "options": [
+        "$9\\ \\mu\\mathrm{F}$",
+        "$4.5\\ \\mu\\mathrm{F}$",
+        "$2\\ \\mu\\mathrm{F}$",
+        "$18\\ \\mu\\mathrm{F}$"
+      ],
+      "correct": "C",
+      "explanation": [
+        "For series combination, $\\frac{1}{C} = \\frac{1}{3} + \\frac{1}{6} = \\frac{1}{2}$ (in $\\mu\\mathrm{F}^{-1}$).",
+        "Hence $C = 2\\ \\mu\\mathrm{F}$.",
+        "$9\\ \\mu\\mathrm{F}$ is the parallel value and is a common mistake."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "electrostatics",
+      "difficulty": "MEDIUM",
+      "stem": "Two positive point charges $4\\ \\mu\\mathrm{C}$ and $1\\ \\mu\\mathrm{C}$ are placed $30\\ \\mathrm{cm}$ apart in vacuum. On the line joining them, at what distance from the $4\\ \\mu\\mathrm{C}$ charge is the net electric field zero?",
+      "options": [
+        "$20\\ \\mathrm{cm}$",
+        "$10\\ \\mathrm{cm}$",
+        "$15\\ \\mathrm{cm}$",
+        "$24\\ \\mathrm{cm}$"
+      ],
+      "correct": "A",
+      "explanation": [
+        "Both charges are positive, so the field can cancel only between them.",
+        "Let the point be $x$ from the $4\\ \\mu\\mathrm{C}$ charge: $\\frac{4}{x^2} = \\frac{1}{(30-x)^2}$.",
+        "Taking square roots, $2(30-x) = x$, so $x = 20\\ \\mathrm{cm}$."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "electrostatics",
+      "difficulty": "MEDIUM",
+      "stem": "A $2\\ \\mu\\mathrm{F}$ capacitor is charged to a potential difference of $100\\ \\mathrm{V}$. The energy stored in it is",
+      "options": [
+        "$5\\ \\mathrm{mJ}$",
+        "$20\\ \\mathrm{mJ}$",
+        "$10\\ \\mathrm{mJ}$",
+        "$100\\ \\mathrm{mJ}$"
+      ],
+      "correct": "C",
+      "explanation": [
+        "Energy $U = \\frac{1}{2}CV^2$.",
+        "$U = \\frac{1}{2} \\times 2\\times10^{-6} \\times (100)^2 = 1\\times10^{-2}\\ \\mathrm{J}$.",
+        "This is $10\\ \\mathrm{mJ}$; $20\\ \\mathrm{mJ}$ results from forgetting the factor $\\frac{1}{2}$."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "electrostatics",
+      "difficulty": "MEDIUM",
+      "stem": "Take $\\frac{1}{4\\pi\\varepsilon_0} = 9\\times10^{9}\\ \\mathrm{N\\,m^2\\,C^{-2}}$. The electric potential at a distance of $0.9\\ \\mathrm{m}$ from a point charge of $10\\ \\mathrm{nC}$ is",
+      "options": [
+        "$81\\ \\mathrm{V}$",
+        "$100\\ \\mathrm{V}$",
+        "$90\\ \\mathrm{V}$",
+        "$900\\ \\mathrm{V}$"
+      ],
+      "correct": "B",
+      "explanation": [
+        "Potential $V = \\frac{1}{4\\pi\\varepsilon_0}\\frac{q}{r}$.",
+        "$V = \\frac{9\\times10^{9} \\times 10\\times10^{-9}}{0.9} = \\frac{90}{0.9}$.",
+        "So $V = 100\\ \\mathrm{V}$. Multiplying by $r$ instead of dividing gives $81\\ \\mathrm{V}$."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "electrostatics",
+      "difficulty": "MEDIUM",
+      "stem": "A closed surface encloses charges $+6\\ \\mathrm{nC}$ and $-2\\ \\mathrm{nC}$, while a $+5\\ \\mathrm{nC}$ charge lies outside it. Take $\\varepsilon_0 = 8.85\\times10^{-12}\\ \\mathrm{C^2\\,N^{-1}\\,m^{-2}}$. The net electric flux through the surface is approximately",
+      "options": [
+        "$2.3\\times10^{2}\\ \\mathrm{N\\,m^2\\,C^{-1}}$",
+        "$9.0\\times10^{2}\\ \\mathrm{N\\,m^2\\,C^{-1}}$",
+        "$1.0\\times10^{3}\\ \\mathrm{N\\,m^2\\,C^{-1}}$",
+        "$4.5\\times10^{2}\\ \\mathrm{N\\,m^2\\,C^{-1}}$"
+      ],
+      "correct": "D",
+      "explanation": [
+        "By Gauss's law, flux $= \\frac{q_{\\text{enclosed}}}{\\varepsilon_0}$; the outside charge contributes nothing.",
+        "$q_{\\text{enclosed}} = 6 - 2 = 4\\ \\mathrm{nC}$.",
+        "Flux $= \\frac{4\\times10^{-9}}{8.85\\times10^{-12}} \\approx 4.5\\times10^{2}\\ \\mathrm{N\\,m^2\\,C^{-1}}$."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "electrostatics",
+      "difficulty": "HARD",
+      "stem": "An electric dipole has charges $\\pm 2\\ \\mu\\mathrm{C}$ separated by $1\\ \\mathrm{cm}$. It is placed in a uniform electric field of $5\\times10^{5}\\ \\mathrm{N\\,C^{-1}}$ making an angle of $30^\\circ$ with the field. The magnitude of the torque on it is",
+      "options": [
+        "$1\\times10^{-2}\\ \\mathrm{N\\,m}$",
+        "$8.7\\times10^{-3}\\ \\mathrm{N\\,m}$",
+        "$5\\times10^{-3}\\ \\mathrm{N\\,m}$",
+        "$2.5\\times10^{-3}\\ \\mathrm{N\\,m}$"
+      ],
+      "correct": "C",
+      "explanation": [
+        "Dipole moment $p = q \\times 2a = 2\\times10^{-6} \\times 10^{-2} = 2\\times10^{-8}\\ \\mathrm{C\\,m}$.",
+        "Torque $\\tau = pE\\sin\\theta = 2\\times10^{-8} \\times 5\\times10^{5} \\times \\sin30^\\circ$.",
+        "$\\tau = 10^{-2} \\times 0.5 = 5\\times10^{-3}\\ \\mathrm{N\\,m}$. Using $\\cos30^\\circ$ would give $8.7\\times10^{-3}\\ \\mathrm{N\\,m}$."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "electrostatics",
+      "difficulty": "HARD",
+      "stem": "A parallel-plate capacitor stores $40\\ \\mu\\mathrm{J}$ of energy. It is disconnected from the battery and a dielectric slab of constant $K = 4$ is inserted to fill the whole gap. The energy lost by the capacitor (done as work on the slab) is",
+      "options": [
+        "$30\\ \\mu\\mathrm{J}$",
+        "$10\\ \\mu\\mathrm{J}$",
+        "$40\\ \\mu\\mathrm{J}$",
+        "$160\\ \\mu\\mathrm{J}$"
+      ],
+      "correct": "A",
+      "explanation": [
+        "With the battery disconnected, the charge $Q$ is constant, so $U = \\frac{Q^2}{2C}$.",
+        "Inserting the dielectric makes $C \\to 4C$, so the final energy is $\\frac{40}{4} = 10\\ \\mu\\mathrm{J}$.",
+        "Energy lost $= 40 - 10 = 30\\ \\mu\\mathrm{J}$. The $10\\ \\mu\\mathrm{J}$ option is the final energy, not the loss."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "current-electricity",
+      "difficulty": "EASY",
+      "stem": "A potential difference of $12\\ \\mathrm{V}$ is applied across a $4\\ \\Omega$ resistor. The current through it is",
+      "options": [
+        "$48\\ \\mathrm{A}$",
+        "$0.33\\ \\mathrm{A}$",
+        "$8\\ \\mathrm{A}$",
+        "$3\\ \\mathrm{A}$"
+      ],
+      "correct": "D",
+      "explanation": [
+        "By Ohm's law, $I = \\frac{V}{R}$.",
+        "$I = \\frac{12}{4} = 3\\ \\mathrm{A}$.",
+        "$48\\ \\mathrm{A}$ comes from wrongly multiplying $V$ and $R$."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "current-electricity",
+      "difficulty": "EASY",
+      "stem": "The SI unit of resistivity of a material is",
+      "options": [
+        "$\\Omega\\,\\mathrm{m}$",
+        "$\\Omega\\,\\mathrm{m^{-1}}$",
+        "$\\Omega$",
+        "$\\Omega\\,\\mathrm{m^{2}}$"
+      ],
+      "correct": "A",
+      "explanation": [
+        "Resistance $R = \\rho\\frac{l}{A}$, so $\\rho = \\frac{RA}{l}$.",
+        "Unit of $\\rho = \\frac{\\Omega \\cdot \\mathrm{m^2}}{\\mathrm{m}} = \\Omega\\,\\mathrm{m}$."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "current-electricity",
+      "difficulty": "EASY",
+      "stem": "When the temperature of a pure metallic conductor is increased, its resistivity",
+      "options": [
+        "decreases",
+        "remains unchanged",
+        "increases",
+        "first decreases and then increases"
+      ],
+      "correct": "C",
+      "explanation": [
+        "Higher temperature increases the thermal vibrations of the lattice ions.",
+        "This shortens the relaxation time of electrons, so collisions are more frequent.",
+        "Hence the resistivity of a metal increases with temperature."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "current-electricity",
+      "difficulty": "EASY",
+      "stem": "Three resistors of $2\\ \\Omega$, $3\\ \\Omega$ and $6\\ \\Omega$ are connected in parallel. The equivalent resistance is",
+      "options": [
+        "$2\\ \\Omega$",
+        "$1\\ \\Omega$",
+        "$3.67\\ \\Omega$",
+        "$11\\ \\Omega$"
+      ],
+      "correct": "B",
+      "explanation": [
+        "For parallel resistors, $\\frac{1}{R} = \\frac{1}{2} + \\frac{1}{3} + \\frac{1}{6}$.",
+        "$\\frac{1}{R} = \\frac{3+2+1}{6} = 1$, so $R = 1\\ \\Omega$.",
+        "$11\\ \\Omega$ is the series sum and is a common mistake."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "current-electricity",
+      "difficulty": "MEDIUM",
+      "stem": "A bulb is rated $100\\ \\mathrm{W}$, $220\\ \\mathrm{V}$. Its resistance when operating at the rated voltage is",
+      "options": [
+        "$2.2\\ \\Omega$",
+        "$484\\ \\Omega$",
+        "$242\\ \\Omega$",
+        "$22000\\ \\Omega$"
+      ],
+      "correct": "B",
+      "explanation": [
+        "Power $P = \\frac{V^2}{R}$, so $R = \\frac{V^2}{P}$.",
+        "$R = \\frac{220^2}{100} = \\frac{48400}{100} = 484\\ \\Omega$.",
+        "$2.2\\ \\Omega$ would come from $\\frac{V}{P}$, which is dimensionally wrong."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "current-electricity",
+      "difficulty": "MEDIUM",
+      "stem": "A cell of emf $10\\ \\mathrm{V}$ and internal resistance $1\\ \\Omega$ is connected to an external resistor of $4\\ \\Omega$. The potential difference across the terminals of the cell is",
+      "options": [
+        "$2\\ \\mathrm{V}$",
+        "$9\\ \\mathrm{V}$",
+        "$10\\ \\mathrm{V}$",
+        "$8\\ \\mathrm{V}$"
+      ],
+      "correct": "D",
+      "explanation": [
+        "Current $I = \\frac{E}{R+r} = \\frac{10}{4+1} = 2\\ \\mathrm{A}$.",
+        "Terminal potential difference $V = E - Ir = 10 - 2\\times1 = 8\\ \\mathrm{V}$.",
+        "Equivalently $V = IR = 2 \\times 4 = 8\\ \\mathrm{V}$; $10\\ \\mathrm{V}$ is the emf, not the terminal voltage under load."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "current-electricity",
+      "difficulty": "MEDIUM",
+      "stem": "A copper wire of cross-sectional area $1\\ \\mathrm{mm^2}$ carries a current of $2\\ \\mathrm{A}$. Taking the free-electron density as $8\\times10^{28}\\ \\mathrm{m^{-3}}$ and $e = 1.6\\times10^{-19}\\ \\mathrm{C}$, the drift velocity of electrons is approximately",
+      "options": [
+        "$1.6\\times10^{-4}\\ \\mathrm{m\\,s^{-1}}$",
+        "$1.6\\times10^{-7}\\ \\mathrm{m\\,s^{-1}}$",
+        "$1.6\\times10^{-10}\\ \\mathrm{m\\,s^{-1}}$",
+        "$1.6\\times10^{-1}\\ \\mathrm{m\\,s^{-1}}$"
+      ],
+      "correct": "A",
+      "explanation": [
+        "Use $I = neAv_d$, so $v_d = \\frac{I}{neA}$.",
+        "Convert $A = 1\\ \\mathrm{mm^2} = 10^{-6}\\ \\mathrm{m^2}$.",
+        "$v_d = \\frac{2}{8\\times10^{28} \\times 1.6\\times10^{-19} \\times 10^{-6}} = \\frac{2}{1.28\\times10^{4}} \\approx 1.6\\times10^{-4}\\ \\mathrm{m\\,s^{-1}}$."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "current-electricity",
+      "difficulty": "MEDIUM",
+      "stem": "In a balanced Wheatstone bridge, the ratio arms are $P = 10\\ \\Omega$ and $Q = 20\\ \\Omega$, and the known arm is $R = 15\\ \\Omega$. If the balance condition is $\\frac{P}{Q} = \\frac{R}{X}$, the unknown resistance $X$ is",
+      "options": [
+        "$7.5\\ \\Omega$",
+        "$15\\ \\Omega$",
+        "$30\\ \\Omega$",
+        "$45\\ \\Omega$"
+      ],
+      "correct": "C",
+      "explanation": [
+        "At balance, $\\frac{P}{Q} = \\frac{R}{X}$, so $X = \\frac{RQ}{P}$.",
+        "$X = \\frac{15 \\times 20}{10} = 30\\ \\Omega$.",
+        "$7.5\\ \\Omega$ results from inverting the ratio."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "current-electricity",
+      "difficulty": "HARD",
+      "stem": "Two cells, $E_1 = 12\\ \\mathrm{V}$ with $r_1 = 1\\ \\Omega$ and $E_2 = 6\\ \\mathrm{V}$ with $r_2 = 2\\ \\Omega$, are connected in opposition (positive terminal to positive terminal) in series with an external resistance $R = 3\\ \\Omega$. The current in the circuit is",
+      "options": [
+        "$0.5\\ \\mathrm{A}$",
+        "$1\\ \\mathrm{A}$",
+        "$2\\ \\mathrm{A}$",
+        "$3\\ \\mathrm{A}$"
+      ],
+      "correct": "B",
+      "explanation": [
+        "In opposition the net emf is $E_1 - E_2 = 12 - 6 = 6\\ \\mathrm{V}$ (Kirchhoff's voltage rule around the loop).",
+        "Total resistance $= r_1 + r_2 + R = 1 + 2 + 3 = 6\\ \\Omega$.",
+        "$I = \\frac{6}{6} = 1\\ \\mathrm{A}$. Adding the emfs would wrongly give $3\\ \\mathrm{A}$."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "current-electricity",
+      "difficulty": "HARD",
+      "stem": "Two identical cells, each of emf $1.5\\ \\mathrm{V}$ and internal resistance $0.5\\ \\Omega$, are connected in parallel across an external resistor of $1.75\\ \\Omega$. The current through the external resistor is",
+      "options": [
+        "$0.86\\ \\mathrm{A}$",
+        "$1.09\\ \\mathrm{A}$",
+        "$1.5\\ \\mathrm{A}$",
+        "$0.75\\ \\mathrm{A}$"
+      ],
+      "correct": "D",
+      "explanation": [
+        "Identical cells in parallel give emf $1.5\\ \\mathrm{V}$ and internal resistance $\\frac{0.5}{2} = 0.25\\ \\Omega$.",
+        "$I = \\frac{1.5}{1.75 + 0.25} = \\frac{1.5}{2}$.",
+        "So $I = 0.75\\ \\mathrm{A}$. $1.09\\ \\mathrm{A}$ is the series-connection value and $0.86\\ \\mathrm{A}$ ignores internal resistance."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "magnetic-effects-of-current-and-magnetism",
+      "difficulty": "EASY",
+      "stem": "A charged particle moves in a uniform magnetic field $B$ with velocity parallel to the field. The magnetic force on the particle is",
+      "options": [
+        "$qvB$",
+        "$\\frac{qvB}{2}$",
+        "zero",
+        "$\\frac{qB}{v}$"
+      ],
+      "correct": "C",
+      "explanation": [
+        "The magnetic force is $F = qvB\\sin\\theta$.",
+        "For velocity parallel to $B$, $\\theta = 0^\\circ$ and $\\sin\\theta = 0$.",
+        "So the force is zero."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "magnetic-effects-of-current-and-magnetism",
+      "difficulty": "EASY",
+      "stem": "One tesla is equivalent to",
+      "options": [
+        "$\\mathrm{Wb\\,m^{-2}}$",
+        "$\\mathrm{Wb\\,m^{2}}$",
+        "$\\mathrm{N\\,A\\,m}$",
+        "$\\mathrm{J\\,A\\,m}$"
+      ],
+      "correct": "A",
+      "explanation": [
+        "Magnetic flux density is flux per unit area: $B = \\frac{\\Phi}{A}$.",
+        "So $1\\ \\mathrm{T} = 1\\ \\mathrm{Wb\\,m^{-2}}$."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "magnetic-effects-of-current-and-magnetism",
+      "difficulty": "EASY",
+      "stem": "A circular loop of radius $R$ carries a current $I$. The magnetic field at its centre is",
+      "options": [
+        "$\\frac{\\mu_0 I}{2\\pi R}$",
+        "$\\frac{\\mu_0 I}{4\\pi R}$",
+        "$\\frac{\\mu_0 I}{R}$",
+        "$\\frac{\\mu_0 I}{2R}$"
+      ],
+      "correct": "D",
+      "explanation": [
+        "By the Biot-Savart law, each element contributes $\\frac{\\mu_0}{4\\pi}\\frac{I\\,dl}{R^2}$ at the centre, all in the same direction.",
+        "Summing over the circumference $2\\pi R$ gives $B = \\frac{\\mu_0 I}{4\\pi R^2} \\times 2\\pi R = \\frac{\\mu_0 I}{2R}$."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "magnetic-effects-of-current-and-magnetism",
+      "difficulty": "EASY",
+      "stem": "A long solenoid has $500$ turns per metre and carries a current of $2\\ \\mathrm{A}$. Take $\\mu_0 = 4\\pi\\times10^{-7}\\ \\mathrm{T\\,m\\,A^{-1}}$. The magnetic field inside it, far from the ends, is approximately",
+      "options": [
+        "$6.3\\times10^{-4}\\ \\mathrm{T}$",
+        "$1.26\\times10^{-3}\\ \\mathrm{T}$",
+        "$2.5\\times10^{-3}\\ \\mathrm{T}$",
+        "$1.26\\times10^{-6}\\ \\mathrm{T}$"
+      ],
+      "correct": "B",
+      "explanation": [
+        "Inside a long solenoid, $B = \\mu_0 n I$.",
+        "$B = 4\\pi\\times10^{-7} \\times 500 \\times 2 = 4\\pi\\times10^{-4}$.",
+        "So $B \\approx 1.26\\times10^{-3}\\ \\mathrm{T}$."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "magnetic-effects-of-current-and-magnetism",
+      "difficulty": "MEDIUM",
+      "stem": "An electron ($m = 9.1\\times10^{-31}\\ \\mathrm{kg}$, $e = 1.6\\times10^{-19}\\ \\mathrm{C}$) moves at $2\\times10^{6}\\ \\mathrm{m\\,s^{-1}}$ perpendicular to a uniform magnetic field of $1\\times10^{-3}\\ \\mathrm{T}$. The radius of its circular path is approximately",
+      "options": [
+        "$0.57\\ \\mathrm{cm}$",
+        "$2.28\\ \\mathrm{cm}$",
+        "$11.4\\ \\mathrm{cm}$",
+        "$1.14\\ \\mathrm{cm}$"
+      ],
+      "correct": "D",
+      "explanation": [
+        "The magnetic force provides the centripetal force: $evB = \\frac{mv^2}{r}$, so $r = \\frac{mv}{eB}$.",
+        "$r = \\frac{9.1\\times10^{-31} \\times 2\\times10^{6}}{1.6\\times10^{-19} \\times 10^{-3}} = \\frac{1.82\\times10^{-24}}{1.6\\times10^{-22}}$.",
+        "$r \\approx 1.14\\times10^{-2}\\ \\mathrm{m} = 1.14\\ \\mathrm{cm}$."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "magnetic-effects-of-current-and-magnetism",
+      "difficulty": "MEDIUM",
+      "stem": "A straight conductor of length $0.5\\ \\mathrm{m}$ carries a current of $4\\ \\mathrm{A}$ in a uniform magnetic field of $0.2\\ \\mathrm{T}$. The conductor makes an angle of $30^\\circ$ with the field. The force on it is",
+      "options": [
+        "$0.4\\ \\mathrm{N}$",
+        "$0.2\\ \\mathrm{N}$",
+        "$0.35\\ \\mathrm{N}$",
+        "$0.1\\ \\mathrm{N}$"
+      ],
+      "correct": "B",
+      "explanation": [
+        "Force $F = BIl\\sin\\theta$, with $\\theta$ the angle between the conductor and $B$.",
+        "$F = 0.2 \\times 4 \\times 0.5 \\times \\sin30^\\circ = 0.4 \\times 0.5$.",
+        "So $F = 0.2\\ \\mathrm{N}$. Dropping the sine gives $0.4\\ \\mathrm{N}$ and using cosine gives $0.35\\ \\mathrm{N}$."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "magnetic-effects-of-current-and-magnetism",
+      "difficulty": "MEDIUM",
+      "stem": "Two long parallel wires, $10\\ \\mathrm{cm}$ apart in vacuum, each carry $10\\ \\mathrm{A}$ in the same direction. Take $\\mu_0 = 4\\pi\\times10^{-7}\\ \\mathrm{T\\,m\\,A^{-1}}$. The force per unit length between them is",
+      "options": [
+        "$2\\times10^{-4}\\ \\mathrm{N\\,m^{-1}}$, repulsive",
+        "$4\\times10^{-4}\\ \\mathrm{N\\,m^{-1}}$, attractive",
+        "$2\\times10^{-4}\\ \\mathrm{N\\,m^{-1}}$, attractive",
+        "$1\\times10^{-4}\\ \\mathrm{N\\,m^{-1}}$, attractive"
+      ],
+      "correct": "C",
+      "explanation": [
+        "$\\frac{F}{l} = \\frac{\\mu_0 I_1 I_2}{2\\pi d} = \\frac{2\\times10^{-7} \\times 10 \\times 10}{0.1}$.",
+        "This equals $2\\times10^{-4}\\ \\mathrm{N\\,m^{-1}}$.",
+        "Parallel currents in the same direction attract each other."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "magnetic-effects-of-current-and-magnetism",
+      "difficulty": "MEDIUM",
+      "stem": "A galvanometer of resistance $50\\ \\Omega$ gives full-scale deflection for $2\\ \\mathrm{mA}$. To convert it into an ammeter of range $0$ to $1\\ \\mathrm{A}$, the required shunt is approximately",
+      "options": [
+        "$0.1\\ \\Omega$ in parallel",
+        "$0.1\\ \\Omega$ in series",
+        "$500\\ \\Omega$ in series",
+        "$500\\ \\Omega$ in parallel"
+      ],
+      "correct": "A",
+      "explanation": [
+        "A shunt is connected in parallel so that the extra current bypasses the coil.",
+        "$S = \\frac{I_g G}{I - I_g} = \\frac{0.002 \\times 50}{1 - 0.002} = \\frac{0.1}{0.998}$.",
+        "So $S \\approx 0.1\\ \\Omega$ in parallel."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "magnetic-effects-of-current-and-magnetism",
+      "difficulty": "HARD",
+      "stem": "A coil has $100$ turns, each of area $0.02\\ \\mathrm{m^2}$, and carries $0.5\\ \\mathrm{A}$. It is placed in a uniform magnetic field of $0.4\\ \\mathrm{T}$ such that the normal to its plane makes an angle of $60^\\circ$ with the field. The torque on the coil is approximately",
+      "options": [
+        "$0.35\\ \\mathrm{N\\,m}$",
+        "$0.20\\ \\mathrm{N\\,m}$",
+        "$0.40\\ \\mathrm{N\\,m}$",
+        "$0.69\\ \\mathrm{N\\,m}$"
+      ],
+      "correct": "A",
+      "explanation": [
+        "Torque $\\tau = NIAB\\sin\\theta$, with $\\theta$ the angle between the normal and $B$.",
+        "$NIAB = 100 \\times 0.5 \\times 0.02 \\times 0.4 = 0.4\\ \\mathrm{N\\,m}$.",
+        "$\\tau = 0.4 \\times \\sin60^\\circ \\approx 0.35\\ \\mathrm{N\\,m}$. Using $\\cos60^\\circ$ would give $0.20\\ \\mathrm{N\\,m}$."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    },
+    {
+      "unit": "magnetic-effects-of-current-and-magnetism",
+      "difficulty": "HARD",
+      "stem": "A bar magnet of magnetic moment $2\\ \\mathrm{A\\,m^2}$ lies along a uniform magnetic field of $0.5\\ \\mathrm{T}$ (stable equilibrium). The work required to rotate it slowly through $180^\\circ$ is",
+      "options": [
+        "$1\\ \\mathrm{J}$",
+        "$4\\ \\mathrm{J}$",
+        "$2\\ \\mathrm{J}$",
+        "zero"
+      ],
+      "correct": "C",
+      "explanation": [
+        "Potential energy $U = -mB\\cos\\theta$.",
+        "$U_{\\text{initial}} = -mB = -1\\ \\mathrm{J}$ and $U_{\\text{final}} = +mB = +1\\ \\mathrm{J}$.",
+        "Work $= U_f - U_i = 2mB = 2\\ \\mathrm{J}$. Rotating through $90^\\circ$ only would need $1\\ \\mathrm{J}$."
+      ],
+      "origin": "AI_GENERATED",
+      "access_tier": "FREE"
+    }
+  ]
+}

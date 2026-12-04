@@ -112,6 +112,15 @@ export async function startCuetPractice(opts: {
   return (await authed("/practice/sessions", { schema: SessionCreatedSchema, method: "POST", body })).data;
 }
 
+/**
+ * Re-practise your CUET mistakes (unresolved) or bookmarks, in learning mode. The engine filters MISTAKES/BOOKMARKS
+ * sessions by exam, so only CUET questions are included. 422 NO_QUESTIONS when there are none.
+ */
+export async function startCuetReview(kind: "MISTAKES" | "BOOKMARKS", clientRequestId: string, size = 20) {
+  const body = { client_request_id: clientRequestId, mode: kind, exam: CUET_EXAM, size, ui_mode: "learning" as const, filters: { exclude_correct: false } };
+  return (await authed("/practice/sessions", { schema: SessionCreatedSchema, method: "POST", body })).data;
+}
+
 /** Same client_request_id replays the same mock session. 403 PREMIUM_REQUIRED for a Plus mock without the pass. */
 export async function startCuetMock(slug: string, clientRequestId: string) {
   return (
