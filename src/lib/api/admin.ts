@@ -3,7 +3,7 @@
  * The API enforces the ADMIN role; this module only attaches the signed-in user's token.
  */
 import { z } from "zod";
-import { AdminLimitsSchema, AdminMetricsSchema, AdminSearchSchema } from "@projectx/contracts";
+import { AdminActivitySchema, AdminInsightsSchema, AdminLimitsSchema, AdminMetricsSchema, AdminSearchSchema, AdminTrafficSchema, type AdminRange } from "@projectx/contracts";
 import { getToken } from "./auth";
 import { browserBaseUrl } from "./env";
 import { ApiError } from "./errors";
@@ -25,6 +25,30 @@ export async function adminSearch() {
   const token = await getToken();
   if (!token) throw new ApiError(401, "UNAUTHENTICATED", "Not signed in");
   return (await apiFetch("/admin/search", { schema: AdminSearchSchema, token, base: "browser", retry: 1 })).data;
+}
+
+/** Growth, sign-ins, engagement, retention, revenue and content quality for one range (cached by the API for a minute). */
+export async function adminInsights(range: AdminRange, excludeStaff: boolean) {
+  const token = await getToken();
+  if (!token) throw new ApiError(401, "UNAUTHENTICATED", "Not signed in");
+  const q = new URLSearchParams({ range, exclude_staff: String(excludeStaff) });
+  return (await apiFetch(`/admin/insights?${q.toString()}`, { schema: AdminInsightsSchema, token, base: "browser", retry: 1 })).data;
+}
+
+/** One page of the activity feed, newest first; pass the previous page's `next_before` for the next one. */
+export async function adminActivity(opts: { before?: string | null; excludeStaff: boolean; limit?: number }) {
+  const token = await getToken();
+  if (!token) throw new ApiError(401, "UNAUTHENTICATED", "Not signed in");
+  const q = new URLSearchParams({ limit: String(opts.limit ?? 25), exclude_staff: String(opts.excludeStaff) });
+  if (opts.before) q.set("before", opts.before);
+  return (await apiFetch(`/admin/activity?${q.toString()}`, { schema: AdminActivitySchema, token, base: "browser", retry: 1 })).data;
+}
+
+/** Cloud Run traffic, status codes, latency and error logs (Cloud Monitoring; cached by the API for five minutes). */
+export async function adminTraffic() {
+  const token = await getToken();
+  if (!token) throw new ApiError(401, "UNAUTHENTICATED", "Not signed in");
+  return (await apiFetch("/admin/traffic", { schema: AdminTrafficSchema, token, base: "browser", retry: 1 })).data;
 }
 
 const HealthSchema = z.object({ data: z.object({ status: z.string(), version: z.string().optional(), db: z.string().optional() }) });

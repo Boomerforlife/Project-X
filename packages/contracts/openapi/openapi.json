@@ -6562,6 +6562,1388 @@
           "countries"
         ]
       },
+      "AdminInsights": {
+        "type": "object",
+        "properties": {
+          "generated_at": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "range": {
+            "type": "string",
+            "enum": [
+              "7d",
+              "30d",
+              "90d",
+              "all"
+            ]
+          },
+          "exclude_staff": {
+            "type": "boolean"
+          },
+          "excluded_accounts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "capabilities": {
+            "type": "object",
+            "properties": {
+              "last_sign_in": {
+                "type": "boolean"
+              },
+              "auth_sessions": {
+                "type": "boolean"
+              },
+              "sign_in_providers": {
+                "type": "boolean"
+              },
+              "login_events": {
+                "type": "boolean"
+              },
+              "question_views": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "last_sign_in",
+              "auth_sessions",
+              "sign_in_providers",
+              "login_events",
+              "question_views"
+            ]
+          },
+          "today": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string"
+              },
+              "registrations": {
+                "type": "object",
+                "properties": {
+                  "current": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "previous": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "current",
+                  "previous"
+                ]
+              },
+              "active_users": {
+                "type": "object",
+                "properties": {
+                  "current": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "previous": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "current",
+                  "previous"
+                ]
+              },
+              "attempts": {
+                "type": "object",
+                "properties": {
+                  "current": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "previous": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "current",
+                  "previous"
+                ]
+              },
+              "papers_started": {
+                "type": "object",
+                "properties": {
+                  "current": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "previous": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "current",
+                  "previous"
+                ]
+              },
+              "revenue_paise": {
+                "type": "object",
+                "properties": {
+                  "current": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "previous": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "current",
+                  "previous"
+                ]
+              }
+            },
+            "required": [
+              "date",
+              "registrations",
+              "active_users",
+              "attempts",
+              "papers_started",
+              "revenue_paise"
+            ]
+          },
+          "users": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "total_at_range_start": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "signed_in_ever": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "never_signed_in": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "signed_in_today": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "signed_in_7d": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "signed_in_30d": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "signed_in_in_range": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "sessions_open": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "sessions_refreshed_60m": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "answering_15m": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "answered_ever": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "by_provider": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "count"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "total",
+              "total_at_range_start",
+              "signed_in_ever",
+              "never_signed_in",
+              "signed_in_today",
+              "signed_in_7d",
+              "signed_in_30d",
+              "signed_in_in_range",
+              "sessions_open",
+              "sessions_refreshed_60m",
+              "answering_15m",
+              "answered_ever",
+              "by_provider"
+            ]
+          },
+          "active": {
+            "type": "object",
+            "properties": {
+              "dau": {
+                "type": "object",
+                "properties": {
+                  "current": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "previous": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "current",
+                  "previous"
+                ]
+              },
+              "wau": {
+                "type": "object",
+                "properties": {
+                  "current": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "previous": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "current",
+                  "previous"
+                ]
+              },
+              "mau": {
+                "type": "object",
+                "properties": {
+                  "current": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "previous": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "current",
+                  "previous"
+                ]
+              }
+            },
+            "required": [
+              "dau",
+              "wau",
+              "mau"
+            ]
+          },
+          "registrations": {
+            "type": "object",
+            "properties": {
+              "d7": {
+                "type": "object",
+                "properties": {
+                  "current": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "previous": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "current",
+                  "previous"
+                ]
+              },
+              "d30": {
+                "type": "object",
+                "properties": {
+                  "current": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "previous": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "current",
+                  "previous"
+                ]
+              }
+            },
+            "required": [
+              "d7",
+              "d30"
+            ]
+          },
+          "funnel": {
+            "type": "object",
+            "properties": {
+              "registered": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "onboarded": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "answered_once": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "answered_two_days": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "submitted_paper": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "paid": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "registered",
+              "onboarded",
+              "answered_once",
+              "answered_two_days",
+              "submitted_paper",
+              "paid"
+            ]
+          },
+          "period": {
+            "type": "object",
+            "properties": {
+              "current": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string"
+                  },
+                  "registrations": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "active_users": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "new_active": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "returning_active": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "attempts": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "correct_rate": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "sessions_started": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "papers_started": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "papers_submitted": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "papers_abandoned": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "paper_participants": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "avg_paper_accuracy": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "paid_orders": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "revenue_paise": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "refunded_paise": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "failed_orders": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "plus_started": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "start",
+                  "end",
+                  "registrations",
+                  "active_users",
+                  "new_active",
+                  "returning_active",
+                  "attempts",
+                  "correct_rate",
+                  "sessions_started",
+                  "papers_started",
+                  "papers_submitted",
+                  "papers_abandoned",
+                  "paper_participants",
+                  "avg_paper_accuracy",
+                  "paid_orders",
+                  "revenue_paise",
+                  "refunded_paise",
+                  "failed_orders",
+                  "plus_started"
+                ]
+              },
+              "previous": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "start": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string"
+                  },
+                  "registrations": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "active_users": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "new_active": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "returning_active": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "attempts": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "correct_rate": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "sessions_started": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "papers_started": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "papers_submitted": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "papers_abandoned": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "paper_participants": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "avg_paper_accuracy": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "paid_orders": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "revenue_paise": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "refunded_paise": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "failed_orders": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "plus_started": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "start",
+                  "end",
+                  "registrations",
+                  "active_users",
+                  "new_active",
+                  "returning_active",
+                  "attempts",
+                  "correct_rate",
+                  "sessions_started",
+                  "papers_started",
+                  "papers_submitted",
+                  "papers_abandoned",
+                  "paper_participants",
+                  "avg_paper_accuracy",
+                  "paid_orders",
+                  "revenue_paise",
+                  "refunded_paise",
+                  "failed_orders",
+                  "plus_started"
+                ]
+              }
+            },
+            "required": [
+              "current",
+              "previous"
+            ]
+          },
+          "daily": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "type": "string"
+                },
+                "registrations": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "active_users": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "new_active": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "returning_active": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "attempts": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "papers_started": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "papers_submitted": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "revenue_paise": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "day",
+                "registrations",
+                "active_users",
+                "new_active",
+                "returning_active",
+                "attempts",
+                "papers_started",
+                "papers_submitted",
+                "revenue_paise"
+              ]
+            }
+          },
+          "retention": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "week_start": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "active": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "required": [
+                "week_start",
+                "size",
+                "active"
+              ]
+            }
+          },
+          "engagement": {
+            "type": "object",
+            "properties": {
+              "top_subjects": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "attempts": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "students": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "correct_rate": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "label",
+                    "attempts",
+                    "students",
+                    "correct_rate"
+                  ]
+                }
+              },
+              "top_chapters": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "attempts": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "students": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "correct_rate": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "label",
+                    "attempts",
+                    "students",
+                    "correct_rate"
+                  ]
+                }
+              },
+              "top_questions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "attempts": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "students": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "correct_rate": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "label",
+                    "attempts",
+                    "students",
+                    "correct_rate"
+                  ]
+                }
+              },
+              "sessions_by_mode": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "count"
+                  ]
+                }
+              },
+              "papers_in_progress": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "top_subjects",
+              "top_chapters",
+              "top_questions",
+              "sessions_by_mode",
+              "papers_in_progress"
+            ]
+          },
+          "revenue": {
+            "type": "object",
+            "properties": {
+              "gross_paise_total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "refunded_paise_total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "month_paise": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "prev_month_paise": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "recognised_paise_to_date": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "deferred_paise": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "paying_users": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "plus_active": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "plus_active_by_source": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "count"
+                  ]
+                }
+              },
+              "plus_expiring_7d": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "plus_expiring_30d": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "plus_revoked": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "expiry_by_month": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "count"
+                  ]
+                }
+              },
+              "orders_by_status": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "count"
+                  ]
+                }
+              },
+              "pending_orders": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "last_failed_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "gross_paise_total",
+              "refunded_paise_total",
+              "month_paise",
+              "prev_month_paise",
+              "recognised_paise_to_date",
+              "deferred_paise",
+              "paying_users",
+              "plus_active",
+              "plus_active_by_source",
+              "plus_expiring_7d",
+              "plus_expiring_30d",
+              "plus_revoked",
+              "expiry_by_month",
+              "orders_by_status",
+              "pending_orders",
+              "last_failed_at"
+            ]
+          },
+          "content": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "published": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "by_exam": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "count"
+                  ]
+                }
+              },
+              "by_chapter": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "subject": {
+                      "type": "string"
+                    },
+                    "chapter": {
+                      "type": "string"
+                    },
+                    "published": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "draft": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "subject",
+                    "chapter",
+                    "published",
+                    "draft"
+                  ]
+                }
+              },
+              "published_with_answer": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "published_without_answer": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "published_without_solution": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "published_without_chapter": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "published_without_difficulty": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "published_without_year": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "total",
+              "published",
+              "by_exam",
+              "by_chapter",
+              "published_with_answer",
+              "published_without_answer",
+              "published_without_solution",
+              "published_without_chapter",
+              "published_without_difficulty",
+              "published_without_year"
+            ]
+          }
+        },
+        "required": [
+          "generated_at",
+          "timezone",
+          "range",
+          "exclude_staff",
+          "excluded_accounts",
+          "capabilities",
+          "today",
+          "users",
+          "active",
+          "registrations",
+          "funnel",
+          "period",
+          "daily",
+          "retention",
+          "engagement",
+          "revenue",
+          "content"
+        ]
+      },
+      "AdminActivity": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "signup",
+                    "last_sign_in",
+                    "paper_started",
+                    "paper_submitted",
+                    "order_paid",
+                    "order_failed",
+                    "plus_started",
+                    "report"
+                  ]
+                },
+                "who": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "detail": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "at",
+                "kind",
+                "who",
+                "detail"
+              ]
+            }
+          },
+          "next_before": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "next_before"
+        ]
+      },
+      "AdminTraffic": {
+        "type": "object",
+        "properties": {
+          "generated_at": {
+            "type": "string"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "requests_today": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "requests_yesterday": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "requests_last_hour": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "requests_7d": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "status_7d": {
+                  "type": "object",
+                  "properties": {
+                    "s2xx": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "s3xx": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "s4xx": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "s5xx": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "s2xx",
+                    "s3xx",
+                    "s4xx",
+                    "s5xx"
+                  ]
+                },
+                "rate_limited_7d": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "mean_ms_24h": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "p95_ms_24h": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "name",
+                "requests_today",
+                "requests_yesterday",
+                "requests_last_hour",
+                "requests_7d",
+                "status_7d",
+                "rate_limited_7d",
+                "mean_ms_24h",
+                "p95_ms_24h"
+              ]
+            }
+          },
+          "daily": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "type": "string"
+                },
+                "service": {
+                  "type": "string"
+                },
+                "requests": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "s4xx": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "s5xx": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "error_logs": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "day",
+                "service",
+                "requests",
+                "s4xx",
+                "s5xx",
+                "error_logs"
+              ]
+            }
+          },
+          "recent_errors": {
+            "type": "object",
+            "properties": {
+              "available": {
+                "type": "boolean"
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "string"
+                    },
+                    "service": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "at",
+                    "service",
+                    "message"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "available",
+              "note",
+              "items"
+            ]
+          }
+        },
+        "required": [
+          "generated_at",
+          "available",
+          "note",
+          "services",
+          "daily",
+          "recent_errors"
+        ]
+      },
       "ProblemList": {
         "type": "object",
         "properties": {
@@ -18268,6 +19650,389 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/AdminSearch"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/insights": {
+      "get": {
+        "summary": "Growth, sign-ins, engagement, retention, revenue and content quality (aggregates only)",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "7d",
+                "30d",
+                "90d",
+                "all"
+              ],
+              "default": "30d"
+            },
+            "required": false,
+            "name": "range",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "default": "false"
+            },
+            "required": false,
+            "name": "exclude_staff",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (cache: PRIVATE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AdminInsights"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/activity": {
+      "get": {
+        "summary": "Recent platform activity (anonymous tags, newest first)",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "required": false,
+            "name": "before",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 25
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "default": "false"
+            },
+            "required": false,
+            "name": "exclude_staff",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (cache: PRIVATE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AdminActivity"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/traffic": {
+      "get": {
+        "summary": "Request volume, status codes, 429s, latency and error logs per Cloud Run service",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (cache: PRIVATE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AdminTraffic"
                     },
                     "meta": {
                       "$ref": "#/components/schemas/Meta"
