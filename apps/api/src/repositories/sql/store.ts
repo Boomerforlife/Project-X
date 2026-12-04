@@ -126,7 +126,9 @@ function contentRepo(tx: Tx): ContentRepo {
     },
     sitemap: async (after, limit) => {
       const p = new Params();
-      const c = ['q.is_indexable', 'q.sitemap_include', "q.access_tier = 'FREE'", keysetWhere(p, after, ['q.updated_at'], 'q.id', 'asc', ['timestamptz'])];
+      // Only pages with a worked solution: an answer-key-only page is thin (the web marks it noindex too).
+      const worked = 'exists (select 1 from public.solution_versions s where s.id = q.current_solution_id and jsonb_array_length(s.steps) > 0)';
+      const c = ['q.is_indexable', 'q.sitemap_include', "q.access_tier = 'FREE'", worked, keysetWhere(p, after, ['q.updated_at'], 'q.id', 'asc', ['timestamptz'])];
       const r = await rows<Record<string, unknown>>(tx, `select q.id, q.slug, q.exam_id, q.updated_at, q.updated_at::text as _k0 from public.questions q where ${c.join(' and ')} order by q.updated_at asc, q.id asc limit ${p.add(limit)}`, p.values);
       return keyed(r, 1) as never;
     },

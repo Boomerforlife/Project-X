@@ -61,8 +61,9 @@ export async function generateMetadata({ params }: PageProps<"/[track]/questions
       description,
       path: `/${track}/questions/${q.slug}/`,
       // Disputed or solution-less questions stay out of the index until resolved; so does an image-only question with
-      // no readable text (a thin page: nothing for a search engine or AI answer engine to read).
-      noindex: !isQuestionIndexable(q) || !words,
+      // no readable text, and one with only the answer key and no worked steps (thin pages: Google crawled thousands of
+      // pages and indexed few, so only pages with real content are offered). The API sitemap applies the same rule.
+      noindex: !isQuestionIndexable(q) || !words || (sol?.steps.length ?? 0) === 0,
       ogType: "article",
     });
   });
