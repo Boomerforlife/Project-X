@@ -2,7 +2,7 @@
  * Plain facts about the site for /about/ and /llms.txt: what is in it, counted from the API (never hardcoded or
  * rounded up). Search engines and AI assistants quote these pages, so every number here must be true today.
  */
-import { getChapters, getPublicPapers, getQuestionCounts, getSubjects } from "@/lib/data";
+import { getChapters, getPyqPapers, getQuestionCounts, getSubjects } from "@/lib/data";
 import { EXAMS, TRACK_INFO, TRACKS, type Track } from "@/lib/exams";
 import { isChapterIndexable } from "@/lib/indexing";
 
@@ -21,7 +21,9 @@ export async function trackFacts(track: Track): Promise<TrackFacts> {
     getSubjects(track),
     getChapters({ track }),
     getQuestionCounts(track),
-    getPublicPapers({ track, kind: "pyq" }),
+    // The real previous-year papers (GET /public/papers), the same list the PYQ hub shows. getPublicPapers is the
+    // demo-fixture list and is always empty on the live site.
+    getPyqPapers(track).then((ps) => ps.filter((p) => !p.isDemo)),
   ]);
   const byExam = new Map<string, number[]>();
   for (const p of papers) byExam.set(p.exam, [...(byExam.get(p.exam) ?? []), ...(p.year != null ? [p.year] : [])]);

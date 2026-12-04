@@ -65,6 +65,17 @@ function buildCspHeaders(): { key: string; value: string }[] {
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // Crawlers that read raw HTML get a blocking render: metadata in <head> and the page content in place, never the
+  // streamed loading shell a cold (uncached) PPR page sends first. Setting this replaces Next's default list, so the
+  // first line is Next 16.4's default (next/dist/shared/lib/router/utils/html-bots.js) and the second adds AI crawlers
+  // (search and answer engines that quote pages without running JavaScript). Googlebot runs JS and is handled by Next.
+  htmlLimitedBots: new RegExp(
+    [
+      "[\\w-]+-Google|Google-[\\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight",
+      "GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-User|Claude-SearchBot|anthropic-ai|PerplexityBot|Perplexity-User|CCBot|Amazonbot|meta-externalagent|meta-externalfetcher|Bytespider|cohere-ai|DuckAssistBot|MistralAI-User|YouBot|Diffbot|Timpibot|PetalBot",
+    ].join("|"),
+    "i",
+  ),
   // Public URLs use trailing slashes (CLAUDE.md §5); the other form 308-redirects.
   trailingSlash: true,
   poweredByHeader: false,
