@@ -14,7 +14,7 @@ import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 import { COPY as WORDS } from "@/lib/copy";
 import { routes } from "@/lib/routes";
-import { FULL_PAPERS, PAPERS_VISIBLE, getChapters, getExams, getPublicPapers, getQuestionCounts, getSubjects } from "@/lib/data";
+import { FULL_PAPERS, PAPERS_VISIBLE, getChapters, getExams, getPyqPapers, getQuestionCounts, getSubjects } from "@/lib/data";
 import { EXAMS, TRACKS, TRACK_INFO, examLabel, isTrack } from "@/lib/exams";
 import { pageMetadata, safeMetadata, NOT_FOUND_METADATA } from "@/lib/seo";
 import { SUBJECT_STYLE } from "@/lib/subjects";
@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: PageProps<"/[track]">) {
     const { track } = await params;
     if (!isTrack(track)) return NOT_FOUND_METADATA;
     // An exam with no active content (e.g. NEET before launch) is a "coming soon" page: never indexed.
-    const [subjects, chapters, counts, papers] = await Promise.all([getSubjects(track), getChapters({ track }), getQuestionCounts(track), getPublicPapers({ track })]);
+    const [subjects, chapters, counts, papers] = await Promise.all([getSubjects(track), getChapters({ track }), getQuestionCounts(track), getPyqPapers(track).catch(() => [])]);
     // Only claim full papers when real (non-demo) papers exist; only index when some chapter has enough published questions.
     const hasPapers = papers.some((p) => !p.isDemo);
     const mainOnly = track === "jee" && examLabel(track, await getExams(track)) === "JEE Main" && counts.total > 0 ? COPY.jee.mainOnly : null;
@@ -72,7 +72,7 @@ export default async function TrackHubPage({ params }: PageProps<"/[track]">) {
   const { track } = await params;
   if (!isTrack(track)) notFound();
   const info = TRACK_INFO[track];
-  const [exams, subjects, chapters, counts, papers] = await Promise.all([getExams(track), getSubjects(track), getChapters({ track }), getQuestionCounts(track), getPublicPapers({ track })]);
+  const [exams, subjects, chapters, counts, papers] = await Promise.all([getExams(track), getSubjects(track), getChapters({ track }), getQuestionCounts(track), getPyqPapers(track).catch(() => [])]);
   const upcomingLive: ExamId[] = track === "jee" && (await liveTracks()).includes("neet") ? [...exams, "neet"] : exams;
 
   const chapterNames = Object.fromEntries(chapters.map((c) => [`${c.subject}/${c.slug}`, c.name]));
