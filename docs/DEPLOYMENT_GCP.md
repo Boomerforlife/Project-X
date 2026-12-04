@@ -90,7 +90,7 @@ Enqueue once: a second run of a "cancel queued + enqueue" script cancels the job
 |---|---|---|---|---|
 | JEE Main 2026 April | NTA (`nta_cbt_image`) | 9 | 675 | 673 (+2 review) |
 | JEE Main 2019-2025 | NTA's own CBT papers via mirror (`NTA_MIRROR`, `nta_cbt_mirror`) | 64 | 5,339 (+133 review) | 2021: 1,881; 2024: 1,154 |
-| NEET 2021 (code N2), 2020 (code E5) | NTA booklets via mirror (`neet_booklet`) | 2 | 290 (+90 biology to classify) | not yet (keys exist in the Internet Archive) |
+| NEET 2021 (code N2), 2020 (code E5) | NTA booklets via mirror (`neet_booklet`) | 2 | 380, all **published** 2026-12-05 | 380: 2021 from NTA's site (2022021699.pdf), 2020 from NTA's 2020 site via the Internet Archive |
 | JEE Advanced 2016-2025 | JAB (`jee_adv_crop`) | 20 | 1,053 | 302 |
 
 Mirrors (`NTA_MIRROR`, owner-approved 2026-11-18): only NTA's own documents qualify (NTA "Question Paper Name" header /
