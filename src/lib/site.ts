@@ -7,6 +7,9 @@
 export const SITE = {
   name: "TabbyPrep",
   alternateNames: ["Tabby Prep", "Tabby"],
+  /** The brand with a space, as many people type it. Shown once in visible text (footer, home title) so a search for
+   * "tabby prep" finds the site, not only the JSON-LD alternateName. */
+  spacedName: "Tabby Prep",
   tagline: "Free JEE Main PYQs and chapter-wise practice online",
   description:
     "TabbyPrep is a JEE preparation site with thousands of JEE Main previous-year questions (PYQs) sorted by chapter, with official NTA answer keys, timed practice, full papers in an exam-style CBT, and a mistake notebook.",

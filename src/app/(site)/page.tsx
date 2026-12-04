@@ -19,11 +19,12 @@ import { pageMetadata, siteJsonLd } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import { SUBJECT_STYLE } from "@/lib/subjects";
 
-/** Brand first, then what students search for ("online JEE practice", "JEE Main PYQs"). */
-const HOME_TITLE = `${SITE.name}: Free JEE Main PYQs & Chapter-wise Practice Online`;
+/** Brand first (both spellings people search: "tabbyprep" and "tabby prep"), then what students search for ("JEE Main PYQs"). */
+const HOME_TITLE = `${SITE.name} (${SITE.spacedName}): Free JEE Main PYQs & Chapter-wise Practice`;
+const HOME_DESCRIPTION = SITE.description.replace(`${SITE.name} is`, `${SITE.name} (${SITE.spacedName}) is`);
 
 export const metadata = {
-  ...pageMetadata({ title: HOME_TITLE, description: SITE.description, path: "/" }),
+  ...pageMetadata({ title: HOME_TITLE, description: HOME_DESCRIPTION, path: "/" }),
   title: { absolute: HOME_TITLE },
 };
 
