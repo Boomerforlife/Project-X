@@ -9,3 +9,15 @@ describe('full-paper rules', () => {
     expect(fullPaperSupported('jee-main-2024-01-27-shift-1')).toBe(true);
   });
 });
+
+describe('paper duration by exam and year', () => {
+  it('uses the time NTA set for that sitting', async () => {
+    const { paperMinutes } = await import('../src/services/catalog');
+    expect(paperMinutes('jee-main', 2024)).toBe(180);
+    expect(paperMinutes('neet-ug', 2020)).toBe(180);
+    expect(paperMinutes('neet-ug', 2021)).toBe(200);
+    expect(paperMinutes('neet-ug', 2024)).toBe(200);
+    expect(paperMinutes('neet-ug', 2025)).toBe(180);
+    expect(paperMinutes('neet-ug', null)).toBe(180);
+  });
+});

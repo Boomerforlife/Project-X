@@ -19,7 +19,7 @@ const STEPS = [
   {
     n: "1",
     title: "A diagnostic across the whole syllabus",
-    body: "One timed test with a question from every chapter of Physics, Chemistry and Mathematics, so the report covers the whole syllabus, not a sample. It mixes Easy, Medium and Hard (we aim for about 30% Easy, 50% Medium and 20% Hard). No hints. The clock only runs while the test is open, so you can take it over several sittings. The diagnostic is free.",
+    body: "One timed test with a question from every chapter of your exam (JEE Main or NEET), so the report covers the whole syllabus, not a sample. It mixes Easy, Medium and Hard (we aim for about 30% Easy, 50% Medium and 20% Hard). No hints. The clock only runs while the test is open, so you can take it over several sittings. The diagnostic is free.",
   },
   {
     n: "2",
