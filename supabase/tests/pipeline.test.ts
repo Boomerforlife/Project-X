@@ -525,7 +525,7 @@ describe('promote_source_question / link_official_answer_keys / find_near_duplic
 });
 
 describe('seed data', () => {
-  it('has the documented taxonomy: 3 exams (only JEE_MAIN active), 10 subjects, 54 chapters (20/20/14), 28 topics', async () => {
+  it('has the documented taxonomy: 3 exams (only JEE_MAIN active), 10 subjects, 54 JEE Main chapters (20/20/14) + 91 NEET (seed 0006), 28 topics', async () => {
     const exams = await asSuperuser<{ code: string; slug: string; is_active: boolean }>(db, `select code, slug, is_active from exams order by sort_order`);
     expect(exams).toEqual([
       { code: 'JEE_MAIN', slug: 'jee-main', is_active: true },
@@ -534,7 +534,7 @@ describe('seed data', () => {
     ]);
     expect((await one<{ n: string }>(db, `select count(*) n from subjects`)).n).toBe('10');
     const per = await asSuperuser<{ slug: string; n: string }>(db, `select s.slug, count(c.id) n from subjects s left join chapters c on c.subject_id = s.id group by s.slug order by s.slug`);
-    expect(Object.fromEntries(per.map((r) => [r.slug, r.n]))).toMatchObject({ 'jee-main-physics': '20', 'jee-main-chemistry': '20', 'jee-main-mathematics': '14', 'neet-ug-botany': '0' });
+    expect(Object.fromEntries(per.map((r) => [r.slug, r.n]))).toMatchObject({ 'jee-main-physics': '20', 'jee-main-chemistry': '20', 'jee-main-mathematics': '14', 'neet-ug-physics': '21', 'neet-ug-chemistry': '30', 'neet-ug-botany': '23', 'neet-ug-zoology': '17' });
     expect((await one<{ n: string }>(db, `select count(*) n from topics`)).n).toBe('28');
   });
   it('chapter names/segments/slugs follow the documented derivation', async () => {

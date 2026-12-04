@@ -10,6 +10,7 @@ import type {
   SitemapEntry,
   Seo,
 } from '@projectx/contracts';
+import { fullPaperSupported } from '../content/paper-rules';
 import { cacheTags } from '@projectx/edge';
 import type { AppDeps } from '../deps';
 import { ApiError, notFound } from '../lib/errors';
@@ -39,7 +40,7 @@ export async function listPapers(store: Store, examSlug: string): Promise<Out<Pa
     const tax = new TaxIndex(await r.taxonomy.load());
     const exam = tax.examBySlug.get(examSlug);
     if (!exam || !exam.is_active) throw notFound('Exam');
-    const papers = await r.content.completePapers(exam.id);
+    const papers = (await r.content.completePapers(exam.id)).filter((p) => fullPaperSupported(p.slug));
     const data: PaperSummary[] = papers.map((p) => ({
       slug: p.slug,
       title: p.title,
