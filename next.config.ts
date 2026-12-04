@@ -90,6 +90,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // /reels/ was live briefly (2026-12-05) and then retired: send anyone with the old link home instead of a 404.
+  async redirects() {
+    return [{ source: "/reels/", destination: "/", permanent: true }];
+  },
   async headers() {
     const csp = buildCspHeaders();
     if (csp.length === 0) return [];

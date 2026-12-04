@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
 import { GUIDES } from "@/content/guides";
-import { REELS } from "@/content/reels";
 import { getChapters, getPyqPapers, getQuestionCounts, getSitemapQuestions, getSubjects } from "@/lib/data";
 import { routes } from "@/lib/routes";
 import { TRACKS } from "@/lib/exams";
@@ -11,7 +10,6 @@ import { INDEXABLE, absoluteUrl } from "@/lib/site";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!INDEXABLE) return [];
   const out: MetadataRoute.Sitemap = [{ url: absoluteUrl("/"), priority: 1 }, { url: absoluteUrl("/about/"), priority: 0.6 }, { url: absoluteUrl("/study-plans/"), priority: 0.6 }];
-  if (REELS.length) out.push({ url: absoluteUrl("/reels/"), priority: 0.6 });
   // Editorial guides (/resources/ is noindex until at least one guide exists, so it is listed only then).
   if (GUIDES.length) {
     out.push({ url: absoluteUrl("/resources/"), priority: 0.7 });

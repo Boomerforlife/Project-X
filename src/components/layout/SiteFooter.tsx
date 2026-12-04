@@ -45,7 +45,6 @@ export async function SiteFooter() {
       links: [
         { href: "/study-plans/", label: "Study plans" },
         { href: "/resources/", label: "Resources" },
-        { href: "/reels/", label: "Reels" },
         { href: "/pricing/", label: "Pricing" },
       ],
     },
