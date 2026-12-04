@@ -48,7 +48,7 @@ export function sessionProgress(s: SessionRow): SessionProgress {
     score: normalizeDecimal(s.score),
   };
 }
-const sessionSummary = (s: SessionRow, paper: PaperRow | null = null): SessionSummary => ({
+export const sessionSummary = (s: SessionRow, paper: PaperRow | null = null): SessionSummary => ({
   ...sessionProgress(s),
   mode: s.mode,
   started_at: iso(s.started_at),
@@ -173,7 +173,7 @@ export async function practiceList(
 }
 
 // ------------------------------------------------------------------ sessions
-async function sessionQuestions(r: ServiceRepos, deps: Pick<AppDeps, 'config' | 'logger'>, ids: string[]): Promise<PracticeQuestion[]> {
+export async function sessionQuestions(r: ServiceRepos, deps: Pick<AppDeps, 'config' | 'logger'>, ids: string[]): Promise<PracticeQuestion[]> {
   const rows = await r.content.summaries(ids);
   const byId = new Map(rows.map((x) => [x.id, x]));
   const ordered = ids.map((id) => byId.get(id)).filter((x): x is QuestionRow => !!x);

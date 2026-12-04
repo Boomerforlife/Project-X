@@ -144,11 +144,17 @@ function paymentsUnavailable(): ApiError {
 // Access + quota
 // ---------------------------------------------------------------------------------------------------------------------
 
-export async function plusUntil(tx: Tx, userId: string): Promise<Date | null> {
+/**
+ * Product family a pass belongs to (migration 0033). Tabby Plus is the STUDENT family pass (JEE, NEET, CUET); a future
+ * professional exam sells PROFESSIONAL passes. Access, stacking and refunds never cross families.
+ */
+export type ProductFamily = 'STUDENT' | 'PROFESSIONAL';
+
+export async function plusUntil(tx: Tx, userId: string, family: ProductFamily = 'STUDENT'): Promise<Date | null> {
   const r = await one<{ until: string | null }>(
     tx,
-    `select max(ends_at) as until from public.billing_entitlements where user_id=$1 and revoked_at is null`,
-    [userId],
+    `select max(ends_at) as until from public.billing_entitlements where user_id=$1 and revoked_at is null and product_family=$2`,
+    [userId, family],
   );
   return r?.until ? new Date(r.until) : null;
 }
@@ -512,17 +518,18 @@ async function grant(
   days: number,
   source: EntRow['source'],
   now: Date,
-  extra: { orderId?: string; note?: string; createdBy?: string } = {},
+  extra: { orderId?: string; note?: string; createdBy?: string; family?: ProductFamily } = {},
 ): Promise<EntRow> {
   await lockUser(tx, userId);
-  const until = await plusUntil(tx, userId);
+  const family = extra.family ?? 'STUDENT';
+  const until = await plusUntil(tx, userId, family);
   const start = until && until > now ? until : now;
   const end = new Date(start.getTime() + days * DAY_MS);
   return (await one<EntRow>(
     tx,
-    `insert into public.billing_entitlements (user_id, source, order_id, starts_at, ends_at, note, created_by)
-     values ($1,$2,$3,$4,$5,$6,$7) returning id, user_id, source, order_id, starts_at, ends_at, revoked_at`,
-    [userId, source, extra.orderId ?? null, start.toISOString(), end.toISOString(), extra.note ?? null, extra.createdBy ?? null],
+    `insert into public.billing_entitlements (user_id, source, order_id, starts_at, ends_at, note, created_by, product_family)
+     values ($1,$2,$3,$4,$5,$6,$7,$8) returning id, user_id, source, order_id, starts_at, ends_at, revoked_at`,
+    [userId, source, extra.orderId ?? null, start.toISOString(), end.toISOString(), extra.note ?? null, extra.createdBy ?? null, family],
   ))!;
 }
 
@@ -543,7 +550,8 @@ async function revoke(tx: Tx, entitlementId: string, now: Date, note: string): P
       `update public.billing_entitlements
           set starts_at = starts_at - make_interval(secs => $3::double precision / 1000),
               ends_at   = ends_at   - make_interval(secs => $3::double precision / 1000)
-        where user_id=$1 and revoked_at is null and id <> $2 and starts_at >= $4`,
+        where user_id=$1 and revoked_at is null and id <> $2 and starts_at >= $4
+          and product_family = (select product_family from public.billing_entitlements where id = $2)`,
       [e.user_id, e.id, unusedMs, end.toISOString()],
     );
   }
@@ -603,7 +611,9 @@ async function markPaid(
     `update public.billing_orders set status='PAID', paid_at=$2, razorpay_payment_id=coalesce(razorpay_payment_id, $3), failed_at=null where id=$1`,
     [o.id, now.toISOString(), payment.id],
   );
-  await grant(tx, o.user_id, Number(plan.duration_days), o.promo_code ? 'PROMO' : 'PURCHASE', now, { orderId: o.id });
+  // The pass belongs to the plan's product family (Tabby Plus = STUDENT), so it never unlocks another family's exams.
+  const fam = await one<{ product_family: ProductFamily }>(tx, `select product_family from public.billing_plans where code=$1`, [o.plan_code]);
+  await grant(tx, o.user_id, Number(plan.duration_days), o.promo_code ? 'PROMO' : 'PURCHASE', now, { orderId: o.id, family: fam?.product_family ?? 'STUDENT' });
   if (o.promo_code) {
     await tx.query(
       `insert into public.billing_promo_redemptions (code, user_id, order_id) values ($1,$2,$3) on conflict do nothing`,

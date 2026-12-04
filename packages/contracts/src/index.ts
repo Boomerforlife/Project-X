@@ -16,3 +16,4 @@ export * from './routes/requests';
 export * from './dto/problems';
 export * from './dto/plans';
 export * from './dto/monetization';
+export * from './dto/cuet';

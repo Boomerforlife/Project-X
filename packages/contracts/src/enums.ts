@@ -110,7 +110,12 @@ export const UploadPurposeSchema = z.enum(['DOUBT_ATTACHMENT']).openapi('UploadP
 export type UploadPurpose = z.infer<typeof UploadPurposeSchema>;
 export const UploadStatusSchema = z.enum(['CONFIRMED', 'REJECTED', 'DELETED']).openapi('UploadStatus');
 export type UploadStatus = z.infer<typeof UploadStatusSchema>;
+/**
+ * Subject code, unique within an exam. JEE/NEET use PHYSICS…ZOOLOGY; other exams have their own (CUET UG has 37 papers,
+ * e.g. ACCOUNTANCY, ENGLISH, GENERAL_APTITUDE_TEST). Validated by format, as in the DB (migration 0033).
+ */
 export const SubjectCodeSchema = z
-  .enum(['PHYSICS', 'CHEMISTRY', 'MATHEMATICS', 'BIOLOGY', 'BOTANY', 'ZOOLOGY'])
-  .openapi('SubjectCode');
+  .string()
+  .regex(/^[A-Z][A-Z0-9_]{1,31}$/)
+  .openapi('SubjectCode', { example: 'PHYSICS' });
 export type SubjectCode = z.infer<typeof SubjectCodeSchema>;

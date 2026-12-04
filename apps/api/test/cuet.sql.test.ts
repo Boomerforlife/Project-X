@@ -1,0 +1,298 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createTestDb, createTestUser, type TestDb } from '@projectx/db/testing';
+import { createSqlStore } from '../src/repositories/sql/store';
+import { parseConfig } from '../src/config';
+import { recommend } from '../src/cuet/service';
+import { makeHarness, SECRET, token, type Harness } from './helpers';
+
+type J = { data?: any; meta?: any; error?: any }; // eslint-disable-line @typescript-eslint/no-explicit-any
+const j = async (r: Response): Promise<J> => (await r.json()) as J;
+
+const env = {
+  APP_ENV: 'test',
+  AUTH_MODE: 'test',
+  TEST_JWT_SECRET: SECRET,
+  SIGNING_SECRET: 'sign-secret-sign-secret-sign-secret-1234',
+  IP_HASH_SECRET: 'ip-secret-ip-secret-ip-secret-ip-secret-1234',
+  PUBLIC_ASSETS_BASE_URL: 'https://assets.test',
+  FILES_BASE_URL: 'https://api.test/api/v1/files',
+  CORS_ALLOWED_ORIGINS: 'https://app.test',
+};
+
+let db: TestDb;
+let h: Harness;
+let adminT: string;
+let reviewerT: string;
+const sql = <T = Record<string, unknown>>(q: string, p: unknown[] = []) => db.withService(async (tx) => (await tx.query<T>(q, p)).rows);
+
+async function student(): Promise<{ id: string; t: string }> {
+  const u = await createTestUser(db, { email: `c${Math.random().toString(36).slice(2, 10)}@test.local` });
+  return { id: u.id, t: await token(u.id) };
+}
+const item = (n: number, extra: Record<string, unknown> = {}) => ({
+  unit: 'electrostatics',
+  difficulty: 'EASY',
+  stem: `[TEST] CUET physics question number ${n}: which option is correct?`,
+  options: [`right ${n}`, `wrong a ${n}`, `wrong b ${n}`, `wrong c ${n}`],
+  correct: 'A',
+  explanation: [`Option A is right for ${n}.`],
+  origin: 'EDITORIAL',
+  ...extra,
+});
+
+/** Import, approve and publish questions through the real admin endpoints; returns their ids. */
+async function publishQuestions(items: Record<string, unknown>[]): Promise<string[]> {
+  const r = await j(await h.req('/admin/cuet/questions/import', { method: 'POST', token: adminT, json: { subject: 'physics', items } }));
+  const ids: string[] = r.data.items.map((x: { question_id: string }) => x.question_id);
+  for (const id of ids) {
+    const [sol] = await sql<{ id: string }>(`select id from solution_versions where question_id = $1`, [id]);
+    const q = await j(await h.req(`/admin/questions/${id}`, { token: reviewerT }));
+    const ap = await h.req(`/admin/questions/${id}/approve`, {
+      method: 'POST', token: reviewerT, json: { solution_version_id: sol!.id, expected_row_version: q.data.row_version },
+    });
+    expect(ap.status).toBe(200);
+    const v = (await j(ap)).data.row_version;
+    const pub = await h.req(`/admin/questions/${id}/publish`, { method: 'POST', token: adminT, json: { expected_row_version: v } });
+    expect(pub.status).toBe(200);
+  }
+  return ids;
+}
+async function answerKey(qid: string): Promise<{ right: string; wrong: string }> {
+  const [k] = await sql<{ k: { correct_option_ids: string[] } }>(`select answer_key as k from questions where id = $1`, [qid]);
+  const right = k!.k.correct_option_ids[0]!;
+  const [w] = await sql<{ id: string }>(`select id from question_options where question_id = $1 and id <> $2 limit 1`, [qid, right]);
+  return { right, wrong: w!.id };
+}
+
+beforeAll(async () => {
+  db = await createTestDb({ fixtures: true });
+  h = makeHarness({ store: createSqlStore(db), db });
+  h.deps.config = parseConfig(env);
+  const a = await createTestUser(db, { email: 'cuet-admin@test.local', roles: ['ADMIN'] });
+  const r = await createTestUser(db, { email: 'cuet-reviewer@test.local', roles: ['REVIEWER'] });
+  adminT = await token(a.id);
+  reviewerT = await token(r.id);
+});
+afterAll(() => db.close());
+
+describe('CUET registry and syllabus', () => {
+  it('lists all 37 official papers with codes, categories, provisional syllabi and no fake content', async () => {
+    const r = await h.req('/cuet');
+    expect(r.status).toBe(200);
+    expect(r.headers.get('cache-control')).toMatch(/public/);
+    const d = (await j(r)).data;
+    expect(d.subjects).toHaveLength(37);
+    expect(d.subjects.filter((s: { category: string }) => s.category === 'LANGUAGE')).toHaveLength(13);
+    expect(d.subjects.filter((s: { category: string }) => s.category === 'DOMAIN')).toHaveLength(23);
+    expect(d.subjects.filter((s: { category: string }) => s.category === 'GENERAL').map((s: { official_code: string }) => s.official_code)).toEqual(['501']);
+    for (const s of d.subjects) {
+      expect(s.official_code).toMatch(/^\d{3}$/);
+      expect(s.unit_count).toBeGreaterThan(0);
+      expect(s.syllabus).toMatchObject({ label: 'CUET-UG-2026', official_year: 2026, target_year: 2027, provisional: true, verified: true });
+      expect(s.syllabus.source_url).toMatch(/^https:\/\//);
+      expect(s.content_status).toBe('NOT_STARTED');
+      expect(s.published_questions).toBe(0);
+    }
+    expect(d.pattern).toMatchObject({ questions_per_test: 50, duration_min: 60, marks_correct: 5, marks_wrong: 1, max_subjects: 5, verified: true });
+  });
+
+  it('serves a subject with units and topics; unknown subjects 404', async () => {
+    const d = (await j(await h.req('/cuet/subjects/physics'))).data;
+    expect(d.official_code).toBe('322');
+    expect(d.units.length).toBe(9);
+    expect(d.units[0].slug).toBe(`cuet-ug-physics-${d.units[0].segment}`);
+    expect(d.units.some((u: { topics: unknown[] }) => u.topics.length > 0)).toBe(true);
+    expect((await h.req('/cuet/subjects/not-a-subject')).status).toBe(404);
+  });
+
+  it('keeps JEE untouched: JEE subjects keep their codes and the JEE exam is unaffected', async () => {
+    const rows = await sql<{ code: string }>(`select s.code from subjects s join exams e on e.id = s.exam_id where e.slug = 'jee-main' order by s.sort_order`);
+    expect(rows.map((r) => r.code)).toEqual(['PHYSICS', 'CHEMISTRY', 'MATHEMATICS']);
+    expect((await h.req('/problems')).status).toBe(200);
+  });
+});
+
+describe('CUET admin permissions', () => {
+  it('students cannot read or write CUET admin; reviewers read but cannot write', async () => {
+    const s = await student();
+    expect((await h.req('/admin/cuet', { token: s.t })).status).toBe(403);
+    expect((await h.req('/admin/cuet')).status).toBe(401);
+    expect((await h.req('/admin/cuet', { token: reviewerT })).status).toBe(200);
+    const imp = { subject: 'physics', items: [item(900)] };
+    expect((await h.req('/admin/cuet/questions/import', { method: 'POST', token: s.t, json: imp })).status).toBe(403);
+    expect((await h.req('/admin/cuet/questions/import', { method: 'POST', token: reviewerT, json: imp })).status).toBe(403);
+    expect((await h.req('/admin/cuet/subjects/physics', { method: 'PATCH', token: reviewerT, json: { name: 'x y' } })).status).toBe(403);
+  });
+});
+
+describe('CUET question import and verification', () => {
+  it('validates, rejects unlicensed PYQs and duplicates, and imports drafts that stay hidden until verified', async () => {
+    const dry = await j(await h.req('/admin/cuet/questions/import', {
+      method: 'POST', token: adminT,
+      json: {
+        subject: 'physics', dry_run: true,
+        items: [item(1), item(1), item(2, { unit: 'nope' }), item(3, { origin: 'PYQ', year: 2025, source_code: 'NTA' }), item(4, { correct: 'E' })],
+      },
+    }));
+    expect(dry.data.items.map((x: { status: string }) => x.status)).toEqual(['VALID', 'DUPLICATE', 'INVALID', 'INVALID', 'INVALID']);
+    expect(dry.data.created).toBe(0);
+    expect(dry.data.items[3].message).toMatch(/not approved/);
+
+    const real = await j(await h.req('/admin/cuet/questions/import', { method: 'POST', token: adminT, json: { subject: 'physics', items: [item(10)] } }));
+    expect(real.data.created).toBe(1);
+    const [q] = await sql<{ publication_status: string; verification_status: string; marks: string; negative_marks: string; origin: string }>(
+      `select publication_status, verification_status, marks, negative_marks, origin from questions where id = $1`,
+      [real.data.items[0].question_id],
+    );
+    expect(q).toMatchObject({ publication_status: 'DRAFT', verification_status: 'HUMAN_REVIEW_REQUIRED', origin: 'EDITORIAL' });
+    expect(Number(q!.marks)).toBe(5);
+    expect(Number(q!.negative_marks)).toBe(1);
+    const again = await j(await h.req('/admin/cuet/questions/import', { method: 'POST', token: adminT, json: { subject: 'physics', items: [item(10)] } }));
+    expect(again.data.items[0].status).toBe('DUPLICATE');
+    expect((await j(await h.req('/cuet/subjects/physics'))).data.published_questions).toBe(0);
+    const ov = (await j(await h.req('/admin/cuet', { token: adminT }))).data;
+    expect(ov.content.awaiting_verification).toBeGreaterThanOrEqual(1);
+  });
+
+  it('AI-generated imports carry an AI_GENERATED solution and origin', async () => {
+    const r = await j(await h.req('/admin/cuet/questions/import', {
+      method: 'POST', token: adminT, json: { subject: 'physics', items: [item(20, { origin: 'AI_GENERATED' })] },
+    }));
+    const id = r.data.items[0].question_id;
+    const [row] = await sql<{ origin: string; provenance: string }>(
+      `select q.origin, s.provenance from questions q join solution_versions s on s.question_id = q.id where q.id = $1`,
+      [id],
+    );
+    expect(row).toEqual({ origin: 'AI_GENERATED', provenance: 'AI_GENERATED' });
+  });
+});
+
+describe('CUET mocks, practice and dashboard', () => {
+  let qids: string[] = [];
+  beforeAll(async () => {
+    qids = await publishQuestions([item(101), item(102, { difficulty: 'MEDIUM' }), item(103)]);
+  });
+
+  it('published questions count, and chapter practice works through the shared engine', async () => {
+    const d = (await j(await h.req('/cuet/subjects/physics'))).data;
+    expect(d.published_questions).toBe(3);
+    expect(d.content_status).toBe('IN_PROGRESS');
+    const s = await student();
+    const unit = d.units.find((u: { segment: string }) => u.segment === 'electrostatics');
+    const r = await h.req('/practice/sessions', {
+      method: 'POST', token: s.t,
+      json: { client_request_id: crypto.randomUUID(), mode: 'CHAPTER', exam: 'cuet-ug', subject: 'cuet-ug-physics', chapter: unit.slug, size: 10 },
+    });
+    expect(r.status).toBe(201);
+    expect((await j(r)).data.questions).toHaveLength(3);
+  });
+
+  it('creates, guards and publishes a mock; a student takes it with +5/-1 marking', async () => {
+    const short = await h.req('/admin/cuet/mocks', { method: 'POST', token: adminT, json: { subject: 'physics', title: 'Auto mock' } });
+    expect(short.status).toBe(422); // only 3 published questions; a full mock needs 50
+
+    const created = await j(await h.req('/admin/cuet/mocks', {
+      method: 'POST', token: adminT, json: { subject: 'physics', title: 'Practice mock 1', question_ids: qids },
+    }));
+    const slug = created.data.slug;
+    expect(created.data).toMatchObject({ publication_status: 'DRAFT', question_count: 3, duration_min: 60, marks_correct: 5, marks_wrong: 1 });
+    expect((await j(await h.req('/cuet/mocks'))).data).toHaveLength(0);
+    expect((await h.req(`/admin/cuet/mocks/${slug}/publish`, { method: 'POST', token: adminT })).status).toBe(200);
+    const listed = (await j(await h.req('/cuet/mocks?subject=physics'))).data;
+    expect(listed.map((m: { slug: string }) => m.slug)).toEqual([slug]);
+
+    const s = await student();
+    const crid = crypto.randomUUID();
+    const st = await h.req(`/cuet/mocks/${slug}/sessions`, { method: 'POST', token: s.t, json: { client_request_id: crid } });
+    expect(st.status).toBe(201);
+    const body = (await j(st)).data;
+    expect(body.session).toMatchObject({ ui_mode: 'test', time_limit_sec: 3600, total: 3 });
+    expect(JSON.stringify(body.questions)).not.toMatch(/answer_key|correct_option|final_answer/);
+    const replay = await h.req(`/cuet/mocks/${slug}/sessions`, { method: 'POST', token: s.t, json: { client_request_id: crid } });
+    expect(replay.status).toBe(200);
+    expect((await j(replay)).data.session.id).toBe(body.session.id);
+
+    const k1 = await answerKey(qids[0]!);
+    const k2 = await answerKey(qids[1]!);
+    for (const [qid, opt] of [[qids[0]!, k1.right], [qids[1]!, k2.wrong]] as const) {
+      const a = await h.req('/practice/attempts', {
+        method: 'POST', token: s.t,
+        json: { client_attempt_id: crypto.randomUUID(), question_id: qid, session_id: body.session.id, response: { type: 'SINGLE_MCQ', option_id: opt } },
+      });
+      expect(a.status).toBe(201);
+    }
+    expect((await h.req(`/practice/sessions/${body.session.id}/complete`, { method: 'POST', token: s.t })).status).toBe(200);
+    const an = (await j(await h.req(`/cuet/sessions/${body.session.id}/analysis`, { token: s.t }))).data;
+    expect(an).toMatchObject({ total: 3, attempted: 2, correct: 1, wrong: 1, unanswered: 1, score: 4, max_score: 15, status: 'COMPLETED' });
+    expect(an.mock.slug).toBe(slug);
+    const other = await student();
+    expect((await h.req(`/cuet/sessions/${body.session.id}/analysis`, { token: other.t })).status).toBe(404);
+
+    // Unpublishing a question takes down the mock that contains it.
+    await sql(`update questions set publication_status = 'DRAFT' where id = $1`, [qids[2]]);
+    expect((await j(await h.req('/cuet/mocks'))).data).toHaveLength(0);
+    const pub = await h.req(`/admin/cuet/mocks/${slug}/publish`, { method: 'POST', token: adminT });
+    expect(pub.status).toBe(422);
+    await sql(`update questions set publication_status = 'PUBLISHED' where id = $1`, [qids[2]]);
+    expect((await h.req(`/admin/cuet/mocks/${slug}/publish`, { method: 'POST', token: adminT })).status).toBe(200);
+  });
+
+  it('premium mocks need the student Plus pass; a professional-family pass does not unlock them', async () => {
+    const m = await j(await h.req('/admin/cuet/mocks', {
+      method: 'POST', token: adminT, json: { subject: 'physics', title: 'Plus mock', question_ids: qids, access_tier: 'PREMIUM' },
+    }));
+    await h.req(`/admin/cuet/mocks/${m.data.slug}/publish`, { method: 'POST', token: adminT });
+    const s = await student();
+    const start = () => h.req(`/cuet/mocks/${m.data.slug}/sessions`, { method: 'POST', token: s.t, json: { client_request_id: crypto.randomUUID() } });
+    expect((await start()).status).toBe(403);
+    await sql(
+      `insert into billing_entitlements (user_id, source, starts_at, ends_at, note, product_family)
+       values ($1, 'SUPPORT_GRANT', now() - interval '1 day', now() + interval '30 days', 'test', 'PROFESSIONAL')`,
+      [s.id],
+    );
+    expect((await start()).status).toBe(403);
+    expect((await j(await h.req('/entitlements', { token: s.t }))).data.tier).toBe('FREE');
+    await sql(
+      `insert into billing_entitlements (user_id, source, starts_at, ends_at, note) values ($1, 'SUPPORT_GRANT', now() - interval '1 day', now() + interval '30 days', 'test')`,
+      [s.id],
+    );
+    expect((await start()).status).toBe(201);
+  });
+
+  it('subject selection is limited to the pattern maximum and drives the dashboard', async () => {
+    const s = await student();
+    const empty = (await j(await h.req('/me/cuet', { token: s.t }))).data;
+    expect(empty.next.kind).toBe('SELECT_SUBJECTS');
+    const six = ['english', 'physics', 'chemistry', 'mathematics', 'biology', 'general-aptitude-test'];
+    expect((await h.req('/me/cuet/subjects', { method: 'PUT', token: s.t, json: { subjects: six } })).status).toBe(400);
+    expect((await h.req('/me/cuet/subjects', { method: 'PUT', token: s.t, json: { subjects: ['physics', 'klingon'] } })).status).toBe(400);
+    const ok = await j(await h.req('/me/cuet/subjects', { method: 'PUT', token: s.t, json: { subjects: ['physics', 'english'] } }));
+    expect(ok.data.subjects).toEqual(['english', 'physics']);
+    const d = (await j(await h.req('/me/cuet', { token: s.t }))).data;
+    expect(d.selected.map((x: { segment: string }) => x.segment)).toEqual(['english', 'physics']);
+    expect(d.max_subjects).toBe(5);
+    expect(d.next.kind).toBe('START_SUBJECT');
+    expect(d.next.subject.segment).toBe('physics');
+    expect((await h.req('/me/cuet')).status).toBe(401);
+    const ov = (await j(await h.req('/admin/cuet', { token: adminT }))).data;
+    expect(ov.users.total).toBeGreaterThanOrEqual(1);
+    expect(ov.subjects.find((x: { segment: string }) => x.segment === 'physics').selected_by).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('CUET recommendation', () => {
+  const sub = (segment: string, published: number, attempted: number) => ({
+    segment, slug: `cuet-ug-${segment}`, name: segment, category: 'DOMAIN' as const, content_status: 'IN_PROGRESS' as const,
+    published_questions: published, attempted, correct: 0, accuracy: null, last_practiced_at: null,
+  });
+  it('never sends a student to a subject without questions', () => {
+    expect(recommend([sub('history', 0, 0)], [], null).kind).toBe('BROWSE_SUBJECTS');
+  });
+  it('prefers a weak unit, then a mock after enough practice', () => {
+    const weak = [{ subject: { segment: 'physics', name: 'Physics' }, unit: { segment: 'optics', slug: 'cuet-ug-physics-optics', name: 'Optics' }, attempted: 5, accuracy: 0.2 }];
+    expect(recommend([sub('physics', 10, 5)], weak, null).kind).toBe('PRACTICE_UNIT');
+    const mock = { slug: 'm', segment: 'physics', s_slug: 'cuet-ug-physics', name: 'Physics' };
+    expect(recommend([sub('physics', 10, 25)], [], mock).kind).toBe('TAKE_MOCK');
+    expect(recommend([sub('physics', 10, 2)], [], mock).kind).toBe('START_SUBJECT');
+  });
+});

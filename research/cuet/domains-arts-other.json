@@ -1,0 +1,319 @@
+{
+  "researchedAt": "2026-12-05",
+  "subjects": [
+    {
+      "code": "303",
+      "name": "Anthropology",
+      "officialName": "Anthropology",
+      "category": "DOMAIN",
+      "slug": "anthropology",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/202512272060536755.pdf",
+      "verified": true,
+      "units": [
+        { "title": "Unit 1: Physical/Biological Anthropology", "topics": [
+          "Human evolution: theories of evolution (Darwinism, Lamarckism, Neo-Darwinism, Neo-Lamarckism)",
+          "Living primates and their features",
+          "Hominid evolution: Australopithecus, Homo habilis, Homo erectus, Homo sapiens neanderthalensis, other Homo sapiens",
+          "Human variation (body size, body shape, skin color, genetic traits)",
+          "Human genetics: Mendelian genetics, dominant, recessive, sex-linked, sex-limited and sex-influenced traits",
+          "Monogenic, polygenic and multifactorial inheritance",
+          "Chromosomes and their aberrations",
+          "Forces of evolution: genetic drift, mutation, natural selection, gene flow",
+          "Genetic markers: blood groups (ABO, MN, Rh(D)) and their distribution",
+          "DNA as a genetic marker in population diversity"
+        ]},
+        { "title": "Unit 2: Archaeological Anthropology", "topics": [
+          "Stone Age: Paleolithic, Mesolithic, Neolithic cultures",
+          "Development of tool typology and technology",
+          "Evolution of stone tool technology: choppers, hand axes, scrapers, blade tools, microliths, celts, unifacial and bifacial tools, pottery",
+          "Metal Age: discovery and use of bronze and iron",
+          "Stratigraphy",
+          "Archaeological dating: relative and absolute (carbon-14, potassium-argon)",
+          "Important archaeological sites: Sohan, Burzahom, Nevasa; Indus Valley Civilization"
+        ]},
+        { "title": "Unit 3: Socio-Cultural Anthropology", "topics": [
+          "Family types (nuclear, joint, extended) and their functions",
+          "Marriage: cultural variation in forms (monogamy, polygamy)",
+          "Kinship: rules of descent (matrilineal, patrilineal)",
+          "Concepts of culture: cultural relativism, ethnocentrism",
+          "Socialization and cultural change (diffusion, acculturation)",
+          "Functions of religion in society; beliefs: totemism, animism, animatism, magic, shamanism",
+          "Subsistence strategies: hunting, gathering, agricultural practices",
+          "Traditional political systems: bands, tribes, chiefdoms",
+          "Power, authority and social control in traditional societies"
+        ]},
+        { "title": "Unit 4: Linguistic and Tribal Anthropology", "topics": [
+          "Language as a cultural and social phenomenon",
+          "Linguistic and cultural diversity in India (festivals, house types, rituals, food habits)",
+          "Distribution and characteristics of tribes in India: economic, social and political organization",
+          "Major Indian tribes (Santhals, Bhils, Gonds etc.)",
+          "Particularly Vulnerable Tribal Groups (PVTGs)",
+          "Social movements: features; ecological, class-based, caste-based and tribal movements"
+        ]},
+        { "title": "Unit 5: Social Change and Applied Anthropology", "topics": [
+          "Caste system and social stratification in India",
+          "Impact of colonialism on Indian society",
+          "Changes in Indian society: modernization and globalization",
+          "Anthropology and development; tribal development",
+          "Role of anthropology in public health and personal identification (skeletal material, blood groups, fingerprints)",
+          "Change and development in industrial society",
+          "Challenges of cultural diversity"
+        ]}
+      ],
+      "notes": "Read directly from the official NTA PDF (text layer)."
+    },
+    {
+      "code": "312",
+      "name": "Fine Arts / Visual Arts / Commercial Arts",
+      "officialName": "Fine Arts/Visual Arts/Commercial Arts (PDF cover title: Fine Arts - 312)",
+      "category": "DOMAIN",
+      "slug": "fine-arts",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/20251227993225795.pdf",
+      "verified": true,
+      "units": [
+        { "title": "Unit 1: The Rajasthani and Pahari Schools of Miniature Painting (16th-19th century)", "topics": [
+          "Introduction to Indian miniature schools: Western-Indian, Pala, Rajasthani, Mughal, Central India, Deccan, Pahari",
+          "Rajasthani schools: Mewar, Bundi, Kota, Bikaner, Kishangarh, Jaipur and their main features",
+          "Rajasthani works: Ramayana folio of Sahibdin (Mewar), Gita Govind folio (Mewar), Ragamala/Rasikapriya folio (Bundi), Hunting scene (Kota), Radha Bani-Thani by Nihal Chand (Kishangarh), Pabuji Ki Phad (Bhilwara)",
+          "Pahari schools: Basohli, Guler, Kangra and their main features",
+          "Pahari works: Ramayana folio (Basohli), Gita Govinda folio by Manaku (Guler), Krishna Lila/Bhagavata Purana folio by Nain Sukh (Kangra), one Nayaka Nayika/Baramasa/Ragamala painting (Guler or Kangra)"
+        ]},
+        { "title": "Unit 2: The Mughal and Deccani Schools of Miniature Painting (16th-19th century)", "topics": [
+          "Origin, development and main features of the Mughal school",
+          "Mughal works: Akbarnama folio (Basawan), Baber Crossing the River Sone (Jagannath), Jahangir's Dream (Abul Hasan), Falcon (Ustad Mansoor), Dara Shikoh with Sages in a Garden (Bichitr), Marriage Procession of Dara Shikoh (Haji Madni, Provincial Mughal Oudh)",
+          "Origin, development and main features of the Deccani school",
+          "Deccani works: Ibrahim Adil Shah II of Bijapur (Bijapur), Raga Hindola (Ahmednagar)"
+        ]},
+        { "title": "Unit 3: The Bengal School and Cultural Nationalism", "topics": [
+          "New era in Indian art: introduction",
+          "Rama Vanquishing the Pride of the Ocean (Raja Ravi Verma)",
+          "Journey's End (Abanindranath Tagore)",
+          "Tiller of the Soil (Nandalal Bose)",
+          "Radhika (Abdur Rehman Chughtai)",
+          "City in the Night (Gaganendranath Tagore)",
+          "Mother and Child (Jamini Roy)",
+          "Rasa-Lila (Kshitindranath Majumdar)",
+          "Woman with Child (Jamini Roy)"
+        ]},
+        { "title": "Unit 4: The Modern Trends in Indian Art", "topics": [
+          "Introduction to Indian modern art",
+          "Sculptures: Triumph of Labour (D. P. Roy Chowdhury), Santhal Family (Ramkinker Baij), Vanshri (Mrinalini Mukherjee), Cries Un-heard (Amarnath Sehgal), Ganesha Figure (P. V. Janakiram)",
+          "Paintings: Mother Teresa (M. F. Husain), Fairy Tales from Purvapalli (K. G. Subramanyan), Haldi Grinder (Amrita Sher-Gil), Tantric Painting (G. R. Santosh), Dog (K. C. S. Paniker), Children (Somnath Hore)"
+        ]}
+      ],
+      "notes": "Official code is 312 (not 310). The PDF is image-based; read visually. Sculpture artist name for 'Cries Un-heard' is printed as 'Amarnath Sahgal' in the PDF; normalised here to common spelling."
+    },
+    {
+      "code": "316",
+      "name": "Knowledge Traditions and Practices of India",
+      "officialName": "Knowledge Tradition - Practices in India (PDF title: Knowledge Traditions and Practices of India)",
+      "category": "DOMAIN",
+      "slug": "knowledge-traditions-india",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/202512271210828150.pdf",
+      "verified": true,
+      "units": [
+        { "title": "1. Agriculture: A Survey", "topics": [
+          "Agriculture in prehistory and protohistory",
+          "Textual sources; types of lands; rain-fed and irrigated crops",
+          "Implements; seed and sowing; manures",
+          "Pests and their management; cattle management",
+          "Horticulture and arboriculture; fishing",
+          "Agriculture and society",
+          "Agricultural heritage: excerpts from primary texts (Rigveda)"
+        ]},
+        { "title": "2. Architecture: A Survey", "topics": [
+          "Early and classical architecture: temple architecture, rock-cut structures, monolithic temples, constructed temples, public and private architecture",
+          "Architecture: excerpts from primary texts",
+          "Medieval and colonial architecture: fort and palace architecture, mosques, mausoleums, colonial architecture"
+        ]},
+        { "title": "3. Dance: A Survey", "topics": [
+          "Classical dance forms: classical, middle and modern periods",
+          "Bharatanatyam, Kathakali, Kathak, Kuchipudi, Manipuri, Odissi, Sattriya",
+          "Primary texts on dance in India: a selection",
+          "Folk dance forms: Chau, Bihu, Rauf, Padayani, Dollu Kunitha, Dandiya, Ghumar, Kalbelia, Chaufla, Bhangra, Giddha, Garba, Lavani, Bamboo Dance"
+        ]},
+        { "title": "4. Education Systems and Practices: A Survey", "topics": [
+          "Goals of Indian education; teaching and learning; the teacher and the student",
+          "Centres of education: temples as first schools, gurukulas, viharas and universities, community-supported education, the continuing system",
+          "Primary texts on education in India: a selection (two types of knowledge, link between teacher and pupil, goal of Indian education, Xuanzang's impressions, Nalanda University)",
+          "Narratives of Indian education in the 17th, 18th and 19th centuries (indigenous schools, respect for the teacher, physical education and sports, Navadveep university)"
+        ]},
+        { "title": "5. Indian Ethics: Individual and Social", "topics": [
+          "The cosmic order",
+          "Buddhist, Jain and Sikh ethics; the Bhakti movement",
+          "Primary texts on ethics: Jain Granthas, Buddhist Granthas, Asoka's Edicts, the Kural"
+        ]},
+        { "title": "6. Martial Arts Traditions: A Survey", "topics": [
+          "Texts; practice of martial arts; stick combat; Kalarippayattu",
+          "Primary texts: wrestling in the Mahabharata, Mallapurana, Marmasastram"
+        ]},
+        { "title": "7. Language and Grammar", "topics": [
+          "Languages of India; study of language in India; disciplines of language studies",
+          "Classification of speech-sounds; theory of grammar; Chanda (prosody)",
+          "Primary texts on language: Vedic reflections, Paniniya Siksha, Nirukta, Nighantu, Patanjali's Mahabhasya, Bhartrihari's Vakyapadiya"
+        ]},
+        { "title": "8. Other Technologies: A Survey", "topics": [
+          "Harappan technologies; later pottery; glass",
+          "Water management; textile technology; writing technology",
+          "Pyrotechnics; cosmetics and perfumes",
+          "Primary texts: gemmology, water management, textiles and garments, cosmetics and perfumes"
+        ]}
+      ],
+      "notes": "Read directly from the official NTA PDF (text layer). Official code is 316; the list names it 'Knowledge Tradition-Practices in India'."
+    },
+    {
+      "code": "318",
+      "name": "Mass Media / Mass Communication",
+      "officialName": "Mass Media / Mass Communication",
+      "category": "DOMAIN",
+      "slug": "mass-media",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/20251227328972301.pdf",
+      "verified": true,
+      "units": [
+        { "title": "1. Communication", "topics": [
+          "Understanding communication: levels and models of communication",
+          "Culture and communication: media as vehicle of cultural transmission, representation and stereotyping",
+          "Communication and social change: media as catalyst for social change",
+          "Evolution of the media: history of newspapers, radio, television in India and new media"
+        ]},
+        { "title": "2. Journalism", "topics": [
+          "Understanding news: definition, news values, components of news",
+          "Qualities of a good journalist",
+          "Reporting and editing techniques: inverted pyramid, 5W's and 1H, headlines, copy editing",
+          "Photo journalism: photos, captions, visual depiction, photo essays",
+          "Media laws and ethical issues: sensationalism, fake news, paid news, plagiarism, advertorials, partisan reporting, sting operations, defamation, freedom of speech and expression"
+        ]},
+        { "title": "3. Advertising and Public Relations", "topics": [
+          "Advertising: concepts and process, functions, types, forms, campaigns",
+          "Public relations: PR and media management, building brand image, tools and steps in PR, PR campaigns, crisis management, responsibility of a PRO"
+        ]},
+        { "title": "4. TV Production Process and Programmes", "topics": [
+          "Pre-production, production, post-production stages",
+          "Programmes, formats, audiences"
+        ]},
+        { "title": "5. Radio", "topics": [
+          "Writing for radio: characteristics of a radio script",
+          "Radio recording: studio and transmission equipment, microphones, amplifier, sound mixer, speakers, audio recording"
+        ]},
+        { "title": "6. Cinema", "topics": [
+          "History of cinema: Lumiere Brothers, John Grierson, Robert Flaherty, Dada Saheb Phalke",
+          "Production process and cinema genres; genre theory",
+          "Cinema and social change: parallel cinema movement in India"
+        ]},
+        { "title": "7. Social Media", "topics": [
+          "Definition and types of social media platforms",
+          "Role of social media in a democracy; collective identities; cyber activism",
+          "Cyber crime: online bullying, stalking, trolling, online frauds",
+          "Netiquettes"
+        ]},
+        { "title": "8. New Media", "topics": [
+          "Internet as meeting point of all mass media; broadcasting",
+          "Mass communication model, large organization, technical infrastructure, large scale revenue",
+          "Changed paradigm due to the internet; empowering individuals to post data",
+          "Many sources of the same information; global distribution of information",
+          "Rapidity of opinion generation; socio-political implications of the new information order",
+          "Strengthening of democracy",
+          "Emerging trends in mass communication; media convergence"
+        ]}
+      ],
+      "notes": "Read directly from the official NTA PDF (text layer). Official code is 318."
+    },
+    {
+      "code": "320",
+      "name": "Performing Arts (Dance, Drama and Music)",
+      "officialName": "Performing Arts - (Dance, Drama and Music)",
+      "category": "DOMAIN",
+      "slug": "performing-arts",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/202512271161227870.pdf",
+      "verified": true,
+      "units": [
+        { "title": "Section A (Vocal-Instrumental Melodic, Hindustani-Karnatak Music) - Unit I: Definitions", "topics": ["Sangeet, Nad, Shruti, Swara (shuddha, komal, teevra), pitch, intensity, timbre", "Gram, Murcchana, Varna, Alankar, Raga, Alap, Tana, Gamak, Meend, Kan"] },
+        { "title": "Section A - Unit II: Basic Concepts", "topics": ["Vadi, Samvadi, Anuvadi, Vivadi", "Uttarang, Purvang, Aroh, Avroh, Pakad, Thata (Mela)", "Jati: Audav, Shadav, Sampurna and varieties"] },
+        { "title": "Section A - Unit III: Laya and Tala", "topics": ["Laya: Vilambit, Madhya, Drut", "Layakari: Dagun, Tigun, Chaugun, Chegun", "Tala, matra, tali, khali, sam, vibhag, avartan", "Prominent talas: Teental, Ektala, Dadra, Keharwa, Jhaptala, Rupak, Adi, Saptala, Chaputala, Rupakam"] },
+        { "title": "Section A - Unit IV: Musical Forms", "topics": ["Prabandh, Drupad, Khayal, Thumri, Tarana, Maseet Khani-Razakhani Gat", "Kriti, Pallavi, Padam, Tillana"] },
+        { "title": "Section A - Unit V: Contribution of Musicians and Composers", "topics": ["V. N. Bhatkhande, Omkar Nath Thakur, Allauddin Khan, Mushtaq Ali Khan", "Tyagaraja, Purandardas, Rabindranath Tagore, Kazi Nazrul Islam"] },
+        { "title": "Section A - Unit VI: Musical Instruments and Classification", "topics": ["String (Tatta): Sitar, Tanpura, Saraswati Veena, Sarod, Sarangi, Violin", "Percussion (Avnadha): Tabla, Pakhawaj, Mridangam, Khatam, Khanjira, Dholak", "Wind (Sushir): Flute, Shehnai, Nagaswaram, Harmonium", "Metallic (Ghan): Chimta, Cymbal, Ghungaroo, Khadtala, Chipla, Morchung"] },
+        { "title": "Section A - Unit VII: Salient Features of Ragas", "topics": ["Yaman/Kalyani", "Bhairav/Mayamalavagaula", "Alhaiya Bilawal/Shankarabharanam", "Malkauns/Hindolam", "Bageshree/Shri Ranjani", "Bhupali/Mohanam"] },
+        { "title": "Section B (Dance) - Unit I: Classical Dances of India", "topics": ["Kathak, Bharatanatyam, Manipuri, Kathakali, Odissi, Kuchipudi, Mohiniattam, Sattriya", "History; dance repertoire; music (vocal and instrumental); costume and makeup"] },
+        { "title": "Section B (Dance) - Unit II: Exponents", "topics": ["Life sketches of chief exponents and contributors of different dance forms, past and present"] },
+        { "title": "Section B (Dance) - Unit III: Terms", "topics": ["Sangeet; Natan bheda (Natya, Nritta, Nritya)", "Tandav, Lasya", "Lokdharmi, Natyadharmi"] },
+        { "title": "Section B (Dance) - Unit IV: Texts and Folk Dances", "topics": ["Abhinaya Darpan, Natya Shastra, Abhinaya Chandrika, Hasta Lakshana Deepika", "Major folk dances of India"] },
+        { "title": "Section B (Dance) - Unit V: Abhinaya and Rasa Theory", "topics": ["Aangika, Vachika, Aaharya, Satwika", "Nav rasa and sthayi bhaav", "Bhaav, vibhaav, anubhaav, sanchari"] },
+        { "title": "Section B (Dance) - Unit VI: Survey of Classical Dance Practice", "topics": ["Premier classical dance gharanas, organisations, institutions, university departments", "Major dance festivals"] },
+        { "title": "Section C (Percussion Music, Hindustani and Karnatak) - Unit I: Structure", "topics": ["Structure of Tabla, Pakhawaj and Mridangam"] },
+        { "title": "Section C - Unit II: Varnas", "topics": ["Varnas of Tabla, Pakhawaj and Mridangam"] },
+        { "title": "Section C - Unit III: Terms", "topics": ["Tala, matra, tali, khali, vibhag, tihai, sam", "Theka, kayada, rela, tukda, paran, peshkar, uthan, chakradar, farmaishi chakradar", "Sarvalaghu, gati, koraipu, korvai, pharan, mohra, chapu, muktayipu", "Study of laya, layakari and jati"] },
+        { "title": "Section C - Unit IV: Notation Systems", "topics": ["Bhatkhande tala notation system", "Karnatak tala notation system"] },
+        { "title": "Section C - Unit V: Origin and Gharanas", "topics": ["Origin of Tabla, Pakhawaj and Mridangam", "Gharanas of Tabla and Pakhawaj"] },
+        { "title": "Section C - Unit VI: Prescribed Talas", "topics": ["Teentala, Jhaptala, Ektala, Rupak, Keharwa, Dadra", "Chautala, Sooltala, Khemta, Dhamar", "Dhruva, Matya, Rupaka, Jhampa, Triputa, Ata, Eka"] },
+        { "title": "Section C - Unit VII: Biographies", "topics": ["Pt. Kishan Maharaj, Ustad Zakir Hussain", "Raja Chhatrapati Singh, Guru Purushotam Das", "Palani Subramaniam Pillai, Palghat Mani Iyer"] },
+        { "title": "Section D (Drama-Theatre) - Unit I: Indian Classical and Traditional Theatre", "topics": ["Leading Sanskrit playwrights: Bhasa, Kalidasa, Sudraka, Bhavabhuti (study one play)", "Major traditional theatre forms"] },
+        { "title": "Section D (Drama-Theatre) - Unit II: Modern/Contemporary Indian Theatre", "topics": ["Survey of major modern and contemporary styles and works in Hindi/English", "Playwrights: Rabindranath Tagore, Bharatendu Harishchandra, Vijay Tendulkar, Mohan Rakesh, Dharamvir Bharati, Badal Sircar, Shankar Shesh, Girish Karnad, Chandrasekhar Kambar, Madhu Rye (study one play)", "Practitioners: Shambhu Mitra, B. V. Karanth, Habib Tanvir, K. N. Panikkar, Ratan Thiyam, Utpal Dutt, Rajinder Nath, Jabbar Patel, Vijaya Mehta, Satyadev Dubey, E. Alkazi, Pravin Joshi"] },
+        { "title": "Section D - Unit III: Western Classical and Medieval Drama", "topics": ["Greek playwrights: Aeschylus, Sophocles, Euripides (study one play)", "Shakespearean dramas (study one play)"] },
+        { "title": "Section D - Unit IV: Modern/Contemporary Western Theatre", "topics": ["Survey of major contemporary styles and works in English or translation", "Playwrights: Chekhov, Ibsen, Strindberg, Shaw, O'Neill, Miller, Ionesco, Beckett, Pinter, Stoppard, Pirandello (study one play)", "Practitioners: Stanislavsky, Lee Strasberg, Bertolt Brecht, Meyerhold, Peter Brook", "Actors: Marlon Brando, Laurence Olivier, John Gielgud"] },
+        { "title": "Section D - Unit V: Theatre Production, Architecture and Design", "topics": ["Types of theatres: proscenium, arena, theatre in the round, thrust", "Elements of play production: set, light, costume, make-up, sound-music"] },
+        { "title": "Section D - Unit VI: Organizations and Research Project", "topics": ["Indian theatre organizations: NSD, university theatre departments, Sangeet Natak Akademi, zonal cultural centres", "Developing and documenting a research project; using media and sources"] }
+      ],
+      "notes": "Read directly from the official NTA PDF (text layer). Four sections: A Hindustani-Karnatak melodic music, B Dance, C Percussion, D Drama-Theatre; unit titles are prefixed with section. Spellings of names lightly normalised from the PDF's typos (e.g. Euripedese, Violon)."
+    },
+    {
+      "code": "325",
+      "name": "Sanskrit",
+      "officialName": "Sanskrit",
+      "category": "DOMAIN",
+      "slug": "sanskrit",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/202512271597735514.pdf",
+      "verified": true,
+      "units": [
+        { "title": "1. Shabdarupani-vakyeshu vibhaktiprayogah (शब्दरूपाणि-वाक्येषु विभक्तिप्रयोगाः)", "topics": [
+          "Ajanta (अजन्ताः): balaka, phala, rama, kavi, mati, vari, nadi, shishu, dhenu, madhu, pitr, matr, kartr, sakhi, datr, nr, svasr, akshi, go, vadhu",
+          "Halanta (हलन्ताः): rajan, bhavat, atman, vidvas, vac, pathin, marut, tadrsh, dish, dhanin, panchan, ashtan, navan, dashan",
+          "Sarvanama (सर्वनामानि): sarva, tad, yad, kim, idam (three genders), asmad, yushmad"
+        ]},
+        { "title": "2. Dhaturupani (धातुरूपाणि)", "topics": [
+          "Parasmaipadi (परस्मैपदिनः): gam, nam, as, has, shru, nash, ap, shak, ish, prachchh, kr, jna, bhaksh, chint, nrit, kath, ni, pach in lat, lrt, lot, lang and vidhiling",
+          "Atmanepadi (आत्मनेपदिनः): labh, sev, vand, yach in lat, lrt, lang"
+        ]},
+        { "title": "3. Sandhayah sandhivichchhedah cha (सन्धयः सन्धिविच्छेदाः च)", "topics": [
+          "Svara sandhi (स्वरसन्धिः): dirgha, guna, vrddhi, yan, ayadi, purvarupa",
+          "Vyanjana sandhi (व्यञ्जनसन्धिः): shchutva, shtutva, jashtva, anunasika, anusvara, parasavarna",
+          "Visarga sandhi (विसर्गसन्धिः): utva, rutva, lopa, visarga replaced by s, sh, sh"
+        ]},
+        { "title": "4. Samasah vigrahah cha (समासाः विग्रहाः च)", "topics": [
+          "Avyayibhava (अव्ययीभावः): yatha, prati, upa, anu, nir, saha, adhi",
+          "Dvandva (द्वन्द्वः): itaretara, samahara, ekashesha",
+          "Tatpurusha (तत्पुरुषः): vibhakti-tatpurusha, karmadharaya, dvigu, upapada-tatpurusha",
+          "Bahuvrihi (बहुव्रीहिः)"
+        ]},
+        { "title": "5. Pratyayah (प्रत्ययाः)", "topics": [
+          "Krt-pratyaya (कृत्-प्रत्ययाः): kta, ktavatu, tavyat, aniyar, shatr, shanach, ktin, ktva, lyap, tumun, trch",
+          "Taddhita-pratyaya (तद्धित-प्रत्ययाः): matup, in, thak, than, tva, tal",
+          "Stri-pratyaya (स्त्री-प्रत्ययौ): tap, dip"
+        ]},
+        { "title": "6. Upapadavibhaktiprayogah (उपपदविभक्तिप्रयोगाः)", "topics": [] },
+        { "title": "7. Bhashikakaryam (भाषिककार्यम्)", "topics": [
+          "Visheshana-visheshya padachayanam (selecting adjective-noun pairs)",
+          "Kartr-kriya padachayanam (selecting subject-verb pairs)",
+          "Paryaya / viloma padachayanam (synonyms / antonyms)"
+        ]},
+        { "title": "8. Chandasam sodaharanalakshanaparichayah / shlokeshu chhando-abhijnanam (छन्दसां सोदाहरणलक्षणपरिचयः / श्लोकेषु छन्दोऽभिज्ञानम्)", "topics": [
+          "Metres: anushtup, indravajra, upendravajra, upajati, vamshastha, vasantatilaka, malini, shikharini, shardulavikridita, mandakranta"
+        ]},
+        { "title": "9. Shabdalankarah arthalankarah cha (शब्दालङ्काराः अर्थालङ्काराः च)", "topics": [
+          "Shabdalankara: anuprasa, yamaka, shlesha",
+          "Arthalankara: upama, rupaka, utpreksha, arthantaranyasa"
+        ]},
+        { "title": "10. Samskrtasahityasya samanyaparichayah (संस्कृतसाहित्यस्य सामान्यपरिचयः)", "topics": [] }
+      ],
+      "notes": "Read visually from the official NTA PDF (4 pages; the text layer is unusable). Units 6 and 10 list no sub-topics in the official document. Devanagari terms transliterated loosely; verify diacritics before display."
+    }
+  ],
+  "extraSubjectsFound": [],
+  "otherNotes": "Official 2026 NTA list (37 rows) has domain codes 301-309, 312-316, 318-326 only; no 310, 311 or 317. 501 is General Aptitude Test (not a domain). No domain subject outside the known list exists."
+}

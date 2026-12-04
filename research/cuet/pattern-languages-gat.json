@@ -1,0 +1,663 @@
+{
+  "researchedAt": "2026-12-05",
+  "officialSubjectList": {
+    "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2026/01/202601031633478370.pdf (Appendix II) and https://cuet.nta.nic.in/cuetug-2026-syllabus/",
+    "verified": true,
+    "papers": [
+      {
+        "code": "101",
+        "name": "English",
+        "category": "LANGUAGE"
+      },
+      {
+        "code": "102",
+        "name": "Hindi",
+        "category": "LANGUAGE"
+      },
+      {
+        "code": "103",
+        "name": "Assamese",
+        "category": "LANGUAGE"
+      },
+      {
+        "code": "104",
+        "name": "Bengali",
+        "category": "LANGUAGE"
+      },
+      {
+        "code": "105",
+        "name": "Gujarati",
+        "category": "LANGUAGE"
+      },
+      {
+        "code": "106",
+        "name": "Kannada",
+        "category": "LANGUAGE"
+      },
+      {
+        "code": "107",
+        "name": "Malayalam",
+        "category": "LANGUAGE"
+      },
+      {
+        "code": "108",
+        "name": "Marathi",
+        "category": "LANGUAGE"
+      },
+      {
+        "code": "109",
+        "name": "Odia",
+        "category": "LANGUAGE"
+      },
+      {
+        "code": "110",
+        "name": "Punjabi",
+        "category": "LANGUAGE"
+      },
+      {
+        "code": "111",
+        "name": "Tamil",
+        "category": "LANGUAGE"
+      },
+      {
+        "code": "112",
+        "name": "Telugu",
+        "category": "LANGUAGE"
+      },
+      {
+        "code": "113",
+        "name": "Urdu",
+        "category": "LANGUAGE"
+      },
+      {
+        "code": "301",
+        "name": "Accountancy / Book Keeping",
+        "category": "DOMAIN"
+      },
+      {
+        "code": "302",
+        "name": "Agriculture",
+        "category": "DOMAIN"
+      },
+      {
+        "code": "303",
+        "name": "Anthropology",
+        "category": "DOMAIN"
+      },
+      {
+        "code": "304",
+        "name": "Biology / Biological Science / Biotechnology / Biochemistry",
+        "category": "DOMAIN"
+      },
+      {
+        "code": "305",
+        "name": "Business Studies",
+        "category": "DOMAIN"
+      },
+      {
+        "code": "306",
+        "name": "Chemistry",
+        "category": "DOMAIN"
+      },
+      {
+        "code": "307",
+        "name": "Environmental Science",
+        "category": "DOMAIN"
+      },
+      {
+        "code": "308",
+        "name": "Computer Science / Information Practices",
+        "category": "DOMAIN"
+      },
+      {
+        "code": "309",
+        "name": "Economics / Business Economics",
+        "category": "DOMAIN"
+      },
+      {
+        "code": "312",
+        "name": "Fine Arts / Visual Arts / Commercial Arts",
+        "category": "DOMAIN"
+      },
+      {
+        "code": "313",
+        "name": "Geography / Geology",
+        "category": "DOMAIN"
+      },
+      {
+        "code": "314",
+        "name": "History",
+        "category": "DOMAIN"
+      },
+      {
+        "code": "315",
+        "name": "Home Science",
+        "category": "DOMAIN"
+      },
+      {
+        "code": "316",
+        "name": "Knowledge Tradition - Practices in India",
+        "category": "DOMAIN"
+      },
+      {
+        "code": "318",
+        "name": "Mass Media / Mass Communication",
+        "category": "DOMAIN"
+      },
+      {
+        "code": "319",
+        "name": "Mathematics / Applied Mathematics",
+        "category": "DOMAIN"
+      },
+      {
+        "code": "320",
+        "name": "Performing Arts (Dance, Drama, Music)",
+        "category": "DOMAIN"
+      },
+      {
+        "code": "321",
+        "name": "Physical Education (Yoga, Sports)",
+        "category": "DOMAIN"
+      },
+      {
+        "code": "322",
+        "name": "Physics",
+        "category": "DOMAIN"
+      },
+      {
+        "code": "323",
+        "name": "Political Science",
+        "category": "DOMAIN"
+      },
+      {
+        "code": "324",
+        "name": "Psychology",
+        "category": "DOMAIN"
+      },
+      {
+        "code": "325",
+        "name": "Sanskrit",
+        "category": "DOMAIN"
+      },
+      {
+        "code": "326",
+        "name": "Sociology",
+        "category": "DOMAIN"
+      },
+      {
+        "code": "501",
+        "name": "General Aptitude Test",
+        "category": "GAT"
+      }
+    ],
+    "note": "37 papers confirmed: 13 languages + 23 domain + GAT. Domain codes skip 310, 311, 317 (not offered). Bulletin says Sanskrit (325) is a domain subject and is not translated."
+  },
+  "pattern": {
+    "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2026/01/202601031633478370.pdf (Section 2.3 Scheme of Examination, Section 12.1 Marking)",
+    "verified": true,
+    "year": 2026,
+    "questionsPerPaper": 50,
+    "allCompulsory": true,
+    "durationMinutes": 60,
+    "marksCorrect": 5,
+    "marksWrong": -1,
+    "marksUnanswered": 0,
+    "maxSubjects": 5,
+    "mode": "CBT",
+    "notes": [
+      "Objective type MCQs (one correct answer).",
+      "Max five subjects including languages and GAT, irrespective of subjects opted in class XII.",
+      "Conducted in multiple shifts depending on candidates and subject combinations; each test in each shift is distinct and independent.",
+      "Compensatory time for PwBD candidates: 20 minutes per hour.",
+      "Medium: question papers in 13 Indian languages mediums (Assamese, Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Punjabi, Odia, Tamil, Telugu, Urdu); candidate must use the medium chosen at registration; Sanskrit is not translated.",
+      "If more than one option is correct, +5 to those who marked any correct option; if no option correct, question wrong or dropped, +5 to all candidates.",
+      "Bulletin states no paper-specific differences in question count or duration in Section 2.3 (single scheme for all test papers). Bulletin schedule: 11-31 May 2026 (tentative); actual 2026 exam held May-June 2026 with rescheduling per NTA notices.",
+      "Domain syllabus per bulletin: as per NCERT syllabus (context only)."
+    ]
+  },
+  "syllabus2027": {
+    "released": false,
+    "checkedUrls": [
+      "https://cuet.nta.nic.in/",
+      "https://cuet.nta.nic.in/syllabus/",
+      "https://cuet.nta.nic.in/cuetug-2026-syllabus/"
+    ],
+    "notes": "As of 2026-12-05, official NTA pages checked show only 2025 (archive) and 2026 bulletin/syllabus; no CUET UG 2027 syllabus or bulletin seen. A web search found only third-party sites saying it is expected (Dec 2026 - Jan 2027); unverified. 2026 bulletin was released 3 Jan 2026 and syllabus PDFs are dated Dec 2025."
+  },
+  "subjects": [
+    {
+      "code": "101",
+      "name": "English",
+      "category": "LANGUAGE",
+      "slug": "english",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/20251227980877010.pdf",
+      "verified": true,
+      "units": [
+        {
+          "title": "Reading Comprehension",
+          "topics": [
+            "Three types of passages (maximum 300 words)",
+            "Factual",
+            "Narrative",
+            "Literary"
+          ]
+        },
+        {
+          "title": "Verbal Ability",
+          "topics": [
+            "Rearranging the parts",
+            "Match the following",
+            "Choosing the correct word",
+            "Synonyms and Antonyms"
+          ]
+        }
+      ],
+      "notes": "Official wording: 'Questions from the Language Section will be from the following topics but are not limited to'. Read from the text layer of the official PDF."
+    },
+    {
+      "code": "102",
+      "name": "Hindi",
+      "category": "LANGUAGE",
+      "slug": "hindi",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/202512271367681884.pdf",
+      "verified": true,
+      "units": [
+        {
+          "title": "Reading Comprehension",
+          "topics": [
+            "Three types of passages (maximum 300 words)",
+            "Factual",
+            "Narrative",
+            "Literary"
+          ]
+        },
+        {
+          "title": "Verbal Ability",
+          "topics": [
+            "Rearranging the parts",
+            "Match the following",
+            "Choosing the correct word",
+            "Synonyms and Antonyms"
+          ]
+        }
+      ],
+      "notes": "Official wording: 'Questions from the Language Section will be from the following topics but are not limited to'. Read from the text layer of the official PDF."
+    },
+    {
+      "code": "103",
+      "name": "Assamese",
+      "category": "LANGUAGE",
+      "slug": "assamese",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/20251227237505054.pdf",
+      "verified": true,
+      "units": [
+        {
+          "title": "Reading Comprehension",
+          "topics": [
+            "Three types of passages (maximum 300 words)",
+            "Factual",
+            "Narrative",
+            "Literary"
+          ]
+        },
+        {
+          "title": "Verbal Ability",
+          "topics": [
+            "Rearranging the parts",
+            "Match the following",
+            "Choosing the correct word",
+            "Synonyms and Antonyms"
+          ]
+        }
+      ],
+      "notes": "Official wording: 'Questions from the Language Section will be from the following topics but are not limited to'. Read from the text layer of the official PDF."
+    },
+    {
+      "code": "104",
+      "name": "Bengali",
+      "category": "LANGUAGE",
+      "slug": "bengali",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/202512271803368333.pdf",
+      "verified": true,
+      "units": [
+        {
+          "title": "Reading Comprehension",
+          "topics": [
+            "Three types of passages (maximum 300 words)",
+            "Factual",
+            "Narrative",
+            "Literary"
+          ]
+        },
+        {
+          "title": "Verbal Ability",
+          "topics": [
+            "Rearranging the parts",
+            "Match the following",
+            "Choosing the correct word",
+            "Synonyms and Antonyms"
+          ]
+        }
+      ],
+      "notes": "Official wording: 'Questions from the Language Section will be from the following topics but are not limited to'. Read from the text layer of the official PDF."
+    },
+    {
+      "code": "105",
+      "name": "Gujarati",
+      "category": "LANGUAGE",
+      "slug": "gujarati",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/202512271413553522.pdf",
+      "verified": true,
+      "units": [
+        {
+          "title": "Reading Comprehension",
+          "topics": [
+            "Three types of passages (maximum 300 words)",
+            "Factual",
+            "Narrative",
+            "Literary"
+          ]
+        },
+        {
+          "title": "Verbal Ability",
+          "topics": [
+            "Rearranging the parts",
+            "Match the following",
+            "Choosing the correct word",
+            "Synonyms and Antonyms"
+          ]
+        }
+      ],
+      "notes": "Official wording: 'Questions from the Language Section will be from the following topics but are not limited to'. Read from the text layer of the official PDF."
+    },
+    {
+      "code": "106",
+      "name": "Kannada",
+      "category": "LANGUAGE",
+      "slug": "kannada",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/20251227946030806.pdf",
+      "verified": true,
+      "units": [
+        {
+          "title": "Reading Comprehension",
+          "topics": [
+            "Two passages (maximum 250-300 words each)",
+            "One Factual/Narrative passage",
+            "One Literary passage"
+          ]
+        },
+        {
+          "title": "Verbal Ability",
+          "topics": [
+            "Rearranging the parts",
+            "Match the following",
+            "Choosing the correct word",
+            "Synonyms and Antonyms"
+          ]
+        }
+      ],
+      "notes": "Official wording: 'Questions from the Language Section will be from the following topics but are not limited to'. Read from the text layer of the official PDF. This paper's PDF (shared 'Languages' format) specifies two passages instead of three."
+    },
+    {
+      "code": "107",
+      "name": "Malayalam",
+      "category": "LANGUAGE",
+      "slug": "malayalam",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/202512271352620716.pdf",
+      "verified": true,
+      "units": [
+        {
+          "title": "Reading Comprehension",
+          "topics": [
+            "Two passages (maximum 250-300 words each)",
+            "One Factual/Narrative passage",
+            "One Literary passage"
+          ]
+        },
+        {
+          "title": "Verbal Ability",
+          "topics": [
+            "Rearranging the parts",
+            "Match the following",
+            "Choosing the correct word",
+            "Synonyms and Antonyms"
+          ]
+        }
+      ],
+      "notes": "Official wording: 'Questions from the Language Section will be from the following topics but are not limited to'. Read from the text layer of the official PDF. This paper's PDF (shared 'Languages' format) specifies two passages instead of three."
+    },
+    {
+      "code": "108",
+      "name": "Marathi",
+      "category": "LANGUAGE",
+      "slug": "marathi",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/20251227262140491.pdf",
+      "verified": true,
+      "units": [
+        {
+          "title": "Reading Comprehension",
+          "topics": [
+            "Three types of passages (maximum 300 words)",
+            "Factual",
+            "Narrative",
+            "Literary"
+          ]
+        },
+        {
+          "title": "Verbal Ability",
+          "topics": [
+            "Rearranging the parts",
+            "Match the following",
+            "Choosing the correct word",
+            "Synonyms and Antonyms"
+          ]
+        }
+      ],
+      "notes": "Official wording: 'Questions from the Language Section will be from the following topics but are not limited to'. Read from the text layer of the official PDF."
+    },
+    {
+      "code": "109",
+      "name": "Odia",
+      "category": "LANGUAGE",
+      "slug": "odia",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/20251227991376595.pdf",
+      "verified": true,
+      "units": [
+        {
+          "title": "Reading Comprehension",
+          "topics": [
+            "Three types of passages (maximum 300 words)",
+            "Factual",
+            "Narrative",
+            "Literary"
+          ]
+        },
+        {
+          "title": "Verbal Ability",
+          "topics": [
+            "Rearranging the parts",
+            "Match the following",
+            "Choosing the correct word",
+            "Synonyms and Antonyms"
+          ]
+        }
+      ],
+      "notes": "Official wording: 'Questions from the Language Section will be from the following topics but are not limited to'. Read from the text layer of the official PDF."
+    },
+    {
+      "code": "110",
+      "name": "Punjabi",
+      "category": "LANGUAGE",
+      "slug": "punjabi",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/20251227900793676.pdf",
+      "verified": true,
+      "units": [
+        {
+          "title": "Reading Comprehension",
+          "topics": [
+            "Two passages (maximum 250-300 words each)",
+            "One Factual/Narrative passage",
+            "One Literary passage"
+          ]
+        },
+        {
+          "title": "Verbal Ability",
+          "topics": [
+            "Rearranging the parts",
+            "Match the following",
+            "Choosing the correct word",
+            "Synonyms and Antonyms"
+          ]
+        }
+      ],
+      "notes": "Official wording: 'Questions from the Language Section will be from the following topics but are not limited to'. Read from the text layer of the official PDF. This paper's PDF (shared 'Languages' format) specifies two passages instead of three."
+    },
+    {
+      "code": "111",
+      "name": "Tamil",
+      "category": "LANGUAGE",
+      "slug": "tamil",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/202512271178809232.pdf",
+      "verified": true,
+      "units": [
+        {
+          "title": "Reading Comprehension",
+          "topics": [
+            "Three types of passages (maximum 300 words)",
+            "Factual",
+            "Narrative",
+            "Literary"
+          ]
+        },
+        {
+          "title": "Verbal Ability",
+          "topics": [
+            "Rearranging the parts",
+            "Match the following",
+            "Choosing the correct word",
+            "Synonyms and Antonyms"
+          ]
+        }
+      ],
+      "notes": "Official wording: 'Questions from the Language Section will be from the following topics but are not limited to'. Read from the text layer of the official PDF."
+    },
+    {
+      "code": "112",
+      "name": "Telugu",
+      "category": "LANGUAGE",
+      "slug": "telugu",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/2025122713492501.pdf",
+      "verified": true,
+      "units": [
+        {
+          "title": "Reading Comprehension",
+          "topics": [
+            "Three types of passages (maximum 300 words)",
+            "Factual",
+            "Narrative",
+            "Literary"
+          ]
+        },
+        {
+          "title": "Verbal Ability",
+          "topics": [
+            "Rearranging the parts",
+            "Match the following",
+            "Choosing the correct word",
+            "Synonyms and Antonyms"
+          ]
+        }
+      ],
+      "notes": "Official wording: 'Questions from the Language Section will be from the following topics but are not limited to'. Read from the text layer of the official PDF."
+    },
+    {
+      "code": "113",
+      "name": "Urdu",
+      "category": "LANGUAGE",
+      "slug": "urdu",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/20251227870466763.pdf",
+      "verified": true,
+      "units": [
+        {
+          "title": "Reading Comprehension",
+          "topics": [
+            "Three types of passages (maximum 300 words)",
+            "Factual",
+            "Narrative",
+            "Literary"
+          ]
+        },
+        {
+          "title": "Verbal Ability",
+          "topics": [
+            "Rearranging the parts",
+            "Match the following",
+            "Choosing the correct word",
+            "Synonyms and Antonyms"
+          ]
+        }
+      ],
+      "notes": "Official wording: 'Questions from the Language Section will be from the following topics but are not limited to'. Read from the text layer of the official PDF."
+    },
+    {
+      "code": "501",
+      "name": "General Aptitude Test",
+      "category": "GAT",
+      "slug": "general-aptitude-test",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/20251227140287889.pdf",
+      "verified": true,
+      "units": [
+        {
+          "title": "General Knowledge",
+          "topics": []
+        },
+        {
+          "title": "Current Affairs",
+          "topics": []
+        },
+        {
+          "title": "General Mental Ability",
+          "topics": []
+        },
+        {
+          "title": "Numerical Ability",
+          "topics": []
+        },
+        {
+          "title": "Quantitative Reasoning",
+          "topics": [
+            "Simple application of basic mathematical concepts",
+            "Arithmetic",
+            "Algebra",
+            "Geometry",
+            "Mensuration",
+            "Statistics"
+          ]
+        },
+        {
+          "title": "Logical and Analytical Reasoning",
+          "topics": []
+        },
+        {
+          "title": "General Science and Environment Literacy",
+          "topics": []
+        }
+      ],
+      "notes": "Syllabus PDF lists five bullet groups: General Knowledge, Current Affairs; General Mental Ability, Numerical Ability; Reasoning (simple application of basic mathematical concepts, quantitative arithmetic/algebra/geometry/mensuration/statistics); Logical and Analytical Reasoning; General Science and Environment Literacy. The last item is in the 2026 syllabus PDF but NOT in the Information Bulletin's GAT description (which lists only the first six areas). No finer sub-topics are published. Question count per section is not stated in the syllabus PDF."
+    }
+  ]
+}

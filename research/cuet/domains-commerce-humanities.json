@@ -1,0 +1,161 @@
+{
+  "researchedAt": "2026-12-05",
+  "subjects": [
+    {
+      "code": "301", "name": "Accountancy", "officialName": "Accountancy / Book Keeping", "category": "DOMAIN", "slug": "accountancy",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/20251227522720880.pdf",
+      "verified": true,
+      "units": [
+        { "title": "Unit I: Accounting for Partnership", "topics": ["Nature of partnership firm, partnership deed", "Fixed vs fluctuating capital", "Division of profit among partners", "Profit and Loss Appropriation account", "Guarantee of profit to a partner", "Past adjustments"] },
+        { "title": "Unit II: Reconstitution of a Partnership firm", "topics": ["Change in profit sharing ratio, sacrificing and gaining ratio", "Revaluation of assets and reassessment of liabilities", "Distribution of reserves and accumulated profits", "Goodwill: nature, factors, valuation methods", "Admission of a partner", "Retirement/death of a partner"] },
+        { "title": "Unit III: Dissolution of Partnership Firm", "topics": ["Meaning of dissolution", "Settlement of accounts", "Realisation account and related accounts"] },
+        { "title": "Unit IV: Company Accounts: Accounting for Share and Debenture Capital", "topics": ["Features and types of companies", "Share capital: meaning, nature, types", "Issue and allotment of equity and preference shares", "Over and under subscription, calls in advance and arrears", "Forfeiture and re-issue of shares", "Presentation of share capital and debentures in balance sheet", "Issue of debentures, redemption terms, collateral security, interest"] },
+        { "title": "Unit V: Analysis of Financial Statements", "topics": ["Financial statements of a company", "Financial analysis: meaning, significance, limitations", "Comparative and common size statements", "Accounting ratios", "Cash flow statement"] },
+        { "title": "Optional to Unit V: Computerised Accounting System", "topics": ["Concept and types of CAS", "Features, advantages, limitations", "Structure: chart of accounts, codification, hierarchy", "Accounting information system", "Electronic spreadsheet applications", "Pivot tables, depreciation and loan schedules, payroll", "Graphs and charts for business data"] }
+      ],
+      "notes": "Official PDF title reads 'Accountancy / Book Keeping - 301'. Unit V computerised accounting is an optional alternative to the main Unit V in the official document."
+    },
+    {
+      "code": "305", "name": "Business Studies", "officialName": "Business Studies", "category": "DOMAIN", "slug": "business-studies",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/20251227259182286.pdf",
+      "verified": true,
+      "units": [
+        { "title": "Unit I: Nature and Significance of Management", "topics": ["Management: concept, objectives, importance", "Management as science, art, profession", "Levels of management", "Management functions", "Coordination"] },
+        { "title": "Unit II: Principles of Management", "topics": ["Meaning, nature, significance", "Fayol's principles", "Taylor's Scientific Management"] },
+        { "title": "Unit III: Business Environment", "topics": ["Meaning and importance", "Dimensions: economic, social, technological, political, legal"] },
+        { "title": "Unit IV: Planning", "topics": ["Meaning, features, importance, limitations", "Planning process", "Types of plans"] },
+        { "title": "Unit V: Organising", "topics": ["Meaning and importance", "Steps in organising", "Functional and divisional structure", "Formal and informal organisation", "Delegation", "Decentralisation"] },
+        { "title": "Unit VI: Staffing", "topics": ["Meaning, need, importance", "Staffing and HRM", "Steps in staffing process", "Recruitment", "Selection", "Training and development"] },
+        { "title": "Unit VII: Directing", "topics": ["Meaning, importance, principles", "Supervision", "Motivation, Maslow's hierarchy, incentives", "Leadership and styles", "Communication and barriers"] },
+        { "title": "Unit VIII: Controlling", "topics": ["Meaning and importance", "Relationship between planning and controlling", "Steps in control process"] },
+        { "title": "Unit IX: Business Finance", "topics": ["Meaning, role, objectives of financial management", "Financial decisions", "Financial planning", "Capital structure", "Fixed and working capital"] },
+        { "title": "Unit X: Financial Markets", "topics": ["Concept of financial market", "Money market", "Capital market: primary and secondary", "Stock exchange", "Depository services and demat account", "SEBI"] },
+        { "title": "Unit XI: Marketing", "topics": ["Marketing: meaning, functions, philosophies", "Marketing vs selling", "Marketing mix", "Product: branding, labeling, packaging", "Physical distribution and channels", "Promotion mix and advertising", "Price: factors influencing pricing"] },
+        { "title": "Unit XII: Consumer Protection", "topics": ["Meaning and importance", "Consumer Protection Act, 2019", "Consumer rights and responsibilities", "Who can file a complaint", "Legal redressal and remedies", "Role of consumer organisations and NGOs"] }
+      ],
+      "notes": "Code 305 confirmed in the official PDF header."
+    },
+    {
+      "code": "309", "name": "Economics", "officialName": "Economics / Business Economics", "category": "DOMAIN", "slug": "economics",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/202512271366341541.pdf",
+      "verified": true,
+      "units": [
+        { "title": "Course I Introductory Microeconomics - Unit I: Introduction, Theory of Consumer Behaviour", "topics": ["What is microeconomics", "Central problems of an economy", "Consumer's equilibrium: utility approach, budget, optimal choice", "Demand and determinants", "Price elasticity of demand and measurement"] },
+        { "title": "Course I Introductory Microeconomics - Unit II: Production and Costs", "topics": ["Production function: short run and long run", "TP, MP, AP curves", "Costs and revenue concepts", "Producer's equilibrium with MC and MR"] },
+        { "title": "Course I Introductory Microeconomics - Unit III: The Theory of the Firm under Perfect Competition", "topics": ["Features of perfect competition", "Profit maximisation", "Price determination", "Supply and determinants", "Price elasticity of supply"] },
+        { "title": "Course I Introductory Microeconomics - Unit IV: Market Equilibrium and Simple Applications", "topics": ["Market equilibrium, excess demand and supply", "Price ceiling and price floor"] },
+        { "title": "Course II Introductory Macroeconomics - Unit I: Introduction and National Income Accounting", "topics": ["What is macroeconomics", "Circular flow of income", "Methods of calculating national income", "Factor cost, basic prices, market price", "GDP and welfare"] },
+        { "title": "Course II Introductory Macroeconomics - Unit II: Money and Banking", "topics": ["Meaning and functions of money", "Money creation and money multiplier", "Central bank and RBI functions", "Policy tools to control money supply"] },
+        { "title": "Course II Introductory Macroeconomics - Unit III: Determination of Income and Employment", "topics": ["Aggregate demand and components", "Income determination in two sector model", "Excess and deficient demand, corrective measures", "Multiplier mechanism"] },
+        { "title": "Course II Introductory Macroeconomics - Unit IV: Government Budget and the Economy", "topics": ["Government budget: meaning, objectives, components", "Revenue and capital receipts", "Revenue and capital expenditure", "Balanced, surplus, deficit budget; deficit measures"] },
+        { "title": "Course II Introductory Macroeconomics - Unit V: Open Economy Macroeconomics", "topics": ["Balance of payments account", "BoP surplus and deficit", "Foreign exchange rate: fixed, flexible, managed floating", "Determination of exchange rate"] },
+        { "title": "Course III Indian Economic Development - Unit I: Development Policies and Experience (1947-90)", "topics": ["Indian economy on the eve of independence", "Economic system and goals of Five Year Plans", "Agriculture, industry and foreign trade policies"] },
+        { "title": "Course III Indian Economic Development - Unit II: Economic Reforms since 1991", "topics": ["Liberalisation, globalisation, privatisation (LPG): features and appraisal"] },
+        { "title": "Course III Indian Economic Development - Unit III: Current Challenges facing the Indian Economy", "topics": ["Human capital formation", "Rural development", "Employment", "Environment and sustainable development"] },
+        { "title": "Course III Indian Economic Development - Unit IV: Development Experiences of India: A Comparison with Neighbours", "topics": ["Comparison with neighbours", "Growth, population, sectoral development, HDI", "Development strategies"] }
+      ],
+      "notes": "Official PDF header reads 'Economics/Business Economics - 309'. Syllabus has three courses; course label is prefixed to each unit."
+    },
+    {
+      "code": "313", "name": "Geography", "officialName": "Geography / Geology", "category": "DOMAIN", "slug": "geography",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/20251227925964065.pdf",
+      "verified": true,
+      "units": [
+        { "title": "Part A: Fundamentals of Human Geography - Unit I: Human Geography - Nature and Scope", "topics": [] },
+        { "title": "Part A: Fundamentals of Human Geography - Unit II: People", "topics": ["Population distribution, density, growth", "Population change and determinants", "Human development: concept, indicators"] },
+        { "title": "Part A: Fundamentals of Human Geography - Unit III: Human Activities", "topics": ["Primary activities", "Secondary activities", "Tertiary activities", "Quaternary activities"] },
+        { "title": "Part A: Fundamentals of Human Geography - Unit IV: Transport, Communication and Trade", "topics": ["Land transport", "Water transport", "Air transport", "Oil and gas pipelines", "Satellite communication and cyberspace", "International trade, ports, WTO"] },
+        { "title": "Part B: India: People and Economy - Unit I: People", "topics": ["Population distribution, density, growth", "Composition: linguistic, religious, rural-urban, occupational"] },
+        { "title": "Part B: India: People and Economy - Unit II: Human Settlements", "topics": ["Rural settlements", "Urban settlements"] },
+        { "title": "Part B: India: People and Economy - Unit III: Resources and Development", "topics": ["Land resources", "Water resources", "Mineral and energy resources", "Planning in India", "Sustainable development"] },
+        { "title": "Part B: India: People and Economy - Unit IV: Transport, Communication and International Trade", "topics": ["Transport and communication", "International trade, seaports and airports"] },
+        { "title": "Part B: India: People and Economy - Unit V: Geographical Perspective on Selected Issues and Problems", "topics": ["Environmental pollution, urban waste disposal", "Urbanisation, rural-urban migration, slums", "Land degradation"] }
+      ],
+      "notes": "Official PDF is titled Geography / Geology - 313 but contains only the Geography syllabus (no Geology content). Part A Unit I lists no topics in the official document."
+    },
+    {
+      "code": "314", "name": "History", "officialName": "History", "category": "DOMAIN", "slug": "history",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/20251227167662981.pdf",
+      "verified": true,
+      "units": [
+        { "title": "Part I: Theme I - Harappan Civilisation and Archaeology", "topics": [] },
+        { "title": "Part I: Theme II - Political and Economic Systems in Early States: Inscriptional Evidences", "topics": [] },
+        { "title": "Part I: Theme III - Social Histories of Early Societies: Mahabharata", "topics": [] },
+        { "title": "Part I: Theme IV - History of Buddhism and Jainism: Cultural Developments", "topics": [] },
+        { "title": "Part II: Theme V - Medieval Society through Travellers Accounts", "topics": [] },
+        { "title": "Part II: Theme VI - Religious History: Bhakti-Sufi Traditions", "topics": [] },
+        { "title": "Part II: Theme VII - Vijayanagara Empire: Politics, Economy and Architecture", "topics": [] },
+        { "title": "Part II: Theme VIII - The Mughal Empire and Agrarian Society", "topics": [] },
+        { "title": "Part III: Theme IX - Colonialism and Rural Society: Evidence from Official Reports", "topics": [] },
+        { "title": "Part III: Theme X - Revolt of 1857: Patterns and Representations", "topics": [] },
+        { "title": "Part III: Theme XI - Mahatma Gandhi and National Movements", "topics": [] },
+        { "title": "Part III: Theme XII - The Making of the Constitution", "topics": [] }
+      ],
+      "notes": "Official document lists only 12 theme titles (Themes in Indian History, Parts I-III) with no sub-topics."
+    },
+    {
+      "code": "323", "name": "Political Science", "officialName": "Political Science", "category": "DOMAIN", "slug": "political-science",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/20251227158639183.pdf",
+      "verified": true,
+      "units": [
+        { "title": "Part A: Politics in India Since Independence - 1. Era of One-Party Dominance", "topics": ["First three general elections", "Congress dominance nationally and in states", "Major opposition parties"] },
+        { "title": "Part A: Politics in India Since Independence - 2. Nation-Building and Its Problems", "topics": ["Nehru's approach to nation-building", "Partition and refugee resettlement", "Kashmir problem", "Reorganisation of states", "Political conflicts over language"] },
+        { "title": "Part A: Politics in India Since Independence - 3. Politics of Planned Development", "topics": ["Five year plans", "Expansion of state sector", "Rise of new economic interests"] },
+        { "title": "Part A: Politics in India Since Independence - 4. India's External Relations", "topics": ["Nehru's foreign policy", "Wars of 1962, 1965, 1971", "Nuclear programme", "Shifting alliances"] },
+        { "title": "Part A: Politics in India Since Independence - 5. Challenge to and Restoration of Congress System", "topics": ["Succession after Nehru", "Non-Congressism and 1967 election", "Congress split", "1971 election, garibi hatao"] },
+        { "title": "Part A: Politics in India Since Independence - 6. Crises of the Constitutional Order", "topics": ["Committed bureaucracy and judiciary", "Navnirman and Bihar movements", "Emergency", "1977 elections, Janata Party", "Civil liberties organisations"] },
+        { "title": "Part A: Politics in India Since Independence - 7. Regional Aspirations and Conflicts", "topics": ["Rise of regional parties", "Punjab crisis, 1984 riots", "Kashmir situation", "North East"] },
+        { "title": "Part A: Politics in India Since Independence - 8. Democratic Upsurge and Coalition Politics", "topics": ["Participatory upsurge in 1990s", "Rise of JD and BJP", "Regional parties and coalitions", "UF, NDA, UPA governments"] },
+        { "title": "Part A: Politics in India Since Independence - 9. Recent Issues and Challenges", "topics": ["Globalisation and new economic policy", "Rise of OBCs", "Dalit politics", "Communalism, Ayodhya issue"] },
+        { "title": "Part B: Contemporary World Politics - 1. Disintegration of the Second World and Collapse of Bipolarity", "topics": ["New entities: Russia, Balkans, Central Asia", "Democratic politics and capitalism in post-communist regimes", "India's relations with post-communist countries"] },
+        { "title": "Part B: Contemporary World Politics - 2. Alternative Centers of Economic and Political Power", "topics": ["Rise of China", "European Union", "ASEAN", "India's relations with China, Japan, South Korea"] },
+        { "title": "Part B: Contemporary World Politics - 3. South Asia in the Post Cold War Era", "topics": ["Democratisation in Pakistan and Nepal", "Ethnic conflict in Sri Lanka", "Impact of globalisation", "Conflicts and peace efforts", "India and its neighbours"] },
+        { "title": "Part B: Contemporary World Politics - 4. International Organisations in a Unipolar World", "topics": ["Restructuring of the UN", "India's position in the UN", "New international actors: economic organisations, NGOs", "Global governance accountability"] },
+        { "title": "Part B: Contemporary World Politics - 5. Security in Contemporary World", "topics": ["Traditional security and disarmament", "Human security", "Human rights and migration"] },
+        { "title": "Part B: Contemporary World Politics - 6. Environment and Natural Resources in Global Politics", "topics": ["Environment movement and global norms", "Conflicts over common property resources", "Rights of indigenous people", "India's stand in environmental debates"] },
+        { "title": "Part B: Contemporary World Politics - 7. Globalisation and its Critics", "topics": ["Economic, cultural, political manifestations", "Debates on consequences", "Anti-globalisation movements", "India and globalisation"] }
+      ],
+      "notes": "Official document presents two courses with numbered content items; each item is mapped to a unit. The PDF's course heading reads 'Political in India Since Independence' (typo in source); normalised here to 'Politics in India Since Independence'."
+    },
+    {
+      "code": "324", "name": "Psychology", "officialName": "Psychology", "category": "DOMAIN", "slug": "psychology",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/202512271803303381.pdf",
+      "verified": true,
+      "units": [
+        { "title": "Unit 1: Variations in Psychological Attributes", "topics": ["Individual differences in human functioning", "Assessment of psychological attributes", "Intelligence", "Theories of intelligence", "Individual differences in intelligence", "Culture and intelligence", "Emotional intelligence", "Special abilities: aptitude", "Creativity"] },
+        { "title": "Unit 2: Self and Personality", "topics": ["Concept of self", "Self-esteem, self-efficacy, self-regulation", "Culture and self", "Concept of personality", "Approaches to personality", "Assessment of personality"] },
+        { "title": "Unit 3: Meeting Life Challenges", "topics": ["Nature, types, sources of stress", "Effects of stress on functioning and health", "Coping with stress", "Promoting positive health and well-being", "Life skills"] },
+        { "title": "Unit 4: Psychological Disorders", "topics": ["Concepts of abnormality", "Classification of disorders", "Factors underlying abnormal behaviour", "Major psychological disorders"] },
+        { "title": "Unit 5: Therapeutic Approaches", "topics": ["Nature and process of psychotherapy", "Therapeutic relationship", "Types of therapies", "Ethics and alternative therapies", "Rehabilitation of the mentally ill"] },
+        { "title": "Unit 6: Attitude and Social Cognition", "topics": ["Explaining social behaviour", "Nature and components of attitudes", "Attitude formation and change", "Prejudice and discrimination", "Strategies for handling prejudice"] },
+        { "title": "Unit 7: Social Influence and Group Processes", "topics": ["Nature and formation of groups", "Types of groups", "Influence of group on individual behaviour", "Social loafing, group polarization"] }
+      ],
+      "notes": "Official PDF title spells it 'PHYCHOLOGY-324' (source typo)."
+    },
+    {
+      "code": "326", "name": "Sociology", "officialName": "Sociology", "category": "DOMAIN", "slug": "sociology",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/20251227621541284.pdf",
+      "verified": true,
+      "units": [
+        { "title": "Part A: Indian Society - Unit I: Structure of Indian Society", "topics": ["Demographic structure", "Rural-urban linkages and divisions"] },
+        { "title": "Part A: Indian Society - Unit II: Social Institutions: Continuity and Change", "topics": ["Family and kinship", "The caste system", "Tribal society", "The market as a social institution"] },
+        { "title": "Part A: Indian Society - Unit III: Social Inequality and Exclusion", "topics": ["Caste prejudice, SCs and OBCs", "Marginalisation of tribal communities", "Struggle for women's equality", "Protection of religious minorities", "Caring of the differently abled"] },
+        { "title": "Part A: Indian Society - Unit IV: The Challenges of Unity in Diversity", "topics": ["Communalism, regionalism, casteism and patriarchy", "Communities, nations and nation states", "Role of state and civil society"] },
+        { "title": "Part B: Change and Development in India - Unit I: Process of Social Change in India", "topics": ["Structural change: colonialism, industrialisation, urbanisation", "Cultural change: modernisation, westernisation, sanskritisation, secularisation", "Social reform movements and laws"] },
+        { "title": "Part B: Change and Development in India - Unit II: Social Change and the Polity", "topics": ["Constitution as instrument of social change", "Parties, pressure groups and democratic politics", "Panchayati Raj"] },
+        { "title": "Part B: Change and Development in India - Unit III: Social Change and the Economy", "topics": ["Land reforms, Green Revolution, agrarian society", "Planned industrialisation to liberalisation", "Changes in class structure"] },
+        { "title": "Part B: Change and Development in India - Unit IV: New Arenas of Social Change", "topics": ["Media and social change", "Globalisation and social change"] },
+        { "title": "Part B: Change and Development in India - Unit V: Social Movements", "topics": ["Class-based movements", "Caste-based movements", "Women's movements", "Tribal movements", "Environmental movements"] }
+      ],
+      "notes": "Official PDF has two parts titled 'Indian Society' and 'Change and Development in India'; labelled Part A/B here for clarity (the PDF itself does not use A/B)."
+    }
+  ]
+}
