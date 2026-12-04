@@ -12,7 +12,7 @@ import type { Chapter, ExamId, Subject } from "@/contracts";
 import { brandFacts, fmt, type TrackFacts } from "@/lib/brand-facts";
 import { COPY } from "@/lib/copy";
 import { FULL_PAPERS, PAPERS_VISIBLE, getChapters, getExams, getPyqPapers, getQuestionCounts, getSubjects } from "@/lib/data";
-import { EXAMS, EXAM_LIST } from "@/lib/exams";
+import { EXAMS, EXAM_LIST, TRACK_INFO, type Track } from "@/lib/exams";
 import { liveTracks } from "@/lib/live-tracks";
 import { routes } from "@/lib/routes";
 import { pageMetadata, siteJsonLd } from "@/lib/seo";
@@ -31,7 +31,7 @@ export const metadata = {
 type Num = { n: number; label: string };
 
 export default async function HomePage() {
-  const [subjects, chapters, facts, jeeExams, tracks, tryHref, counts, papers] = await Promise.all([
+  const [subjects, chapters, facts, jeeExams, tracks, tryHref, counts, papers, neetPapers] = await Promise.all([
     getSubjects(),
     getChapters(),
     brandFacts().catch(() => []),
@@ -41,6 +41,7 @@ export default async function HomePage() {
     getQuestionCounts("jee").catch(() => null),
     // An API failure only hides the paper numbers; the page still renders.
     getPyqPapers("jee").catch(() => []),
+    getPyqPapers("neet").catch(() => []),
   ]);
   const jee = facts.find((f) => f.track === "jee");
   // Only exams that have questions today are named in the hero (no JEE Advanced/NEET claims before they exist).
@@ -48,10 +49,12 @@ export default async function HomePage() {
   const neet = tracks.includes("neet") && facts.some((f) => f.track === "neet");
   // Exams that are actually live: JEE's active exams, plus every exam of another live track.
   const liveExamIds = new Set<ExamId>(EXAM_LIST.filter((e) => (e.track === "jee" ? jeeExams.includes(e.id) : tracks.includes(e.track))).map((e) => e.id));
-  const realPapers = papers.filter((p) => !p.isDemo);
+  // Headline numbers cover every live track (JEE, and NEET once it has questions), counted from the API.
+  const realPapers = [...papers, ...(neet ? neetPapers : [])].filter((p) => !p.isDemo);
   const years = new Set(realPapers.map((p) => p.year));
+  const questions = facts.length ? facts.reduce((n, f) => n + f.questions, 0) : (counts?.total ?? 0);
   const nums = [
-    counts && counts.total > 0 ? { n: counts.total, label: "questions" } : null,
+    questions > 0 ? { n: questions, label: "questions" } : null,
     realPapers.length > 0 ? { n: realPapers.length, label: "complete papers" } : null,
     years.size > 0 ? { n: years.size, label: "exam years" } : null,
   ].filter((x): x is Num => x !== null);
@@ -61,7 +64,9 @@ export default async function HomePage() {
       <JsonLd data={siteJsonLd()} />
       <Hero exams={live} neet={neet} tryHref={tryHref} nums={nums} />
       <UpcomingExams live={liveExamIds} className="pt-8 sm:pt-10" />
-      {jee && <Inside facts={jee} />}
+      {facts.map((f) => (
+        <Inside key={f.track} facts={f} first={f === facts[0]} />
+      ))}
       <HowItWorks />
       <ExamsSection subjects={subjects} chapters={chapters} liveExamIds={liveExamIds} />
       <CommonQuestions facts={jee} />
@@ -81,7 +86,7 @@ function Hero({ exams, neet, tryHref, nums }: { exams: string[]; neet: boolean; 
       <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 pt-8 pb-14 sm:px-6 md:grid-cols-[1.15fr_1fr] md:gap-12 md:pt-24 md:pb-28">
         <div>
           <p className="pixel-corners inline-flex items-center gap-2 bg-surface-2 px-3 py-1.5 font-pixel text-[0.7rem] uppercase tracking-widest text-fg-soft">
-            <span aria-hidden className="size-1.5 bg-ok" /> {exams.length ? exams.join(" · ") : "JEE Main"} · Physics · Chemistry · Maths
+            <span aria-hidden className="size-1.5 bg-ok" /> {exams.length ? exams.join(" · ") : "JEE Main"} · Physics · Chemistry · Maths{neet ? " · Biology" : ""}
           </p>
           {/* One H1 that says what the site is (read by search engines and screen readers); the display line stays the visual. */}
           <h1 className="mt-4 sm:mt-6">
@@ -353,20 +358,25 @@ function ExamsSection({ subjects, chapters, liveExamIds }: { subjects: Subject[]
  * What is on the site, in counts read from the API (never rounded up), with links into the most-asked chapters. Tells
  * a first-time visitor (and a crawler) what TabbyPrep actually contains without signing in.
  */
-function Inside({ facts }: { facts: TrackFacts }) {
+/** What each live track's questions are, in words that stay true (where they come from, how they are answered). */
+const INSIDE_COPY: Record<Track, string> = {
+  jee:
+    "Most are previous-year questions from official JEE Main papers published by the National Testing Agency, shown as they were set, with their answers; a smaller set are practice questions written for the site and labelled as such. Open any chapter to see its questions and how often it has been asked, then practise it free.",
+  neet:
+    "Every one is a previous-year question from an official NEET (UG) paper published by the National Testing Agency, shown as it was set, with NTA's final answer key. Biology is sorted into its Botany and Zoology chapters. Open any chapter to see its questions and how often it has been asked, then practise it free.",
+};
+
+function Inside({ facts, first }: { facts: TrackFacts; first: boolean }) {
   const subjects = facts.subjects.filter((s) => s.questions > 0);
+  const exam = EXAMS[TRACK_INFO[facts.track].primaryExam].name;
   return (
-    <section aria-labelledby="inside-h" className="border-b border-line">
+    <section aria-labelledby={`inside-${facts.track}-h`} className="border-b border-line">
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
-        <SectionLabel>What&rsquo;s inside</SectionLabel>
-        <h2 id="inside-h" className="mt-3 max-w-3xl text-3xl font-semibold sm:text-4xl">
-          {fmt(facts.questions)} JEE Main questions, sorted by chapter.
+        {first && <SectionLabel>What&rsquo;s inside</SectionLabel>}
+        <h2 id={`inside-${facts.track}-h`} className={cn("max-w-3xl text-3xl font-semibold sm:text-4xl", first && "mt-3")}>
+          {fmt(facts.questions)} {exam} questions, sorted by chapter.
         </h2>
-        <p className="mt-4 max-w-2xl leading-relaxed text-fg-muted">
-          Most are previous-year questions from official JEE Main papers published by the National Testing Agency, shown as they were set, with their answers; a
-          smaller set are practice questions written for the site and labelled as such. Open any chapter to see its questions and how often it has been asked, then
-          practise it free.
-        </p>
+        <p className="mt-4 max-w-2xl leading-relaxed text-fg-muted">{INSIDE_COPY[facts.track]}</p>
         <div className="mt-8 grid gap-4 sm:mt-10 sm:gap-6 md:grid-cols-3">
           {subjects.map((s) => {
             const all = facts.chapters.filter((c) => c.subject === s.id);
@@ -376,7 +386,7 @@ function Inside({ facts }: { facts: TrackFacts }) {
               <div key={s.id} className="rounded-xl border border-line bg-surface p-6">
                 <h3 className={cn("text-xl font-semibold", style?.text)}>
                   <Link href={routes.subject(facts.track, s.id)} className="underline-offset-4 hover:underline">
-                    JEE Main {s.name}
+                    {exam} {s.name}
                   </Link>
                 </h3>
                 <p className="mt-1 text-sm tabular-nums text-fg-muted">
@@ -402,7 +412,7 @@ function Inside({ facts }: { facts: TrackFacts }) {
             All {facts.chapters.length} chapters <span aria-hidden className="ml-1">→</span>
           </Link>
           <Link href={`/${facts.track}/chapter-weightage/`} className="inline-flex min-h-11 items-center text-fg-soft hover:text-fg">
-            JEE Main chapter-wise weightage <span aria-hidden className="ml-1">→</span>
+            {exam} chapter-wise weightage <span aria-hidden className="ml-1">→</span>
           </Link>
         </div>
       </div>

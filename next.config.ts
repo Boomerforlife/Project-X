@@ -92,7 +92,12 @@ const nextConfig: NextConfig = {
   },
   // /reels/ was live briefly (2026-12-05) and then retired: send anyone with the old link home instead of a 404.
   async redirects() {
-    return [{ source: "/reels/", destination: "/", permanent: true }];
+    return [
+      { source: "/reels/", destination: "/", permanent: true },
+      // NEET's paper has Botany and Zoology sections; the site groups both under Biology (/neet/biology/, chapter URLs
+      // /neet/biology/<chapter>/), so the section names people search for lead there instead of a not-found page.
+      { source: "/neet/:section(botany|zoology)/:rest*", destination: "/neet/biology/:rest*", permanent: true },
+    ];
   },
   async headers() {
     const csp = buildCspHeaders();

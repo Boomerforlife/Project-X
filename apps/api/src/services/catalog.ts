@@ -31,8 +31,14 @@ export interface Out<T> {
   tags: string[];
 }
 
-/** Exam duration of a full paper, in minutes (NTA: JEE Main 3 h, NEET 3 h 20 min; JEE Advanced 3 h per paper). */
-const PAPER_MINUTES: Record<string, number> = { 'jee-main': 180, 'jee-advanced': 180, neet: 200, 'neet-ug': 200 };
+/**
+ * Exam duration of a full paper, in minutes, as NTA set it for that year: JEE Main 3 h, JEE Advanced 3 h per paper,
+ * NEET (UG) 3 h, except 2021-2024 when the optional Section B made it 3 h 20 min.
+ */
+export function paperMinutes(examSlug: string, year: number | null): number {
+  if (examSlug === 'neet-ug' && year != null && year >= 2021 && year <= 2024) return 200;
+  return 180;
+}
 
 /** Complete previous-year papers of an exam, newest first (every keyed question published, and at least 90% of the paper). */
 export async function listPapers(store: Store, examSlug: string): Promise<Out<PaperSummary[]>> {
@@ -49,7 +55,7 @@ export async function listPapers(store: Store, examSlug: string): Promise<Out<Pa
       shift: p.shift,
       exam: tax.examRef(exam),
       question_count: p.question_count,
-      duration_min: PAPER_MINUTES[exam.slug] ?? 180,
+      duration_min: paperMinutes(exam.slug, p.year),
       numerical_counted_per_subject: p.numerical_counted_per_subject ?? null,
       sections: p.sections
         .flatMap((s) => {

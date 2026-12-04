@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: PageProps<"/[track]/pyq">) {
     return pageMetadata({
       title: `${names} PYQs: previous year papers with answer keys`,
       description: real.length
-        ? `${real.length} complete ${names} papers (${yearSpan(real)}) scored against NTA's official final answer key. Attempt one in an exam-style CBT, as a timed test or untimed, or practise PYQs chapter by chapter.`
+        ? `${real.length} complete ${names} paper${real.length === 1 ? "" : "s"} (${yearSpan(real)}) scored against NTA's official final answer key. Attempt one in an exam-style CBT, as a timed test or untimed, or practise PYQs chapter by chapter.`
         : `Browse ${names} previous year papers by year and practise PYQs chapter by chapter.`,
       path: `/${track}/pyq/`,
       // Demo papers are assembled from sample items: never index them as real PYQs.
@@ -77,7 +77,7 @@ export default async function PyqHubPage({ params }: PageProps<"/[track]/pyq">) 
         title={`${info.name} PYQs`}
         lede={
           real.length
-            ? `Every complete ${names} paper we have — ${real.length} sittings from ${yearSpan(real)} — scored against NTA's official final answer key. Sit one in the exam-style CBT, as a timed test, or untimed with instant feedback. Every attempt is saved separately, so you can retry a paper and compare.`
+            ? `Every complete ${names} paper we have — ${real.length} sitting${real.length === 1 ? "" : "s"} from ${yearSpan(real)} — scored against NTA's official final answer key. Sit one in the exam-style CBT, as a timed test, or untimed with instant feedback. Every attempt is saved separately, so you can retry a paper and compare.`
             : "Attempt a full paper in the exam-style CBT interface, as a timed test, or untimed with instant feedback. Every attempt is saved separately, so you can retry a paper and compare."
         }
       >

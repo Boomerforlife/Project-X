@@ -58,7 +58,7 @@ export const EXAMS: Record<ExamId, ExamConfig> = {
     name: "NEET UG",
     short: "NEET",
     subjects: ["physics", "chemistry", "biology"],
-    blurb: "The national medical entrance. Biology carries half the paper; Physics usually decides the rank.",
+    blurb: "The national medical entrance. Biology is half the paper: 90 of the 180 questions, in Botany and Zoology sections.",
     pattern: "180 questions · 3 hours · single-correct MCQs",
     durationMinutes: 180,
     marking: {
