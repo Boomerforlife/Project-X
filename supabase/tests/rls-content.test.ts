@@ -142,13 +142,14 @@ describe('taxonomy visibility', () => {
       const top = await run((tx) => tx.query<{ slug: string }>(`select slug from topics where slug = 'jee-main-physics-kinematics-motion-graphs'`));
       expect(top.rows).toEqual([]);
       const active = await run((tx) => tx.query<{ c: string }>(`select count(*) as c from chapters`));
-      expect(active.rows[0]?.c).toBe('53');
+      // 54 JEE Main + 91 NEET (seed 0006) chapters, minus the one switched off above and NEET's 4 hidden "Not yet tagged"
+      expect(active.rows[0]?.c).toBe('140');
       const kin = await run((tx) => tx.query<{ c: string }>(`select count(*) as c from topics where slug like 'jee-main-physics-kinematics-%'`));
       expect(kin.rows[0]?.c).toBe('6');
     }
     // still present for the service role
     const raw = await asSuperuser<{ c: string }>(db, `select count(*) as c from chapters`);
-    expect(raw[0]?.c).toBe('54');
+    expect(raw[0]?.c).toBe('145');
   });
 
   it('anon and authenticated cannot modify taxonomy', async () => {

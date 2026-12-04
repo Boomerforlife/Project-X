@@ -9,6 +9,7 @@ import {
   type SessionSummary,
   type SubmitAttemptBody,
 } from '@projectx/contracts';
+import { fullPaperSupported } from '../content/paper-rules';
 import { cacheTags } from '@projectx/edge';
 import { GradingError, canonicalJson, gradeAttempt, normalizeDecimal, sha256Hex } from '@projectx/shared';
 import type { AppDeps, AuthUser } from '../deps';
@@ -210,6 +211,9 @@ export async function createSession(
     if (body.mode === 'CHAPTER') need(chapter, 'chapter');
     if (body.mode === 'TOPIC') need(topic, 'topic');
     if (body.mode === 'PYQ_PAPER') need(paper, 'paper');
+    if (body.mode === 'PYQ_PAPER' && paper && !fullPaperSupported(paper.slug)) {
+      throw new ApiError('VALIDATION_ERROR', 'This paper is not available as a full paper yet', { status: 422, details: { reason: 'PAPER_RULES_UNSUPPORTED' } });
+    }
     const fullPaper = body.mode === 'PYQ_PAPER';
     const f = fullPaper ? undefined : body.filters;
     const ids = await r.practice.selectQuestionIds({

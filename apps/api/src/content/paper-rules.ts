@@ -1,0 +1,16 @@
+/**
+ * Papers whose exam rules the full-paper (CBT) scoring cannot apply yet. They are not listed as full papers and a
+ * PYQ_PAPER session for them is refused; their questions stay available everywhere else (chapter practice, question
+ * pages, search). Remove an entry once its rule is implemented.
+ *
+ * NEET (UG) 2021: each subject has a Section B of 15 questions of which only 10 count (NTA evaluates the first 10
+ * attempted). Scoring all 15 would allow more than the real 720 marks, so the paper is held back until Section B
+ * scoring exists (in the database score trigger and in the web results, like numerical_counted_per_subject).
+ */
+export const FULL_PAPER_UNSUPPORTED: ReadonlyMap<string, string> = new Map([
+  ['neet-ug-2021-code-n2', 'Section B (10 of 15 per subject) is not scored yet'],
+]);
+
+export function fullPaperSupported(slug: string): boolean {
+  return !FULL_PAPER_UNSUPPORTED.has(slug);
+}
