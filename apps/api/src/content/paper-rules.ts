@@ -15,6 +15,10 @@ export const FULL_PAPER_UNSUPPORTED: ReadonlyMap<string, string> = new Map([
   // last pages, R3 supplies only what S4 lacks), so neither can ever be sat as a complete paper.
   ['neet-ug-2024-code-s4', 'Partial paper (Section B not scored yet; only the questions from a readable copy)'],
   ['neet-ug-2024-code-r3', 'Partial paper (Section B not scored yet; only the questions from a readable copy)'],
+  ['neet-ug-2024-code-q1', 'Section B (10 of 15 per subject) is not scored yet'],
+  // Candidates' marked copies, transcribed to text: only the readable questions, so never a complete paper.
+  ['neet-ug-2022-code-s3', 'Partial paper (Section B not scored yet; only the questions from a readable copy)'],
+  ['neet-ug-2026-re-code-80', 'Partial paper (only the questions from a readable copy)'],
 ]);
 
 export function fullPaperSupported(slug: string): boolean {
