@@ -225,6 +225,32 @@ The first NEET questions on the site: NEET 2020 (13 Sep, code E5, 180 questions)
   solutions whose blind answer equals NTA's key were attached (`question.attach_ai_solution`, note "automated check, not
   human-reviewed"). 4 disagreed and show the official answer only: 2020 Q22, Q103; 2021 Q8, Q46. The `neet-ug` exam was
   then activated.
-- **Not yet:** NEET 2021 is held out of full-paper mode (`apps/api/src/content/paper-rules.ts`) until Section B
-  scoring (10 of 15 per subject) exists. NEET 2019, 2022-2025 need NTA's own booklets (only re-typed copies found).
+- **Not yet:** NEET 2021 (and 2023, below) is held out of full-paper mode (`apps/api/src/content/paper-rules.ts`) until Section B
+  scoring (10 of 15 per subject) exists. NEET 2019, 2022 and 2024 still need NTA's own booklets (only re-typed copies found).
+
+## NEET (UG) 2023 and 2025 (2026-12-05)
+
+NEET 2023 (7 May, code E2, 200 questions) and NEET 2025 (4 May, code 45, 180), 380 more; 759 NEET questions published.
+- **Source:** NTA's own printed booklets on the owner-approved mirror (cdn-images.prepp.in; NTA two-column layout,
+  "<code>_English" footer). Manifest `workers/manifests/neet-2023-2025-nta-mirror.manifest.json`. The mirror's 2022 and
+  2024 copies are re-typed and its 2026 copies are photos or candidate-marked, so they were not used.
+- **Reading the scans:** these booklets have no text layer. `neet_booklet` OCRs them: the column rule is found in the
+  image, and question markers come from the OCR'd margin numbers that form a rising sequence plus number-sized ink blobs
+  in each column's number strip (OCR alone missed "66" and read "41" as "411"). 200 and 180 found, every OCR'd number
+  agrees except two OCR misreads. 2023 Q136/Q138 were held as possible duplicates of 2021 Q140/Q116: Q136 differs (M
+  phase, not S phase); Q138 is the same question set again, published as part of its paper with `NOINDEX`.
+- **Answers:** NTA final keys (2023 `uploads/2023/06/2023061524.pdf`, all 48 codes; 2025 `uploads/2025/06/2025061450.pdf`,
+  codes 45-48) via the Internet Archive, stored under `sources/NTA_MIRROR/<year>/`. NTA's 2023 legend: B = options 1 and
+  3, E = 2 and 4, 5 = dropped. 2023 Q30 was dropped (unpublished, in review); 2023 Q142 and 2025 Q40, Q63 accept two
+  options (any of them scores).
+- **Transcription, chapter, difficulty, blind solve:** as for 2020/2021 (one Sonnet subagent at a time, 8 batches), with
+  the full 29-chapter Chemistry list (the old `chapters.json` lacked the 9 older-syllabus chapters; batch 3 was re-tagged).
+  Validator clean, 1,529 maths segments render, no backslash damage. Blind answers matched NTA's key on 368 of 379.
+  27 cropped figures (5 regions corrected by eye), 19 questions whose options are drawings keep the printed question.
+  Ledger batch `neet-2026-12-05b-text`.
+- **Publishing:** 379 published answer-only (`pyq-official`), then 365 AI worked solutions attached where the blind answer
+  equals the key (two-answer questions keep the official answer only). Slugs were regenerated from the transcribed text
+  (`question.slug_regenerate`; old OCR slugs redirect). NEET 2025 is a full CBT paper; NEET 2023 has Section B and is held
+  out of full-paper mode like 2021 (`apps/api/src/content/paper-rules.ts`).
+- Working files: `$CLAUDE_JOB_DIR/tmp/neet2` (batches, outputs, apply SQL) and `tmp/neet/more` (booklets, keys, OCR cache).
 
