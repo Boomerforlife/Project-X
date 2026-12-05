@@ -1,0 +1,34 @@
+{
+  "_comment": "NEET (UG) 2024 test booklets as printed by NTA (English-medium codes S4 and R3): candidates' copies scanned and hosted by an education site. Owner approved NTA booklet scans from education/coaching sites on 2026-12-05 under the mirror rules (only NTA's own booklet, never the site's re-typed or solved versions). These copies carry a candidate's handwriting, so they are transcribed to text and the scan is never shown; questions that need a drawing are left out. S4 is incomplete (about Q1-139), so R3 supplies the questions S4 lacks. Do not run PROCESS_DOCUMENT on them (cancelled after fetch): the questions are inserted from page-level transcription. Official key: NTA's revised final key of 26.07.2024 (exams.nta.ac.in/NEET).",
+  "allowed_hosts": {
+    "NTA_MIRROR": ["assets.collegedunia.com"]
+  },
+  "entries": [
+    {
+      "source": "NTA_MIRROR",
+      "url": "https://assets.collegedunia.com/public/image/NEET_2024_Question_Paper_S4_033ebcb90f57f9682d6b207e3fb167db.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "neet-ug-2024-code-s4",
+      "paper_title": "NEET (UG) 2024 (5 May 2024, Code S4)",
+      "year": 2024,
+      "exam": "neet-ug",
+      "session": "May",
+      "exam_date": "2024-05-05",
+      "paper_code": "2024-S4",
+      "layout": "neet_booklet"
+    },
+    {
+      "source": "NTA_MIRROR",
+      "url": "https://assets.collegedunia.com/public/image/NEET_2024_Question_Paper_R3_01db0692555ff3d1520d64bef31887ee.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "neet-ug-2024-code-r3",
+      "paper_title": "NEET (UG) 2024 (5 May 2024, Code R3)",
+      "year": 2024,
+      "exam": "neet-ug",
+      "session": "May",
+      "exam_date": "2024-05-05",
+      "paper_code": "2024-R3",
+      "layout": "neet_booklet"
+    }
+  ]
+}
