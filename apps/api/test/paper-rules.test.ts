@@ -6,6 +6,8 @@ describe('full-paper rules', () => {
     expect(fullPaperSupported('neet-ug-2021-code-n2')).toBe(false);
     expect(FULL_PAPER_UNSUPPORTED.get('neet-ug-2021-code-n2')).toMatch(/Section B/);
     expect(fullPaperSupported('neet-ug-2023-code-e2')).toBe(false);
+    expect(fullPaperSupported('neet-ug-2024-code-s4')).toBe(false);
+    expect(fullPaperSupported('neet-ug-2024-code-r3')).toBe(false);
     expect(fullPaperSupported('neet-ug-2020-code-e5')).toBe(true);
     expect(fullPaperSupported('neet-ug-2025-code-45')).toBe(true);
     expect(fullPaperSupported('jee-main-2024-01-27-shift-1')).toBe(true);
