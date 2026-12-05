@@ -63,6 +63,46 @@ def test_hindi_or_bilingual_booklets_are_not_read(tmp_path: Path, monkeypatch) -
     pdf = tmp_path / "neet.pdf"
     _booklet(pdf)
     real_parse = nb.parse
-    monkeypatch.setattr(nb, "parse", lambda doc: (real_parse(doc)[0], {"devanagari_share": 0.4, "pages": 3}))
+    monkeypatch.setattr(nb, "parse", lambda doc, data=None, max_q=200: (real_parse(doc, data, max_q)[0], {"devanagari_share": 0.4, "pages": 3}))
     r = nb.extract_neet_booklet(pdf, "00000000-0000-4000-8000-0000000000f3", tmp_path / "crops", expected_questions=(8,))
     assert r["questions"] == [] and r["stats"]["skipped"] == "not an English-medium booklet"
+
+
+def test_scanned_booklet_is_read_with_ocr_and_margin_blobs(tmp_path: Path) -> None:
+    """A scan (one image per page, no text layer): the column rule comes from the image, markers from the ink in the
+    number strip, and the OCR lines only give the text and headings (here OCR "misses" every question number)."""
+    from pxw.extraction import neet_booklet as nb
+
+    src = tmp_path / "neet.pdf"
+    _booklet(src)
+    text_doc = pymupdf.open(str(src))
+    scan = pymupdf.open()
+    ocr_pages = []
+    for page in text_doc:
+        pix = page.get_pixmap(dpi=200)
+        out = scan.new_page(width=page.rect.width, height=page.rect.height)
+        out.insert_image(out.rect, pixmap=pix)
+        k = 200 / 72
+        ocr_pages.append([(t, (x0 * k, y0 * k, x1 * k, y1 * k)) for x0, y0, x1, y1, t, *_ in page.get_text("words")
+                          if not t.rstrip(".").isdigit()])
+    scanned = tmp_path / "scan.pdf"
+    scan.save(str(scanned))
+    feed = iter(ocr_pages)
+    r = nb.extract_neet_booklet(scanned, "00000000-0000-4000-8000-0000000000f4", tmp_path / "crops",
+                                expected_questions=(8,), ocr=lambda png: next(feed))
+    qs = r["questions"]
+    assert r["stats"]["ocr_pages"] == 3
+    assert [q["question_number"] for q in qs] == [str(i) for i in range(1, 9)]  # the cover's "1." is not a question
+    assert [q["section_hint"] for q in qs] == ["PHYSICS"] * 6 + ["BOTANY"] * 2
+    assert all(q["extraction"]["method"] == "OCR" for q in qs)
+
+
+def test_headings_and_page_furniture() -> None:
+    from pxw.extraction import neet_booklet as nb
+
+    assert nb._heading("Physics : Section-A (Q. No. 1 to 35)") == "PHYSICS"
+    assert nb._heading("Zoology : Section-B (Q. No. 186 to 200)") == "ZOOLOGY"
+    assert nb._heading("Section - A (Biology : Botany)") == "BOTANY"
+    assert nb._heading("The physics of a section of a wire") is None
+    assert not nb._real_text("SPACE FOR ROUGH WORK") and not nb._real_text("[ Contd...") and not nb._real_text("E2_English ]")
+    assert nb._real_text("Which of the following is not a cloning vector?")

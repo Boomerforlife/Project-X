@@ -1,0 +1,34 @@
+{
+  "_comment": "NEET (UG) 2023 and 2025 test booklets as printed by NTA (English-medium codes), scanned, fetched from the owner-approved mirror because NTA does not host them. Only NTA's own booklet qualifies (two-column NTA layout, '<code>_English' footer, NTA section headings); the mirror's re-typed copies (2022, 2024) are excluded, and so are photographed or candidate-marked copies (2026). These scans have no text layer: the neet_booklet reader OCRs them. One code per year: all codes of a year carry the same questions in a different order. Official final keys: NTA's own PDFs (neet.nta.nic.in uploads) via the Internet Archive. Owner approved mirrors 2026-11-18.",
+  "allowed_hosts": {
+    "NTA_MIRROR": ["cdn-images.prepp.in"]
+  },
+  "entries": [
+    {
+      "source": "NTA_MIRROR",
+      "url": "https://cdn-images.prepp.in/public/image/neet-2023-question-paper-pdf-may-07-2023-e2-1760947825.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "neet-ug-2023-code-e2",
+      "paper_title": "NEET (UG) 2023 (7 May 2023, Code E2)",
+      "year": 2023,
+      "exam": "neet-ug",
+      "session": "May",
+      "exam_date": "2023-05-07",
+      "paper_code": "2023-E2",
+      "layout": "neet_booklet"
+    },
+    {
+      "source": "NTA_MIRROR",
+      "url": "https://cdn-images.prepp.in/public/image/NEET_2025_1_Question_Paper_PDF_May_04_2025_45__12ae850a46ed0a9d95489acd3cca66c7.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "neet-ug-2025-code-45",
+      "paper_title": "NEET (UG) 2025 (4 May 2025, Code 45)",
+      "year": 2025,
+      "exam": "neet-ug",
+      "session": "May",
+      "exam_date": "2025-05-04",
+      "paper_code": "2025-45",
+      "layout": "neet_booklet"
+    }
+  ]
+}

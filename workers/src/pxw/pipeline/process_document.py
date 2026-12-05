@@ -186,7 +186,8 @@ def run_document(
     if layout == "neet_booklet":
         return _run_nta_image(doc, ctx, pdf_path, doc_dir, fetch, extract_h, reports, after, kw,
                               exam_id=exam_id, auto_promote=auto_promote, stage="neet_booklet",
-                              extractor=lambda: extract_neet_booklet(pdf_path, doc.document_id, doc_dir / "crops"))
+                              extractor=lambda: extract_neet_booklet(pdf_path, doc.document_id, doc_dir / "crops",
+                                                                     ocr=_ocr_lines(ctx.ocr)))
     # NTA papers NTA took down, fetched from a mirror: same NTA layout, mirror watermark stripped first.
     if layout == "nta_cbt_mirror":
         return _run_nta_image(doc, ctx, pdf_path, doc_dir, fetch, extract_h, reports, after, kw,
