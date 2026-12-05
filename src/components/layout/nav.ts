@@ -1,15 +1,18 @@
 import type { IconName } from "@/components/ui/Icon";
 import { COPY } from "@/lib/copy";
-import type { Track } from "@/lib/exams";
+import { TRACKS, TRACK_INFO, type Track } from "@/lib/exams";
 
 /**
  * One navigation for the whole site (UX audit 2026-11-28, section E). The header picks items by auth state, not by
  * route: signing in changes what is personalised, never where things live or what they are called.
  *
- * Signed out: Practice · PYQs · Study plans · Pricing (+ NEET once it is live).
- * Signed in:  Home · Practice · PYQs · Notebook · Progress (Study plan and Account & billing sit in the avatar menu).
+ * Visitors: Entrance exams ▾ · Study plans · Pricing. The exams menu lists every exam section that has published
+ *           questions (JEE, NEET, and later ones such as CUET by themselves), so the header never favours one exam.
+ * Signed in: Home · Practice · PYQs · Notebook · Progress, scoped to the student's own exam (Study plan and Account &
+ *           billing sit in the avatar menu; the exam switcher changes the exam).
  */
-export type Audience = "all" | "signedOut" | "signedIn";
+/** `guest`: shown while the session loads and to visitors, so crawlers and visitors get the same exam-neutral links. */
+export type Audience = "guest" | "signedOut" | "signedIn";
 
 export type NavItem = {
   id: string;
@@ -20,16 +23,16 @@ export type NavItem = {
   audience: Audience;
   /** `/jee/...` links follow the signed-in student's exam track (`/neet/...` for NEET students). */
   trackScoped?: boolean;
-  /** Shown only when this path is not hidden by the layout (e.g. NEET before it has published questions). */
-  liveOnly?: boolean;
+  /** Renders as the exam-sections menu (`examSections`) instead of a single link. */
+  examsMenu?: boolean;
   icon: IconName;
 };
 
 export const NAV: readonly NavItem[] = [
   { id: "home", href: "/dashboard/", label: COPY.home, match: ["/dashboard", "/plan"], audience: "signedIn", icon: "home" },
-  { id: "practice", href: "/jee/", label: COPY.practice, match: ["/jee", "/practice"], audience: "all", trackScoped: true, icon: "target" },
-  { id: "neet", href: "/neet/", label: "NEET", match: ["/neet"], audience: "signedOut", liveOnly: true, icon: "target" },
-  { id: "pyqs", href: "/jee/pyq/", label: COPY.pyqs, match: ["/jee/pyq", "/neet/pyq", "/tests", "/cbt"], audience: "all", trackScoped: true, icon: "layers" },
+  { id: "exams", href: "/jee/", label: "Entrance exams", match: [...TRACKS.map((t) => `/${t}`), "/practice", "/tests", "/cbt"], audience: "guest", examsMenu: true, icon: "target" },
+  { id: "practice", href: "/jee/", label: COPY.practice, match: ["/jee", "/practice"], audience: "signedIn", trackScoped: true, icon: "target" },
+  { id: "pyqs", href: "/jee/pyq/", label: COPY.pyqs, match: ["/jee/pyq", "/neet/pyq", "/tests", "/cbt"], audience: "signedIn", trackScoped: true, icon: "layers" },
   { id: "notebook", href: "/mistakes/", label: COPY.notebook, match: ["/mistakes", "/bookmarks", "/review"], audience: "signedIn", icon: "book" },
   { id: "progress", href: "/progress/", label: COPY.progress, match: ["/progress", "/leaderboard", "/results"], audience: "signedIn", icon: "chart" },
   { id: "plans", href: "/study-plans/", label: COPY.studyPlans, match: ["/study-plans"], audience: "signedOut", icon: "list" },
@@ -39,15 +42,38 @@ export const NAV: readonly NavItem[] = [
 export type AuthView = "loading" | "signedOut" | "signedIn";
 
 /**
- * Items for an auth state. While the session is still loading only the shared items render (Practice, PYQs), so a
- * signed-in student never sees the signed-out set flash, and crawlers still get the main links in the HTML.
+ * Items for an auth state. While the session is still loading only the exams menu renders: it is true for everyone,
+ * and its links (every live exam's chapters and past papers) are in the server HTML for crawlers.
  */
-export function navItems(view: AuthView, opts: { track?: Track; hidden?: readonly string[] } = {}): NavItem[] {
+export function navItems(view: AuthView, opts: { track?: Track } = {}): NavItem[] {
   const track = opts.track ?? "jee";
-  const hidden = opts.hidden ?? [];
-  return NAV.filter((n) => (n.audience === "all" ? true : view !== "loading" && n.audience === view))
-    .filter((n) => !(n.liveOnly && hidden.includes(n.href)))
+  return NAV.filter((n) => (n.audience === "guest" ? view !== "signedIn" : n.audience === view))
     .map((n) => (n.trackScoped && track !== "jee" ? { ...n, href: n.href.replace(/^\/jee\//, `/${track}/`), match: n.match.map((m) => m.replace(/^\/jee/, `/${track}`)) } : n));
+}
+
+export type ExamSection = { track: Track; name: string; note: string; links: { href: string; label: string }[] };
+
+/** What each exam section is for, in a few words. A track without a line here shows its subjects instead. */
+const SECTION_NOTE: Partial<Record<Track, string>> = {
+  jee: "Engineering · Physics, Chemistry, Mathematics",
+  neet: "Medical · Physics, Chemistry, Biology",
+};
+
+/**
+ * The exam sections for the "Entrance exams" menu, in `TRACKS` order. `hidden` holds the section roots the layout hides
+ * because they have no published questions yet (`/neet/` before NEET went live), so a new exam appears on its own once
+ * it has content.
+ */
+export function examSections(hidden: readonly string[] = []): ExamSection[] {
+  return TRACKS.filter((t) => !hidden.includes(`/${t}/`)).map((t) => ({
+    track: t,
+    name: TRACK_INFO[t].name,
+    note: SECTION_NOTE[t] ?? TRACK_INFO[t].subjects.map((s) => s[0]!.toUpperCase() + s.slice(1)).join(", "),
+    links: [
+      { href: `/${t}/`, label: "Chapter practice" },
+      { href: `/${t}/pyq/`, label: "Previous year papers" },
+    ],
+  }));
 }
 
 export function isActive(pathname: string, match: readonly string[], nav: readonly NavItem[] = NAV) {

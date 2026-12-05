@@ -1,11 +1,15 @@
 import { BottomTabs, DesktopNav, HeaderActions, MobileNav } from "./NavLinks";
 import { HomeWordmark } from "./HomeLink";
+import { TRACKS } from "@/lib/exams";
+
+/** Error screens cannot ask the API which exams are live: they list the exams that were live when this was written. */
+const STATIC_HIDDEN = TRACKS.filter((t) => t !== "jee" && t !== "neet").map((t) => `/${t}/`);
 
 /**
  * `chrome={false}` is for error screens: they hide the surrounding layout's chrome (globals.css) and draw this header
  * themselves, so the page still has its navigation.
  */
-export function SiteHeader({ hidden = ["/neet/"], chrome = true, tabs = true }: { hidden?: readonly string[]; chrome?: boolean; tabs?: boolean }) {
+export function SiteHeader({ hidden = STATIC_HIDDEN, chrome = true, tabs = true }: { hidden?: readonly string[]; chrome?: boolean; tabs?: boolean }) {
   return (
     <>
       <header {...(chrome ? { "data-chrome": "" } : {})} className="sticky top-0 z-50 border-b border-line bg-bg/85 backdrop-blur-md supports-[backdrop-filter]:bg-bg/70">

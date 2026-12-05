@@ -16,7 +16,7 @@ import { LEADERBOARD_ENABLED } from "@/lib/demo/progress";
 import { routes } from "@/lib/routes";
 import { availableExams } from "@/lib/session/exams";
 import { DATA_SOURCE } from "@/lib/site";
-import { isActive, navItems, type AuthView, type NavItem } from "./nav";
+import { examSections, isActive, navItems, type AuthView, type ExamSection, type NavItem } from "./nav";
 
 const SIGNUP_LABEL = DATA_SOURCE === "api" ? "Sign up" : "Try the demo";
 const SIGN_OUT_LABEL = DATA_SOURCE === "mock" ? "Sign out of demo" : "Sign out";
@@ -39,11 +39,12 @@ function useReturnPath(): string | null {
 export function DesktopNav({ hidden = [] }: { hidden?: readonly string[] }) {
   const pathname = usePathname() ?? "/";
   const { view, track } = useAuthView();
-  const nav = navItems(view, { track, hidden });
+  const nav = navItems(view, { track });
   return (
     <ul className="hidden items-center gap-0.5 lg:flex">
       {nav.map((item) => {
         const active = isActive(pathname, item.match, nav);
+        if (item.examsMenu) return <li key={item.id}><ExamsMenu label={item.label} sections={examSections(hidden)} active={active} pathname={pathname} /></li>;
         return (
           <li key={item.id}>
             <Link
@@ -58,6 +59,61 @@ export function DesktopNav({ hidden = [] }: { hidden?: readonly string[] }) {
         );
       })}
     </ul>
+  );
+}
+
+/**
+ * "Entrance exams" in the desktop header: a disclosure listing every live exam section with its chapter-practice and
+ * past-paper links. The panel stays in the HTML while closed (`hidden`), so crawlers see every exam's links.
+ */
+function ExamsMenu({ label, sections, active, pathname }: { label: string; sections: ExamSection[]; active: boolean; pathname: string }) {
+  const { open, setOpen, ref, btn } = usePopover();
+  const id = useId();
+  const [lastPath, setLastPath] = useState(pathname);
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
+    setOpen(false);
+  }
+  return (
+    <div ref={ref} className="relative">
+      <button
+        ref={btn}
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((o) => !o)}
+        className={cn("relative flex items-center gap-1 rounded-md px-3 py-2 text-sm transition-colors", active || open ? "text-fg" : "text-fg-muted hover:text-fg")}
+      >
+        {label}
+        <Icon name="chevronDown" className={cn("size-3.5 text-fg-muted transition-transform motion-reduce:transition-none", open && "rotate-180")} />
+        {active && <span aria-hidden className="absolute inset-x-3 -bottom-[13px] h-0.5 bg-fg" />}
+      </button>
+      <div id={id} hidden={!open} className="rise absolute left-0 top-12 z-50 w-[25rem] rounded-xl border border-line-strong bg-surface p-1.5 shadow-[var(--shadow-pop)]">
+        <ul className="flex flex-col">
+          {sections.map((s) => (
+            <li key={s.track} className="rounded-lg px-3 py-2.5 [&+&]:border-t [&+&]:border-line">
+              <Link href={s.links[0]!.href} onClick={() => setOpen(false)} className="group block">
+                <span className="block font-display text-base font-semibold group-hover:underline">{s.name}</span>
+                <span className="block text-xs text-fg-muted">{s.note}</span>
+              </Link>
+              <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                {s.links.map((l) => (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    onClick={() => setOpen(false)}
+                    aria-current={pathname === l.href ? "page" : undefined}
+                    className="text-sm text-fg-soft hover:text-fg hover:underline"
+                  >
+                    {l.label} <span aria-hidden>→</span>
+                  </Link>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }
 
@@ -248,7 +304,7 @@ export function MobileNav({ hidden = [] }: { hidden?: readonly string[] }) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   // The panel is portalled because the header's backdrop-filter would otherwise trap position:fixed inside it.
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
-  const nav = navItems(view, { track, hidden });
+  const nav = navItems(view, { track });
   // Signed in, the main destinations live in the tab bar; the menu lists only what is not there.
   const menuNav = view === "signedIn" ? [] : nav;
 
@@ -316,9 +372,13 @@ export function MobileNav({ hidden = [] }: { hidden?: readonly string[] }) {
                 </div>
               )}
               <ul className="flex flex-col">
-                {menuNav.map((item) => (
-                  <MenuRow key={item.id} href={item.href} label={item.label} active={isActive(pathname, item.match, nav)} />
-                ))}
+                {menuNav.map((item) =>
+                  item.examsMenu ? (
+                    <MenuExams key={item.id} label={item.label} sections={examSections(hidden)} pathname={pathname} />
+                  ) : (
+                    <MenuRow key={item.id} href={item.href} label={item.label} active={isActive(pathname, item.match, nav)} />
+                  ),
+                )}
                 {view === "signedIn" && ACCOUNT_LINKS.map((l) => <MenuRow key={l.href} href={l.href} label={l.label} active={pathname.startsWith(l.href)} />)}
                 <MenuRow href="/resources/" label="Resources" active={pathname.startsWith("/resources/")} subtle />
               </ul>
@@ -366,6 +426,36 @@ function MenuRow({ href, label, active, subtle = false }: { href: string; label:
         {label}
         {active && <span aria-hidden className="font-pixel text-xs text-fg-subtle">●</span>}
       </Link>
+    </li>
+  );
+}
+
+/** The phone menu's "Entrance exams" group: one row per live exam, with its chapter-practice and past-paper links. */
+function MenuExams({ label, sections, pathname }: { label: string; sections: ExamSection[]; pathname: string }) {
+  return (
+    <li className="border-b border-line pb-3 pt-1">
+      <p className="pb-1 pt-2 text-xs uppercase tracking-wider text-fg-muted">{label}</p>
+      <ul className="flex flex-col">
+        {sections.map((s) => {
+          const here = pathname === `/${s.track}` || pathname.startsWith(`/${s.track}/`);
+          return (
+            <li key={s.track} className="py-2">
+              <Link href={s.links[0]!.href} aria-current={pathname === s.links[0]!.href ? "page" : undefined} className={cn("flex items-baseline justify-between font-display text-xl", here ? "text-fg" : "text-fg-soft")}>
+                {s.name}
+                {here && <span aria-hidden className="font-pixel text-xs text-fg-subtle">●</span>}
+              </Link>
+              <p className="text-xs text-fg-muted">{s.note}</p>
+              <span className="mt-1 flex flex-wrap gap-x-5">
+                {s.links.map((l) => (
+                  <Link key={l.href} href={l.href} aria-current={pathname === l.href ? "page" : undefined} className="inline-flex min-h-11 items-center text-sm text-fg-soft hover:text-fg">
+                    {l.label} <span aria-hidden className="ml-1">→</span>
+                  </Link>
+                ))}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
     </li>
   );
 }

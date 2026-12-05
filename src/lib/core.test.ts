@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Blocks } from "@/components/content/Blocks";
 import { parseRichText, richTextToPlain } from "@/components/content/RichText";
-import { isActive } from "@/components/layout/nav";
+import { examSections, isActive, navItems } from "@/components/layout/nav";
 import type { Question } from "@/contracts";
 import { getChapters, getPublicQuestions, getQuestions, getSolution, getSubjects } from "@/lib/data";
 import { isCardIndexable, isChapterIndexable, isQuestionIndexable } from "@/lib/indexing";
@@ -79,6 +79,21 @@ describe("indexing policy", () => {
   it("keeps thin chapters out of the index", () => {
     expect(isChapterIndexable(0)).toBe(false);
     expect(isChapterIndexable(5)).toBe(true);
+  });
+});
+
+describe("header items", () => {
+  const ids = (v: Parameters<typeof navItems>[0]) => navItems(v).map((n) => n.id);
+  it("shows visitors an exam-neutral menu, and signed-in students their own exam's tabs", () => {
+    expect(ids("loading")).toEqual(["exams"]);
+    expect(ids("signedOut")).toEqual(["exams", "plans", "pricing"]);
+    expect(ids("signedIn")).toEqual(["home", "practice", "pyqs", "notebook", "progress"]);
+    expect(navItems("signedIn", { track: "neet" }).find((n) => n.id === "pyqs")?.href).toBe("/neet/pyq/");
+  });
+  it("lists only exam sections the layout has not hidden", () => {
+    expect(examSections().map((s) => s.track)).toEqual(["jee", "neet"]);
+    expect(examSections(["/neet/"]).map((s) => s.track)).toEqual(["jee"]);
+    expect(examSections()[1]!.links.map((l) => l.href)).toEqual(["/neet/", "/neet/pyq/"]);
   });
 });
 
