@@ -42,6 +42,12 @@ async function load(track: string) {
   return { track: track as Track, blocks, total, years, exam: examLabel(track as Track, exams) };
 }
 
+/** "Physics, Chemistry and Biology": the track's own subjects, so NEET pages never say Mathematics. */
+function subjectList(track: Track): string {
+  const names = TRACK_INFO[track].subjects.map((s) => s[0]!.toUpperCase() + s.slice(1));
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names.join("");
+}
+
 export async function generateMetadata({ params }: PageProps<"/[track]/chapter-weightage">) {
   return safeMetadata(async () => {
     const d = await load((await params).track);
@@ -50,7 +56,7 @@ export async function generateMetadata({ params }: PageProps<"/[track]/chapter-w
     // The year span goes in the description, not the title: it can be long ("2019–2021, 2024–2026") and titles truncate near 60 chars.
     return pageMetadata({
       title: `${d.exam} Chapter-wise Weightage: PYQs per Chapter, Year by Year`,
-      description: `How many ${d.exam} previous-year questions each Physics, Chemistry and Mathematics chapter has, year by year, counted from ${d.total.toLocaleString("en-IN")} PYQs${span ? ` in the ${span} papers` : ""}. With the most-asked chapters per subject.`,
+      description: `How many ${d.exam} previous-year questions each ${subjectList(d.track)} chapter has, year by year, counted from ${d.total.toLocaleString("en-IN")} PYQs${span ? ` in the ${span} papers` : ""}. With the most-asked chapters per subject.`,
       path: `/${d.track}/chapter-weightage/`,
     });
   });

@@ -26,7 +26,7 @@ export async function GET() {
     lines.push(`## ${f.name} content`, "");
     lines.push(`- ${fmt(f.questions)} published questions across ${f.chapters.length} chapters (${subjects.map((s) => `${s.name}: ${fmt(s.questions)}`).join(", ")})`);
     for (const p of f.papers) {
-      lines.push(`- ${p.exam} previous-year papers: ${p.count}${p.from && p.to ? ` (${p.from === p.to ? p.from : `${p.from}-${p.to}`})` : ""}`);
+      lines.push(`- ${p.exam} previous-year papers: ${p.count}${p.span ? ` (${p.span})` : ""}`);
     }
     lines.push("");
     for (const s of subjects) lines.push(`- [${f.name} ${s.name} chapters](${absoluteUrl(`/${f.track}/${s.id}/`)})`);

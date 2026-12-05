@@ -130,7 +130,7 @@ function TrackSummary({ f }: { f: TrackFacts }) {
         <p>
           Full previous-year papers:{" "}
           {f.papers
-            .map((p) => `${p.exam}, ${p.count} paper${p.count === 1 ? "" : "s"}${p.from && p.to ? ` (${p.from === p.to ? p.from : `${p.from}–${p.to}`})` : ""}`)
+            .map((p) => `${p.exam}, ${p.count} paper${p.count === 1 ? "" : "s"}${p.span ? ` (${p.span})` : ""}`)
             .join("; ")}
           .
         </p>

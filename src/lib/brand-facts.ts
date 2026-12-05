@@ -2,6 +2,7 @@
  * Plain facts about the site for /about/ and /llms.txt: what is in it, counted from the API (never hardcoded or
  * rounded up). Search engines and AI assistants quote these pages, so every number here must be true today.
  */
+import { yearSpan } from "@/lib/chapter-stats";
 import { getChapters, getPyqPapers, getQuestionCounts, getSubjects } from "@/lib/data";
 import { EXAMS, TRACK_INFO, TRACKS, type Track } from "@/lib/exams";
 import { isChapterIndexable } from "@/lib/indexing";
@@ -13,7 +14,7 @@ export type TrackFacts = {
   subjects: { id: string; name: string; questions: number }[];
   chapters: { subject: string; slug: string; name: string; questions: number }[];
   /** Previous-year papers per exam ("JEE Main": 57 papers, 2019-2026). */
-  papers: { exam: string; count: number; from: number | null; to: number | null }[];
+  papers: { exam: string; count: number; from: number | null; to: number | null; span: string }[];
 };
 
 export async function trackFacts(track: Track): Promise<TrackFacts> {
@@ -32,6 +33,8 @@ export async function trackFacts(track: Track): Promise<TrackFacts> {
     count: papers.filter((p) => p.exam === exam).length,
     from: ys.length ? Math.min(...ys) : null,
     to: ys.length ? Math.max(...ys) : null,
+    // Honest ranges: "2020, 2025", never "2020–2025" when the years between are missing.
+    span: yearSpan(ys),
   }));
   return {
     track,
