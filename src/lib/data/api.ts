@@ -17,6 +17,7 @@ import { chapterSummary, practiceToCard, toChapters, toCounts, toQuestion, toQue
 import { examFromApi, examToApi, subjectFromApi } from "@/lib/api/adapters/ids";
 import {
   listPapers,
+  paperQuestions,
   practiceQuestions,
   publicChapter,
   publicExam,
@@ -28,7 +29,7 @@ import {
   taxonomyTree,
 } from "@/lib/api/public";
 import type { PublicChapter, TaxonomyTree } from "@/lib/api/schemas";
-import type { PyqPaper } from "./pyq";
+import type { PyqPaper, PyqPaperQuestion } from "./pyq";
 import { EXAMS, TRACKS, TRACK_INFO, trackOf, type Track } from "@/lib/exams";
 
 /** Taxonomy changes rarely; the operator purges `tax` by hand when it does. */
@@ -295,4 +296,28 @@ export async function apiPyqPapers(track: Track): Promise<PyqPaper[]> {
     }
   }
   return out.sort((a, b) => b.year - a.year || (b.examDate ?? "").localeCompare(a.examDate ?? "") || (b.shift ?? 0) - (a.shift ?? 0));
+}
+
+/** A paper's questions in paper order (GET /public/papers/{slug}/questions), for the paper page's question list. */
+export async function apiPyqPaperQuestions(slug: string, exam: ExamId): Promise<PyqPaperQuestion[]> {
+  "use cache";
+  let r: Awaited<ReturnType<typeof paperQuestions>>;
+  try {
+    r = await paperQuestions(slug);
+  } catch {
+    // Optional section of the paper page (and absent on API builds without the route): an error inside a cached
+    // function fails the prerender even when the caller catches it, so it degrades to an empty list here, briefly cached.
+    cacheLife(SHORT);
+    cacheTag("web");
+    return [];
+  }
+  cacheLife(CONTENT);
+  tagAll(r.tags);
+  const out: PyqPaperQuestion[] = [];
+  for (const q of r.data) {
+    const sub = subjectFromApi(q.subject.segment, q.subject.name);
+    if (!sub) continue;
+    out.push({ ...toQuestionCard(q, { exam, subject: sub.subject }), number: q.number, chapterName: q.chapter.name });
+  }
+  return out;
 }

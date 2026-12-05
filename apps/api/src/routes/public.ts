@@ -1,6 +1,7 @@
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi';
 import {
   PaperListQuery,
+  PaperQuestionSchema,
   PaperSummarySchema,
   ChapterQuery,
   PublicChapterSchema,
@@ -182,6 +183,16 @@ export function registerPublic(app: App, g: Guards): void {
   app.openapi(papers, async (c: Ctx) => {
     const r = await catalog.listPapers(store(c), valid(c, 'query', PaperListQuery).exam);
     return send(c, 200, r.data, { cache: 'PUBLIC_LIST', tags: r.tags });
+  });
+
+  const paperQs = defineRoute({
+    method: 'get', path: '/public/papers/{slug}/questions', summary: 'Questions of one previous-year paper, in paper order', tags: ['public'], access: 'public', cache: 'PUBLIC_CONTENT', rl: 'RL_PUBLIC',
+    description: 'Published, free questions in active chapters only (the ones with a public page or excerpt), ordered by subject and printed question number.',
+    request: { params: qP }, data: z.array(PaperQuestionSchema),
+  })(g);
+  app.openapi(paperQs, async (c: Ctx) => {
+    const r = await catalog.paperQuestions(store(c), valid(c, 'param', qP).slug);
+    return send(c, 200, r.data, { cache: 'PUBLIC_CONTENT', tags: r.tags });
   });
 
   const exam = defineRoute({

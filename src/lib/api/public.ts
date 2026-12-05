@@ -7,6 +7,7 @@ import { z } from "zod";
 import { apiFetch, type ApiResult } from "./http";
 import { ApiError } from "./errors";
 import {
+  PaperQuestionSchema,
   PaperSummarySchema,
   PracticeQuestionSchema,
   PublicChapterSchema,
@@ -48,6 +49,11 @@ export async function taxonomyTree(exam: string) {
 /** Complete previous-year papers of an exam (full-paper practice), newest first. */
 export async function listPapers(exam: string) {
   return wrap(await apiFetch(`/public/papers${qs({ exam })}`, { schema: z.array(PaperSummarySchema) }));
+}
+
+/** Questions of one previous-year paper, in paper order (published, free, active chapters only). */
+export async function paperQuestions(slug: string) {
+  return wrap(await apiFetch(`/public/papers/${enc(slug)}/questions`, { schema: z.array(PaperQuestionSchema) }));
 }
 
 export async function publicExam(slug: string) {

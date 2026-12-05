@@ -37,6 +37,19 @@ describe('full previous-year papers', () => {
     expect((await h.req('/public/papers?exam=nope')).status).toBe(404);
   });
 
+  it('lists the public questions of a paper in paper order, without paper-only ones', async () => {
+    const h = setup();
+    const extra = h.state.questions.find((q) => q.id === IDS.qMulti)!;
+    Object.assign(extra, { paper_id: PAPER, origin: 'PYQ', question_number: 'Q.10' });
+    const r = await h.req('/public/papers/jee-main-2026-04-02-shift-1/questions');
+    expect(r.status).toBe(200);
+    const d = (await j(r)).data;
+    // demo-numerical (Q1) sits in the inactive "Not yet tagged" chapter: in the paper, but not publicly listed.
+    expect(d.map((q: { slug: string }) => q.slug)).toEqual(['demo-single', 'demo-multi']);
+    expect(d[0]).toMatchObject({ number: '2', subject: expect.objectContaining({ segment: 'physics' }), chapter: expect.objectContaining({ segment: expect.any(String) }) });
+    expect((await h.req('/public/papers/no-such-paper/questions')).status).toBe(404);
+  });
+
   it('hides a paper while a question with an official answer is still unpublished', async () => {
     const h = setup();
     Object.assign(h.state.questions.find((q) => q.id === IDS.qDraft)!, { paper_id: PAPER, answer_key: { type: 'SINGLE_MCQ', correct_option_ids: [id(1021)] } });

@@ -1,5 +1,6 @@
 import type {
   Meta,
+  PaperQuestion,
   PaperSummary,
   PublicChapter,
   PublicExam,
@@ -66,6 +67,37 @@ export async function listPapers(store: Store, examSlug: string): Promise<Out<Pa
         .map(({ subject, question_count }) => ({ subject, question_count })),
     }));
     return { data, tags: [cacheTags.qlist, cacheTags.exam(exam.id)] };
+  });
+}
+
+/** Leading integer of a printed question number ("Q.12" → 12); unnumbered questions sort last. */
+function paperNumber(n: string | null): number {
+  const m = n?.match(/\d+/);
+  return m ? Number(m[0]) : Number.MAX_SAFE_INTEGER;
+}
+
+/**
+ * The publicly listed questions of one previous-year paper, in paper order: subject (syllabus order), then the printed
+ * question number. Feeds the paper page's question list; the paper itself must belong to an active exam.
+ */
+export async function paperQuestions(store: Store, slug: string): Promise<Out<PaperQuestion[]>> {
+  return store.service(async (r) => {
+    const tax = new TaxIndex(await r.taxonomy.load());
+    const paper = await r.content.paperBySlug(slug);
+    const exam = paper ? tax.exams.get(paper.exam_id) : undefined;
+    if (!paper || !exam?.is_active) throw notFound('Paper');
+    const data: (PaperQuestion & { _order: number; _n: number })[] = [];
+    for (const row of await r.content.listForPaper(paper.id)) {
+      const summary = toQuestionSummary(row, tax);
+      const subject = row.subject_id ? tax.subjects.get(row.subject_id) : undefined;
+      if (!summary || !subject) continue;
+      data.push({ ...summary, subject: tax.subjectRef(subject), number: row.question_number, _order: subject.sort_order, _n: paperNumber(row.question_number) });
+    }
+    data.sort((a, b) => a._order - b._order || a._n - b._n || a.slug.localeCompare(b.slug));
+    return {
+      data: data.map(({ _order, _n, ...q }) => q),
+      tags: [cacheTags.exam(exam.id), cacheTags.qlist],
+    };
   });
 }
 

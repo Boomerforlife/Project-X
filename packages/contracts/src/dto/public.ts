@@ -86,6 +86,18 @@ export const QuestionSummarySchema = z
   .openapi('QuestionSummary');
 export type QuestionSummary = z.infer<typeof QuestionSummarySchema>;
 
+/**
+ * One question of a previous-year paper, in paper order (GET /public/papers/{slug}/questions): the summary plus its
+ * subject and the number it had in the paper. Only questions with a public page or excerpt are listed (published, free,
+ * in an active chapter), so a list can be shorter than the paper.
+ */
+export const PaperQuestionSchema = QuestionSummarySchema.extend({
+  subject: SubjectRefSchema,
+  /** The question's number in the original paper, as printed ("12", "Q.12"); null when the source had none. */
+  number: z.string().nullable(),
+}).openapi('PaperQuestion');
+export type PaperQuestion = z.infer<typeof PaperQuestionSchema>;
+
 export const PublicQuestionSchema = z
   .object({
     id: UuidSchema,

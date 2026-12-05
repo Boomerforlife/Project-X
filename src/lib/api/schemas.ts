@@ -29,6 +29,7 @@ export {
   CreateSessionBody,
   SubmitAttemptBody,
   PaperSummarySchema,
+  PaperQuestionSchema,
   PaperAnalysisSchema,
 } from "@projectx/contracts";
 import type { z } from "zod";
