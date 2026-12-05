@@ -47,6 +47,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     out.push(...real.map((p) => ({ url: absoluteUrl(routes.pyqPaper(track, p.year, p.slug)), priority: 0.6 })));
   }
   out.push(...(await cuetEntries()));
+  // The two cross-exam hubs are listed once any exam has content (each page sets noindex otherwise).
+  if (out.some((e) => /\/(jee|neet|cuet)\//.test(e.url))) {
+    out.push({ url: absoluteUrl("/questions/"), priority: 0.9 }, { url: absoluteUrl("/exams/"), priority: 0.9 });
+  }
   // API mode: exactly the backend's /public/sitemap/questions (sitemap_include); mock: indexable fixtures.
   const questions = await getSitemapQuestions();
   out.push(

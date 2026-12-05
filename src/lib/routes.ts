@@ -26,6 +26,10 @@ export const routes = {
   landing: "/",
   home: "/dashboard/",
 
+  /** Public practice index across every exam (signed-out "Practice"): each exam's subjects and busiest chapters. */
+  practiceAll: () => "/questions/",
+  /** Public directory of entrance exams (signed-out "Exams"): pattern, past papers by year, where to practise. */
+  exams: () => "/exams/",
   /** Practice home for everyone: subjects and chapters of an exam track. */
   practice: (track: Track = "jee") => `/${track}/`,
   subject: (track: Track, subject: string) => `/${track}/${subject}/`,

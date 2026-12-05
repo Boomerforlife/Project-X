@@ -43,6 +43,8 @@ export async function SiteFooter() {
     {
       title: "Study",
       links: [
+        { href: "/questions/", label: "All practice" },
+        { href: "/exams/", label: "Entrance exams" },
         { href: "/cuet/", label: "CUET UG" },
         { href: "/study-plans/", label: "Study plans" },
         { href: "/resources/", label: "Resources" },

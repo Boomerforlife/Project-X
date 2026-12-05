@@ -104,6 +104,16 @@ describe("nav active state", () => {
     expect(isActive("/jee/physics/", ["/jee"])).toBe(true);
     expect(isActive("/neet/pyq/", ["/neet"])).toBe(false);
   });
+  it("signed out: two cross-exam hubs, no per-exam items; signed in: the five tabs", () => {
+    const show = (v: Parameters<typeof navItems>[0]) => navItems(v).map((n) => `${n.label} ${n.href}`);
+    expect(show("signedOut")).toEqual(["Practice /questions/", "Exams /exams/", "Study plans /study-plans/", "Pricing /pricing/"]);
+    // What crawlers get in the HTML before the session is known.
+    expect(show("loading")).toEqual(["Practice /questions/", "Exams /exams/"]);
+    expect(navItems("signedIn").map((n) => n.id)).toEqual(["home", "practice", "pyqs", "notebook", "progress"]);
+    const out = navItems("signedOut");
+    expect(isActive("/cuet/physics/", ["/exams", "/jee/pyq", "/neet/pyq", "/cuet", "/tests", "/cbt"], out)).toBe(true);
+    expect(isActive("/jee/physics/", ["/questions", "/jee", "/neet", "/practice"], out)).toBe(true);
+  });
 });
 
 describe("Blocks renderer", () => {
