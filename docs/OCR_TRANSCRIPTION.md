@@ -226,7 +226,7 @@ The first NEET questions on the site: NEET 2020 (13 Sep, code E5, 180 questions)
   human-reviewed"). 4 disagreed and show the official answer only: 2020 Q22, Q103; 2021 Q8, Q46. The `neet-ug` exam was
   then activated.
 - **Not yet:** NEET 2021 (and 2023, below) is held out of full-paper mode (`apps/api/src/content/paper-rules.ts`) until Section B
-  scoring (10 of 15 per subject) exists. NEET 2019, 2022 and 2024 still need NTA's own booklets (only re-typed copies found).
+  scoring (10 of 15 per subject) exists. NEET 2019 and 2022 still need NTA's own booklets (only re-typed copies found); 2024 is partial (below).
 
 ## NEET (UG) 2023 and 2025 (2026-12-05)
 
@@ -253,4 +253,23 @@ NEET 2023 (7 May, code E2, 200 questions) and NEET 2025 (4 May, code 45, 180), 3
   (`question.slug_regenerate`; old OCR slugs redirect). NEET 2025 is a full CBT paper; NEET 2023 has Section B and is held
   out of full-paper mode like 2021 (`apps/api/src/content/paper-rules.ts`).
 - Working files: `$CLAUDE_JOB_DIR/tmp/neet2` (batches, outputs, apply SQL) and `tmp/neet/more` (booklets, keys, OCR cache).
+
+## NEET (UG) 2024, partial (2026-12-05)
+
+No clean copy of NTA's 2024 booklet was found. The only genuine ones are candidates' copies on an education site
+(collegedunia, owner-approved 2026-12-05): code S4, a flat scan missing its last pages (about Q1-142), and code R3, phone
+photos with duplicates and a rotated page. Both carry handwriting (ticks, working, stamps). Owner decision: use them as
+**text only**.
+- **Pages, not crops:** the booklets are registered (manifest `neet-2024-nta-booklet-scans.manifest.json`) but their
+  PROCESS_DOCUMENT jobs were cancelled: marks confuse the margin markers. Sonnet subagents (one at a time) read whole page
+  images and transcribed each question by its printed number, ignoring all handwriting. Left out: anything needing a
+  drawing (31) or whose stem points at a figure, anything with a word, numeral or label obscured or crossed by pen, and
+  questions not fully on the pages. Drawn structures rewritten "by interpretation" were dropped too.
+- **Selection:** all usable S4 questions; R3 Botany only where S4 lacks the question (22 identical ones dropped); all
+  usable R3 Zoology. Quality gate: a question goes in only when the blind answer equals NTA's key for its code (5 failed).
+- **Answers:** NTA's revised final key of 26.07.2024 (exams.nta.ac.in/NEET, after the Supreme Court order), via the
+  Internet Archive; one source document for both codes.
+- **Result:** 155 questions (S4 108, R3 47), inserted directly as DRAFT rows (audit `question.import_page_transcription`,
+  batch `neet-2026-12-05c-2024`), no scan or figure shown. Both papers are partial and have Section B, so they are held
+  out of full-paper mode (`paper-rules.ts`). Working files: `$CLAUDE_JOB_DIR/tmp/neet3`.
 

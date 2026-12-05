@@ -92,6 +92,7 @@ Enqueue once: a second run of a "cancel queued + enqueue" script cancels the job
 | JEE Main 2019-2025 | NTA's own CBT papers via mirror (`NTA_MIRROR`, `nta_cbt_mirror`) | 64 | 5,339 (+133 review) | 2021: 1,881; 2024: 1,154 |
 | NEET 2021 (code N2), 2020 (code E5) | NTA booklets via mirror (`neet_booklet`) | 2 | 380, all **published** 2026-12-05 | 380: 2021 from NTA's site (2022021699.pdf), 2020 from NTA's 2020 site via the Internet Archive |
 | NEET 2023 (code E2), 2025 (code 45) | NTA booklets (scans, OCR) via mirror (`neet_booklet`) | 2 | 380; 379 **published** 2026-12-05 (2023 Q30 dropped by NTA) | 380 from NTA's site via the Internet Archive (2023061524.pdf, 2025061450.pdf) |
+| NEET 2024 (codes S4, R3), partial | candidates' marked copies via an education site, transcribed from page images | 2 | 155 **published** 2026-12-05 (text only) | 155 from NTA's revised final key (26.07.2024) via the Internet Archive |
 | JEE Advanced 2016-2025 | JAB (`jee_adv_crop`) | 20 | 1,053 | 302 |
 
 Mirrors (`NTA_MIRROR`, owner-approved 2026-11-18): only NTA's own documents qualify (NTA "Question Paper Name" header /
@@ -99,7 +100,7 @@ NEET booklet cover), identity from NTA's paper name, never the file name; the mi
 repeated on most pages, its name in the text) is removed before cropping; mirrors' own re-typed papers are excluded.
 English only: bilingual papers keep the version whose stem reads as English (OCR); unconfirmed ones are held.
 Not loaded: JEE Main 2025-04-04 S1 (the copy is blank where questions should be), 4 incomplete files, 10 sets whose NTA
-name has no date/shift (2023 "SET 1xx"), NEET 2022/2024 (only re-typed copies found), NEET 2026 of 3 May (photos or
+name has no date/shift (2023 "SET 1xx"), NEET 2022 (only re-typed copies found), NEET 2026 of 3 May (photos or
 candidate-marked copies; no final key).
 Official keys: `keys nta-final` reads NTA final keys (2021 from NTA's site; 2024 from Internet Archive copies of NTA's
 site with `--source NTA_MIRROR --allowed-host web.archive.org`). Answers link by NTA question/option ids.
