@@ -5,6 +5,7 @@ import { EmptyState, PageHeader } from "@/components/layout/PageHeader";
 import { CbtExplainer } from "@/components/pyq/CbtExplainer";
 import { PaperQuickStart } from "@/components/pyq/PaperActions";
 import { PaperTile } from "@/components/pyq/PaperTile";
+import { yearSpan as yearRanges } from "@/lib/chapter-stats";
 import { cn } from "@/lib/cn";
 import { FULL_PAPERS, PAPERS_VISIBLE, getPapers, getPyqPapers, getQuestionCounts, getSubjects } from "@/lib/data";
 import { papersByYear, type PyqPaper } from "@/lib/data/pyq";
@@ -24,10 +25,9 @@ function examNames(track: Track, papers: PyqPaper[]): string {
   return (exams.length ? exams : [TRACK_INFO[track].primaryExam]).map((e) => EXAMS[e].name).join(" and ");
 }
 
+/** Honest year ranges of the papers: "2020, 2025", never "2020–2025" when the years between are missing. */
 function yearSpan(papers: PyqPaper[]): string {
-  const years = [...new Set(papers.map((p) => p.year))].sort((a, b) => a - b);
-  if (!years.length) return "";
-  return years.length === 1 ? String(years[0]) : `${years[0]}–${years[years.length - 1]}`;
+  return yearRanges(papers.map((p) => p.year));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[track]/pyq">) {
