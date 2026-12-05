@@ -187,6 +187,7 @@ function contentRepo(s: MemoryState): ContentRepo {
         .slice(0, limit);
     },
     countRelated: async (q) => s.listed().filter((x) => x.id !== q.id && x.chapter_id === q.chapter_id && x.chapter_id !== null).length,
+    listForPaper: async (paperId) => s.listed().filter((q) => q.paper_id === paperId),
     listForChapter: async (f) => {
       const rows = s
         .listed()

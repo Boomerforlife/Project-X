@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import renamedQuestionSlugs from "./src/lib/renamed-question-slugs.json";
 
 /** Origin ("https://host[:port]") of a URL-ish env value, or null when unset/invalid. */
 function originOf(value: string | undefined): string | null {
@@ -68,10 +69,13 @@ const nextConfig: NextConfig = {
   // Crawlers that read raw HTML get a blocking render: metadata in <head> and the page content in place, never the
   // streamed loading shell a cold (uncached) PPR page sends first. Setting this replaces Next's default list, so the
   // first line is Next 16.4's default (next/dist/shared/lib/router/utils/html-bots.js) and the second adds AI crawlers
-  // (search and answer engines that quote pages without running JavaScript). Googlebot runs JS and is handled by Next.
+  // (search and answer engines that quote pages without running JavaScript). Googlebot and GoogleOther are added too:
+  // Google can run JS, but it judged most cold-rendered pages "crawled, not indexed" (2026-11-24 on), and AdSense's site
+  // review needs the real page, so Google's crawlers get the complete HTML on the first request as well.
   htmlLimitedBots: new RegExp(
     [
       "[\\w-]+-Google|Google-[\\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight",
+      "Googlebot|GoogleOther",
       "GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-User|Claude-SearchBot|anthropic-ai|PerplexityBot|Perplexity-User|CCBot|Amazonbot|meta-externalagent|meta-externalfetcher|Bytespider|cohere-ai|DuckAssistBot|MistralAI-User|YouBot|Diffbot|Timpibot|PetalBot",
     ].join("|"),
     "i",
@@ -97,6 +101,14 @@ const nextConfig: NextConfig = {
       // NEET's paper has Botany and Zoology sections; the site groups both under Biology (/neet/biology/, chapter URLs
       // /neet/biology/<chapter>/), so the section names people search for lead there instead of a not-found page.
       { source: "/neet/:section(botany|zoology)/:rest*", destination: "/neet/biology/:rest*", permanent: true },
+      // 292 JEE Main 2020 question slugs began with the scanned paper's header ("orientation-vertical-correct-marks-4-...")
+      // and were renamed on 2026-12-05 (ledger: .claude/slugs/). The API also redirects them (slug_redirects), but only
+      // after the page starts streaming (a meta refresh); these send a real 308 before any rendering.
+      ...Object.entries(renamedQuestionSlugs as Record<string, string>).map(([from, to]) => ({
+        source: `/jee/questions/${from}/`,
+        destination: `/jee/questions/${to}/`,
+        permanent: true,
+      })),
     ];
   },
   async headers() {

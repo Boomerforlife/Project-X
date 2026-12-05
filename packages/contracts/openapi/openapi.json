@@ -1301,6 +1301,31 @@
           "sections"
         ]
       },
+      "PaperQuestion": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/QuestionSummary"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "subject": {
+                "$ref": "#/components/schemas/SubjectRef"
+              },
+              "number": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "subject",
+              "number"
+            ]
+          }
+        ]
+      },
       "PublicExam": {
         "type": "object",
         "properties": {
@@ -6562,6 +6587,222 @@
           "countries"
         ]
       },
+      "AdminAds": {
+        "type": "object",
+        "properties": {
+          "generated_at": {
+            "type": "string"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "account": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "domain": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "domain",
+                "state"
+              ]
+            }
+          },
+          "today": {
+            "type": "object",
+            "properties": {
+              "earnings": {
+                "type": "number",
+                "minimum": 0
+              },
+              "page_views": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "impressions": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "clicks": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "page_rpm": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "earnings",
+              "page_views",
+              "impressions",
+              "clicks",
+              "page_rpm"
+            ]
+          },
+          "yesterday": {
+            "type": "object",
+            "properties": {
+              "earnings": {
+                "type": "number",
+                "minimum": 0
+              },
+              "page_views": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "impressions": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "clicks": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "page_rpm": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "earnings",
+              "page_views",
+              "impressions",
+              "clicks",
+              "page_rpm"
+            ]
+          },
+          "month_to_date": {
+            "type": "object",
+            "properties": {
+              "earnings": {
+                "type": "number",
+                "minimum": 0
+              },
+              "page_views": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "impressions": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "clicks": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "page_rpm": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "earnings",
+              "page_views",
+              "impressions",
+              "clicks",
+              "page_rpm"
+            ]
+          },
+          "last_30_days": {
+            "type": "object",
+            "properties": {
+              "earnings": {
+                "type": "number",
+                "minimum": 0
+              },
+              "page_views": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "impressions": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "clicks": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "page_rpm": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "earnings",
+              "page_views",
+              "impressions",
+              "clicks",
+              "page_rpm"
+            ]
+          },
+          "daily": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "type": "string"
+                },
+                "earnings": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "page_views": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "impressions": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "clicks": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "day",
+                "earnings",
+                "page_views",
+                "impressions",
+                "clicks"
+              ]
+            }
+          }
+        },
+        "required": [
+          "generated_at",
+          "available",
+          "note",
+          "account",
+          "currency",
+          "sites",
+          "today",
+          "yesterday",
+          "month_to_date",
+          "last_30_days",
+          "daily"
+        ]
+      },
       "AdminInsights": {
         "type": "object",
         "properties": {
@@ -10263,6 +10504,101 @@
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/PaperSummary"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/public/papers/{slug}/questions": {
+      "get": {
+        "summary": "Questions of one previous-year paper, in paper order",
+        "description": "Published, free questions in active chapters only (the ones with a public page or excerpt), ordered by subject and printed question number.",
+        "tags": [
+          "public"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "$ref": "#/components/schemas/Slug"
+            },
+            "required": true,
+            "name": "slug",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (cache: PUBLIC_CONTENT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PaperQuestion"
                       }
                     },
                     "meta": {
@@ -19650,6 +19986,112 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/AdminSearch"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/ads": {
+      "get": {
+        "summary": "AdSense earnings (estimated) and site approval state",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (cache: PRIVATE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AdminAds"
                     },
                     "meta": {
                       "$ref": "#/components/schemas/Meta"

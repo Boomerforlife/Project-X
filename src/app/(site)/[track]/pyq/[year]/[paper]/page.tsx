@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { CbtExplainer } from "@/components/pyq/CbtExplainer";
 import { PaperActions, PaperAttempts } from "@/components/pyq/PaperActions";
+import { PaperQuestionIndex } from "@/components/pyq/PaperQuestionIndex";
 import { Card } from "@/components/ui/Primitives";
 import { cn } from "@/lib/cn";
-import { getPyqPapers } from "@/lib/data";
+import { getPyqPaperQuestions, getPyqPapers } from "@/lib/data";
 import { sittingLabel } from "@/lib/data/pyq";
 import { EXAMS, TRACKS, TRACK_INFO, isTrack } from "@/lib/exams";
 import { routes } from "@/lib/routes";
@@ -59,6 +60,7 @@ export default async function PyqPaperPage({ params }: PageProps<"/[track]/pyq/[
   const name = TRACK_INFO[track].name;
   const exam = EXAMS[p.exam];
   const sitting = sittingLabel(p);
+  const questions = await getPyqPaperQuestions(p);
 
   return (
     <>
@@ -133,6 +135,8 @@ export default async function PyqPaperPage({ params }: PageProps<"/[track]/pyq/[
             <p className="mt-4 border-t border-line pt-4 text-xs text-fg-muted">Retrying never overwrites an earlier attempt or its score.</p>
           </Card>
         </div>
+
+        <PaperQuestionIndex track={track} questions={questions} sections={p.sections} className="mt-12" />
 
         <CbtExplainer className="mt-10" />
 

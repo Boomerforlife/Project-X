@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Splash } from "@/components/layout/Splash";
 import { CatCameo } from "@/components/mascot/CatCameo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { PublicSiteHeader } from "@/components/layout/SiteHeader";
@@ -14,6 +15,7 @@ export const metadata = PRIVATE_METADATA;
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
+      <Splash />
       {/* The same header as the public site: nav depends on auth state, not on the route group. */}
       <Suspense fallback={<div aria-hidden className="sticky top-0 z-50 h-14 border-b border-line bg-bg" />}>
         <PublicSiteHeader />

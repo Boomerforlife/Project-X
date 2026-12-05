@@ -152,6 +152,7 @@ Unknown slug → 404.
 |---|---|---|
 | `/public/questions/:slug` | — | `PublicQuestion`. Only `publication_status='PUBLISHED'`. Old slug in `slug_redirects` → 301 `MOVED_PERMANENTLY`. Else 404 (PUBLIC_NOT_FOUND). Tags `q-{id}, qslug-{slug}, ch-, sub-, exam-` |
 | `/public/questions/:slug/related` | `limit` ≤ 20 (default 10) | `QuestionSummary[]` — same topic first, then same chapter, published, ≠ self, ordered by (topic match desc, is_indexable desc, published_at desc). No cursor. |
+| `/public/papers/:slug/questions` | — | `PaperQuestion[]` = `QuestionSummary & { subject: SubjectRef, number: string \| null }` — the paper's published, free questions in active chapters (paper-only "Not yet tagged" questions are left out), ordered by subject `sort_order`, then the printed question number. Unknown paper or inactive exam → 404. Tags `exam-{id}, qlist`. Feeds the paper page's chapter mix and question index. |
 | `/public/exams/:slug` | — | `{ exam: ExamRef, subjects: (SubjectRef & { published_question_count })[], seo: Seo, breadcrumbs }` |
 | `/public/subjects/:slug` | — | `{ subject: SubjectRef, exam: ExamRef, chapters: (ChapterRef & { published_question_count })[], seo: Seo, breadcrumbs }` |
 | `/public/chapters/:slug` | `difficulty?`, `type?`, `topic?` (slug), `year?`, `cursor`, `limit` | `{ chapter: ChapterRef & { description }, subject: SubjectRef, exam: ExamRef, topics: (TopicRef & { published_question_count })[], questions: QuestionSummary[], seo: Seo, breadcrumbs }` + `meta.page` (order `published_at desc, id`) |

@@ -1,4 +1,4 @@
-import type { ExamId, SubjectId } from "@/contracts";
+import type { ExamId, QuestionCard, SubjectId } from "@/contracts";
 
 /**
  * A previous-year paper as public pages show it (PYQ hub, year and paper pages, landing counts). In API mode it comes
@@ -20,6 +20,9 @@ export type PyqPaper = {
   sections: { subject: SubjectId | null; name: string; questionCount: number }[];
   isDemo: boolean;
 };
+
+/** One question in a paper's question list (paper page): a card plus its printed number and chapter name. */
+export type PyqPaperQuestion = QuestionCard & { number: string | null; chapterName: string };
 
 /** Years with papers, newest first, each with its papers ordered by date then shift. */
 export function papersByYear(papers: PyqPaper[]): { year: number; papers: PyqPaper[] }[] {

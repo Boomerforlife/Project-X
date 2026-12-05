@@ -6,7 +6,6 @@ import "./globals.css";
 import { AdsProvider } from "@/components/ads/AdsProvider";
 import { SiteAdScript } from "@/components/ads/SiteAdScript";
 import { AppReady, NavProgress } from "@/components/layout/AppChrome";
-import { LoadingScreen } from "@/components/states/Loading";
 import { THEME_SCRIPT } from "@/components/theme/theme-script";
 import { Toaster } from "@/components/ui/Toast";
 import { ADS_CONFIG } from "@/lib/ads/config";
@@ -49,7 +48,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + SPLASH_SCRIPT }} />
       </head>
       <body className="min-h-dvh bg-bg text-fg">
-        <Splash />
         {/* usePathname() is runtime data; without a boundary, on-demand regeneration of cached routes fails. */}
         <Suspense fallback={null}>
           <NavProgress />
@@ -81,17 +79,6 @@ function MockRibbon() {
   );
 }
 
-/** Skip the splash after the first load in a tab, and always in the CBT (no mascot there). */
+/** Skip the app-shell splash (components/layout/Splash) after the first load in a tab, and always in the CBT (no mascot there). */
 const SPLASH_SCRIPT = `(function(){try{if(sessionStorage.getItem("tabby-splashed")||location.pathname.indexOf("/cbt")===0)document.documentElement.classList.add("no-splash");}catch(e){}})();`;
 
-/**
- * Branded first-load state: visible only until the app hydrates (see AppReady),
- * never padded with an artificial delay.
- */
-function Splash() {
-  return (
-    <div id="splash" aria-hidden>
-      <LoadingScreen fullscreen={false} rotate={false} />
-    </div>
-  );
-}

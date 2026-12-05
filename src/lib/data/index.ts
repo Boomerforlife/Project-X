@@ -15,7 +15,7 @@ import { isQuestionIndexable } from "@/lib/indexing";
 import { DATA_SOURCE } from "@/lib/site";
 import * as api from "./api";
 import { catalog } from "./catalog";
-import type { PyqPaper } from "./pyq";
+import type { PyqPaper, PyqPaperQuestion } from "./pyq";
 
 export type { PyqPaper } from "./pyq";
 
@@ -187,6 +187,15 @@ export async function getPyqPapers(track: Track): Promise<PyqPaper[]> {
       sections: p.sections.map((s) => ({ subject: s.subject, name: s.name, questionCount: s.questionIds.length })),
       isDemo: p.isDemo,
     }));
+}
+
+/**
+ * The questions of a previous-year paper, in paper order, for its public page. API mode only (demo papers have no
+ * public questions); an API failure gives an empty list so the paper page still renders.
+ */
+export async function getPyqPaperQuestions(paper: Pick<PyqPaper, "slug" | "exam" | "isDemo">): Promise<PyqPaperQuestion[]> {
+  if (!API || paper.isDemo) return [];
+  return api.apiPyqPaperQuestions(paper.slug, paper.exam).catch(() => []);
 }
 
 export async function getPyqPaper(track: Track, slug: string): Promise<PyqPaper | null> {

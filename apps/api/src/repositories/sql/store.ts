@@ -101,6 +101,7 @@ function contentRepo(tx: Tx): ContentRepo {
       ),
     countRelated: async (q) =>
       num((await one<{ n: number }>(tx, `select count(*)::int as n from public.questions q where ${publicWhere} and q.id<>$1 and q.chapter_id=$2`, [q.id, q.chapter_id]))?.n),
+    listForPaper: async (paperId) => rows<QuestionRow>(tx, `select ${Q} from public.questions q where q.paper_id=$1 and ${publicWhere}`, [paperId]),
     listForChapter: async (f) => {
       const p = new Params();
       const c = [`q.chapter_id=${p.add(f.chapterId)}`, publicWhere];
