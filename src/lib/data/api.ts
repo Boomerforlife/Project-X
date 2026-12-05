@@ -301,8 +301,17 @@ export async function apiPyqPapers(track: Track): Promise<PyqPaper[]> {
 /** A paper's questions in paper order (GET /public/papers/{slug}/questions), for the paper page's question list. */
 export async function apiPyqPaperQuestions(slug: string, exam: ExamId): Promise<PyqPaperQuestion[]> {
   "use cache";
+  let r: Awaited<ReturnType<typeof paperQuestions>>;
+  try {
+    r = await paperQuestions(slug);
+  } catch {
+    // Optional section of the paper page (and absent on API builds without the route): an error inside a cached
+    // function fails the prerender even when the caller catches it, so it degrades to an empty list here, briefly cached.
+    cacheLife(SHORT);
+    cacheTag("web");
+    return [];
+  }
   cacheLife(CONTENT);
-  const r = await paperQuestions(slug);
   tagAll(r.tags);
   const out: PyqPaperQuestion[] = [];
   for (const q of r.data) {

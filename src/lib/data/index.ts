@@ -195,7 +195,7 @@ export async function getPyqPapers(track: Track): Promise<PyqPaper[]> {
  */
 export async function getPyqPaperQuestions(paper: Pick<PyqPaper, "slug" | "exam" | "isDemo">): Promise<PyqPaperQuestion[]> {
   if (!API || paper.isDemo) return [];
-  return api.apiPyqPaperQuestions(paper.slug, paper.exam).catch(() => []);
+  return api.apiPyqPaperQuestions(paper.slug, paper.exam);
 }
 
 export async function getPyqPaper(track: Track, slug: string): Promise<PyqPaper | null> {
