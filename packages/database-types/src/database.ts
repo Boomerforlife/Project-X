@@ -740,6 +740,7 @@ export type Database = {
           updated_at: string
           numerical_negative_marks: number | null
           numerical_counted_per_subject: number | null
+          counted_blocks: Json | null
         };
         Insert: {
           id?: string
@@ -756,6 +757,7 @@ export type Database = {
           updated_at?: string
           numerical_negative_marks?: number | null
           numerical_counted_per_subject?: number | null
+          counted_blocks?: Json | null
         };
         Update: {
           id?: string
@@ -772,6 +774,7 @@ export type Database = {
           updated_at?: string
           numerical_negative_marks?: number | null
           numerical_counted_per_subject?: number | null
+          counted_blocks?: Json | null
         };
         Relationships: [];
       };

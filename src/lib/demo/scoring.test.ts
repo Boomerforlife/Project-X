@@ -66,3 +66,22 @@ describe("scoreAttempt: best n numericals per subject (JEE Main 2021/2024 papers
     expect([r.score, r.max]).toEqual([3, 8]);
   });
 });
+
+describe("scoreAttempt: first n answered count (NEET Section B)", () => {
+  const qs = numericals(3);
+
+  it("counts the first n answered questions in question order, whatever their score", () => {
+    // Q1 wrong (-1), Q2 right (+4), Q3 right (+4, ignored: only the first 2 answered count). Max: 2 questions.
+    const answers = { [qs[0]!.id]: String(qs[0]!.value + 1000), [qs[1]!.id]: String(qs[1]!.value), [qs[2]!.id]: String(qs[2]!.value) };
+    const a = { ...attempt({ questionIds: qs.map((q) => q.id) }, answers), countFirst: [{ questionIds: qs.map((q) => q.id), n: 2 }] };
+    const r = scoreAttempt(a);
+    expect([r.score, r.max]).toEqual([3, 8]);
+    expect([r.correct, r.incorrect]).toEqual([2, 1]);
+  });
+
+  it("an unanswered question earlier in the block does not use a slot", () => {
+    const answers = { [qs[1]!.id]: String(qs[1]!.value), [qs[2]!.id]: String(qs[2]!.value) };
+    const a = { ...attempt({ questionIds: qs.map((q) => q.id) }, answers), countFirst: [{ questionIds: qs.map((q) => q.id), n: 2 }] };
+    expect([scoreAttempt(a).score, scoreAttempt(a).max]).toEqual([8, 8]);
+  });
+});

@@ -159,6 +159,12 @@ function Instructions({ attempt: a, onStart }: { attempt: Attempt; onStart: () =
                   Each subject has more numerical questions than count: only your best {a.sections.find((s) => s.countBest)!.countBest!.n} numerical answers per subject are added to your score.
                 </li>
               )}
+              {a.countFirst?.length ? (
+                <li>
+                  Each subject has a Section B of {a.countFirst[0]!.questionIds.length} questions: answer any {a.countFirst[0]!.n}. If you answer more, only the
+                  first {a.countFirst[0]!.n} in question order are evaluated, as in the real exam.
+                </li>
+              ) : null}
               {paper?.instructions.map((t) => <li key={t}>{t}</li>)}
             </ol>
             {demo && (

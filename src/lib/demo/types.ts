@@ -38,6 +38,11 @@ export type Attempt = {
   scope?: { subject?: SubjectId; chapter?: string; source?: "quick" | "chapter" | "subject" | "mistakes" | "bookmarks" | "review" | "single" };
   questionIds: string[];
   sections: AttemptSection[];
+  /**
+   * Blocks where only the first `n` answered questions, in question order, count (NEET Section B: 10 of 15 per subject).
+   * The block may span sections (our Botany/Zoology subject follows the chapter, not the printed section).
+   */
+  countFirst?: { questionIds: string[]; n: number }[];
   durationSec: number | null;
   startedAt: string;
   updatedAt: string;
