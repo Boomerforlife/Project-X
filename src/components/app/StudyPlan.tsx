@@ -22,6 +22,7 @@ import { isApiError } from "@/lib/api/errors";
 import { cn } from "@/lib/cn";
 import { catalog } from "@/lib/data/catalog";
 import type { DemoState } from "@/lib/demo/types";
+import type { ExamId } from "@/contracts";
 import { formatNumber, openProblem } from "@/lib/problems";
 import {
   availableChapters,
@@ -216,13 +217,20 @@ function PlusNote({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** What a Plus study plan offers. Every line is true of the product as built: keep it that way when editing. */
-export const PLAN_SELLING_POINTS = [
-  "Built only from your own results: your diagnostic, then every answer you give after it",
-  "1-week, 2-week or 1-month plans that cover every chapter, weakest first",
-  "Original practice problems made in-house for TabbyPrep and published only here, alongside official JEE Main PYQs",
-  "A checkpoint test every week that re-weights the rest of your plan",
-] as const;
+/**
+ * What a Plus study plan offers. Every line is true of the product as built: keep it that way when editing.
+ * The in-house problem library exists for JEE Main only; a NEET plan is built from official NEET PYQs.
+ */
+export function planSellingPoints(exam: ExamId): string[] {
+  return [
+    "Built only from your own results: your diagnostic, then every answer you give after it",
+    "1-week, 2-week or 1-month plans that cover every chapter, weakest first",
+    exam === "neet"
+      ? "Practice from official NEET previous-year questions, with NTA's final answer keys"
+      : "Original practice problems made in-house for TabbyPrep and published only here, alongside official JEE Main PYQs",
+    "A checkpoint test every week that re-weights the rest of your plan",
+  ];
+}
 
 function SetupView({ s }: { s: S }) {
   const router = useRouter();
@@ -365,7 +373,7 @@ function ChapterLine({ c }: { c: ChapterView }) {
   );
 }
 
-function ReportBody({ report }: { report: ReportView }) {
+function ReportBody({ report, exam }: { report: ReportView; exam: ExamId }) {
   const mix = report.actualMix;
   return (
     <>
@@ -416,7 +424,7 @@ function ReportBody({ report }: { report: ReportView }) {
             "Every chapter marked Needs work, Getting there or Strong",
             "The answers behind each judgement, including correct-but-slow chapters",
             "A 1-week, 2-week or 1-month study plan built from these results",
-            "Every version of each library problem",
+            ...(exam === "neet" ? [] : ["Every version of each library problem"]),
           ]}
         />
       )}
@@ -461,7 +469,7 @@ function ReportScreen({ s, report, onPlan, onRestart }: { s: S; report: ReportVi
       <Eyebrow>Diagnostic report</Eyebrow>
       <h1 className="mt-3 text-4xl font-semibold">Here&rsquo;s where you stand</h1>
       <p className="mt-3 max-w-2xl text-fg-muted">Based only on this test and your earlier practice. More answers make it sharper; your plan updates as you go.</p>
-      <ReportBody report={report} />
+      <ReportBody report={report} exam={s.user.exam} />
 
       <section aria-labelledby="build-h" className="mt-12">
         <h2 id="build-h" className="flex items-center gap-2 text-2xl font-semibold">
@@ -485,8 +493,12 @@ function ReportScreen({ s, report, onPlan, onRestart }: { s: S; report: ReportVi
         ) : showPaywall ? (
           <PlusUnlock
             title="Your study plan is part of Tabby Plus"
-            body="Your results are in. Plus turns them into a day-by-day plan: practice sessions, specific problems and mistakes to redo, adjusted after every session."
-            highlights={[...PLAN_SELLING_POINTS]}
+            body={
+              s.user.exam === "neet"
+                ? "Your results are in. Plus turns them into a day-by-day plan: practice sessions, timed drills and mistakes to redo, adjusted after every session."
+                : "Your results are in. Plus turns them into a day-by-day plan: practice sessions, specific problems and mistakes to redo, adjusted after every session."
+            }
+            highlights={planSellingPoints(s.user.exam)}
           />
         ) : (
           <Card className="mt-4 flex flex-wrap items-end gap-8 p-6">
@@ -726,7 +738,7 @@ function PlanScreen({ s, plan, report, onChanged, onRestart }: { s: S; plan: Pla
           <button type="button" aria-expanded={showReport} onClick={() => setShowReport((x) => !x)} className="flex items-center gap-2 text-sm font-medium text-fg-muted hover:text-fg">
             <Icon name="chevronRight" className={cn("size-4 transition-transform motion-reduce:transition-none", showReport && "rotate-90")} /> Diagnostic report
           </button>
-          {showReport && <ReportBody report={report} />}
+          {showReport && <ReportBody report={report} exam={s.user.exam} />}
         </section>
       )}
 

@@ -50,7 +50,7 @@ const WHY = [
   },
   {
     title: "Problems you won't find elsewhere",
-    body: "Alongside official JEE Main previous-year questions, your plan uses original practice problems made in-house for TabbyPrep and published only here.",
+    body: "For JEE Main, your plan mixes official previous-year questions with original practice problems made in-house for TabbyPrep and published only here. For NEET, it draws on official NEET previous-year questions with NTA's final answer keys.",
   },
 ] as const;
 

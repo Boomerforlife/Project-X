@@ -456,7 +456,8 @@ export async function createPlan(opts: { dailyMinutes: 30 | 60 | 90 | 120; days:
 export async function getPlan(s: DemoState): Promise<PlanView | null> {
   if (API) {
     try {
-      return apiPlanView(await authed("/plans/current", StudyPlanSchema));
+      // The server keeps one active plan per exam and defaults to JEE Main: always say which exam (NEET plans vanished on reload).
+      return apiPlanView(await authed(`/plans/current?exam=${enc(examToApi(s.user?.exam ?? "jee-main"))}`, StudyPlanSchema));
     } catch (e) {
       if (isApiError(e) && e.status === 404) return null;
       throw e;
