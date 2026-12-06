@@ -41,6 +41,12 @@ const STATIC_ROOTS = new Set([
 ]);
 
 /**
+ * Top-level routes that are one page with nothing under them: a deeper path is a not-found page. (CUET question URLs
+ * such as /questions/<slug>/ come from the API's generic question path but have no page yet.)
+ */
+const SINGLE_PAGE_ROOTS = new Set(["exams", "questions"]);
+
+/**
  * False when a path cannot be a page: an unknown first segment, an unknown subject under a track, a malformed PYQ year
  * or a deeper path than the route has. Only the URL's shape is checked (no data): chapters, question slugs and papers
  * are left to the page, which knows which exist.
@@ -52,7 +58,7 @@ export function isPossiblePath(pathname: string): boolean {
   const s = pathname.split("/").filter(Boolean);
   if (s.length === 0) return true;
   const [root, second, third, fourth] = s;
-  if (STATIC_ROOTS.has(root!)) return true;
+  if (STATIC_ROOTS.has(root!)) return !SINGLE_PAGE_ROOTS.has(root!) || s.length === 1;
   if (!isTrack(root!)) return false;
   if (s.length === 1) return true;
   if (second === "chapter-weightage") return s.length === 2;
