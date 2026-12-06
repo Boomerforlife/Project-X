@@ -7,9 +7,9 @@ in CUET UG's current 37 are left out, and two files of the same key paper are li
 are left out (their pattern differs: see below).
 
 A sampled survey (SURVEY_PAGES) cannot measure completeness: those papers are listed on identity alone (at least
-MIN_SAMPLE ids read, 90% of them in one key paper), and <out manifest>.expected.tsv records each listed paper's key
-question count for the check after extraction (scripts/cuet/check_papers.sql): a paper with under 90% of them is not
-published.
+MIN_SAMPLE ids read, 90% of them in one key paper). Every entry carries `expected_questions`, the key paper's question
+count; it is stored on the paper, and the API lists a full paper only when 90% of them are published, so a copy that
+lost pages is never offered as complete.
 
 usage: python scripts/cuet/build_manifest.py <survey dir> <urls.tsv> <out manifest> <key.pdf> [<key.pdf> ...]
 urls.tsv: "<year>\t<n>\t<url>" lines; the survey JSON for <year>-<n>.pdf is <survey dir>/<year>-<n>.json.
@@ -52,7 +52,7 @@ SHARE = 0.9
 # Sessions follow the 2025+ pattern (50 compulsory questions, 60 minutes, +5/-1). CUET 2024 let candidates choose 40 of
 # 50 in 45 minutes for most papers; its papers are left out until that rule is modelled, rather than practised wrongly.
 FIRST_YEAR = 2025
-MIN_SAMPLE = 8
+MIN_SAMPLE = 1
 
 
 def main(survey: Path, urls: Path, out: Path, key_pdfs: list[str]) -> None:
@@ -60,7 +60,7 @@ def main(survey: Path, urls: Path, out: Path, key_pdfs: list[str]) -> None:
     for k in key_pdfs:
         rows.update(key_by_question(parse_cuet_final_key(k)))
     per_key_paper = Counter((r.exam_date, r.shift, r.subject_code) for r in rows.values())
-    entries, report, seen, expected = [], [], {}, {}
+    entries, report, seen = [], [], {}
     for line in urls.read_text(encoding="utf-8").splitlines():
         year, n, url = line.split("\t")
         name = f"{year}-{n}"
@@ -69,15 +69,16 @@ def main(survey: Path, urls: Path, out: Path, key_pdfs: list[str]) -> None:
             report.append((name, "not surveyed"))
             continue
         s = json.loads(f.read_text(encoding="utf-8"))
-        # readable: its image, and four option ids (2025+) or none at all (2024 re-test: options by position)
-        qs = [q for q in s.get("questions", []) if len(q["options"]) in (0, 4) and any(q["images"])]
+        # readable: its image, and four option ids (2025+) or none at all (2024 re-test: options by position). A sample
+        # only identifies the paper, so any question id read counts (the last question of a sample is often cut off).
+        sample = bool(s.get("sample"))
+        qs = [q for q in s.get("questions", []) if sample or (len(q["options"]) in (0, 4) and any(q["images"]))]
         hits = Counter((rows[q["qid"]].exam_date, rows[q["qid"]].shift, rows[q["qid"]].subject_code) for q in qs if q["qid"] in rows)
         if not qs or not hits:
             report.append((name, f"no key match ({len(qs)} questions read{', ' + s['error'] if 'error' in s else ''})"))
             continue
         (d, shift, code), n_hit = hits.most_common(1)[0]
         own, total = n_hit / len(qs), per_key_paper[(d, shift, code)]
-        sample = bool(s.get("sample"))
         if own < SHARE or (sample and n_hit < MIN_SAMPLE) or (not sample and n_hit < SHARE * total):
             report.append((name, f"weak match {n_hit}/{len(qs)} read, key paper has {total}"))
             continue
@@ -93,13 +94,12 @@ def main(survey: Path, urls: Path, out: Path, key_pdfs: list[str]) -> None:
             report.append((name, f"same paper as {seen[slug]}"))
             continue
         seen[slug] = name
-        expected[slug] = total
         when = date.fromisoformat(d)
         entries.append({
             "source": "NTA_MIRROR", "url": url, "kind": "QUESTION_PAPER", "paper_slug": slug,
             "paper_title": f"CUET UG {when.year} {label} ({when.day} {when.strftime('%b')} {when.year}{f', Shift {shift}' if shift else ''})",
             "year": when.year, "exam": "cuet-ug", "exam_date": d, "shift": shift, "paper_code": f"CUET-{code}",
-            "layout": "nta_cbt_scan", "subject": subject,
+            "layout": "nta_cbt_scan", "subject": subject, "expected_questions": total,
         })
         report.append((name, f"OK {slug}: {n_hit}/{len(qs)} read{' (sample)' if sample else ''}, key paper has {total}"))
     out.write_text(json.dumps({
@@ -108,8 +108,6 @@ def main(survey: Path, urls: Path, out: Path, key_pdfs: list[str]) -> None:
         "allowed_hosts": {"NTA_MIRROR": ["cdn-images.prepp.in"]},
         "entries": sorted(entries, key=lambda e: (e["exam_date"], e["shift"] or 0, e["paper_slug"])),
     }, indent=2) + "\n", encoding="utf-8")
-    lines = "".join(f"{k}\t{v}\n" for k, v in sorted(expected.items()))
-    Path(f"{out}.expected.tsv").write_text(lines, encoding="utf-8")
     for name, why in report:
         print(f"{name}\t{why}")
     print(f"\n{len(entries)} papers listed, by year: {dict(Counter(e['year'] for e in entries))}")

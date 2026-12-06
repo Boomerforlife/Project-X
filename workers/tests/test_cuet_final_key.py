@@ -90,3 +90,19 @@ def test_versions_that_disagree_are_dropped() -> None:
 
     assert key_by_question([row("4"), row("4")])["1"].raw_answer == "4"
     assert key_by_question([row("2"), row("Drop"), row("2")])["1"].raw_answer == "Drop"
+
+
+def test_manifest_entry_carries_subject_and_expected_questions() -> None:
+    import pytest
+    from pydantic import ValidationError
+
+    from pxw.common.models import PaperIn
+    from pxw.fetch.fetcher import ManifestEntry
+
+    e = ManifestEntry(source="NTA_MIRROR", url="https://cdn-images.prepp.in/x.pdf", paper_slug="cuet-ug-2026-05-24-shift-1-chemistry",
+                      year=2026, exam="cuet-ug", layout="nta_cbt_scan", subject="CHEMISTRY", expected_questions=50)
+    assert (e.subject, e.expected_questions) == ("CHEMISTRY", 50)
+    assert ManifestEntry(source="NTA", url="u", paper_slug="p", year=2026).expected_questions is None
+    with pytest.raises(ValidationError):
+        ManifestEntry(source="NTA", url="u", paper_slug="p", year=2026, expected_questions=0)
+    assert PaperIn(slug="p", title="t", year=2026, expected_questions=50).expected_questions == 50

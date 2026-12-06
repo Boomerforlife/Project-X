@@ -107,6 +107,7 @@ def cmd_register(args: argparse.Namespace, settings: Settings) -> int:
             exam_date=args.exam_date,
             shift=args.shift,
             paper_code=args.paper_code,
+            expected_questions=getattr(args, "expected_questions", None),
         )
     )
     key = keys.source_document(source.code, args.year, sha, ext)
@@ -195,6 +196,7 @@ def cmd_fetch(args: argparse.Namespace, settings: Settings) -> int:
             auto_promote=args.auto_promote,
             exam=e.exam,
             subject=e.subject,
+            expected_questions=e.expected_questions,
         )
         cmd_register(reg, settings)
     return EXIT_ERROR if failures else EXIT_OK
@@ -509,6 +511,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--auto-promote", action="store_true")
     r.add_argument("--exam", default="jee-main")
     r.add_argument("--subject", default=None, help="subjects.code of a single-subject paper (CUET UG)")
+    r.add_argument("--expected-questions", type=int, default=None, help="questions in the paper per the official key")
     r.set_defaults(fn=cmd_register)
 
     f = ing_sub.add_parser("fetch", help="download manifest-listed PDFs from allow-listed hosts of approved sources")

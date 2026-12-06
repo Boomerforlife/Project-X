@@ -41,3 +41,11 @@ drop trigger if exists questions_exam_pattern_marking on public.questions;
 create trigger questions_exam_pattern_marking
   before insert on public.questions
   for each row execute function app_private.questions_exam_pattern_marking();
+
+-- How many questions the exam body set in a paper, from its official answer key (null = not recorded). A paper is
+-- offered as a full paper only when at least 90% of these are published, so a source copy that lost pages is never
+-- presented as complete (the API's complete-paper rule otherwise only compares a paper with itself).
+alter table public.exam_papers
+  add column if not exists expected_questions smallint check (expected_questions is null or expected_questions between 1 and 1000);
+comment on column public.exam_papers.expected_questions is
+  'Questions in the paper per the exam body''s official key; full-paper listing needs 90% of them published.';

@@ -121,6 +121,8 @@ class PaperIn(BaseModel):
     shift: int | None = None
     paper_code: str | None = None
     language: str = "en"
+    # Questions the exam body set, from its official key (CUET UG); guards against incomplete source copies.
+    expected_questions: int | None = Field(default=None, ge=1, le=1000)
 
 
 class SourceDocumentIn(BaseModel):

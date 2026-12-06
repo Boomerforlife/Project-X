@@ -258,6 +258,10 @@ describe('CUET mocks, practice and dashboard', () => {
     );
     await sql(`update questions set paper_id = $1 where id = any($2::uuid[])`, [p!.id, qids]);
     try {
+      // NTA's key lists 4 questions but only 3 are here: not a complete paper (a copy that lost a page).
+      await sql(`update exam_papers set expected_questions = 4 where id = $1`, [p!.id]);
+      expect((await j(await h.req('/public/papers?exam=cuet-ug'))).data).toHaveLength(0);
+      await sql(`update exam_papers set expected_questions = 3 where id = $1`, [p!.id]);
       const list = (await j(await h.req('/public/papers?exam=cuet-ug'))).data;
       expect(list).toHaveLength(1);
       expect(list[0]).toMatchObject({ slug, year: 2026, shift: 1, question_count: 3, duration_min: 60 });

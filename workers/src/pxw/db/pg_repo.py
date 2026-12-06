@@ -56,10 +56,11 @@ class PgIngestionRepo:
             if ex is None:
                 raise KeyError(f"exam {paper.exam_slug!r} not found")
             cur.execute(
-                "insert into exam_papers (exam_id, slug, title, year, session_label, exam_date, shift, paper_code, language) "
-                "values (%s, %s, %s, %s, %s, %s::date, %s, %s, %s) "
+                "insert into exam_papers (exam_id, slug, title, year, session_label, exam_date, shift, paper_code, language, "
+                "expected_questions) values (%s, %s, %s, %s, %s, %s::date, %s, %s, %s, %s) "
                 "on conflict (slug) do update set title = excluded.title, session_label = excluded.session_label, "
-                "exam_date = excluded.exam_date, shift = excluded.shift, paper_code = excluded.paper_code "
+                "exam_date = excluded.exam_date, shift = excluded.shift, paper_code = excluded.paper_code, "
+                "expected_questions = coalesce(excluded.expected_questions, exam_papers.expected_questions) "
                 "returning id",
                 (
                     ex["id"],
@@ -71,6 +72,7 @@ class PgIngestionRepo:
                     paper.shift,
                     paper.paper_code,
                     paper.language,
+                    paper.expected_questions,
                 ),
             )
             return str(cur.fetchone()["id"])

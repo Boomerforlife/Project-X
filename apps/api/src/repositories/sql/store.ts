@@ -172,6 +172,8 @@ function contentRepo(tx: Tx): ContentRepo {
             -- A full paper: NTA drops a few questions (no key), never most of them. Papers whose keys are mostly
             -- missing (e.g. 1 of 89 published) are not offered as full papers.
             and count(*) filter (where q.publication_status='PUBLISHED') * 10 >= count(*) * 9
+            -- ...and against the exam body's own count when recorded (0036): a source copy that lost pages is not complete.
+            and (p.expected_questions is null or count(*) filter (where q.publication_status='PUBLISHED') * 10 >= p.expected_questions * 9)
           order by p.exam_date desc nulls last, p.shift desc nulls last, p.slug`,
         [examId],
       );

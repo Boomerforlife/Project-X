@@ -7,7 +7,7 @@ from multiprocessing import Pool
 from pathlib import Path
 
 OUT = Path(sys.argv[2])
-# SURVEY_PAGES=N reads only the first N pages (at least 5, for the mirror-mark check): enough question ids to identify
+# SURVEY_PAGES=N reads only the first N pages: enough question ids to identify
 # the paper from NTA's key. A full survey also measures completeness; a sample leaves that to the check after extraction.
 PAGES = int(os.environ.get("SURVEY_PAGES", "0"))
 
@@ -28,12 +28,11 @@ def one(pdf: str) -> str:
     chain = OcrChain([RapidOcrEngine()])
     try:
         with pymupdf.open(pdf) as full:
-            doc = full
-            if PAGES and full.page_count > PAGES:
-                doc = pymupdf.open()
-                doc.insert_pdf(full, to_page=PAGES - 1)
-            meta = doc.metadata.get("title")
-            marks = strip_mirror_marks(doc)
+            meta = full.metadata.get("title")
+            # The mirror's watermark is found on the whole paper (it repeats on 5+ pages); a sample then reads only its
+            # first pages. Finding it on the sample alone would mask the watermark as content and cut the headers.
+            marks = strip_mirror_marks(full)
+            doc = [full[i] for i in range(PAGES)] if PAGES and full.page_count > PAGES else full
             groups, passages, stats = parse_scan(doc, frozenset(marks.pop("xrefs")), _ocr_lines(chain))
             res = {"pdf": pdf, "title": meta, "pages": full.page_count, "sample": bool(PAGES) and full.page_count > PAGES, "marks": marks, "stats": stats,
                    "passages": {k: [p.first, p.last, len(p.versions), sum(len(v.rects) for v in p.versions)] for k, p in passages.items()},
