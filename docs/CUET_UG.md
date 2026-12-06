@@ -55,7 +55,7 @@ Today every subject is `NOT_STARTED`: there are **no CUET questions and no mocks
    - Duplicates (same stem and options within CUET) are skipped.
 2. **What an import creates:** a `DRAFT` question with `verification_status = HUMAN_REVIEW_REQUIRED` and a `PENDING` solution version.
    - `AI_GENERATED` items keep `origin = AI_GENERATED` and solution provenance `AI_GENERATED`.
-   - `PYQ` items need a year and a source that is `reuse_permitted` and approved. NTA is not approved, so PYQ import is refused until a licence is recorded. CUET PYQ labels are never invented.
+   - `PYQ` items need a year and a source that is `reuse_permitted` and approved; otherwise the import is refused. CUET PYQ labels are never invented. NTA's own past papers do not come through this import: they come through the ingestion pipeline (section 3a).
 3. **Verify and publish** in the Review tab of `/admin/cuet/` (`?tab=review&subject=<segment>`), which calls the existing review endpoints:
    - Approve the solution version, which sets `HUMAN_VERIFIED`.
    - Then publish (ADMIN). The DB publication guard (0014) re-checks the key, solution, taxonomy and verification.
@@ -65,6 +65,22 @@ Today every subject is `NOT_STARTED`: there are **no CUET questions and no mocks
    - A shorter mock keeps the pattern's pace (60 min / 50 questions, at least 5 minutes): a 10-question mock gets 12 minutes. Its stored instructions describe that mock, not the full paper.
    - A FREE mock takes FREE questions only.
    - Publishing needs every question published. Unpublishing any of its questions automatically takes the mock down.
+
+## 3a. Past papers (NTA's own, ingested like JEE's)
+
+NTA does not publish CUET question papers. Mirrors re-host candidates' NTA response sheets, each page a picture with no text layer. We use only unchanged NTA documents (source `NTA_MIRROR`, owner-approved 2026-11-18, `docs/CONTENT_SOURCES.md` section 3.1). Answers come only from NTA's official final keys (source `NTA`), matched by NTA question id. No personal data is kept: the extractor reads only the question metadata and NTA's question pictures, so any candidate details on a page are never read or stored.
+
+1. **Extraction** (`workers/src/pxw/extraction/nta_cbt_scan.py`, layout `nta_cbt_scan`):
+   - Strips the mirror's logo and watermark.
+   - OCRs only the printed metadata lines (Question Number, Question Id, option ids, COMPREHENSION headers), with the question pictures masked out.
+   - Crops NTA's own question picture (stem plus printed options) as the question content; options are "(1)" to "(4)" carrying NTA's option ids.
+   - Keeps one language version per question id (English by OCR, else flagged `LANGUAGE_NOT_CONFIRMED`).
+   - Shows a comprehension passage above each of its sub-questions.
+2. **Keys** (`workers/src/pxw/answer_keys/cuet_final.py`, format `cuet_final` in `workers/manifests/answer-keys.manifest.json`): the 2024 CBT, 2025 and 2026 final keys. A key cell is an option id (2026) or a position 1 to 4 (2024, 2025). "Drop" or anything unreadable is `DROPPED`, never guessed. In 2024, rows that disagree across media are treated as dropped.
+3. **Which papers** (`workers/scripts/cuet/survey.py`, then `build_manifest.py`): a downloaded paper is listed only when NTA's key identifies it, meaning at least 90% of its questions are in one key paper and at least 90% of that key paper's questions were read. Date, shift and subject come from the key, never from the mirror's file name. Each manifest entry carries `subject` (the `subjects.code`), which promotion uses for `section_hint`.
+4. **2024 is left out.** Most 2024 papers let candidates attempt 40 of 50 questions in 45 minutes. Sessions follow the 2025+ pattern (50 questions, 60 minutes), so 2024 papers would be practised wrongly. Add them once that rule is modelled.
+5. **Publishing:** the `pyq-official` job with `PYQ_EXAM=cuet-ug PYQ_PAPER_ONLY=true` publishes answer-only questions into each subject's hidden "Not yet tagged" chapter (migration 0035). Paper questions take the exam pattern's marks on insert (+5 / -1, `exam_test_configs`). Paper-only questions are left out of CUET subject counts, the difficulty mix and mock pools (`LISTED_Q` in `apps/api/src/cuet/service.ts`); they are served only as full papers.
+6. **Web:** `GET /public/papers?exam=cuet-ug` lists a paper once all its keyed questions are published (and at least 90% of it). It shows on `/cuet/past-papers/`, on its subject page and on `/exams/`, and runs as a timed `PYQ_PAPER` session at `/cbt/cuet/?paper=<slug>`.
 
 A pilot draft file (30 AI-generated Physics questions, unverified) is at `research/cuet/pilot/physics-pilot.json`. It is shaped as an import request with `dry_run: true`. Nothing from it is in the database.
 
@@ -104,9 +120,11 @@ The existing attempt triggers grade and score CUET answers from each question's 
 | `/cuet/{subject}/` | Syllabus units and topics, source, provisional note, mocks, practice CTA |
 | `/cuet/syllabus/` | All syllabi with versions and NTA links |
 | `/cuet/mock-tests/` | Published mocks (`noindex` while empty) |
+| `/cuet/past-papers/` | NTA past papers by subject and year (`noindex` while empty) |
 | `/dashboard/cuet/` | Student dashboard, subject selection (max 5), review of mistakes and bookmarks |
 | `/practice/session/cuet/` | Learning-mode player (immediate feedback, solutions, bookmarks, shortcuts) |
 | `/cbt/cuet/?mock=` | Timed mock in the exam shell. No mascot, no ads, no hints |
+| `/cbt/cuet/?paper=` | Timed past paper (a `PYQ_PAPER` session) in the same shell. Full-paper allowances apply |
 | `/results/cuet/?session=` | Score, CUET marking, by-unit analysis, review, retry as a new attempt |
 | `/admin/cuet/` | Overview, subjects, syllabus import, question import, review (approve, fix key, publish), mocks |
 
@@ -116,7 +134,7 @@ The CUET player and mock are separate components (`src/components/cuet/`). The J
 
 ## 7. Deploy (not done; needs the owners)
 
-1. **Migration numbers:** check `origin/ownerBkamain` and open PRs for `0033`/`0034`. Another developer is working on NEET in parallel. Renumber before merging if needed; both files are self-contained.
+1. **Migration numbers:** check `origin/ownerBkamain` and open PRs for `0033`/`0034`/`0035`. Another developer is working on NEET in parallel. Renumber before merging if needed; both files are self-contained.
 2. Apply to prod with `supabase db push --dry-run`, then `--yes` (see the memory note on prod DB access). **Never** use the repo migrator against prod.
 3. Deploy the API first, then the web (check Cloud Build tags and serving revisions first: parallel deploys happen).
 4. Smoke checks:
@@ -128,7 +146,7 @@ The CUET player and mock are separate components (`src/components/cuet/`). The J
 
 ## 8. Known gaps
 
-- **No CUET questions or mocks yet.** This is the main gap, and a content and verification task, not a code one.
+- **No CUET questions or mocks yet.** This is the main gap, and a content and verification task, not a code one. The past-paper pipeline (section 3a) is built and tested locally; no paper has been ingested into production.
 - **Mock timing is client-enforced.** The server sets and records the time limit, but answers are posted at submit, as in the JEE CBT. Server-held draft answers and deadline enforcement (see `docs/multi-exam-expansion/05-technical-architecture.md` §3.4) are needed before any ranked or percentile mock.
 - **Per-exam API monitoring does not exist.** Use the System & API tab on `/admin/` and Cloud Run logs.
 - **No CUET onboarding step.** Students reach CUET from `/cuet/`, the avatar menu or the Practice page.
