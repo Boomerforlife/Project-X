@@ -234,3 +234,18 @@ def test_parse_answer_key_job_via_runner(tmp_path):
     assert rec["result"]["rows"] == 4 and rec["result"]["unparsed_rows"] == ["5 ???"]
     assert repo.counts()["keys"] == 4
     assert any(e["level"] == "WARN" for e in jobs.events(jid))
+
+
+def test_every_layout_stage_has_a_cache_version():
+    """Each layout reader runs as a cached stage named in process_document.py; a name missing from STAGE_VERSIONS
+    fails every job of that layout with a KeyError (CUET's nta_scan did, on its first cloud run)."""
+    import re
+    from pathlib import Path
+
+    from pxw.pipeline import process_document
+    from pxw.pipeline.stages import STAGE_VERSIONS
+
+    src = Path(process_document.__file__).read_text(encoding="utf-8")
+    used = set(re.findall(r'stage="([a-z_]+)"', src)) | set(re.findall(r'stage: str = "([a-z_]+)"', src))
+    assert used, "no stage names found: the pattern no longer matches process_document.py"
+    assert used <= set(STAGE_VERSIONS), f"stages without a version: {sorted(used - set(STAGE_VERSIONS))}"

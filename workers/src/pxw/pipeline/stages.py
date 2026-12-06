@@ -25,6 +25,7 @@ STAGE_VERSIONS: dict[str, int] = {
     "jee_adv": 1,
     "nta_mirror": 2,
     "neet_booklet": 1,
+    "nta_scan": 1,
     "figures": 1,
     "normalize": 1,
 }
