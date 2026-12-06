@@ -51,6 +51,8 @@ PASSAGE_RANGE = re.compile(r"QuestionNumbers[:;.]?\(?(\d{1,4})to(\d{1,4})\)?", r
 SUB_QUESTIONS = re.compile(r"^Subquestions[:;.]?$", re.IGNORECASE)
 OPTIONS = re.compile(r"^Options[:;.]?$", re.IGNORECASE)
 OPTION_ID = re.compile(r"^(\d{9,15})[.,:]?([1-4])?$")
+MANDATORY = re.compile(r"^QuestionMandatory", re.IGNORECASE)  # the second header line, printed under every question's
+HEADER_DPI = 220  # a garbled header line is read again from the page at this resolution
 
 OcrPage = Callable[[bytes], list[tuple[str, tuple[float, float, float, float]]]]
 OcrText = Callable[[bytes], tuple[str, float | None, str | None]]
@@ -124,6 +126,39 @@ def _page_lines(page: Any, rects: list[Rect], ocr_page: OcrPage) -> list[tuple[f
     return out
 
 
+def _reread_line(page: Any, top: float, bottom: float, ocr_page: OcrPage) -> str:
+    """OCR one strip of the page (page points, left OCR_WIDTH of it) at HEADER_DPI; its text in reading order."""
+    import pymupdf
+
+    clip = pymupdf.Rect(0, max(0.0, top), page.rect.width * OCR_WIDTH, bottom)
+    pix = page.get_pixmap(dpi=HEADER_DPI, clip=clip)
+    return " ".join(t for _x, t in sorted((b[0], t) for t, b in ocr_page(pix.tobytes("png")) if t.strip()))
+
+
+def _recover_headers(
+    page: Any, lines: list[tuple[float, float, str]], ocr_page: OcrPage, stats: dict[str, int]
+) -> list[tuple[float, float, str]]:
+    """At OCR_DPI the engine now and then reads a whole header line as noise ("un d n : s : a g on"), while the
+    "Question Mandatory" line printed right under it reads fine. Without its header a question is lost and its images
+    join the question before it. So where a Mandatory line does not follow a readable header, the strip above it is read
+    again at HEADER_DPI; a header found there replaces whatever was read in that strip."""
+    out = list(lines)
+    i = 0
+    while i < len(out):
+        y0, y1, t = out[i]
+        if MANDATORY.match(re.sub(r"\s+", "", t)) and not (i and HEAD.search(re.sub(r"\s+", "", out[i - 1][2]))):
+            stats["headers_reread"] += 1
+            top = y0 - max(12.0, 1.4 * (y1 - y0))
+            text = _reread_line(page, top, y0 - 0.5, ocr_page)
+            if HEAD.search(re.sub(r"\s+", "", text)):
+                stats["headers_recovered"] += 1
+                keep = [ln for ln in out[:i] if not top <= (ln[0] + ln[1]) / 2 < y0]
+                out = [*keep, (top, y0 - 0.5, text), *out[i:]]
+                i = len(keep) + 1
+        i += 1
+    return out
+
+
 def _content_rects(page: Any, skip_xrefs: frozenset[int]) -> list[Rect]:
     out = []
     for info in page.get_image_info(xrefs=True):
@@ -152,7 +187,7 @@ def parse_scan(doc: Any, skip_xrefs: frozenset[int], ocr_page: OcrPage) -> tuple
     groups: dict[str, list[_Block]] = {}
     order: list[str] = []
     passages: dict[str, _Passage] = {}
-    stats = {"pages_read": 0, "stray_images": 0, "option_lines_unmatched": 0}
+    stats = {"pages_read": 0, "stray_images": 0, "option_lines_unmatched": 0, "headers_reread": 0, "headers_recovered": 0}
     cur: _Block | None = None
     cur_passage: _Block | None = None
     open_passage: str | None = None  # passage whose sub-questions are being read
@@ -160,7 +195,7 @@ def parse_scan(doc: Any, skip_xrefs: frozenset[int], ocr_page: OcrPage) -> tuple
 
     for pno, page in enumerate(doc):
         rects = _content_rects(page, skip_xrefs)
-        lines = _page_lines(page, rects, ocr_page)
+        lines = _recover_headers(page, _page_lines(page, rects, ocr_page), ocr_page, stats)
         stats["pages_read"] += 1
         events: list[tuple[float, int, Any]] = [(y0, 0, (y0, y1, t)) for y0, y1, t in lines]
         events += [(r[1], 1, r) for r in rects]

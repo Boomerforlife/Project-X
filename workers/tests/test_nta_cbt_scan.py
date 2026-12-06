@@ -181,3 +181,31 @@ def test_without_option_lines_options_are_positions(tmp_path: Path) -> None:
     assert q["external_question_id"] == "4641992350"
     assert [o["external_option_id"] for o in q["options"]] == ["1", "2", "3", "4"]
     assert q["extraction"]["warnings"] == []
+
+
+def test_garbled_header_is_reread_above_the_mandatory_line(tmp_path: Path, monkeypatch: Any) -> None:
+    """Page-level OCR can garble a header line ("Question Number : 393 Question Id : ...") into noise while the
+    "Question Mandatory" line under it reads fine (2026 Biology lost 7 of 50 questions so). The strip above that line is
+    read again at a higher resolution; without that the question's images would join the question before it."""
+    pdf = tmp_path / "paper.pdf"
+    _paper(pdf)
+    page_ocr = _fake_ocr(pdf)
+    garbled = ("226895790002", "226895790110")
+
+    def noisy(png: bytes) -> list[tuple[str, tuple[float, float, float, float]]]:
+        return [("un d n :  s  : a g on : tn uuutt" if any(g in t for g in garbled) else t, b) for t, b in page_ocr(png)]
+
+    reread: list[float] = []
+
+    def text_layer(page: Any, top: float, bottom: float, _ocr: Any) -> str:
+        reread.append(top)
+        return " ".join(page.get_textbox(pymupdf.Rect(0, top, page.rect.width, bottom)).split())
+
+    monkeypatch.setattr(nta_cbt_scan, "_reread_line", text_layer)
+    out = extract_nta_cbt_scan(pdf, "doc-1", tmp_path / "crops", ocr_page=noisy)
+    ids = [q["external_question_id"] for q in out["questions"]]
+    assert len(ids) == 25 and set(garbled) <= set(ids)
+    q2 = next(q for q in out["questions"] if q["external_question_id"] == "226895790002")
+    assert [o["external_option_id"] for o in q2["options"]] == [str(2268953000005 + k) for k in range(4)]
+    assert out["stats"]["headers_recovered"] == 2
+    assert len(reread) == out["stats"]["headers_reread"] == 2  # only where the line above is not a readable header
