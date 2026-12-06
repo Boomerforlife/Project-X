@@ -295,3 +295,20 @@ Found with the owner's Chrome (Shiksha and collegedunia load their files with sc
 - **Still missing:** NEET 2019 and 2026 re-exam (clean copies are behind a Shiksha sign-up form), the 2020 re-exam (no
   booklet found), and NEET 2026 of 3 May (no final key: the exam was held again).
 
+## NEET (UG) 2026 re-examination, code 70 (2026-12-07)
+
+- **Source:** a candidate's marked copy of NTA's code-70 booklet (image-static.collegedunia.com,
+  `NEET_Re_Exam_2026_Question_Paper_5419e17….pdf`, 27 pages; found through the Internet Archive's index of that host;
+  download approved by the owner). Same sitting as code 80, questions in a different order.
+- **Method:** as code 80 (text only, scan never shown). Workers were given the 65 already-published code-80 questions
+  and skipped them (65 matched exactly). Left out: figure questions, stems pointing at a figure, and four drawn
+  structures rewritten in words (Q46, 58, 65, 90). Key: NTA's 2026 re-exam final key (`20260716131467523.pdf`, code 70;
+  Q40 dropped, Q22 absent).
+- **Result:** 81 published (every blind answer matched the key; 81 AI solutions). The sitting now has 146 of 180
+  (code 80: 65, code 70: 81). Paper `neet-ug-2026-re-code-70` is held from full-paper mode (`paper-rules.ts`, PR #112).
+  NEET total 1,236. Working files: `$CLAUDE_JOB_DIR/tmp/neet7` (`gen_c70.py`, `gen_solutions70.py`).
+- **Checked and not usable (2026-12-07):** the 23 June 2024 NEET re-test (NTA's final key for codes A1-D1 is archived at
+  exams.nta.ac.in/NEET/images/NEET_2024_RE_EXAM_KEY_30.06.2024.pdf, but the only paper found online is Aakash's re-typed
+  "Questions & Answers", excluded); NEET 2019 (no NTA final key archived; Aakash's P1 "Question Paper" is likely
+  re-typed and was not fetched).
+
