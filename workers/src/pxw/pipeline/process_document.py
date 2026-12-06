@@ -24,6 +24,8 @@ from pxw.extraction.neet_booklet import extract_neet_booklet
 from pxw.extraction.nta_cbt_image import LAYOUT_NAME as NTA_IMAGE_LAYOUT
 from pxw.extraction.nta_cbt_image import extract_nta_cbt_image
 from pxw.extraction.nta_cbt_image import looks_like as looks_like_nta_image
+from pxw.extraction.nta_cbt_scan import LAYOUT_NAME as NTA_SCAN_LAYOUT
+from pxw.extraction.nta_cbt_scan import extract_nta_cbt_scan
 from pxw.extraction.pdf import OCR_DPI, extract_pages, open_pdf, order_lines, render_page_png
 from pxw.extraction.segment import segment_lines, strip_headers_footers
 from pxw.jobs.runner import JobContext
@@ -139,6 +141,7 @@ def run_document(
     layout: str = "auto",
     exam_id: str | None = None,
     auto_promote: bool = False,
+    subject_code: str | None = None,
 ) -> dict[str, Any]:
     """Run all stages. With ctx.repo=None only the offline stages (and in-batch dedupe) run."""
     doc_dir = ctx.work_dir / doc.sha256
@@ -194,6 +197,13 @@ def run_document(
                               exam_id=exam_id, auto_promote=auto_promote, stage="nta_mirror",
                               extractor=lambda: extract_nta_cbt_image(pdf_path, doc.document_id, doc_dir / "crops",
                                                                       ocr=_ocr_text(ctx.ocr), strip_marks=True))
+    # NTA CBT papers saved as page pictures (CUET UG via a mirror): metadata read by OCR, question images cropped.
+    if layout == NTA_SCAN_LAYOUT:
+        return _run_nta_image(doc, ctx, pdf_path, doc_dir, fetch, extract_h, reports, after, kw,
+                              exam_id=exam_id, auto_promote=auto_promote, stage="nta_scan",
+                              extractor=lambda: extract_nta_cbt_scan(pdf_path, doc.document_id, doc_dir / "crops",
+                                                                     ocr_page=_ocr_lines(ctx.ocr), ocr=_ocr_text(ctx.ocr),
+                                                                     section_hint=subject_code))
     # JEE Advanced archive booklets (text-layer or scanned): crop each question with its options as printed.
     if layout == JEE_ADV_LAYOUT:
         return _run_nta_image(doc, ctx, pdf_path, doc_dir, fetch, extract_h, reports, after, kw,
@@ -341,7 +351,7 @@ def _run_nta_image(
     normalized: list[dict[str, Any]] = nta["questions"]
     t0 = time.monotonic()
     decisions = run_dedupe(normalized, ctx.repo, doc.document_id if ctx.repo else None,
-                           check_batch=stage not in ("jee_adv", "nta_mirror", "neet_booklet", "nta_image"))
+                           check_batch=stage not in ("jee_adv", "nta_mirror", "neet_booklet", "nta_image", "nta_scan"))
     finals = [apply_decision(q, d) for q, d in zip(normalized, decisions, strict=True)]
     after(StageReport("dedupe", False, int((time.monotonic() - t0) * 1000), {
         "duplicates": sum(d["status"] == "DUPLICATE" for d in decisions),

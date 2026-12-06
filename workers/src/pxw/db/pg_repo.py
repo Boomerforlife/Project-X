@@ -339,6 +339,26 @@ class PgIngestionRepo:
 
         return run(self.url, fn)
 
+    def exam_question_maps(self, exam_slug: str) -> dict[str, dict[str, list[str]]]:
+        def fn(cur: Any) -> dict[str, dict[str, list[str]]]:
+            cur.execute(
+                "select q.paper_id::text as paper_id, sq.external_question_id as qid, "
+                "coalesce(array_agg(o.external_option_id order by o.sort_order) "
+                "filter (where o.external_option_id is not null), '{}') as opts "
+                "from questions q join source_questions sq on sq.id = q.source_question_id "
+                "join exam_papers p on p.id = q.paper_id join exams e on e.id = p.exam_id "
+                "left join question_options o on o.question_id = q.id "
+                "where e.slug = %s and sq.external_question_id is not null "
+                "group by q.paper_id, sq.external_question_id",
+                (exam_slug,),
+            )
+            out: dict[str, dict[str, list[str]]] = {}
+            for r in cur.fetchall():
+                out.setdefault(r["paper_id"], {})[r["qid"]] = list(r["opts"])
+            return out
+
+        return run(self.url, fn)
+
     def link_keys(self, paper_id: str) -> int:
         def fn(cur: Any) -> int:
             cur.execute("select app_private.link_official_answer_keys(%s::uuid) as n", (paper_id,))

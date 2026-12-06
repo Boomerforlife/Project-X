@@ -20,6 +20,11 @@ import { iso } from '../lib/http';
  */
 
 export const CUET_EXAM_SLUG = 'cuet-ug';
+/**
+ * A question listed for practice, counts and mocks: its unit is active. Previous-year questions without a unit yet sit in
+ * the subject's hidden "Not yet tagged" chapter (migration 0035) and are shown only inside their full past paper.
+ */
+export const LISTED_Q = 'exists (select 1 from public.chapters lc where lc.id = q.chapter_id and lc.is_active)';
 /** A subject is READY with enough published questions for this many full-length tests and at least one mock. */
 export const READY_TESTS = 3;
 const FALLBACK_QUESTIONS_PER_TEST = 50;
@@ -121,9 +126,9 @@ export const SUBJECT_SQL = `
          (select count(*) from public.topics t join public.chapters c on c.id = t.chapter_id
            where c.subject_id = s.id and c.is_active and t.is_active) as topic_count,
          (select count(*) from public.questions q
-           where q.subject_id = s.id and q.publication_status = 'PUBLISHED' and q.answer_key is not null) as published,
+           where q.subject_id = s.id and q.publication_status = 'PUBLISHED' and q.answer_key is not null and ${LISTED_Q}) as published,
          (select count(*) from public.questions q
-           where q.subject_id = s.id and q.publication_status = 'PUBLISHED' and q.answer_key is not null and q.access_tier = 'FREE') as free,
+           where q.subject_id = s.id and q.publication_status = 'PUBLISHED' and q.answer_key is not null and q.access_tier = 'FREE' and ${LISTED_Q}) as free,
          (select count(*) from public.mock_tests m where m.subject_id = s.id and m.publication_status = 'PUBLISHED') as mocks
     from public.subjects s
     left join public.syllabus_versions v on v.id = s.current_syllabus_id
@@ -275,8 +280,8 @@ export async function subjectDetail(db: Db, plus: boolean, segment: string): Pro
     );
     const diff = await rows<{ d: 'EASY' | 'MEDIUM' | 'HARD'; n: string }>(
       tx,
-      `select difficulty::text as d, count(*) as n from public.questions
-        where subject_id = $1 and publication_status = 'PUBLISHED' and answer_key is not null and difficulty is not null
+      `select q.difficulty::text as d, count(*) as n from public.questions q
+        where q.subject_id = $1 and q.publication_status = 'PUBLISHED' and q.answer_key is not null and q.difficulty is not null and ${LISTED_Q}
         group by 1`,
       [s.id],
     );

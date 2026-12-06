@@ -141,6 +141,7 @@ def cmd_register(args: argparse.Namespace, settings: Settings) -> int:
                 "layout_profile": args.layout,
                 "exam_id": rt.repo.resolve_exam_id(args.exam),
                 "auto_promote": bool(args.auto_promote),
+                "subject_code": getattr(args, "subject", None),
             },
             source_document_id=doc_id,
         )
@@ -193,6 +194,7 @@ def cmd_fetch(args: argparse.Namespace, settings: Settings) -> int:
             layout=e.layout,
             auto_promote=args.auto_promote,
             exam=e.exam,
+            subject=e.subject,
         )
         cmd_register(reg, settings)
     return EXIT_ERROR if failures else EXIT_OK
@@ -241,6 +243,13 @@ def cmd_keys_sync(args: argparse.Namespace, settings: Settings) -> int:
     fetcher = Fetcher(user_agent=os.environ.get("PXW_USER_AGENT") or DEFAULT_USER_AGENT, min_interval_s=args.min_interval)
     results = []
     for e in entries:
+        if e.get("format") == "cuet_final":
+            try:
+                r = _link_cuet_final(rt, settings, fetcher, e["url"], e["allowed_hosts"], e["source"], e["exam"], e["year"])
+                results.append({"label": e.get("label"), **r})
+            except Exception as ex:  # noqa: BLE001 - one bad entry must not stop the others
+                results.append({"label": e.get("label"), "status": f"failed: {type(ex).__name__}: {ex}"})
+            continue
         if e.get("format") != "nta_final":
             results.append({"label": e.get("label"), "status": f"format {e.get('format')} not supported yet"})
             continue
@@ -251,6 +260,53 @@ def cmd_keys_sync(args: argparse.Namespace, settings: Settings) -> int:
             results.append({"label": e.get("label"), "status": f"failed: {type(ex).__name__}: {ex}"})
     emit({"keys": results})
     return EXIT_OK
+
+
+def _store_key_document(rt: Runtime, settings: Settings, fetcher: Any, url: str, hosts: list[str], source_code: str,
+                        year: int) -> tuple[Path, str, bool]:
+    from pxw.fetch.fetcher import save_download
+
+    source = rt.repo.get_source(source_code)  # SourceNotApproved -> exit 3, before any network
+    res = fetcher.fetch_pdf(url, hosts)
+    pdf = save_download(res, settings.work_dir / "downloads", url)
+    key = keys.source_document(source.code, year, res.sha256, "pdf")
+    if not rt.objects.exists("SOURCE_DOCS", key):
+        rt.objects.put("SOURCE_DOCS", key, res.data, "application/pdf")
+    doc_id, created = rt.repo.register_document(
+        SourceDocumentIn(source_code=source.code, paper_id=None, kind="ANSWER_KEY", r2_key=key,
+                         original_filename=url.rsplit("/", 1)[-1][:200], mime_type="application/pdf",
+                         bytes=len(res.data), sha256=res.sha256, page_count=None)
+    )
+    return pdf, doc_id, created
+
+
+def _link_cuet_final(
+    rt: Runtime, settings: Settings, fetcher: Any, url: str, hosts: list[str], source_code: str, exam: str, year: int
+) -> dict[str, Any]:
+    """CUET UG final keys name questions by NTA question id only (unique across papers): match every row against the
+    exam's ingested papers by id, store the keys per paper and link them. Answers never matched are reported."""
+    from pxw.answer_keys.cuet_final import key_by_question, normalize_cuet_answer, parse_cuet_final_key
+    from pxw.common.models import OfficialKeyIn
+
+    pdf, doc_id, created = _store_key_document(rt, settings, fetcher, url, hosts, source_code, year)
+    rows = key_by_question(parse_cuet_final_key(pdf))
+    summary: dict[str, Any] = {"document_id": doc_id, "created": created, "key_rows": len(rows), "papers": {}}
+    for paper_id, qmap in sorted(rt.repo.exam_question_maps(exam).items()):
+        ins = []
+        for qid, opts in qmap.items():
+            r = rows.get(qid)
+            if r is None:
+                continue
+            norm = normalize_cuet_answer(r.raw_answer, opts)
+            ins.append(OfficialKeyIn(paper_id=paper_id, source_document_id=doc_id, external_question_id=qid,
+                                     raw_answer=r.raw_answer, normalized_answer=norm, is_dropped=norm["kind"] == "DROPPED"))
+        if not ins:
+            continue  # a paper of another year
+        n = rt.repo.upsert_official_keys(ins)
+        summary["papers"][paper_id] = {"questions": len(qmap), "keys_matched": len(ins), "stored": n,
+                                       "linked": rt.repo.link_keys(paper_id),
+                                       "dropped": sum(1 for x in ins if x.is_dropped)}
+    return summary
 
 
 def _link_nta_final(
@@ -452,6 +508,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--layout", default="nta_cbt_v1")
     r.add_argument("--auto-promote", action="store_true")
     r.add_argument("--exam", default="jee-main")
+    r.add_argument("--subject", default=None, help="subjects.code of a single-subject paper (CUET UG)")
     r.set_defaults(fn=cmd_register)
 
     f = ing_sub.add_parser("fetch", help="download manifest-listed PDFs from allow-listed hosts of approved sources")

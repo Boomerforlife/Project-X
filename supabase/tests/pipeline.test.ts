@@ -525,7 +525,7 @@ describe('promote_source_question / link_official_answer_keys / find_near_duplic
 });
 
 describe('seed data', () => {
-  it('has the documented taxonomy: 4 exams (JEE_MAIN and CUET_UG active), 10 JEE/NEET subjects, 54 JEE Main chapters (20/20/14) + 91 NEET (seed 0006), 28 topics; CUET 37/270/1157 (0034/0035)', async () => {
+  it('has the documented taxonomy: 4 exams (JEE_MAIN and CUET_UG active), 10 JEE/NEET subjects, 54 JEE Main chapters (20/20/14) + 91 NEET (seed 0006), 28 topics; CUET 37/270/1157 (0034/0035) plus one hidden "Not yet tagged" chapter per CUET subject (0036)', async () => {
     const exams = await asSuperuser<{ code: string; slug: string; is_active: boolean }>(db, `select code, slug, is_active from exams order by sort_order`);
     expect(exams).toEqual([
       { code: 'JEE_MAIN', slug: 'jee-main', is_active: true },
@@ -537,12 +537,13 @@ describe('seed data', () => {
     const per = await asSuperuser<{ slug: string; n: string }>(db, `select s.slug, count(c.id) n from subjects s left join chapters c on c.subject_id = s.id group by s.slug order by s.slug`);
     expect(Object.fromEntries(per.map((r) => [r.slug, r.n]))).toMatchObject({ 'jee-main-physics': '20', 'jee-main-chemistry': '20', 'jee-main-mathematics': '14', 'neet-ug-physics': '21', 'neet-ug-chemistry': '30', 'neet-ug-botany': '23', 'neet-ug-zoology': '17' });
     expect((await one<{ n: string }>(db, `select count(*) n from topics where slug not like 'cuet-ug-%'`)).n).toBe('28');
-    const cuet = await one<{ s: string; c: string; t: string; v: string }>(
+    const cuet = await one<{ s: string; c: string; h: string; t: string; v: string }>(
       db,
-      `select (select count(*) from subjects where slug like 'cuet-ug-%') s, (select count(*) from chapters where slug like 'cuet-ug-%') c,
+      `select (select count(*) from subjects where slug like 'cuet-ug-%') s, (select count(*) from chapters where slug like 'cuet-ug-%' and is_active) c,
+              (select count(*) from chapters where slug like 'cuet-ug-%' and not is_active and segment = 'not-yet-tagged') h,
               (select count(*) from topics where slug like 'cuet-ug-%') t, (select count(*) from syllabus_versions) v`,
     );
-    expect(cuet).toEqual({ s: '37', c: '270', t: '1157', v: '37' });
+    expect(cuet).toEqual({ s: '37', c: '270', h: '37', t: '1157', v: '37' });
   });
   it('chapter names/segments/slugs follow the documented derivation', async () => {
     const r = await asSuperuser<{ slug: string; segment: string; unit_number: number }>(
@@ -578,5 +579,69 @@ describe('seed data', () => {
     expect(after).toEqual(before);
     expect((await one<{ is_active: boolean }>(db, `select is_active from exams where slug = 'neet-ug'`)).is_active).toBe(true);
     expect((await one<{ a: boolean }>(db, `select approved_at is not null a from sources where code = 'NTA'`)).a).toBe(true);
+  });
+});
+
+describe('CUET UG past papers (0035)', () => {
+  it('promotes a CUET paper question under its CUET subject with the pattern marks (+5/-1) and links its NTA key', async () => {
+    const exam = (await one<{ id: string }>(db, `select id from exams where slug = 'cuet-ug'`)).id;
+    const paper = (
+      await one<{ id: string }>(
+        db,
+        `insert into exam_papers (exam_id, slug, title, year, exam_date, shift, paper_code)
+         values ($1, 'cuet-ug-2026-05-24-shift-1-chemistry-synthetic', 'Synthetic CUET paper', 2026, '2026-05-24', 1, 'CUET-306') returning id`,
+        [exam],
+      )
+    ).id;
+    // An approved official source, like NTA_MIRROR in production (NTA's own papers via a mirror): origin PYQ.
+    await asSuperuser(db, `insert into sources (code, name, kind, reuse_permitted, approved_at) values ('CUET_TEST_MIRROR', 'Synthetic mirror', 'OFFICIAL_EXAM_BODY', true, now())`);
+    const doc = (
+      await one<{ id: string }>(
+        db,
+        `insert into source_documents (source_id, paper_id, kind, r2_key, original_filename, mime_type, bytes, sha256)
+         select id, $1, 'QUESTION_PAPER', 'sources/NTA/2026/cuet.pdf', 'c.pdf', 'application/pdf', 10, $2 from sources where code = 'CUET_TEST_MIRROR' returning id`,
+        [paper, 'cafe'.repeat(16)],
+      )
+    ).id;
+    const opts = ['1', '2', '3', '4'].map((n, i) => ({ label: 'ABCD'[i], external_option_id: `226895306378${n}`, content: [{ type: 'paragraph', text: `(${n})` }] }));
+    const norm = {
+      schema_version: 1, question_number: '676', external_question_id: '226895790048', section_hint: 'CHEMISTRY', question_type_guess: 'SINGLE_MCQ',
+      content: [{ type: 'paragraph', text: 'Synthetic CUET question' }], options: opts, assets: [], page_start: 1, page_end: 1,
+      question_text: 'Synthetic CUET question', normalized_text: 'synthetic cuet question', content_hash: 'd'.repeat(64),
+      extraction: { method: 'OCR', ocr_engine: null, mean_confidence: null, warnings: [] },
+    };
+    const sq = (
+      await one<{ id: string }>(
+        db,
+        `insert into source_questions (source_document_id, question_number, external_question_id, page_start, page_end, status, normalized, normalized_text, content_hash, extraction_method)
+         values ($1, '676', '226895790048', 1, 1, 'NORMALIZED', $2::jsonb, 'synthetic cuet question', $3, 'OCR') returning id`,
+        [doc, JSON.stringify(norm), 'd'.repeat(64)],
+      )
+    ).id;
+    await asSuperuser(
+      db,
+      `insert into official_answer_keys (source_document_id, paper_id, external_question_id, raw_answer, normalized_answer, is_dropped)
+       values ($1, $2, '226895790048', '2268953063782', $3::jsonb, false)`,
+      [doc, paper, JSON.stringify({ kind: 'EXTERNAL_OPTION_IDS', ids: ['2268953063782'] })],
+    );
+    const id = (await one<{ id: string }>(db, `select app_private.promote_source_question($1, $2) as id`, [sq, exam])).id;
+    const q = await one<{ marks: string; negative_marks: string; subject: string; key: { correct_option_ids: string[] }; opt_b: string }>(
+      db,
+      `select q.marks::text, q.negative_marks::text, s.slug subject, q.answer_key key,
+              (select id::text from question_options where question_id = q.id and label = 'B') opt_b
+         from questions q join subjects s on s.id = q.subject_id where q.id = $1`,
+      [id],
+    );
+    expect(q).toMatchObject({ marks: '5.00', negative_marks: '1.00', subject: 'cuet-ug-chemistry' });
+    expect(q.key.correct_option_ids).toEqual([q.opt_b]);
+    // its subject has the hidden chapter for paper-only publishing
+    const hidden = await one<{ is_active: boolean }>(db, `select is_active from chapters where slug = 'cuet-ug-chemistry-not-yet-tagged'`);
+    expect(hidden.is_active).toBe(false);
+  });
+
+  it('leaves marks of exams without a configured pattern (JEE Main) at their defaults', async () => {
+    const m = await makeQuestion(db);
+    const r = await one<{ marks: string; negative_marks: string }>(db, `select marks::text, negative_marks::text from questions where id = $1`, [m.id]);
+    expect(r).toEqual({ marks: '4.00', negative_marks: '1.00' });
   });
 });

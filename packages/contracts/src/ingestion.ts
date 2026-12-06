@@ -67,7 +67,8 @@ export const NormalizedQuestionSchema = z
     schema_version: z.literal(1),
     question_number: z.string().min(1).max(20),
     external_question_id: z.string().max(40).nullable(),
-    section_hint: z.enum(['PHYSICS', 'CHEMISTRY', 'MATHEMATICS']).nullable(),
+    // The subject code (subjects.code format: PHYSICS, BOTANY, ACCOUNTANCY ...), looked up among the exam's subjects.
+    section_hint: z.string().regex(/^[A-Z][A-Z0-9_]{1,31}$/).nullable(),
     question_type_guess: QuestionTypeSchema.nullable(),
     content: z.array(NormalizedContentBlockSchema).min(1).max(100),
     options: z.array(NormalizedOptionSchema).max(5),

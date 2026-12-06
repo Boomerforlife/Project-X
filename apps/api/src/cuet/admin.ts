@@ -13,7 +13,7 @@ import type {
 import type { Db, SqlTx } from '@projectx/db';
 import { ApiError, notFound, validation } from '../lib/errors';
 import { iso, isoOrNull } from '../lib/http';
-import { MOCK_SQL, SUBJECT_SQL, contentStatus, cuetExam, pattern, toMock, toSummary, type MockRow, type SubjectRow } from './service';
+import { LISTED_Q, MOCK_SQL, SUBJECT_SQL, contentStatus, cuetExam, pattern, toMock, toSummary, type MockRow, type SubjectRow } from './service';
 
 /**
  * CUET administration. Every route is guarded server-side (reviewer for reads, admin for writes; routes.ts). Writes are
@@ -441,8 +441,8 @@ export async function createMock(db: Db, a: Actor, b: CuetCreateMockBody): Promi
       ids = [...new Set(b.question_ids)];
       const ok = await rows<{ id: string }>(
         tx,
-        `select id from public.questions where id = any($1::uuid[]) and subject_id = $2 and publication_status = 'PUBLISHED' and answer_key is not null
-            and ($3 = 'PREMIUM' or access_tier = 'FREE')`,
+        `select q.id from public.questions q where q.id = any($1::uuid[]) and q.subject_id = $2 and q.publication_status = 'PUBLISHED'
+            and q.answer_key is not null and ($3 = 'PREMIUM' or q.access_tier = 'FREE') and ${LISTED_Q}`,
         [ids, s.id, b.access_tier],
       );
       if (ok.length !== ids.length) {
@@ -453,7 +453,7 @@ export async function createMock(db: Db, a: Actor, b: CuetCreateMockBody): Promi
         tx,
         `select q.id, q.chapter_id from public.questions q
           where q.subject_id = $1 and q.publication_status = 'PUBLISHED' and q.answer_key is not null
-            and ($3 = 'PREMIUM' or q.access_tier = 'FREE')
+            and ($3 = 'PREMIUM' or q.access_tier = 'FREE') and ${LISTED_Q}
           order by q.chapter_id, md5(q.id::text || $2)`,
         [s.id, b.title, b.access_tier],
       );
