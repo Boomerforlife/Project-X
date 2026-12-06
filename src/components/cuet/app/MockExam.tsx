@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * CUET UG timed mock (/cbt/cuet/?mock=<slug>), inside the mascot-free, ad-free exam layout (CLAUDE.md §6B/§6C).
+ * CUET UG timed mock (/cbt/cuet/?mock=<slug>) or past paper (/cbt/cuet/?paper=<slug>, a PYQ_PAPER session), inside the mascot-free, ad-free exam layout (CLAUDE.md §6B/§6C).
  *
  * - Instructions first; the session (and the server clock) starts only when the student presses Start.
  * - The countdown is anchored on the server's `started_at` + `time_limit_sec`, so a reload never resets it.
@@ -14,14 +14,15 @@
  */
 import { useRouter, useSearchParams } from "next/navigation";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import type { CuetMockSession, CuetMockSummary, PracticeQuestion } from "@projectx/contracts";
+import type { CuetMockSummary, CuetTestPattern, PaperSummary, PracticeQuestion, SessionCreated, SessionSummary } from "@projectx/contracts";
 import { CUET_ROUTES } from "@/components/cuet/meta";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Dialog } from "@/components/ui/Primitives";
-import { cuetMocksForViewer, startCuetMock } from "@/lib/api/cuet";
+import { CUET_EXAM, cuetMocksForViewer, cuetOverview, startCuetMock } from "@/lib/api/cuet";
 import { isApiError } from "@/lib/api/errors";
-import { completeSession, submitAttempt } from "@/lib/api/student";
+import { listPapers } from "@/lib/api/public";
+import { completeSession, createSession, submitAttempt } from "@/lib/api/student";
 import { cn } from "@/lib/cn";
 import {
   PALETTE_LABEL,
@@ -50,9 +51,13 @@ const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export function CuetMockEntry() {
   return (
     <CuetGate fallback={<QuietLoading label="Loading your mock test" />}>
-      <MockLoader />
+      <Loader />
     </CuetGate>
   );
+}
+
+function Loader() {
+  return useSearchParams().has("paper") ? <PaperLoader /> : <MockLoader />;
 }
 
 type LoaderState =
@@ -60,7 +65,7 @@ type LoaderState =
   | { phase: "instructions"; mock: CuetMockSummary }
   | { phase: "starting"; mock: CuetMockSummary | null }
   | { phase: "error"; error: unknown }
-  | { phase: "ready"; data: CuetMockSession };
+  | { phase: "ready"; data: Awaited<ReturnType<typeof startCuetMock>> };
 
 /** Start or replay (same request id) a mock session; never throws. */
 async function openMock(slug: string, requestId: string): Promise<LoaderState> {
@@ -179,7 +184,7 @@ function MockLoader() {
   if (data.questions.length === 0) {
     return <StatePanel title="This mock has no questions yet" body="Nothing was recorded. Try another mock from your dashboard." actions={<ButtonLink href={CUET_ROUTES.dashboard}>CUET UG dashboard</ButtonLink>} />;
   }
-  return <Exam key={data.session.id} data={data} slug={slug} />;
+  return <Exam key={data.session.id} data={data} slug={slug} test={{ title: data.mock.title, subject: data.mock.subject.name, durationMin: data.mock.duration_min, noun: "mock" }} />;
 }
 
 // ------------------------------------------------------------------------------------------------------- instructions
@@ -258,15 +263,218 @@ function Instructions({ mock, onStart }: { mock: CuetMockSummary; onStart: () =>
   );
 }
 
+// -------------------------------------------------------------------------------------------------------- past papers
+
+/** Local storage key of a past-paper attempt (request id and answer backup), apart from mock slugs. */
+const paperKey = (slug: string) => `paper:${slug}`;
+const subjectName = (p: PaperSummary) => p.sections[0]?.subject.name.replace(/^CUET UG\s*/i, "") ?? "CUET UG";
+
+type PaperInfo = { paper: PaperSummary; pattern: CuetTestPattern | null };
+type PaperState =
+  | { phase: "loading" }
+  | { phase: "instructions"; info: PaperInfo }
+  | { phase: "starting" }
+  | { phase: "error"; error: unknown }
+  | { phase: "ready"; data: SessionCreated; info: PaperInfo };
+
+/** Start or replay (same request id) a full-paper session, timed at the paper's duration; never throws. */
+async function openPaper(info: PaperInfo, requestId: string): Promise<PaperState> {
+  const key = paperKey(info.paper.slug);
+  try {
+    const data = await createSession({
+      client_request_id: requestId,
+      mode: "PYQ_PAPER",
+      exam: CUET_EXAM,
+      paper: info.paper.slug,
+      ui_mode: "test",
+      time_limit_sec: info.paper.duration_min * 60,
+    });
+    if (data.session.status !== "ACTIVE") {
+      forgetMockRequest(key);
+      clearBackup(data.session.id);
+    }
+    return { phase: "ready", data, info };
+  } catch (e) {
+    if (isApiError(e) && e.code === "IDEMPOTENCY_CONFLICT") forgetMockRequest(key);
+    return { phase: "error", error: e };
+  }
+}
+
+function PaperLoader() {
+  const sp = useSearchParams();
+  const router = useRouter();
+  const raw = sp.get("paper") ?? "";
+  const slug = SLUG.test(raw) && raw.length <= 120 ? raw : null;
+  const fresh = sp.get("new") === "1";
+  const [state, setState] = useState<PaperState>({ phase: "loading" });
+  const [nonce, setNonce] = useState(0);
+
+  useEffect(() => {
+    if (!slug) return;
+    if (fresh) {
+      // "Retry as a new attempt": drop the old request id, then show the instructions for a brand-new session.
+      forgetMockRequest(paperKey(slug));
+      router.replace(CUET_ROUTES.paper(slug), { scroll: false });
+      return;
+    }
+    let live = true;
+    (async () => {
+      try {
+        const [papers, overview] = await Promise.all([listPapers(CUET_EXAM), cuetOverview()]);
+        if (!live) return;
+        const paper = papers.data.find((p) => p.slug === slug);
+        if (!paper) return setState({ phase: "error", error: { status: 404, code: "NOT_FOUND" } });
+        const info = { paper, pattern: overview.data.pattern };
+        const stored = storedMockRequestId(paperKey(slug));
+        if (stored) {
+          const st = await openPaper(info, stored);
+          if (live) setState(st);
+        } else setState({ phase: "instructions", info });
+      } catch (e) {
+        if (live) setState({ phase: "error", error: e });
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [slug, fresh, router, nonce]);
+
+  const back = (
+    <ButtonLink href={CUET_ROUTES.pastPapers} variant="secondary">
+      CUET UG past papers
+    </ButtonLink>
+  );
+  if (!slug) return <StatePanel title="Choose a past paper" body="Open a paper from the CUET UG past papers page." actions={back} />;
+  if (state.phase === "loading" || state.phase === "starting") return <QuietLoading label={state.phase === "starting" ? "Opening the paper" : "Loading the instructions"} />;
+  if (state.phase === "error") {
+    const e = state.error as { status?: number; code?: string };
+    if (e && e.status === 404 && !isApiError(state.error)) {
+      return <StatePanel title="Past paper not found" body="This paper is not published, or the link is old. Published papers are listed on the past papers page." actions={back} />;
+    }
+    return (
+      <ErrorPanel
+        error={state.error}
+        what="this paper"
+        onRetry={() => {
+          setState({ phase: "loading" });
+          setNonce((n) => n + 1);
+        }}
+        extra={back}
+      />
+    );
+  }
+  if (state.phase === "instructions") {
+    const info = state.info;
+    return (
+      <PaperInstructions
+        info={info}
+        onStart={() => {
+          setState({ phase: "starting" });
+          void openPaper(info, createMockRequestId(paperKey(info.paper.slug))).then(setState);
+        }}
+      />
+    );
+  }
+  const { data, info } = state;
+  if (data.session.status !== "ACTIVE") {
+    return (
+      <StatePanel
+        icon="check"
+        title="You have already submitted this attempt"
+        body="Your answers were saved. See your result, or take the paper again as a new attempt (your earlier score is kept)."
+        actions={
+          <>
+            <ButtonLink href={CUET_ROUTES.results(data.session.id)}>See results</ButtonLink>
+            <ButtonLink href={`${CUET_ROUTES.paper(info.paper.slug)}&new=1`} variant="secondary">
+              Start a new attempt
+            </ButtonLink>
+          </>
+        }
+      />
+    );
+  }
+  if (data.questions.length === 0) return <StatePanel title="This paper has no questions yet" body="Nothing was recorded. Try another paper." actions={back} />;
+  return (
+    <Exam
+      key={data.session.id}
+      data={data}
+      slug={paperKey(info.paper.slug)}
+      test={{ title: info.paper.title, subject: subjectName(info.paper), durationMin: info.paper.duration_min, noun: "paper" }}
+    />
+  );
+}
+
+function PaperInstructions({ info, onStart }: { info: PaperInfo; onStart: () => void }) {
+  const [agreed, setAgreed] = useState(false);
+  const { paper: p, pattern } = info;
+  return (
+    <main id="main" className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-16">
+      <p className="eyebrow">CUET UG past paper &middot; {subjectName(p)}</p>
+      <h1 className="mt-3 text-3xl font-semibold sm:text-4xl">{p.title}</h1>
+
+      <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-4">
+        {[
+          ["Questions", String(p.question_count)],
+          ["Duration", `${p.duration_min} min`],
+          ...(pattern
+            ? [
+                ["Marking", `${formatMarks(pattern.marks_correct)} / ${formatMarks(-Math.abs(pattern.marks_wrong))}`],
+                ["Maximum", String(p.question_count * pattern.marks_correct)],
+              ]
+            : []),
+        ].map(([k, v]) => (
+          <div key={k} className="bg-surface px-4 py-3">
+            <dt className="text-xs text-fg-muted">{k}</dt>
+            <dd className="mt-1 font-display text-lg font-semibold tabular-nums">{v}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <section aria-labelledby="pins-h" className="mt-8">
+        <h2 id="pins-h" className="text-lg font-semibold">
+          Instructions
+        </h2>
+        <ol className="mt-3 list-decimal space-y-2 pl-5 text-fg-soft">
+          <li>Each question is shown as NTA printed it. Choose option (1), (2), (3) or (4).</li>
+          <li>Answers are scored against NTA&rsquo;s official final answer key. Questions NTA dropped are left out, so a paper can have fewer questions than NTA set.</li>
+          {pattern && (
+            <li>
+              Each correct answer gets {formatMarks(pattern.marks_correct)}, each wrong answer {formatMarks(-Math.abs(pattern.marks_wrong))}, and an unanswered question 0.
+            </li>
+          )}
+          <li>The timer starts when you press Start and keeps running if you close or reload the page. At 0:00 your answers are submitted automatically.</li>
+          <li>Answers are shown only after you submit.</li>
+        </ol>
+      </section>
+
+      <label className="mt-8 flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-line px-4 py-3">
+        <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 size-4 accent-[var(--fg)]" />
+        <span>I have read the instructions.</span>
+      </label>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Button size="lg" onClick={onStart} disabled={!agreed}>
+          Start the paper
+        </Button>
+        <ButtonLink href={CUET_ROUTES.pastPapers} size="lg" variant="secondary">
+          Not now
+        </ButtonLink>
+      </div>
+    </main>
+  );
+}
+
 // --------------------------------------------------------------------------------------------------------------- exam
 
 type Phase = "exam" | "submitting" | "partial";
 
-function Exam({ data, slug }: { data: CuetMockSession; slug: string }) {
+/** What the exam header shows; `slug` is the local storage key (a mock slug, or "paper:<slug>"). */
+type ExamInfo = { title: string; subject: string; durationMin: number; noun: "mock" | "paper" };
+
+function Exam({ data, slug, test }: { data: { session: SessionSummary; questions: PracticeQuestion[] }; slug: string; test: ExamInfo }) {
   const router = useRouter();
-  const { session, questions, mock } = data;
+  const { session, questions } = data;
   const sessionId = session.id;
-  const limitSec = session.time_limit_sec ?? mock.duration_min * 60;
+  const limitSec = session.time_limit_sec ?? test.durationMin * 60;
   const restored = useMemo(() => loadBackup(sessionId), [sessionId]);
 
   const [answers, setAnswers] = useState<Record<string, Draft>>(() => restored?.answers ?? {});
@@ -516,7 +724,7 @@ function Exam({ data, slug }: { data: CuetMockSession; slug: string }) {
     return (
       <main id="main" className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-4 py-12">
         {live}
-        <p className="eyebrow">{mock.title}</p>
+        <p className="eyebrow">{test.title}</p>
         {phase === "submitting" ? (
           <>
             <h1 className="mt-3 text-2xl font-semibold">Submitting your answers&hellip;</h1>
@@ -598,8 +806,8 @@ function Exam({ data, slug }: { data: CuetMockSession; slug: string }) {
       <header className="sticky top-0 z-30 border-b border-line bg-surface">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-3 sm:px-6">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">{mock.title}</p>
-            <p className="truncate text-xs text-fg-muted">CUET UG &middot; {mock.subject.name}</p>
+            <p className="truncate text-sm font-semibold">{test.title}</p>
+            <p className="truncate text-xs text-fg-muted">CUET UG &middot; {test.subject}</p>
           </div>
           <div
             role="timer"
@@ -688,7 +896,7 @@ function Exam({ data, slug }: { data: CuetMockSession; slug: string }) {
         {palette}
       </Dialog>
 
-      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)} title="Submit the mock?">
+      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)} title={`Submit the ${test.noun}?`}>
         <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line text-sm">
           {[
             ["Answered", answeredTotal],

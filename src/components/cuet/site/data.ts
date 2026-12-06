@@ -12,8 +12,9 @@
  *   "not available in this build" state, never sample content.
  */
 import { cacheLife, cacheTag } from "next/cache";
-import type { CuetMockSummary, CuetOverview, CuetSubjectDetail } from "@projectx/contracts";
-import { cuetMocks, cuetOverview, cuetSubject } from "@/lib/api/cuet";
+import type { CuetMockSummary, CuetOverview, CuetSubjectDetail, PaperSummary } from "@projectx/contracts";
+import { CUET_EXAM, cuetMocks, cuetOverview, cuetSubject } from "@/lib/api/cuet";
+import { listPapers } from "@/lib/api/public";
 import { isApiError } from "@/lib/api/errors";
 import { DATA_SOURCE } from "@/lib/site";
 
@@ -79,6 +80,29 @@ export async function loadCuetMocks(): Promise<CuetMockSummary[]> {
   try {
     const r = await cuetMocks();
     cacheLife(CONTENT);
+    tagAll(r.tags);
+    return r.data;
+  } catch (e) {
+    if (!notFound(e)) throw e;
+    cacheLife(SHORT);
+    tagAll([]);
+    return [];
+  }
+}
+
+/**
+ * NTA past papers of CUET UG (GET /public/papers?exam=cuet-ug): only complete papers, every question keyed by NTA's final
+ * answer key. Newest first, one paper per subject sitting.
+ */
+export async function loadCuetPapers(): Promise<PaperSummary[]> {
+  "use cache";
+  if (!CUET_DATA) {
+    cacheLife(SHORT);
+    return [];
+  }
+  try {
+    const r = await listPapers(CUET_EXAM);
+    cacheLife(r.data.length ? CONTENT : SHORT);
     tagAll(r.tags);
     return r.data;
   } catch (e) {

@@ -3,7 +3,7 @@ import { Kitty } from "@/components/brand/Kitty";
 import { AuthLink } from "@/components/cuet/site/AuthLink";
 import { CategoryCards } from "@/components/cuet/site/CategoryCards";
 import { CuetProgress } from "@/components/cuet/site/CuetProgress";
-import { loadCuetOverview } from "@/components/cuet/site/data";
+import { loadCuetOverview, loadCuetPapers } from "@/components/cuet/site/data";
 import { SubjectPicker } from "@/components/cuet/site/SubjectPicker";
 import { NTA_SYLLABUS_PAGE, PatternSheet, SourceLink, StatusPill, marking, plural } from "@/components/cuet/site/ui";
 import { CONTENT_STATUS, CUET_ROUTES, SELECTION_DISCLAIMER } from "@/components/cuet/meta";
@@ -54,7 +54,7 @@ const START = {
 };
 
 export default async function CuetLandingPage() {
-  const o = await loadCuetOverview();
+  const [o, papers] = await Promise.all([loadCuetOverview(), loadCuetPapers()]);
 
   if (!o || o.subjects.length === 0) {
     return (
@@ -251,6 +251,11 @@ export default async function CuetLandingPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             <AuthLink className={buttonClass({ pixel: true })} signedIn={START.signedIn} signedOut={START.signedOut} />
+            {papers.length > 0 && (
+              <ButtonLink href={CUET_ROUTES.pastPapers} variant="secondary">
+                Past papers
+              </ButtonLink>
+            )}
             {t.mock_tests > 0 && (
               <ButtonLink href={CUET_ROUTES.mocks} variant="secondary">
                 Mock tests

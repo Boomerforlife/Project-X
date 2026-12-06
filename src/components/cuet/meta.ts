@@ -76,12 +76,16 @@ export const CUET_ROUTES = {
   landing: "/cuet/",
   syllabus: "/cuet/syllabus/",
   mocks: "/cuet/mock-tests/",
+  /** NTA past papers (official final keys), one per subject sitting. */
+  pastPapers: "/cuet/past-papers/",
   subject: (segment: string) => `/cuet/${segment}/`,
   dashboard: "/dashboard/cuet/",
   /** Learning-mode player (inherits /practice/session/ ad and layout rules). */
   practice: "/practice/session/cuet/",
   /** Timed mock in the exam shell (inherits /cbt/ rules: no ads, no mascot). */
   mock: (slug: string) => `/cbt/cuet/?mock=${encodeURIComponent(slug)}`,
+  /** A past paper as a timed full-paper session, in the same exam shell. */
+  paper: (slug: string) => `/cbt/cuet/?paper=${encodeURIComponent(slug)}`,
   results: (sessionId: string) => `/results/cuet/?session=${encodeURIComponent(sessionId)}`,
 } as const;
 

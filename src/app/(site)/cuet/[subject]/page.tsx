@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CuetSubjectDetail } from "@projectx/contracts";
 import { AuthLink } from "@/components/cuet/site/AuthLink";
-import { loadCuetOverview, loadCuetSubject } from "@/components/cuet/site/data";
+import { loadCuetOverview, loadCuetPapers, loadCuetSubject } from "@/components/cuet/site/data";
+import { PaperCards } from "@/components/cuet/site/PaperCards";
 import { MockCards } from "@/components/cuet/site/MockCards";
 import { UnitList } from "@/components/cuet/site/UnitList";
 import { CategoryLabel, CodeChip, NTA_SYLLABUS_PAGE, PatternSheet, ProvisionalNote, SourceLink, StatusPill, marking, plural } from "@/components/cuet/site/ui";
@@ -59,7 +60,7 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function CuetSubjectPage({ params }: Props) {
   const { subject } = await params;
-  const [s, o] = await Promise.all([loadCuetSubject(subject), loadCuetOverview()]);
+  const [s, o, allPapers] = await Promise.all([loadCuetSubject(subject), loadCuetOverview(), loadCuetPapers()]);
   if (!s) notFound();
 
   const accent = subjectAccent(s.segment, s.category);
@@ -67,6 +68,7 @@ export default async function CuetSubjectPage({ params }: Props) {
   const syl = s.syllabus;
   const ready = s.content_status !== "NOT_STARTED";
   const practiceHref = `${CUET_ROUTES.dashboard}?subject=${encodeURIComponent(s.segment)}`;
+  const papers = allPapers.filter((p) => p.sections[0]?.subject.slug === s.slug);
   const siblings = (o?.subjects ?? []).filter((x) => x.category === s.category && x.segment !== s.segment);
   const crumbs = [
     { name: "Home", path: "/" },
@@ -127,6 +129,11 @@ export default async function CuetSubjectPage({ params }: Props) {
             {s.unit_count > 0 && (
               <Link href="#syllabus" className="inline-flex min-h-11 items-center px-2 text-sm text-fg-soft underline-offset-4 hover:text-fg hover:underline">
                 Jump to the syllabus <span aria-hidden className="ml-1">↓</span>
+              </Link>
+            )}
+            {papers.length > 0 && (
+              <Link href="#past-papers" className="inline-flex min-h-11 items-center px-2 text-sm text-fg-soft underline-offset-4 hover:text-fg hover:underline">
+                {plural(papers.length, "past paper")} <span aria-hidden className="ml-1">↓</span>
               </Link>
             )}
             {s.mocks.length > 0 && (
@@ -197,6 +204,22 @@ export default async function CuetSubjectPage({ params }: Props) {
               </div>
             )}
           </section>
+
+          {/* ----------------------------------------------------- past papers */}
+          {papers.length > 0 && (
+            <section id="past-papers" aria-labelledby="papers-h" className="scroll-mt-20">
+              <h2 id="papers-h" className="text-3xl font-semibold">
+                {s.name} past papers
+              </h2>
+              <p className="mt-2 max-w-2xl text-sm text-fg-muted">
+                NTA&rsquo;s own papers, every answer from its official final answer key.{" "}
+                <Link href={CUET_ROUTES.pastPapers} className="underline underline-offset-4 hover:text-fg">
+                  All CUET past papers
+                </Link>
+              </p>
+              <PaperCards papers={papers} className="mt-6" />
+            </section>
+          )}
         </div>
 
         {/* --------------------------------------------------------------- aside */}

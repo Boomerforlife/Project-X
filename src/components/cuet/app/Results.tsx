@@ -59,12 +59,16 @@ function ResultsLoader() {
   }
   const { analysis, detail } = state;
   if (analysis.status === "ACTIVE") {
-    const href = analysis.mock ? CUET_ROUTES.mock(analysis.mock.slug) : `${CUET_ROUTES.practice}?session=${analysis.session_id}`;
+    const href = analysis.mock
+      ? CUET_ROUTES.mock(analysis.mock.slug)
+      : analysis.paper
+        ? CUET_ROUTES.paper(analysis.paper.slug)
+        : `${CUET_ROUTES.practice}?session=${analysis.session_id}`;
     return (
       <StatePanel
         title="This session isn't finished yet"
         body="Results appear once you submit. Your answers so far are saved."
-        actions={<ButtonLink href={href}>{analysis.mock ? "Return to the mock" : "Continue practising"}</ButtonLink>}
+        actions={<ButtonLink href={href}>{analysis.mock ? "Return to the mock" : analysis.paper ? "Return to the paper" : "Continue practising"}</ButtonLink>}
       />
     );
   }
@@ -81,7 +85,7 @@ function ResultsView({ analysis: a, detail }: { analysis: CuetSessionAnalysis; d
   const marksWrong = Math.abs(a.mock?.marks_wrong ?? (first ? Number(first.negative_marks) : 1));
   const subjectSeg = a.mock?.subject.segment ?? (first ? subjectSegment(first.subject.slug) : null);
   const subjectName = a.mock?.subject.name ?? first?.subject.name.replace(/^CUET UG\s*/i, "") ?? "CUET UG";
-  const title = a.mock?.title ?? (detail.session.mode === "MISTAKES" ? "Mistake review" : detail.session.mode === "BOOKMARKS" ? "Bookmark review" : `${subjectName} practice`);
+  const title = a.mock?.title ?? a.paper?.title ?? (detail.session.mode === "MISTAKES" ? "Mistake review" : detail.session.mode === "BOOKMARKS" ? "Bookmark review" : `${subjectName} practice`);
   const scorePct = a.max_score > 0 ? Math.max(0, a.score) / a.max_score : 0;
 
   // Unit segment -> API chapter slug, so a weak unit links straight into practice.
@@ -92,10 +96,15 @@ function ResultsView({ analysis: a, detail }: { analysis: CuetSessionAnalysis; d
   }, [detail.items]);
   const weak = a.by_unit.filter((u) => u.attempted > 0 && u.correct / u.attempted < 0.6).sort((x, y) => x.correct / x.attempted - y.correct / y.attempted);
 
+  // Mocks and past papers can be retried as a new attempt (CLAUDE.md §6C: the earlier result is kept).
+  const timed = Boolean(a.mock || a.paper);
   const retry = () => {
-    if (!a.mock) return;
-    forgetMockRequest(a.mock.slug);
-    router.push(`${CUET_ROUTES.mock(a.mock.slug)}&new=1`);
+    if (a.mock) {
+      forgetMockRequest(a.mock.slug);
+      router.push(`${CUET_ROUTES.mock(a.mock.slug)}&new=1`);
+    } else if (a.paper) {
+      router.push(`${CUET_ROUTES.paper(a.paper.slug)}&new=1`);
+    }
   };
 
   const rows = detail.items.map((it, i) => ({ ...it, n: i + 1, status: !it.attempt ? "unanswered" : it.attempt.is_correct ? "correct" : "wrong" }) as const);
@@ -107,7 +116,7 @@ function ResultsView({ analysis: a, detail }: { analysis: CuetSessionAnalysis; d
         <Link href={CUET_ROUTES.dashboard} className="hover:text-fg">
           CUET UG
         </Link>{" "}
-        &middot; {a.mock ? "Mock test result" : "Practice result"}
+        &middot; {a.mock ? "Mock test result" : a.paper ? "Past paper result" : "Practice result"}
       </p>
       <h1 className="mt-3 text-3xl font-semibold sm:text-4xl">{title}</h1>
       <p className="mt-2 text-sm text-fg-muted">
@@ -146,12 +155,12 @@ function ResultsView({ analysis: a, detail }: { analysis: CuetSessionAnalysis; d
           </p>
         )}
         <div className="mt-6 flex flex-wrap gap-3">
-          {a.mock && <Button onClick={retry}>Retry as a new attempt</Button>}
-          <ButtonLink href={subjectSeg ? `${CUET_ROUTES.dashboard}?subject=${encodeURIComponent(subjectSeg)}` : CUET_ROUTES.dashboard} variant={a.mock ? "secondary" : "primary"}>
+          {timed && <Button onClick={retry}>Retry as a new attempt</Button>}
+          <ButtonLink href={subjectSeg ? `${CUET_ROUTES.dashboard}?subject=${encodeURIComponent(subjectSeg)}` : CUET_ROUTES.dashboard} variant={timed ? "secondary" : "primary"}>
             CUET UG dashboard
           </ButtonLink>
         </div>
-        {a.mock && <p className="mt-3 text-xs text-fg-muted">A retry starts a fresh attempt. This result stays in your history.</p>}
+        {timed && <p className="mt-3 text-xs text-fg-muted">A retry starts a fresh attempt. This result stays in your history.</p>}
       </section>
 
       {/* Units */}

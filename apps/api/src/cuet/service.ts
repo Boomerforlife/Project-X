@@ -584,10 +584,15 @@ export async function startMock(db: Db, userId: string, plus: boolean, slug: str
 export async function sessionAnalysis(db: Db, userId: string, plus: boolean, sessionId: string): Promise<CuetSessionAnalysis> {
   return db.withService(async (tx) => {
     const exam = await cuetExam(tx);
-    const s = await one<{ id: string; status: CuetSessionAnalysis['status']; started_at: string | Date; question_ids: string[]; mock_test_id: string | null }>(
+    const s = await one<{
+      id: string; status: CuetSessionAnalysis['status']; started_at: string | Date; question_ids: string[]; mock_test_id: string | null;
+      paper_slug: string | null; paper_title: string | null; paper_year: number | null;
+    }>(
       tx,
-      `select id, status::text as status, started_at, question_ids, mock_test_id from public.practice_sessions
-        where id = $1 and user_id = $2 and exam_id = $3`,
+      `select ps.id, ps.status::text as status, ps.started_at, ps.question_ids, ps.mock_test_id,
+              p.slug as paper_slug, p.title as paper_title, p.year as paper_year
+         from public.practice_sessions ps left join public.exam_papers p on p.id = ps.paper_id
+        where ps.id = $1 and ps.user_id = $2 and ps.exam_id = $3`,
       [sessionId, userId, exam.id],
     );
     if (!s) throw notFound('Session');
@@ -628,6 +633,7 @@ export async function sessionAnalysis(db: Db, userId: string, plus: boolean, ses
     return {
       session_id: s.id,
       mock: m ? toMock(m, plus) : null,
+      paper: s.paper_slug && s.paper_title && s.paper_year ? { slug: s.paper_slug, title: s.paper_title, year: Number(s.paper_year) } : null,
       status: s.status,
       started_at: iso(s.started_at),
       total: qs.length,

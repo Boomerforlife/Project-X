@@ -207,6 +207,10 @@ export const CuetSessionAnalysisSchema = z
   .object({
     session_id: z.uuid(),
     mock: CuetMockSummarySchema.nullable(),
+    paper: z
+      .object({ slug: z.string(), title: z.string(), year: z.int() })
+      .nullable()
+      .openapi({ description: 'The previous-year paper of a full-paper (PYQ_PAPER) session; null for mocks and practice.' }),
     status: z.enum(['ACTIVE', 'COMPLETED', 'ABANDONED']),
     started_at: TsSchema,
     total: z.int(),

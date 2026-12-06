@@ -248,6 +248,38 @@ describe('CUET mocks, practice and dashboard', () => {
     expect((await h.req(`/admin/cuet/mocks/${slug}/publish`, { method: 'POST', token: adminT })).status).toBe(200);
   });
 
+  it('a CUET past paper is listed at 60 minutes, runs as a full-paper session and its result names the paper', async () => {
+    const slug = 'cuet-ug-2026-05-24-shift-1-physics';
+    const [exam] = await sql<{ id: string }>(`select id from exams where slug = 'cuet-ug'`);
+    const [p] = await sql<{ id: string }>(
+      `insert into exam_papers (exam_id, slug, title, year, exam_date, shift, paper_code)
+       values ($1, $2, 'CUET UG 2026 Physics (24 May 2026, Shift 1)', 2026, '2026-05-24', 1, 'CUET-322') returning id`,
+      [exam!.id, slug],
+    );
+    await sql(`update questions set paper_id = $1 where id = any($2::uuid[])`, [p!.id, qids]);
+    try {
+      const list = (await j(await h.req('/public/papers?exam=cuet-ug'))).data;
+      expect(list).toHaveLength(1);
+      expect(list[0]).toMatchObject({ slug, year: 2026, shift: 1, question_count: 3, duration_min: 60 });
+      expect(list[0].sections[0].subject.slug).toBe('cuet-ug-physics');
+
+      const s = await student();
+      const st = await h.req('/practice/sessions', {
+        method: 'POST', token: s.t,
+        json: { client_request_id: crypto.randomUUID(), mode: 'PYQ_PAPER', exam: 'cuet-ug', paper: slug, ui_mode: 'test', time_limit_sec: 3600 },
+      });
+      expect(st.status).toBe(201);
+      const body = (await j(st)).data;
+      expect(body.questions).toHaveLength(3);
+      expect(body.session).toMatchObject({ ui_mode: 'test', time_limit_sec: 3600 });
+      expect((await h.req(`/practice/sessions/${body.session.id}/complete`, { method: 'POST', token: s.t })).status).toBe(200);
+      const an = (await j(await h.req(`/cuet/sessions/${body.session.id}/analysis`, { token: s.t }))).data;
+      expect(an).toMatchObject({ mock: null, paper: { slug, year: 2026 }, total: 3, attempted: 0, unanswered: 3, status: 'COMPLETED' });
+    } finally {
+      await sql(`update questions set paper_id = null where id = any($1::uuid[])`, [qids]);
+    }
+  });
+
   it('premium mocks need the student Plus pass; a professional-family pass does not unlock them', async () => {
     const m = await j(await h.req('/admin/cuet/mocks', {
       method: 'POST', token: adminT, json: { subject: 'physics', title: 'Plus mock', question_ids: qids, access_tier: 'PREMIUM' },

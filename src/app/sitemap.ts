@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { loadCuetMocks, loadCuetOverview } from "@/components/cuet/site/data";
+import { loadCuetMocks, loadCuetOverview, loadCuetPapers } from "@/components/cuet/site/data";
 import { CUET_ROUTES, cuetSubjectIndexable } from "@/components/cuet/meta";
 import { GUIDES } from "@/content/guides";
 import { getChapters, getPyqPapers, getQuestionCounts, getSitemapQuestions, getSubjects } from "@/lib/data";
@@ -65,16 +65,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
 /**
  * CUET UG pages, mirroring their robots decisions: the landing and syllabus hub once subjects exist, a subject page once
- * it has a syllabus, the mock-test hub once a mock is published. A CUET failure never takes the rest of the sitemap down.
+ * it has a syllabus, the mock-test hub once a mock is published, the past-papers hub once a paper is published. A CUET failure never takes the rest of the sitemap down.
  */
 async function cuetEntries(): Promise<MetadataRoute.Sitemap> {
   try {
-    const [o, mocks] = await Promise.all([loadCuetOverview(), loadCuetMocks()]);
+    const [o, mocks, papers] = await Promise.all([loadCuetOverview(), loadCuetMocks(), loadCuetPapers()]);
     if (!o || o.subjects.length === 0) return [];
     const out: MetadataRoute.Sitemap = [{ url: absoluteUrl(CUET_ROUTES.landing), priority: 0.8 }];
     if (o.subjects.some((s) => s.unit_count > 0)) out.push({ url: absoluteUrl(CUET_ROUTES.syllabus), priority: 0.7 });
     out.push(...o.subjects.filter(cuetSubjectIndexable).map((s) => ({ url: absoluteUrl(CUET_ROUTES.subject(s.segment)), priority: 0.7 })));
     if (mocks.length) out.push({ url: absoluteUrl(CUET_ROUTES.mocks), priority: 0.6 });
+    if (papers.length) out.push({ url: absoluteUrl(CUET_ROUTES.pastPapers), priority: 0.7 });
     return out;
   } catch {
     return [];

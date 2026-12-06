@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CUET_ROUTES } from "@/components/cuet/meta";
-import { loadCuetMocks, loadCuetOverview } from "@/components/cuet/site/data";
+import { loadCuetMocks, loadCuetOverview, loadCuetPapers } from "@/components/cuet/site/data";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
 import type { ExamId } from "@/contracts";
@@ -39,8 +39,8 @@ async function load() {
       return exams.map((id): ExamCard => ({ id, track, papers: papers.filter((p) => p.exam === id && !p.isDemo), questions: counts.total }));
     }),
   );
-  const [cuet, mocks] = await Promise.all([loadCuetOverview().catch(() => null), loadCuetMocks().catch(() => [])]);
-  return { cards: perTrack.flat(), cuet, mocks };
+  const [cuet, mocks, cuetPapers] = await Promise.all([loadCuetOverview().catch(() => null), loadCuetMocks().catch(() => []), loadCuetPapers().catch(() => [])]);
+  return { cards: perTrack.flat(), cuet, mocks, cuetPapers };
 }
 
 function years(papers: PyqPaper[]): string | null {
@@ -66,7 +66,7 @@ export async function generateMetadata() {
 }
 
 export default async function ExamsPage() {
-  const { cards, cuet, mocks } = await load();
+  const { cards, cuet, mocks, cuetPapers } = await load();
   const totalPapers = cards.reduce((n, c) => n + c.papers.length, 0);
 
   return (
@@ -138,11 +138,22 @@ export default async function ExamsPage() {
                 <dt className="text-xs text-fg-muted">Practice questions</dt>
                 <dd className="mt-0.5 font-semibold tabular-nums">{cuet.totals.published_questions > 0 ? cuet.totals.published_questions.toLocaleString("en-IN") : "Being added"}</dd>
               </div>
+              {cuetPapers.length > 0 && (
+                <div className="rounded-lg border border-line px-3 py-2">
+                  <dt className="text-xs text-fg-muted">Past papers</dt>
+                  <dd className="mt-0.5 font-semibold tabular-nums">{cuetPapers.length}</dd>
+                </div>
+              )}
             </dl>
             <div className="mt-6 flex flex-wrap gap-2 pt-1">
               <ButtonLink href={CUET_ROUTES.landing} pixel>
                 Subjects and syllabus
               </ButtonLink>
+              {cuetPapers.length > 0 && (
+                <ButtonLink href={CUET_ROUTES.pastPapers} variant="secondary">
+                  Past papers
+                </ButtonLink>
+              )}
               {mocks.length > 0 && (
                 <ButtonLink href={CUET_ROUTES.mocks} variant="secondary">
                   Mock tests
