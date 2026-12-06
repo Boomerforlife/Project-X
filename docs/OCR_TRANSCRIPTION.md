@@ -272,4 +272,26 @@ photos with duplicates and a rotated page. Both carry handwriting (ticks, workin
 - **Result:** 155 questions (S4 108, R3 47), inserted directly as DRAFT rows (audit `question.import_page_transcription`,
   batch `neet-2026-12-05c-2024`), no scan or figure shown. Both papers are partial and have Section B, so they are held
   out of full-paper mode (`paper-rules.ts`). Working files: `$CLAUDE_JOB_DIR/tmp/neet3`.
+- **Replaced 2026-12-06:** once NTA's clean 2024 booklet turned up (below), the 155 S4/R3 questions were archived and
+  each slug redirected to its Q1 twin (audit `question.retire_replaced`).
+
+## NEET (UG) 2024 code Q1, 2022 code S3, 2026 re-examination code 80 (2026-12-06)
+
+Found with the owner's Chrome (Shiksha and collegedunia load their files with scripts; Allen and the Shiksha papers for
+2019 and the 2026 re-exam sit behind a sign-up form, which was not filled in). Downloads approved by the owner.
+- **NEET 2024, code Q1 (200):** NTA's own booklet as NTA released it (images.shiksha.com, clean 600-dpi scan).
+  Registered by SQL (bucket upload + `source_documents` + `enqueue_pipeline_job`), extracted by `neet_booklet` (200
+  found, no OCR disagreements), transcribed from crops, NTA revised final key (26.07.2024). 194 AI solutions.
+  2 figure regions fixed by eye. Held from full-paper mode (Section B).
+- **NEET 2022, code S3 (131 of 200):** candidate's marked copy (images.shiksha.com). **NEET 2026 re-examination, code 80
+  (65 of 180):** candidate's marked copy (image-static.collegedunia.com; codes 50 and 60 there are skewed photos and a
+  bilingual booklet). Both transcribed from page images like 2024 S4/R3: text only, scan never shown; left out when a
+  drawing is needed, any printed word/numeral/option label is crossed by pen, or a drawn structure would need
+  interpretation. Kept only where the blind answer equals NTA's final key (all did). Keys: NTA 2022 final key
+  (`2022090743.pdf`; S3 Q91 reads "5" with no legend: no key, left out) and the 2026 re-exam final key
+  (`20260716131467523.pdf`; Q2 dropped). Both papers are partial: held from full-paper mode.
+- **Result:** NEET 1,155 published (2020 180, 2021 200, 2022 131, 2023 199, 2024 200, 2025 180, 2026 re-exam 65).
+  Working files: `$CLAUDE_JOB_DIR/tmp/neet4` (marked copies) and `tmp/neet5` (2024 Q1, retirement).
+- **Still missing:** NEET 2019 and 2026 re-exam (clean copies are behind a Shiksha sign-up form), the 2020 re-exam (no
+  booklet found), and NEET 2026 of 3 May (no final key: the exam was held again).
 
