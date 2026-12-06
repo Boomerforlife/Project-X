@@ -34,9 +34,11 @@ export interface Out<T> {
 
 /**
  * Exam duration of a full paper, in minutes, as NTA set it for that year: JEE Main 3 h, JEE Advanced 3 h per paper,
- * NEET (UG) 3 h, except 2021-2024 when the optional Section B made it 3 h 20 min.
+ * NEET (UG) 3 h, except 2021-2024 when the optional Section B made it 3 h 20 min; CUET UG 60 min per subject paper (2025+ pattern;
+ * earlier papers are not ingested).
  */
 export function paperMinutes(examSlug: string, year: number | null): number {
+  if (examSlug === 'cuet-ug') return 60;
   if (examSlug === 'neet-ug' && year != null && year >= 2021 && year <= 2024) return 200;
   return 180;
 }

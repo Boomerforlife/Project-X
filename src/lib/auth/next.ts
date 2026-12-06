@@ -26,6 +26,7 @@ export function signInReason(next: string): string | null {
   if (p.startsWith("/mistakes/") || p.startsWith("/bookmarks/") || p.startsWith("/review/")) return "Sign in to see your Notebook.";
   if (p.startsWith("/progress/") || p.startsWith("/results/")) return "Sign in to see your progress.";
   if (p.startsWith("/practice/")) return "Sign in to continue your practice.";
+  if (p.startsWith("/dashboard/cuet/")) return "Sign in to see your CUET UG dashboard.";
   if (p.startsWith("/dashboard/")) return "Sign in to see your Home.";
   return null;
 }

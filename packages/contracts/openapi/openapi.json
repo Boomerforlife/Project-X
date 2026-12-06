@@ -172,14 +172,8 @@
       },
       "SubjectCode": {
         "type": "string",
-        "enum": [
-          "PHYSICS",
-          "CHEMISTRY",
-          "MATHEMATICS",
-          "BIOLOGY",
-          "BOTANY",
-          "ZOOLOGY"
-        ]
+        "pattern": "^[A-Z][A-Z0-9_]{1,31}$",
+        "example": "PHYSICS"
       },
       "SubjectRef": {
         "type": "object",
@@ -8481,6 +8475,1644 @@
               "solved_at"
             ]
           }
+        ]
+      },
+      "CuetOverview": {
+        "type": "object",
+        "properties": {
+          "exam": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "slug",
+              "name",
+              "description"
+            ]
+          },
+          "pattern": {
+            "$ref": "#/components/schemas/CuetTestPattern"
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CuetSubjectSummary"
+            }
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "subjects": {
+                "type": "integer"
+              },
+              "published_questions": {
+                "type": "integer"
+              },
+              "mock_tests": {
+                "type": "integer"
+              },
+              "subjects_with_questions": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "subjects",
+              "published_questions",
+              "mock_tests",
+              "subjects_with_questions"
+            ]
+          }
+        },
+        "required": [
+          "exam",
+          "pattern",
+          "subjects",
+          "totals"
+        ]
+      },
+      "CuetTestPattern": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "year": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string"
+          },
+          "questions_per_test": {
+            "type": "integer"
+          },
+          "questions_to_attempt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "duration_min": {
+            "type": "integer"
+          },
+          "marks_correct": {
+            "type": "number"
+          },
+          "marks_wrong": {
+            "type": "number",
+            "description": "Marks deducted for a wrong answer, as a positive number."
+          },
+          "max_subjects": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "instructions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verified": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "year",
+          "label",
+          "questions_per_test",
+          "questions_to_attempt",
+          "duration_min",
+          "marks_correct",
+          "marks_wrong",
+          "max_subjects",
+          "instructions",
+          "source_url",
+          "verified"
+        ]
+      },
+      "CuetSubjectSummary": {
+        "type": "object",
+        "properties": {
+          "segment": {
+            "type": "string",
+            "description": "URL segment, e.g. \"physics\" (/cuet/physics/)."
+          },
+          "slug": {
+            "type": "string",
+            "description": "API subject slug, e.g. \"cuet-ug-physics\" (for POST /practice/sessions)."
+          },
+          "name": {
+            "type": "string"
+          },
+          "official_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "NTA paper code, e.g. \"322\"."
+          },
+          "category": {
+            "$ref": "#/components/schemas/CuetCategory"
+          },
+          "syllabus": {
+            "$ref": "#/components/schemas/CuetSyllabusRef"
+          },
+          "unit_count": {
+            "type": "integer"
+          },
+          "topic_count": {
+            "type": "integer"
+          },
+          "published_questions": {
+            "type": "integer"
+          },
+          "free_questions": {
+            "type": "integer"
+          },
+          "mock_tests": {
+            "type": "integer"
+          },
+          "content_status": {
+            "$ref": "#/components/schemas/CuetContentStatus"
+          }
+        },
+        "required": [
+          "segment",
+          "slug",
+          "name",
+          "official_code",
+          "category",
+          "syllabus",
+          "unit_count",
+          "topic_count",
+          "published_questions",
+          "free_questions",
+          "mock_tests",
+          "content_status"
+        ]
+      },
+      "CuetCategory": {
+        "type": "string",
+        "enum": [
+          "LANGUAGE",
+          "DOMAIN",
+          "GENERAL"
+        ]
+      },
+      "CuetSyllabusRef": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "official_year": {
+            "type": "integer"
+          },
+          "target_year": {
+            "type": "integer"
+          },
+          "provisional": {
+            "type": "boolean"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "source_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "official_year",
+          "target_year",
+          "provisional",
+          "verified",
+          "source_url",
+          "source_title"
+        ]
+      },
+      "CuetContentStatus": {
+        "type": "string",
+        "enum": [
+          "NOT_STARTED",
+          "IN_PROGRESS",
+          "READY"
+        ]
+      },
+      "CuetSubjectDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CuetSubjectSummary"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "syllabus_notes": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "pattern": {
+                "$ref": "#/components/schemas/CuetTestPattern"
+              },
+              "units": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CuetUnit"
+                }
+              },
+              "mocks": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CuetMockSummary"
+                }
+              },
+              "difficulty_counts": {
+                "type": "object",
+                "properties": {
+                  "EASY": {
+                    "type": "integer"
+                  },
+                  "MEDIUM": {
+                    "type": "integer"
+                  },
+                  "HARD": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "EASY",
+                  "MEDIUM",
+                  "HARD"
+                ]
+              }
+            },
+            "required": [
+              "description",
+              "syllabus_notes",
+              "pattern",
+              "units",
+              "mocks",
+              "difficulty_counts"
+            ]
+          }
+        ]
+      },
+      "CuetUnit": {
+        "type": "object",
+        "properties": {
+          "segment": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string",
+            "description": "API chapter slug (for POST /practice/sessions mode CHAPTER)."
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit_number": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "published_questions": {
+            "type": "integer"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "segment": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "published_questions": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "segment",
+                "slug",
+                "name",
+                "published_questions"
+              ]
+            }
+          }
+        },
+        "required": [
+          "segment",
+          "slug",
+          "name",
+          "unit_number",
+          "published_questions",
+          "topics"
+        ]
+      },
+      "CuetMockSummary": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "segment": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "segment",
+              "name"
+            ]
+          },
+          "question_count": {
+            "type": "integer"
+          },
+          "duration_min": {
+            "type": "integer"
+          },
+          "marks_correct": {
+            "type": "number"
+          },
+          "marks_wrong": {
+            "type": "number"
+          },
+          "max_score": {
+            "type": "number"
+          },
+          "instructions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "access_tier": {
+            "$ref": "#/components/schemas/AccessTier"
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "True when the viewer needs Tabby Plus to start it."
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "description",
+          "subject",
+          "question_count",
+          "duration_min",
+          "marks_correct",
+          "marks_wrong",
+          "max_score",
+          "instructions",
+          "access_tier",
+          "locked"
+        ]
+      },
+      "AccessTier": {
+        "type": "string",
+        "enum": [
+          "FREE",
+          "PREMIUM"
+        ]
+      },
+      "CuetDashboard": {
+        "type": "object",
+        "properties": {
+          "max_subjects": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "selected": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CuetSubjectStats"
+            }
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "attempted": {
+                "type": "integer"
+              },
+              "correct": {
+                "type": "integer"
+              },
+              "accuracy": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "mocks_completed": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "attempted",
+              "correct",
+              "accuracy",
+              "mocks_completed"
+            ]
+          },
+          "recent": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CuetRecentTest"
+            }
+          },
+          "weak_units": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CuetWeakTopic"
+            }
+          },
+          "next": {
+            "$ref": "#/components/schemas/CuetRecommendation"
+          }
+        },
+        "required": [
+          "max_subjects",
+          "selected",
+          "totals",
+          "recent",
+          "weak_units",
+          "next"
+        ]
+      },
+      "CuetSubjectStats": {
+        "type": "object",
+        "properties": {
+          "segment": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/CuetCategory"
+          },
+          "content_status": {
+            "$ref": "#/components/schemas/CuetContentStatus"
+          },
+          "published_questions": {
+            "type": "integer"
+          },
+          "attempted": {
+            "type": "integer"
+          },
+          "correct": {
+            "type": "integer"
+          },
+          "accuracy": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "0..1; null with no attempts."
+          },
+          "last_practiced_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        },
+        "required": [
+          "segment",
+          "slug",
+          "name",
+          "category",
+          "content_status",
+          "published_questions",
+          "attempted",
+          "correct",
+          "accuracy",
+          "last_practiced_at"
+        ]
+      },
+      "CuetRecentTest": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "MOCK",
+              "PRACTICE"
+            ]
+          },
+          "mock_slug": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Mock sessions: the mock, so an unfinished one can be resumed."
+          },
+          "title": {
+            "type": "string"
+          },
+          "subject": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "segment": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "segment",
+              "name"
+            ]
+          },
+          "started_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "COMPLETED",
+              "ABANDONED"
+            ]
+          },
+          "attempted": {
+            "type": "integer"
+          },
+          "correct": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "score": {
+            "type": "number"
+          },
+          "max_score": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "session_id",
+          "kind",
+          "mock_slug",
+          "title",
+          "subject",
+          "started_at",
+          "status",
+          "attempted",
+          "correct",
+          "total",
+          "score",
+          "max_score"
+        ]
+      },
+      "CuetWeakTopic": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "object",
+            "properties": {
+              "segment": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "segment",
+              "name"
+            ]
+          },
+          "unit": {
+            "type": "object",
+            "properties": {
+              "segment": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "segment",
+              "slug",
+              "name"
+            ]
+          },
+          "attempted": {
+            "type": "integer"
+          },
+          "accuracy": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "subject",
+          "unit",
+          "attempted",
+          "accuracy"
+        ]
+      },
+      "CuetRecommendation": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "SELECT_SUBJECTS",
+              "PRACTICE_UNIT",
+              "START_SUBJECT",
+              "TAKE_MOCK",
+              "BROWSE_SUBJECTS"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "subject": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "segment": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "segment",
+              "slug",
+              "name"
+            ]
+          },
+          "unit": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "segment": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "segment",
+              "slug",
+              "name"
+            ]
+          },
+          "mock_slug": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "reason",
+          "subject",
+          "unit",
+          "mock_slug"
+        ]
+      },
+      "CuetSelectSubjectsBody": {
+        "type": "object",
+        "properties": {
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 60,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "subjects"
+        ]
+      },
+      "CuetMockSession": {
+        "type": "object",
+        "properties": {
+          "session": {
+            "$ref": "#/components/schemas/SessionSummary"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeQuestion"
+            }
+          },
+          "mock": {
+            "$ref": "#/components/schemas/CuetMockSummary"
+          }
+        },
+        "required": [
+          "session",
+          "questions",
+          "mock"
+        ]
+      },
+      "CuetStartMockBody": {
+        "type": "object",
+        "properties": {
+          "client_request_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "client_request_id"
+        ]
+      },
+      "CuetSessionAnalysis": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mock": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CuetMockSummary"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "paper": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "year": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "slug",
+              "title",
+              "year"
+            ],
+            "description": "The previous-year paper of a full-paper (PYQ_PAPER) session; null for mocks and practice."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "COMPLETED",
+              "ABANDONED"
+            ]
+          },
+          "started_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "attempted": {
+            "type": "integer"
+          },
+          "correct": {
+            "type": "integer"
+          },
+          "wrong": {
+            "type": "integer"
+          },
+          "unanswered": {
+            "type": "integer"
+          },
+          "score": {
+            "type": "number"
+          },
+          "max_score": {
+            "type": "number"
+          },
+          "accuracy": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "time_spent_ms": {
+            "type": "integer"
+          },
+          "by_unit": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "segment": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "integer"
+                },
+                "attempted": {
+                  "type": "integer"
+                },
+                "correct": {
+                  "type": "integer"
+                },
+                "score": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "segment",
+                "name",
+                "total",
+                "attempted",
+                "correct",
+                "score"
+              ]
+            }
+          }
+        },
+        "required": [
+          "session_id",
+          "mock",
+          "paper",
+          "status",
+          "started_at",
+          "total",
+          "attempted",
+          "correct",
+          "wrong",
+          "unanswered",
+          "score",
+          "max_score",
+          "accuracy",
+          "time_spent_ms",
+          "by_unit"
+        ]
+      },
+      "CuetAdminOverview": {
+        "type": "object",
+        "properties": {
+          "generated_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "users": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "description": "Students who selected a CUET subject or practised CUET."
+              },
+              "active_7d": {
+                "type": "integer"
+              },
+              "active_30d": {
+                "type": "integer"
+              },
+              "plus": {
+                "type": "integer",
+                "description": "CUET students with an active Tabby Plus (student) pass now."
+              },
+              "paid_after_cuet": {
+                "type": "integer",
+                "description": "CUET students with a paid order placed after their first CUET activity."
+              }
+            },
+            "required": [
+              "total",
+              "active_7d",
+              "active_30d",
+              "plus",
+              "paid_after_cuet"
+            ]
+          },
+          "content": {
+            "type": "object",
+            "properties": {
+              "subjects": {
+                "type": "integer"
+              },
+              "subjects_ready": {
+                "type": "integer"
+              },
+              "subjects_in_progress": {
+                "type": "integer"
+              },
+              "subjects_not_started": {
+                "type": "integer"
+              },
+              "published_questions": {
+                "type": "integer"
+              },
+              "draft_questions": {
+                "type": "integer"
+              },
+              "awaiting_verification": {
+                "type": "integer"
+              },
+              "published_mocks": {
+                "type": "integer"
+              },
+              "draft_mocks": {
+                "type": "integer"
+              },
+              "provisional_syllabi": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "subjects",
+              "subjects_ready",
+              "subjects_in_progress",
+              "subjects_not_started",
+              "published_questions",
+              "draft_questions",
+              "awaiting_verification",
+              "published_mocks",
+              "draft_mocks",
+              "provisional_syllabi"
+            ]
+          },
+          "activity": {
+            "type": "object",
+            "properties": {
+              "attempts_total": {
+                "type": "integer"
+              },
+              "attempts_7d": {
+                "type": "integer"
+              },
+              "accuracy": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "mock_sessions": {
+                "type": "integer"
+              },
+              "mock_sessions_completed": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "attempts_total",
+              "attempts_7d",
+              "accuracy",
+              "mock_sessions",
+              "mock_sessions_completed"
+            ]
+          },
+          "monitoring": {
+            "type": "object",
+            "properties": {
+              "note": {
+                "type": "string",
+                "description": "What is not measured per exam and where to look instead."
+              }
+            },
+            "required": [
+              "note"
+            ]
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CuetAdminSubject"
+            }
+          }
+        },
+        "required": [
+          "generated_at",
+          "users",
+          "content",
+          "activity",
+          "monitoring",
+          "subjects"
+        ]
+      },
+      "CuetAdminSubject": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CuetSubjectSummary"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "is_active": {
+                "type": "boolean"
+              },
+              "draft_questions": {
+                "type": "integer"
+              },
+              "awaiting_verification": {
+                "type": "integer"
+              },
+              "disputed": {
+                "type": "integer"
+              },
+              "draft_mocks": {
+                "type": "integer"
+              },
+              "selected_by": {
+                "type": "integer",
+                "description": "Students who selected this subject."
+              },
+              "syllabus_versions": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "is_active",
+              "draft_questions",
+              "awaiting_verification",
+              "disputed",
+              "draft_mocks",
+              "selected_by",
+              "syllabus_versions"
+            ]
+          }
+        ]
+      },
+      "CuetCreateSubjectBody": {
+        "type": "object",
+        "properties": {
+          "segment": {
+            "type": "string",
+            "maxLength": 60,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "official_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]{3}$"
+          },
+          "category": {
+            "$ref": "#/components/schemas/CuetCategory"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "segment",
+          "name",
+          "official_code",
+          "category"
+        ]
+      },
+      "CuetPatchSubjectBody": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
+          },
+          "official_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]{3}$"
+          },
+          "category": {
+            "$ref": "#/components/schemas/CuetCategory"
+          },
+          "is_active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CuetSyllabusImportResult": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "provisional": {
+            "type": "boolean"
+          },
+          "units_created": {
+            "type": "integer"
+          },
+          "units_updated": {
+            "type": "integer"
+          },
+          "units_retired": {
+            "type": "integer",
+            "description": "Units missing from this syllabus, set inactive (never deleted)."
+          },
+          "topics_created": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "provisional",
+          "units_created",
+          "units_updated",
+          "units_retired",
+          "topics_created"
+        ]
+      },
+      "CuetSyllabusImportBody": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9-]{2,40}$"
+          },
+          "official_year": {
+            "type": "integer",
+            "minimum": 2000,
+            "maximum": 2100
+          },
+          "target_year": {
+            "type": "integer",
+            "minimum": 2000,
+            "maximum": 2100
+          },
+          "source_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000
+          },
+          "make_current": {
+            "type": "boolean",
+            "default": true
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "topics": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "maxItems": 80
+                }
+              },
+              "required": [
+                "title",
+                "topics"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 60
+          }
+        },
+        "required": [
+          "label",
+          "official_year",
+          "target_year",
+          "source_url",
+          "verified",
+          "units"
+        ]
+      },
+      "CuetQuestionImportResult": {
+        "type": "object",
+        "properties": {
+          "dry_run": {
+            "type": "boolean"
+          },
+          "created": {
+            "type": "integer"
+          },
+          "rejected": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "integer"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "CREATED",
+                    "VALID",
+                    "DUPLICATE",
+                    "INVALID"
+                  ]
+                },
+                "question_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "message": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "index",
+                "status",
+                "question_id",
+                "message"
+              ]
+            }
+          }
+        },
+        "required": [
+          "dry_run",
+          "created",
+          "rejected",
+          "items"
+        ]
+      },
+      "CuetQuestionImportBody": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "maxLength": 60,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "default": false
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CuetQuestionImportItem"
+            },
+            "minItems": 1,
+            "maxItems": 200
+          }
+        },
+        "required": [
+          "subject",
+          "items"
+        ]
+      },
+      "CuetQuestionImportItem": {
+        "type": "object",
+        "properties": {
+          "unit": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "description": "Unit (chapter) segment."
+          },
+          "topic": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "difficulty": {
+            "$ref": "#/components/schemas/Difficulty"
+          },
+          "stem": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8000,
+            "description": "Plain text; $…$ inline and $$…$$ display TeX are allowed."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "minItems": 2,
+            "maxItems": 5
+          },
+          "correct": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
+          },
+          "explanation": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "minItems": 1,
+            "maxItems": 20,
+            "description": "Solution steps, in order."
+          },
+          "origin": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuestionOrigin"
+              },
+              {
+                "description": "PYQ only with an approved, reuse-permitted source and a year; AI_GENERATED is always labelled as such."
+              }
+            ]
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 2022,
+            "maximum": 2100
+          },
+          "source_code": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "access_tier": {
+            "$ref": "#/components/schemas/AccessTier"
+          }
+        },
+        "required": [
+          "unit",
+          "difficulty",
+          "stem",
+          "options",
+          "correct",
+          "explanation",
+          "origin"
+        ]
+      },
+      "CuetAdminMock": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "segment": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "segment",
+              "name"
+            ]
+          },
+          "question_count": {
+            "type": "integer"
+          },
+          "duration_min": {
+            "type": "integer"
+          },
+          "marks_correct": {
+            "type": "number"
+          },
+          "marks_wrong": {
+            "type": "number"
+          },
+          "max_score": {
+            "type": "number"
+          },
+          "instructions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "access_tier": {
+            "$ref": "#/components/schemas/AccessTier"
+          },
+          "publication_status": {
+            "$ref": "#/components/schemas/PublicationStatus"
+          },
+          "created_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "published_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "sessions": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "description",
+          "subject",
+          "question_count",
+          "duration_min",
+          "marks_correct",
+          "marks_wrong",
+          "max_score",
+          "instructions",
+          "access_tier",
+          "publication_status",
+          "created_at",
+          "published_at",
+          "sessions"
+        ]
+      },
+      "CuetCreateMockBody": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "maxLength": 60,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 160
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
+          },
+          "access_tier": {
+            "$ref": "#/components/schemas/AccessTier"
+          },
+          "question_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 300,
+            "description": "Exact questions in order. Omit to auto-pick the pattern count from published questions, spread across units."
+          }
+        },
+        "required": [
+          "subject",
+          "title"
         ]
       },
       "DiagnosticCreated": {
@@ -21180,6 +22812,1909 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/PracticeQuestion"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cuet": {
+      "get": {
+        "summary": "CUET UG: test pattern and every subject with syllabus and content status",
+        "tags": [
+          "cuet"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (cache: PUBLIC_LIST)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CuetOverview"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cuet/subjects/{segment}": {
+      "get": {
+        "summary": "One CUET subject: syllabus units and topics, counts, mock tests",
+        "tags": [
+          "cuet"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 60,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            },
+            "required": true,
+            "name": "segment",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (cache: PUBLIC_LIST)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CuetSubjectDetail"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cuet/mocks": {
+      "get": {
+        "summary": "Published CUET mock tests (optionally one subject)",
+        "tags": [
+          "cuet"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 60,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            },
+            "required": false,
+            "name": "subject",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (cache: PUBLIC_LIST)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CuetMockSummary"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/cuet": {
+      "get": {
+        "summary": "Your CUET dashboard: selected subjects, accuracy, recent tests, weak units, next step",
+        "tags": [
+          "cuet"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (cache: PRIVATE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CuetDashboard"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/cuet/subjects": {
+      "put": {
+        "summary": "Set the CUET subjects you are preparing for (at most the pattern maximum)",
+        "tags": [
+          "cuet"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CuetSelectSubjectsBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success (cache: PRIVATE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "subjects": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "subjects"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cuet/mocks/{slug}/sessions": {
+      "post": {
+        "summary": "Start a timed CUET mock (a test-mode practice session)",
+        "description": "Idempotent on client_request_id. Answer with POST /practice/attempts (session_id) and finish with the session complete endpoint; GET /cuet/sessions/{id}/analysis gives the CUET-marked result. Premium mocks: 403 PREMIUM_REQUIRED.",
+        "tags": [
+          "cuet"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            },
+            "required": true,
+            "name": "slug",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CuetStartMockBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Idempotent replay (meta.replayed = true)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CuetMockSession"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Success (cache: PRIVATE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CuetMockSession"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cuet/sessions/{id}/analysis": {
+      "get": {
+        "summary": "CUET-marked result of one of your CUET sessions, by unit",
+        "tags": [
+          "cuet"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (cache: PRIVATE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CuetSessionAnalysis"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/cuet": {
+      "get": {
+        "summary": "CUET metrics, content completeness and per-subject status",
+        "tags": [
+          "admin",
+          "cuet"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (cache: PRIVATE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CuetAdminOverview"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/cuet/subjects": {
+      "post": {
+        "summary": "Add a CUET subject",
+        "tags": [
+          "admin",
+          "cuet"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CuetCreateSubjectBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success (cache: PRIVATE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "segment": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "segment"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/cuet/subjects/{segment}": {
+      "patch": {
+        "summary": "Edit a CUET subject (name, code, category, active)",
+        "tags": [
+          "admin",
+          "cuet"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 60,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            },
+            "required": true,
+            "name": "segment",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CuetPatchSubjectBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success (cache: PRIVATE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "ok": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        }
+                      },
+                      "required": [
+                        "ok"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/cuet/subjects/{segment}/syllabus": {
+      "post": {
+        "summary": "Import a syllabus version (units and topics)",
+        "description": "Upserts units/topics by name; units missing from the new syllabus are set inactive, never deleted.",
+        "tags": [
+          "admin",
+          "cuet"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 60,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            },
+            "required": true,
+            "name": "segment",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CuetSyllabusImportBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success (cache: PRIVATE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CuetSyllabusImportResult"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/cuet/questions/import": {
+      "post": {
+        "summary": "Import CUET questions as drafts awaiting human verification",
+        "description": "Creates DRAFT questions (HUMAN_REVIEW_REQUIRED) with a PENDING solution. Verify and publish them with POST /admin/questions/{id}/approve and /publish. dry_run validates only. Duplicates (same stem and options in CUET) are skipped.",
+        "tags": [
+          "admin",
+          "cuet"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CuetQuestionImportBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success (cache: PRIVATE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CuetQuestionImportResult"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/cuet/mocks": {
+      "get": {
+        "summary": "All CUET mock tests (any status)",
+        "tags": [
+          "admin",
+          "cuet"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (cache: PRIVATE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CuetAdminMock"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a draft CUET mock from published questions",
+        "tags": [
+          "admin",
+          "cuet"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CuetCreateMockBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success (cache: PRIVATE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CuetAdminMock"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/cuet/mocks/{slug}/publish": {
+      "post": {
+        "summary": "Publish a CUET mock (all its questions must be published)",
+        "tags": [
+          "admin",
+          "cuet"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            },
+            "required": true,
+            "name": "slug",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (cache: PRIVATE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CuetAdminMock"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/cuet/mocks/{slug}/unpublish": {
+      "post": {
+        "summary": "Unpublish a CUET mock",
+        "tags": [
+          "admin",
+          "cuet"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            },
+            "required": true,
+            "name": "slug",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (cache: PRIVATE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CuetAdminMock"
                     },
                     "meta": {
                       "$ref": "#/components/schemas/Meta"

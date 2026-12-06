@@ -58,14 +58,14 @@ describe('createPostgresDb (postgres.js) against the PGlite wire server', () => 
       tx.query<{ t: Date; c: string; n: string; d: string }>(`select now() as t, count(*) as c, 4.50::numeric(5,2) as n, date '2026-01-02'::text as d from exams`),
     );
     expect(r.rows[0]?.t).toBeInstanceOf(Date);
-    expect(r.rows[0]?.c).toBe('3');
+    expect(r.rows[0]?.c).toBe('4');
     expect(r.rows[0]?.n).toBe('4.50');
     expect(r.rows[0]?.d).toBe('2026-01-02');
   });
 
   it('withAnon sets the anon role: taxonomy visible, content denied (42501)', async () => {
     const ex = await db.withAnon((tx) => tx.query<{ slug: string }>('select slug from exams'));
-    expect(ex.rows.map((x) => x.slug)).toEqual(['jee-main']);
+    expect(ex.rows.map((x) => x.slug).sort()).toEqual(['cuet-ug', 'jee-main']);
     await expect(db.withAnon((tx) => tx.query('select * from questions'))).rejects.toMatchObject({ code: '42501' });
     const role = await db.withAnon((tx) => tx.query<{ r: string }>('select current_user as r'));
     expect(role.rows[0]?.r).toBe('anon');

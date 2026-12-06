@@ -17,7 +17,7 @@ import { QuotaExceededError, type QuotaDetails } from "@/lib/billing/quota";
 import { useSyncExternalStore } from "react";
 import type { ExamId, Question, Response, SubjectId, Solution } from "@/contracts";
 import { toast } from "@/components/ui/Toast";
-import { examFromApi, examToApi, subjectFromApi } from "@/lib/api/adapters/ids";
+import { examFromApi, examOfChapterSlug, examToApi, subjectFromApi } from "@/lib/api/adapters/ids";
 import { setTokenProvider } from "@/lib/api/auth";
 import { browserBaseUrl, flags } from "@/lib/api/env";
 import { ApiError, isApiError } from "@/lib/api/errors";
@@ -250,15 +250,22 @@ async function loadPrivate(exam: ExamId) {
     }
     if (activity.status === "fulfilled") next.activity = toDayActivity(activity.value);
     if (bookmarks.status === "fulfilled") {
-      next.bookmarks = Object.fromEntries(bookmarks.value.map((b) => (registry.stubFromSummary(b.question), [b.question.id, b.created_at])));
+      next.bookmarks = Object.fromEntries(
+        bookmarks.value.filter((b) => ownExam(b.question)).map((b) => (registry.stubFromSummary(b.question), [b.question.id, b.created_at])),
+      );
     }
-    if (mistakes.status === "fulfilled") next.mistakes = mistakesFrom(mistakes.value);
+    if (mistakes.status === "fulfilled") next.mistakes = mistakesFrom(mistakes.value.filter((m) => ownExam(m.question)));
     // (mistakesFrom applies the local category overlay and registers list stubs)
     return next;
   });
   registry.touch();
 
   if (sessions.status === "fulfilled") void hydrateSessions(sessions.value);
+}
+
+/** Bookmarks and mistakes of exams this catalog does not serve (CUET UG) belong to their own screens, not the Notebook. */
+function ownExam(q: { chapter: { slug: string } }): boolean {
+  return examOfChapterSlug(q.chapter.slug) !== null;
 }
 
 function mistakesFrom(items: MistakeItem[]): Record<string, MistakeRecord> {
@@ -424,7 +431,9 @@ export async function loadSession(id: string): Promise<Attempt | null> {
   }
 }
 
-async function hydrateSessions(list: SessionListItem[]) {
+async function hydrateSessions(all: SessionListItem[]) {
+  // Sessions of exams this catalog does not serve (CUET UG) are shown on their own screens.
+  const list = all.filter((s) => examFromApi(s.exam.slug) !== null);
   const active = list.filter((s) => s.status === "ACTIVE").slice(0, 3);
   const done = list.filter((s) => s.status === "COMPLETED").slice(0, 5);
   await Promise.allSettled([...active, ...done].map((s) => (state.attempts[s.id] ? Promise.resolve(null) : loadSession(s.id))));

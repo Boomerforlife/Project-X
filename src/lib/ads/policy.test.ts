@@ -49,6 +49,16 @@ describe("ad placement policy", () => {
     expect(placementAllowed("question-bottom", "/cbt/")).toBe(false);
   });
 
+  it("keeps the CUET UG mock and its results ad-free; CUET practice follows the practice-session rule", () => {
+    for (const p of ["/cbt/cuet/", "/results/cuet/", "/results/cuet"]) expect(pathAllowsAds(p), p).toBe(false);
+    expect(placementAllowed("results-bottom", "/results/cuet/")).toBe(false);
+    expect(pathAllowsRewarded("/results/cuet/")).toBe(false);
+    expect(pathManualOnly("/practice/session/cuet/")).toBe(true);
+    expect(placementAllowed("question-bottom", "/practice/session/cuet/")).toBe(true);
+    // the ordinary results page keeps its unit
+    expect(placementAllowed("results-bottom", "/results/")).toBe(true);
+  });
+
   it("allows the opt-in rewarded offer on the limit page as the one exception to the display-ad ban", () => {
     // Display and in-feed ads stay banned there...
     expect(pathAllowsAds("/tests/limit/")).toBe(false);

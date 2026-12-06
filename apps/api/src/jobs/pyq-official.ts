@@ -3,7 +3,8 @@
  * docs/CONTENT_SOURCES.md §3). Same image, env and secrets as the API service.
  *
  *   PYQ_STEP      tag | publish | both (default both)
- *   PYQ_EXAM      exam slug (default jee-main; the classifier only knows JEE Main chapters)
+ *   PYQ_EXAM      exam slug (default jee-main). The keyword classifier only knows JEE Main chapters: for any other exam
+ *                 (CUET UG) nothing is guessed, so only PYQ_PAPER_ONLY places questions (in the hidden chapter).
  *   PYQ_LIMIT     max questions per step (default 300)
  *   PYQ_DRY_RUN   "true" = report what would happen, change nothing (default true: a real run must opt in)
  *   PYQ_PAPER_ONLY "true" = an unconfident draft that belongs to a paper goes to its subject's hidden "Not yet tagged"
@@ -35,6 +36,7 @@ const limit = Math.max(1, Math.min(5_000, Number(process.env['PYQ_LIMIT'] ?? 300
 const dryRun = process.env['PYQ_DRY_RUN'] !== 'false';
 const paperOnly = process.env['PYQ_PAPER_ONLY'] === 'true';
 const UNTAGGED = 'not-yet-tagged';
+const KNOWS_CHAPTERS = exam === 'jee-main';
 
 const logger = createConsoleLogger(config.LOG_LEVEL);
 const db = createPostgresDb({ url: config.DATABASE_URL, max: 2 });
@@ -61,14 +63,14 @@ if (step === 'tag' || step === 'both') {
   let unknown = 0;
   let paperOnlyTagged = 0;
   for (const d of drafts) {
-    const g = classifyChapter(d.code, d.text ?? '');
-    if (!g.confident || !g.chapter) {
+    const g = KNOWS_CHAPTERS ? classifyChapter(d.code, d.text ?? '') : null;
+    if (!g?.confident || !g.chapter) {
       const hidden = paperOnly && d.paper_id ? chapterId.get(`${d.code}:${UNTAGGED}`) : undefined;
       if (!hidden) {
         unsure++;
         continue;
       }
-      if (dryRun || (await autoTagChapter(store, d.id, hidden, { paper_only: true, best_guess: g.chapter, score: g.score, runner_up: g.runnerUp, runner_up_score: g.runnerUpScore }))) {
+      if (dryRun || (await autoTagChapter(store, d.id, hidden, { paper_only: true, best_guess: g?.chapter ?? null, score: g?.score ?? null, runner_up: g?.runnerUp ?? null, runner_up_score: g?.runnerUpScore ?? null }))) {
         paperOnlyTagged++;
       }
       continue;

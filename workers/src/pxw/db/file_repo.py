@@ -216,6 +216,9 @@ class FileIngestionRepo:
     def document_question_map(self, document_id: str) -> tuple[str, dict[str, list[str]]] | None:
         return None  # official keys by external id need the Postgres repo
 
+    def exam_question_maps(self, exam_slug: str) -> dict[str, dict[str, list[str]]]:
+        return {}  # official keys by external id need the Postgres repo
+
     def list_source_questions(self, document_id: str, status: str | None = None) -> list[SourceQuestionRec]:
         st = self._load()
         out = []

@@ -56,10 +56,11 @@ class PgIngestionRepo:
             if ex is None:
                 raise KeyError(f"exam {paper.exam_slug!r} not found")
             cur.execute(
-                "insert into exam_papers (exam_id, slug, title, year, session_label, exam_date, shift, paper_code, language) "
-                "values (%s, %s, %s, %s, %s, %s::date, %s, %s, %s) "
+                "insert into exam_papers (exam_id, slug, title, year, session_label, exam_date, shift, paper_code, language, "
+                "expected_questions) values (%s, %s, %s, %s, %s, %s::date, %s, %s, %s, %s) "
                 "on conflict (slug) do update set title = excluded.title, session_label = excluded.session_label, "
-                "exam_date = excluded.exam_date, shift = excluded.shift, paper_code = excluded.paper_code "
+                "exam_date = excluded.exam_date, shift = excluded.shift, paper_code = excluded.paper_code, "
+                "expected_questions = coalesce(excluded.expected_questions, exam_papers.expected_questions) "
                 "returning id",
                 (
                     ex["id"],
@@ -71,6 +72,7 @@ class PgIngestionRepo:
                     paper.shift,
                     paper.paper_code,
                     paper.language,
+                    paper.expected_questions,
                 ),
             )
             return str(cur.fetchone()["id"])
@@ -336,6 +338,26 @@ class PgIngestionRepo:
                 (p["id"],),
             )
             return str(p["id"]), {r["qid"]: list(r["opts"]) for r in cur.fetchall()}
+
+        return run(self.url, fn)
+
+    def exam_question_maps(self, exam_slug: str) -> dict[str, dict[str, list[str]]]:
+        def fn(cur: Any) -> dict[str, dict[str, list[str]]]:
+            cur.execute(
+                "select q.paper_id::text as paper_id, sq.external_question_id as qid, "
+                "coalesce(array_agg(o.external_option_id order by o.sort_order) "
+                "filter (where o.external_option_id is not null), '{}') as opts "
+                "from questions q join source_questions sq on sq.id = q.source_question_id "
+                "join exam_papers p on p.id = q.paper_id join exams e on e.id = p.exam_id "
+                "left join question_options o on o.question_id = q.id "
+                "where e.slug = %s and sq.external_question_id is not null "
+                "group by q.paper_id, sq.external_question_id",
+                (exam_slug,),
+            )
+            out: dict[str, dict[str, list[str]]] = {}
+            for r in cur.fetchall():
+                out.setdefault(r["paper_id"], {})[r["qid"]] = list(r["opts"])
+            return out
 
         return run(self.url, fn)
 

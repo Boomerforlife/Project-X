@@ -1,0 +1,1128 @@
+{
+  "researchedAt": "2026-12-05",
+  "subjects": [
+    {
+      "code": "322",
+      "name": "Physics",
+      "officialName": "Physics",
+      "category": "DOMAIN",
+      "slug": "physics",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/202512271334142557.pdf",
+      "verified": true,
+      "units": [
+        {
+          "title": "Electrostatics",
+          "topics": [
+            "Electric charges and conservation of charge",
+            "Coulomb's law and forces between multiple charges",
+            "Superposition principle and continuous charge distribution",
+            "Electric dipole",
+            "Electric field and field lines",
+            "Electric potential and equipotential surfaces",
+            "Potential energy of charges and dipole",
+            "Electric flux and Gauss's theorem and applications",
+            "Conductors and insulators",
+            "Dielectrics and electric polarization",
+            "Capacitors and capacitance, series and parallel combinations",
+            "Energy stored in a capacitor"
+          ]
+        },
+        {
+          "title": "Current Electricity",
+          "topics": [
+            "Electric current, drift velocity, mobility",
+            "Ohm's law and V-I characteristics",
+            "Electrical energy and power",
+            "Resistivity, conductivity, temperature dependence",
+            "Internal resistance, potential difference and emf of a cell",
+            "Combination of cells",
+            "Kirchhoff's rules",
+            "Wheatstone bridge"
+          ]
+        },
+        {
+          "title": "Magnetic Effects of Current and Magnetism",
+          "topics": [
+            "Magnetic field, Oersted's experiment",
+            "Biot-Savart law, current loop",
+            "Ampere's law, solenoid",
+            "Force on a moving charge in magnetic and electric fields",
+            "Force on a current-carrying conductor, force between parallel conductors",
+            "Current loop as magnetic dipole, torque on loop",
+            "Moving coil galvanometer, ammeter and voltmeter",
+            "Bar magnet as equivalent solenoid, magnetic dipole field and torque",
+            "Para-, dia- and ferromagnetic substances, magnetization"
+          ]
+        },
+        {
+          "title": "Electromagnetic Induction and Alternating Currents",
+          "topics": [
+            "Faraday's laws, induced emf and current",
+            "Lenz's law",
+            "Self and mutual induction",
+            "Peak and rms values of AC",
+            "Reactance and impedance",
+            "LCR series circuit, phasors, resonance",
+            "Power in AC circuits, power factor, wattless current",
+            "AC generator",
+            "Transformer"
+          ]
+        },
+        {
+          "title": "Electromagnetic Waves",
+          "topics": [
+            "Displacement current",
+            "Characteristics and transverse nature of EM waves",
+            "Electromagnetic spectrum and uses"
+          ]
+        },
+        {
+          "title": "Optics",
+          "topics": [
+            "Reflection, spherical mirrors, mirror formula",
+            "Refraction, total internal reflection, optical fibres",
+            "Refraction at spherical surfaces, lenses, lens maker's formula",
+            "Magnification, power of a lens, combination of lenses",
+            "Refraction and dispersion through a prism",
+            "Microscopes and astronomical telescopes",
+            "Wave front and Huygens' principle",
+            "Proof of laws of reflection and refraction",
+            "Coherent sources, interference, Young's double slit experiment",
+            "Single-slit diffraction, width of central maxima"
+          ]
+        },
+        {
+          "title": "Dual Nature of Matter and Radiation",
+          "topics": [
+            "Matter waves, de Broglie relation",
+            "Dual nature of radiation",
+            "Photoelectric effect, Hertz and Lenard's observations",
+            "Einstein's photoelectric equation",
+            "Experimental study of photoelectric effect"
+          ]
+        },
+        {
+          "title": "Atoms and Nuclei",
+          "topics": [
+            "Alpha-particle scattering, Rutherford's model",
+            "Bohr model of hydrogen atom",
+            "Radius, velocity and energy of electron in orbit",
+            "Hydrogen line spectra (qualitative)",
+            "Composition and size of nucleus, isotopes, isobars, isotones",
+            "Nuclear force",
+            "Mass-energy relation, mass defect",
+            "Binding energy per nucleon",
+            "Nuclear fission and fusion"
+          ]
+        },
+        {
+          "title": "Electronic Devices",
+          "topics": [
+            "Energy bands in conductors, semiconductors, insulators",
+            "Intrinsic and extrinsic semiconductors, p-type and n-type",
+            "p-n junction diode and I-V characteristics",
+            "Diode as a rectifier"
+          ]
+        }
+      ],
+      "notes": "Unit titles as in official document (Units 1-9, Class XII based). Official bullets are long prose; topics are condensed phrases."
+    },
+    {
+      "code": "306",
+      "name": "Chemistry",
+      "officialName": "Chemistry",
+      "category": "DOMAIN",
+      "slug": "chemistry",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/20251227437950608.pdf",
+      "verified": true,
+      "units": [
+        {
+          "title": "Solutions",
+          "topics": [
+            "Types of solutions and expressing concentration",
+            "Solubility of solids and gases, Henry's law",
+            "Vapour pressure of liquid-liquid solutions, Raoult's law",
+            "Ideal and non-ideal solutions, azeotropes",
+            "Colligative properties and molar mass determination",
+            "Relative lowering of vapour pressure",
+            "Elevation of boiling point",
+            "Depression of freezing point",
+            "Osmosis and osmotic pressure, reverse osmosis",
+            "Abnormal molar masses, van't Hoff factor"
+          ]
+        },
+        {
+          "title": "Electrochemistry",
+          "topics": [
+            "Galvanic cells and standard electrode potential",
+            "EMF of a cell, Nernst equation and applications",
+            "Cell and Gibbs energy of reaction",
+            "Conductance, specific and molar conductivity",
+            "Variation of conductivity with concentration, Kohlrausch law",
+            "Electrolytic cells, Faraday's laws, products of electrolysis",
+            "Batteries (primary and secondary), fuel cell",
+            "Corrosion"
+          ]
+        },
+        {
+          "title": "Chemical Kinetics",
+          "topics": [
+            "Rate of reaction (average and instantaneous)",
+            "Factors affecting rate",
+            "Rate law, rate constant, order and molecularity",
+            "Integrated rate equations and half-life (zero and first order)",
+            "Pseudo first order reactions",
+            "Arrhenius equation and activation energy",
+            "Collision theory and its limitations"
+          ]
+        },
+        {
+          "title": "d and f Block Elements",
+          "topics": [
+            "Position and electronic configurations of d- and f-block elements",
+            "General properties and trends of transition elements",
+            "Lanthanoid contraction, ionisation enthalpies, oxidation states",
+            "Standard electrode potentials, stability of higher oxidation states",
+            "Magnetic properties, coloured ions, complex formation",
+            "Catalytic properties, interstitial compounds, alloys",
+            "Oxides and oxoanions of d-block metals",
+            "K2Cr2O7 and KMnO4",
+            "Lanthanoids and actinoids: general properties and comparison",
+            "Applications of d- and f-block elements"
+          ]
+        },
+        {
+          "title": "Coordination Compounds",
+          "topics": [
+            "Werner's theory, double salts",
+            "Basic definitions: ligands, coordination number, homoleptic and heteroleptic",
+            "IUPAC nomenclature",
+            "Isomerism in coordination compounds",
+            "Valence bond theory and limitations",
+            "Crystal field theory, magnetic properties and colour",
+            "Spectrochemical series",
+            "Metal carbonyls: shape and bonding",
+            "Importance and applications"
+          ]
+        },
+        {
+          "title": "Haloalkanes and Haloarenes",
+          "topics": [
+            "Classification and nomenclature",
+            "Nature of C-X bond",
+            "Methods of preparation",
+            "Physical properties",
+            "Chemical properties",
+            "Stereochemical aspects of SN reactions: chirality, retention, inversion, racemization",
+            "Polyhalogen compounds (chloroform, iodoform, CCl4, freons, DDT)"
+          ]
+        },
+        {
+          "title": "Alcohols, Phenols and Ethers",
+          "topics": [
+            "Classification and nomenclature",
+            "Structures of functional groups",
+            "Methods of preparation",
+            "Physical properties",
+            "Chemical properties of alcohols (C-OH and O-H cleavage)",
+            "Chemical properties of phenols including oxidation and reduction",
+            "Chemical properties of ethers",
+            "Commercially important alcohols: methanol and ethanol"
+          ]
+        },
+        {
+          "title": "Aldehydes, Ketones and Carboxylic Acids",
+          "topics": [
+            "Nomenclature and structure of carbonyl group",
+            "Preparation of aldehydes and ketones",
+            "Physical and chemical properties of aldehydes and ketones",
+            "Uses of aldehydes and ketones",
+            "Structure of carboxyl group",
+            "Preparation of carboxylic acids",
+            "Physical and chemical properties of carboxylic acids",
+            "Uses of carboxylic acids"
+          ]
+        },
+        {
+          "title": "Amines",
+          "topics": [
+            "Structure, classification and nomenclature",
+            "Methods of preparation",
+            "Physical properties",
+            "Basic character and chemical properties",
+            "Aliphatic and aromatic diazonium salts: preparation and properties",
+            "Importance of diazonium salts in synthesis of aromatic compounds"
+          ]
+        },
+        {
+          "title": "Biomolecules",
+          "topics": [
+            "Classification of carbohydrates",
+            "Glucose and fructose: preparation and structure",
+            "D and L configuration of monosaccharides",
+            "Disaccharides: sucrose, maltose, lactose",
+            "Polysaccharides: starch, cellulose, glycogen",
+            "Importance of carbohydrates",
+            "Amino acids and their classification",
+            "Structure and types of proteins, denaturation",
+            "Enzymes and mechanism of action (elementary)",
+            "Vitamins: types, sources, deficiency diseases",
+            "Nucleic acids: types, composition, structure",
+            "Hormones: classification and deficiency diseases"
+          ]
+        }
+      ],
+      "notes": "Official syllabus lists Units I-X (Class XII only), written as running prose; topics condensed."
+    },
+    {
+      "code": "319",
+      "name": "Mathematics",
+      "officialName": "Mathematics/Applied Mathematics",
+      "category": "DOMAIN",
+      "slug": "mathematics",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/202512271521179041.pdf",
+      "verified": true,
+      "units": [
+        {
+          "title": "A1: Algebra",
+          "topics": [
+            "Matrices and types of matrices",
+            "Equality, transpose, symmetric and skew-symmetric matrices",
+            "Algebra of matrices",
+            "Determinants",
+            "Inverse of a matrix",
+            "Solving simultaneous equations using matrix method"
+          ]
+        },
+        {
+          "title": "A1: Calculus",
+          "topics": [
+            "Higher order derivatives (up to second order)",
+            "Increasing and decreasing functions",
+            "Maxima and minima"
+          ]
+        },
+        {
+          "title": "A1: Integration and its Applications",
+          "topics": [
+            "Indefinite integrals of simple functions",
+            "Evaluation of indefinite integrals",
+            "Definite integrals",
+            "Application of integration as area under a simple curve"
+          ]
+        },
+        {
+          "title": "A1: Differential Equations",
+          "topics": [
+            "Order and degree",
+            "Variable separable method"
+          ]
+        },
+        {
+          "title": "A1: Probability Distributions",
+          "topics": [
+            "Simple probability"
+          ]
+        },
+        {
+          "title": "A1: Linear Programming",
+          "topics": [
+            "Graphical method for problems in two variables",
+            "Feasible and infeasible regions",
+            "Optimal feasible solution"
+          ]
+        },
+        {
+          "title": "B1: Relations and Functions",
+          "topics": [
+            "Types of relations: reflexive, symmetric, transitive, equivalence",
+            "One-one and onto functions",
+            "Inverse trigonometric functions: definition, domain, range, principal value, graphs"
+          ]
+        },
+        {
+          "title": "B1: Algebra",
+          "topics": [
+            "Matrices: types, transpose, symmetric and skew-symmetric",
+            "Operations on matrices, non-commutativity of multiplication",
+            "Invertible matrices and uniqueness of inverse",
+            "Determinants up to 3x3, minors, cofactors",
+            "Area of triangle using determinants",
+            "Adjoint and inverse",
+            "Consistency of linear systems, solving using inverse"
+          ]
+        },
+        {
+          "title": "B1: Calculus",
+          "topics": [
+            "Continuity and differentiability, chain rule",
+            "Derivatives of inverse trigonometric, implicit, exponential and logarithmic functions",
+            "Logarithmic and parametric differentiation, second-order derivatives",
+            "Applications of derivatives: rate of change, increasing/decreasing, maxima and minima",
+            "Integrals: substitution, partial fractions, by parts, standard forms",
+            "Fundamental theorem of calculus, definite integrals and properties",
+            "Applications of integrals: area under simple curves",
+            "Differential equations: order, degree, general and particular solutions",
+            "Separation of variables, homogeneous equations, linear first-order equations"
+          ]
+        },
+        {
+          "title": "B1: Vectors and Three-dimensional Geometry",
+          "topics": [
+            "Vectors and scalars, direction cosines and ratios",
+            "Types of vectors, position vector, section formula",
+            "Scalar (dot) product and vector (cross) product",
+            "Line in 3D: Cartesian and vector equation",
+            "Skew lines, shortest distance, angle between lines"
+          ]
+        },
+        {
+          "title": "B1: Linear Programming",
+          "topics": [
+            "Constraints, objective function, optimization",
+            "Graphical method in two variables",
+            "Feasible and infeasible regions and solutions, optimal solution"
+          ]
+        },
+        {
+          "title": "B1: Probability",
+          "topics": [
+            "Conditional probability",
+            "Multiplication theorem",
+            "Independent events",
+            "Total probability",
+            "Bayes' theorem"
+          ]
+        },
+        {
+          "title": "B2: Numbers, Quantification and Numerical Applications",
+          "topics": [
+            "Modulo arithmetic",
+            "Congruence modulo",
+            "Allegation and mixture",
+            "Numerical problems",
+            "Boats and streams",
+            "Pipes and cisterns",
+            "Races and games",
+            "Numerical inequalities"
+          ]
+        },
+        {
+          "title": "B2: Algebra",
+          "topics": [
+            "Matrices and types",
+            "Equality, transpose, symmetric and skew-symmetric matrices",
+            "Algebra of matrices",
+            "Determinants and properties",
+            "Inverse of a matrix",
+            "Solving simultaneous equations (up to three variables)"
+          ]
+        },
+        {
+          "title": "B2: Calculus",
+          "topics": [
+            "Higher order derivatives, parametric and implicit differentiation",
+            "Applications of derivatives: rate of change",
+            "Marginal cost and marginal revenue",
+            "Increasing and decreasing functions",
+            "Maxima and minima",
+            "Indefinite integrals",
+            "Indefinite integrals as family of curves",
+            "Definite integral as area under curve",
+            "Application: consumer and producer surplus",
+            "Differential equations: order and degree",
+            "Formulating and solving differential equations"
+          ]
+        },
+        {
+          "title": "B2: Probability Distributions",
+          "topics": [
+            "Probability distribution of random variables",
+            "Mathematical expectation",
+            "Variance",
+            "Binomial distribution",
+            "Poisson distribution",
+            "Normal distribution"
+          ]
+        },
+        {
+          "title": "B2: Time Based Data",
+          "topics": [
+            "Time series",
+            "Components of time series",
+            "Time series analysis for univariate data",
+            "Secular trend",
+            "Methods of measuring trend"
+          ]
+        },
+        {
+          "title": "B2: Inferential Statistics",
+          "topics": [
+            "Population and sample",
+            "Parameter and statistic, statistical inference",
+            "Central limit theorem",
+            "One-sample t-test"
+          ]
+        },
+        {
+          "title": "B2: Financial Mathematics",
+          "topics": [
+            "Perpetuity and sinking funds",
+            "Calculation of EMI",
+            "Returns and nominal rate of return",
+            "Compound annual growth rate",
+            "Linear method of depreciation",
+            "Valuation of bonds"
+          ]
+        },
+        {
+          "title": "B2: Linear Programming",
+          "topics": [
+            "Introduction and terminology",
+            "Mathematical formulation",
+            "Types of LPP",
+            "Graphical method in two variables",
+            "Feasible and infeasible regions",
+            "Feasible and infeasible solutions, optimal solution"
+          ]
+        }
+      ],
+      "notes": "Official syllabus has Section A1 (common), Section B1 (Mathematics) and Section B2 (Applied Mathematics). Candidates choose B1 or B2. B1 sub-chapters are grouped under the official units (Calculus unit covers 5 chapters). Official title page: 'Mathematics/Applied Mathematics - 319'."
+    },
+    {
+      "code": "304",
+      "name": "Biology",
+      "officialName": "Biology/Biological Science/Biotechnology/Biochemistry",
+      "category": "DOMAIN",
+      "slug": "biology",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/20251227553390532.pdf",
+      "verified": true,
+      "units": [
+        {
+          "title": "VI: Reproduction",
+          "topics": [
+            "Sexual reproduction in flowering plants: pre-fertilisation structures and events",
+            "Pollination, pollen-pistil interaction, double fertilisation",
+            "Post-fertilisation: endosperm, embryo, seed and fruit, apomixis, polyembryony",
+            "Human reproduction: male and female systems",
+            "Gametogenesis, menstrual cycle, fertilisation, implantation",
+            "Pregnancy, placenta, parturition, lactation",
+            "Reproductive health: amniocentesis, birth control, MTP",
+            "Sexually transmitted infections",
+            "Infertility and assisted reproductive technologies"
+          ]
+        },
+        {
+          "title": "VII: Genetics and Evolution",
+          "topics": [
+            "Principles of inheritance: Mendel's laws and deviations",
+            "Multiple alleles, blood groups, dihybrid cross",
+            "Chromosomal theory, linkage and recombination, polygenic inheritance, pleiotropy",
+            "Sex determination, mutation",
+            "Genetic disorders: Mendelian and chromosomal",
+            "Molecular basis of inheritance: DNA structure and packaging",
+            "Search for genetic material, replication",
+            "Transcription, genetic code, translation",
+            "Regulation of gene expression: Lac operon",
+            "Human Genome Project, DNA fingerprinting",
+            "Evolution: origin of life, Miller's experiment",
+            "Darwin's contribution, evidences for evolution",
+            "Adaptive radiation, natural selection, mechanism of evolution",
+            "Hardy-Weinberg principle",
+            "Evolution of plants and vertebrates, origin of man"
+          ]
+        },
+        {
+          "title": "VIII: Biology and Human Welfare",
+          "topics": [
+            "Human health: common diseases (typhoid, pneumonia, malaria, etc.)",
+            "Immunity: innate, acquired, vaccination, allergies, auto-immunity",
+            "AIDS and cancer",
+            "Drug and alcohol abuse",
+            "Microbes in household and industrial products",
+            "Microbes in sewage treatment and biogas",
+            "Microbes as biocontrol agents and biofertilisers"
+          ]
+        },
+        {
+          "title": "IX: Biotechnology and its Applications",
+          "topics": [
+            "Principles of biotechnology",
+            "Tools of recombinant DNA technology",
+            "Processes of rDNA technology: PCR, bioreactors, downstream processing",
+            "Applications in agriculture: tissue culture, GMOs, Bt cotton, RNAi",
+            "Applications in medicine: insulin, gene therapy, molecular diagnosis",
+            "Transgenic animals",
+            "Ethical issues: biopiracy and patents"
+          ]
+        },
+        {
+          "title": "X: Ecology and Environment",
+          "topics": [
+            "Organisms and populations: attributes, growth, life history",
+            "Population interactions",
+            "Ecosystem: structure, function, productivity, decomposition",
+            "Energy flow, food chain and web, ecological pyramids",
+            "Biodiversity: concept, patterns, importance",
+            "Causes of biodiversity loss",
+            "Biodiversity conservation: in situ and ex situ"
+          ]
+        }
+      ],
+      "notes": "The 2026 PDF lists only Units VI-X (Class XII Biology); units I-V are absent from the official document. Unit/chapter numbering is as official. Topics condensed from semicolon-separated prose. Page title 'Biology/Biological Science/Biotechnology/Biochemistry (304)'."
+    },
+    {
+      "code": "308",
+      "name": "Computer Science",
+      "officialName": "Computer Science/Informatics Practices",
+      "category": "DOMAIN",
+      "slug": "computer-science",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/202512271589155179.pdf",
+      "verified": true,
+      "units": [
+        {
+          "title": "A: Database Concepts",
+          "topics": [
+            "Database vs file system",
+            "Relational data model: domain, tuple, relation",
+            "Keys: candidate, primary, alternate, foreign",
+            "Relational algebra: selection, projection, union, difference, cartesian product"
+          ]
+        },
+        {
+          "title": "A: Structured Query Language I",
+          "topics": [
+            "Advantages of SQL, DDL, DQL, DML",
+            "Introduction to MySQL, creating a database, data types",
+            "CREATE, DROP, ALTER TABLE",
+            "SELECT, FROM, WHERE",
+            "INSERT, UPDATE, DELETE",
+            "Math functions: POWER, ROUND, MOD",
+            "Text functions"
+          ]
+        },
+        {
+          "title": "A: Structured Query Language II",
+          "topics": [
+            "Date functions",
+            "Aggregate functions",
+            "Group by, Having, Order by",
+            "Operations on relations: union, intersection, minus, cartesian product, JOIN"
+          ]
+        },
+        {
+          "title": "A: Computer Networks",
+          "topics": [
+            "Introduction and evolution of networking",
+            "Network types: LAN, WAN, MAN",
+            "Network devices",
+            "Network topologies",
+            "MAC and IP address, Internet vs web"
+          ]
+        },
+        {
+          "title": "B1: Exception and File Handling in Python",
+          "topics": [
+            "Exception handling: try, except, else, finally",
+            "User-defined exceptions, raising and catching exceptions",
+            "Text and binary files, file access modes",
+            "Reading and writing files, pickle module",
+            "Setting offsets in a file"
+          ]
+        },
+        {
+          "title": "B1: Stack",
+          "topics": [
+            "Stack (LIFO), PUSH and POP, list implementation in Python",
+            "Prefix, infix and postfix notation",
+            "Evaluating postfix expressions using stack",
+            "Conversion of infix to postfix"
+          ]
+        },
+        {
+          "title": "B1: Queue",
+          "topics": [
+            "Queue (FIFO), INSERT and DELETE, list implementation",
+            "Deque and its implementation in Python"
+          ]
+        },
+        {
+          "title": "B1: Searching",
+          "topics": [
+            "Sequential and binary search",
+            "Analysis: best, worst and average cases",
+            "Implementation in Python",
+            "Hashing: hash functions, collision resolution"
+          ]
+        },
+        {
+          "title": "B1: Sorting",
+          "topics": [
+            "Bubble sort",
+            "Selection sort",
+            "Insertion sort",
+            "Dry run for best, worst and average cases",
+            "Implementation in Python"
+          ]
+        },
+        {
+          "title": "B1: Understanding Data",
+          "topics": [
+            "Data and its purpose, collection and organization",
+            "Measures of central tendency: mean, median, mode",
+            "Measures of variability: range, standard deviation, variance",
+            "Data interpretation"
+          ]
+        },
+        {
+          "title": "B1: Database Concepts",
+          "topics": [
+            "Database vs file system",
+            "Relational data model and keys",
+            "Relational algebra"
+          ]
+        },
+        {
+          "title": "B1: Structured Query Language",
+          "topics": [
+            "SQL advantages, DDL, DQL, DML, MySQL, data types and constraints",
+            "CREATE, DROP, ALTER, SELECT, INSERT, UPDATE, DELETE",
+            "Math, text, date and aggregate functions",
+            "Group by, Having, Order by",
+            "Union, intersection, minus, cartesian product, JOIN"
+          ]
+        },
+        {
+          "title": "B1: Computer Networks",
+          "topics": [
+            "Network types and devices",
+            "Topologies",
+            "MAC and IP address, Internet vs web",
+            "Domain Name System"
+          ]
+        },
+        {
+          "title": "B1: Data Communication",
+          "topics": [
+            "Types of data communication, switching techniques",
+            "Wired communication media",
+            "Mobile telecommunication technologies",
+            "Wireless technologies: Bluetooth, WLAN, infrared, microwave",
+            "Network protocols: HTTP, FTP, IP, PPP, email protocols",
+            "Channel, bandwidth, data transfer rate"
+          ]
+        },
+        {
+          "title": "B1: Security Aspects",
+          "topics": [
+            "Threats: viruses, worms, trojan horse, spam, cookies, adware",
+            "Firewall, http vs https",
+            "Hackers and crackers, antivirus",
+            "Network security threats: denial of service, intrusion, snooping, eavesdropping"
+          ]
+        },
+        {
+          "title": "B2: Database Query using SQL",
+          "topics": [
+            "Math functions",
+            "Text functions",
+            "Date functions",
+            "Aggregate functions",
+            "Group by, Having, Order by",
+            "Union, intersection, minus, cartesian product, JOIN"
+          ]
+        },
+        {
+          "title": "B2: Data Handling using Pandas I",
+          "topics": [
+            "Python libraries: Pandas, NumPy, Matplotlib",
+            "Series: creation, operations, indexing and slicing",
+            "DataFrames: creation, display, row and column operations",
+            "Boolean indexing, joining, merging, concatenation",
+            "Importing and exporting CSV files"
+          ]
+        },
+        {
+          "title": "B2: Data Handling using Pandas II",
+          "topics": [
+            "Descriptive statistics",
+            "DataFrame operations: aggregation, group by, sorting, pivoting",
+            "Handling missing values",
+            "Importing and exporting between MySQL and Pandas"
+          ]
+        },
+        {
+          "title": "B2: Plotting Data using Matplotlib",
+          "topics": [
+            "Line plot, bar graph, histogram, pie chart",
+            "Frequency polygon, box plot, scatter plot",
+            "Customizing plots: colour, style, width, labels, title, legend"
+          ]
+        },
+        {
+          "title": "B2: Introduction to Computer Networks",
+          "topics": [
+            "Network types: LAN, MAN, WAN",
+            "Network devices and topologies",
+            "Internet, URL, WWW, web, email, chat, VoIP",
+            "Website, webpage, web server, hosting",
+            "Web browsers, add-ons, plug-ins, cookies"
+          ]
+        },
+        {
+          "title": "B2: Societal Impacts",
+          "topics": [
+            "Digital footprint, net etiquette, data protection",
+            "IPR, plagiarism, licensing, copyright, FOSS, creative commons",
+            "Cybercrime, cyber laws, Indian IT Act",
+            "E-waste hazards and management",
+            "Health concerns of technology use"
+          ]
+        },
+        {
+          "title": "B2: Project Based Learning",
+          "topics": [
+            "Approaches for solving projects",
+            "Steps in project-based learning",
+            "Teamwork and its components"
+          ]
+        }
+      ],
+      "notes": "Sections: A (common, 4 units), B1 Computer Science (11 units), B2 Informatics Practices (7 units). Official title 'Computer Science/Informatics Practices - 308' (NTA list page says 'Information Practices'). Section B1 'Database Concepts' and 'SQL' repeat Section A content."
+    },
+    {
+      "code": "302",
+      "name": "Agriculture",
+      "officialName": "Agriculture",
+      "category": "DOMAIN",
+      "slug": "agriculture",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/20251227220683220.pdf",
+      "verified": true,
+      "units": [
+        {
+          "title": "Agrometeorology, Genetics and Plant Breeding, Biochemistry and Microbiology",
+          "topics": [
+            "Agrometeorology: weather elements, forecasting, climate change, monsoon",
+            "Cell structure, mitosis and meiosis",
+            "Chromosomes, DNA and RNA",
+            "Mendel's laws of inheritance",
+            "Quantitative inheritance, variation in plants",
+            "Plant breeding: methods for self and cross-pollinated crops",
+            "Plant biotechnology, tissue and cell culture",
+            "Biochemistry: pH, buffers, carbohydrates, proteins, lipids, vitamins, enzymes, nucleic acids",
+            "Microbiology: microbial cell structure, algae, bacteria, fungi, viruses",
+            "Role of microorganisms in fermentation and decomposition, soil flora and fauna",
+            "Seed science: structure, pollination, fertilization, dormancy"
+          ]
+        },
+        {
+          "title": "Livestock Production",
+          "topics": [
+            "Importance of livestock, White revolution",
+            "Breeds of cattle, buffaloes, goats, sheep, poultry",
+            "Housing systems for cattle and poultry",
+            "Principles of feeding, balanced ration",
+            "Management of calves, bullocks, milch animals, poultry",
+            "Common diseases of cattle and poultry, prevention and control",
+            "Artificial insemination",
+            "Processing and marketing of milk and milk products",
+            "Fisheries and aquaculture"
+          ]
+        },
+        {
+          "title": "Crop Production",
+          "topics": [
+            "Foodgrain production in India, sustainable crop production",
+            "Classification of field crops",
+            "Soil, soil fertility, fertilizers and manures",
+            "Essential plant nutrients and deficiency symptoms",
+            "Soil types of India, problem soils, soil erosion",
+            "Irrigation: sources, scheduling, methods, drainage",
+            "Water requirement of crops, watershed management",
+            "Weed control",
+            "Major field crops: cultivation, pests, diseases, post-harvest",
+            "Millets and their importance",
+            "Modern agriculture: conservation, precision, natural and organic farming, remote sensing"
+          ]
+        },
+        {
+          "title": "Horticulture",
+          "topics": [
+            "Importance of fruits and vegetables, crop diversification",
+            "Orchard layout, ornamental and kitchen gardens",
+            "Planting systems, training, pruning, intercropping",
+            "Propagation: seed, cutting, budding, layering, grafting",
+            "Cultivation of fruits (mango, papaya, banana, guava, citrus, grapes)",
+            "Cultivation of vegetables",
+            "Cultivation of flowers (gladiolus, canna, chrysanthemum, rose, marigold)",
+            "Fruit and vegetable preservation",
+            "Jellies, jams, ketchup, chips and packing"
+          ]
+        }
+      ],
+      "notes": "Four units, single section; no Class XI/XII split stated."
+    },
+    {
+      "code": "307",
+      "name": "Environmental Science",
+      "officialName": "Environmental Science",
+      "category": "DOMAIN",
+      "slug": "environmental-science",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/202512271868030697.pdf",
+      "verified": true,
+      "units": [
+        {
+          "title": "Human Beings and Nature",
+          "topics": [
+            "Modern schools of ecological thought",
+            "Deep ecology vs shallow ecology",
+            "Stewardship of land",
+            "Social ecology",
+            "Feminism and ecology",
+            "Green politics",
+            "Sustainable development: Brundtland report, SDGs, Mission LiFE"
+          ]
+        },
+        {
+          "title": "Population and Conservation Ecology",
+          "topics": [
+            "Population dynamics, age structure, survivorship curves, r and K strategies",
+            "Human populations: Malthusian model, demographic transition",
+            "Population regulation: exponential and logistic growth",
+            "Threats to the ecosystem",
+            "Conservation: in situ and ex situ",
+            "Forest conflicts, social forestry, JFM, Project Tiger",
+            "Acts and rules on ecology, forests and biodiversity"
+          ]
+        },
+        {
+          "title": "Environmental Pollution",
+          "topics": [
+            "Pollutants, sources, sinks, receptors, impacts",
+            "Pollution control acts and rules in India",
+            "Air pollution and its monitoring",
+            "Water pollution and its monitoring, water quality indicators",
+            "Soil pollution and its monitoring"
+          ]
+        },
+        {
+          "title": "Development and Environment",
+          "topics": [
+            "Urbanisation: push and pull factors",
+            "Critique of conventional development paradigm",
+            "Gandhian approach to development and environment",
+            "Urban environmental planning and management",
+            "Case studies: Bogota, Cuba, Curitiba, Cochabamba"
+          ]
+        },
+        {
+          "title": "Sustainable Agriculture in India",
+          "topics": [
+            "Pre-colonial, colonial and post-colonial agriculture",
+            "Irrigation systems, macro vs micro, traditional rainwater harvesting",
+            "Green Revolution",
+            "Elements of sustainable agriculture, IPM, organic and natural farming",
+            "Management of agricultural produce, food preservation, quality marks",
+            "Food security, National Food Security Act 2013"
+          ]
+        },
+        {
+          "title": "Environmental and Natural Resource Economics",
+          "topics": [
+            "Classification of natural resources, natural resource accounting",
+            "GDP and GNP as measures of growth",
+            "Environmental economics, ecological capital, carbon credit",
+            "Externalities",
+            "Cost-benefit analysis, EPR",
+            "Natural capital regeneration, ecosystem services, ecological footprint"
+          ]
+        },
+        {
+          "title": "International Relations and the Environment",
+          "topics": [
+            "Global impacts of pollution: ozone depletion, global warming, climate change",
+            "International agreements: Montreal, Kyoto, Bamako, Paris, carbon credits",
+            "Case studies: Amazonia and ivory trade",
+            "International trade, free trade vs protectionism, TNCs, WTO, GATT, IPR",
+            "Toxic waste trade",
+            "International aid: tied and untied"
+          ]
+        }
+      ],
+      "notes": "Seven units (1-7) as numbered in official document. Official text is long prose with sub-parts I-VI; topics condensed."
+    },
+    {
+      "code": "321",
+      "name": "Physical Education / NCC / Yoga",
+      "officialName": "Physical Education (Yoga, Sports)",
+      "category": "DOMAIN",
+      "slug": "physical-education",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/202512271937553070.pdf",
+      "verified": true,
+      "units": [
+        {
+          "title": "Unit I: Health Status and Programmes in India, Major Diseases and Health Policies",
+          "topics": [
+            "National Health Policies",
+            "National Rural Health Mission (NRHM)",
+            "Nutritional status: hypo- and hyper-nutrition",
+            "School health services and midday meal programme",
+            "Adolescence education programme",
+            "Inclusive physical education",
+            "Communicable diseases: typhoid, influenza, malaria, dengue, HIV",
+            "Non-communicable diseases: diabetes, hypertension, obesity, arthritis"
+          ]
+        },
+        {
+          "title": "Unit II: Psychological and Sociological Aspects of Physical Education and Sports",
+          "topics": [
+            "Role of psychology in games and sports",
+            "Motivation: types and techniques",
+            "Personality and theories of personality",
+            "Managing emotion, anxiety and aggression",
+            "Leadership qualities through games and sports",
+            "Physical education and national integration"
+          ]
+        },
+        {
+          "title": "Unit III: Theoretical Aspects of Games, Sports and Yogic Practice",
+          "topics": [
+            "Basics of athletics, badminton, basketball, cricket, football, gymnastics, handball, hockey, judo, kabaddi, kho-kho, volleyball, swimming, table tennis, wrestling",
+            "Specifications of play fields/arenas",
+            "General rules",
+            "Fundamental skills"
+          ]
+        },
+        {
+          "title": "Unit IV: Yoga, Basics of Yogic Practices",
+          "topics": [
+            "Suryanamaskar",
+            "Asanas: standing, sitting, lying, supine, advanced",
+            "Kriya: Kapalbhati, Tratak, Neti, Dhauti",
+            "Bandha: Uddiyana and Jalandhar",
+            "Pranayama: Bhramari, Sheetli, Ujjayi, Nadi Shodhana",
+            "Yognidra"
+          ]
+        },
+        {
+          "title": "Unit V: Nutrition and Athlete's Care",
+          "topics": [
+            "Macro and micro nutrients, balanced diet",
+            "Diet in sports: pre-, during and post-competition",
+            "Food adulteration and awareness",
+            "Postural deformities and corrective measures",
+            "Common sports injuries and types of fractures"
+          ]
+        },
+        {
+          "title": "Unit VI: Policies, Programmes and Career Options in Sports",
+          "topics": [
+            "National sports policies in India",
+            "Sports awards",
+            "Career opportunities in physical education, sports and yoga",
+            "Courses in physical education, sports and yoga"
+          ]
+        },
+        {
+          "title": "Unit VII: Skill Related Physical Fitness",
+          "topics": [
+            "Strength: isometric, isotonic, isokinetic exercises",
+            "Endurance: continuous, interval and Fartlek methods",
+            "Speed: acceleration runs and pace runs",
+            "Flexibility: ballistic method and PNF"
+          ]
+        },
+        {
+          "title": "Unit VIII: Measurement and Evaluation",
+          "topics": [
+            "Strength: standing broad jump, backward medicine ball throw",
+            "Speed: 50 m sprint",
+            "Agility: shuttle run, SEMO agility test",
+            "Balance: flamingo balance test, modified Bass test",
+            "Rikli and Jones senior citizen fitness test"
+          ]
+        },
+        {
+          "title": "Unit IX: Physiology and Biomechanics in Sports",
+          "topics": [
+            "Physiological factors of physical fitness",
+            "Effects of exercise on the muscular system",
+            "Effects of exercise on the cardio-respiratory system",
+            "Newton's laws of motion in sports",
+            "Types of levers in sports"
+          ]
+        }
+      ],
+      "notes": "PDF is image-only; read visually. Official name is 'Physical Education (Yoga, Sports)'; NCC is NOT part of code 321. Nine units."
+    },
+    {
+      "code": "315",
+      "name": "Home Science",
+      "officialName": "Home Science",
+      "category": "DOMAIN",
+      "slug": "home-science",
+      "syllabusVersion": "CUET-UG-2026",
+      "sourceUrl": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2026/01/20260120190240355.pdf",
+      "verified": true,
+      "units": [
+        {
+          "title": "Unit I: Work, Livelihood and Career",
+          "topics": [
+            "Work, age and gender",
+            "Occupational heritage of India",
+            "Career options",
+            "Entrepreneurship and self-employment",
+            "Life skills for career building"
+          ]
+        },
+        {
+          "title": "Unit II: Nutrition, Food Science and Technology",
+          "topics": [
+            "Clinical nutrition and dietetics",
+            "Public nutrition and health",
+            "Food processing and technology",
+            "Food quality and food safety"
+          ]
+        },
+        {
+          "title": "Unit III: Human Development and Family Studies",
+          "topics": [
+            "Early childhood care and education",
+            "Management of support services, institutions and programs for children, youth and elderly"
+          ]
+        },
+        {
+          "title": "Unit IV: Fabric and Apparel",
+          "topics": [
+            "Care and maintenance of fabrics in institutions",
+            "Design for fabric and apparel",
+            "Fashion designing and merchandising"
+          ]
+        },
+        {
+          "title": "Unit V: Resource Management",
+          "topics": [
+            "Hospitality management",
+            "Consumer education and protection"
+          ]
+        },
+        {
+          "title": "Unit VI: Communication and Extension",
+          "topics": [
+            "Development communication and journalism",
+            "Corporate communication and public relations"
+          ]
+        }
+      ],
+      "notes": "Marked 'Revised Syllabus' (uploaded 2026-01). Theory section only; official document lists topic headings, no sub-detail."
+    }
+  ]
+}

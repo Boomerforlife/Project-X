@@ -36,6 +36,7 @@ def make_handlers(
             layout=p.get("layout_profile") or "auto",
             exam_id=p.get("exam_id"),
             auto_promote=bool(p.get("auto_promote")),
+            subject_code=p.get("subject_code"),
         )
         return {k: v for k, v in res.items() if not k.startswith("_")}
 

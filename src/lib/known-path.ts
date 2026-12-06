@@ -14,7 +14,11 @@ const STATIC_ROOTS = new Set([
   "bookmarks",
   "cbt",
   "contact",
+  // CUET UG has its own route tree (/cuet/...), outside TRACKS.
+  "cuet",
   "dashboard",
+  // Cross-exam hubs: every entrance exam, and practice across exams.
+  "exams",
   "leaderboard",
   "login",
   "mistakes",
@@ -25,6 +29,7 @@ const STATIC_ROOTS = new Set([
   "pricing",
   "privacy",
   "progress",
+  "questions",
   "refund-policy",
   "resources",
   "results",

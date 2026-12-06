@@ -18,6 +18,24 @@
       "label": "JEE Main 2025 Session 2 Paper 1 final answer keys as on 18.04.2025 (2-8 Apr, 9 shifts)",
       "url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2025/04/2025041892.pdf",
       "allowed_hosts": ["cdnbbsr.s3waas.gov.in"]
+    },
+    {
+      "exam": "cuet-ug", "year": 2024, "format": "cuet_final", "source": "NTA",
+      "label": "CUET (UG) 2024 final answer keys, computer-based tests (released 25.07.2024)",
+      "url": "https://nta.ac.in/Download/Notice/Notice_20240725154523.pdf",
+      "allowed_hosts": ["nta.ac.in"]
+    },
+    {
+      "exam": "cuet-ug", "year": 2025, "format": "cuet_final", "source": "NTA",
+      "label": "CUET (UG) 2025 final answer keys (all subjects and shifts)",
+      "url": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/07/2025070416.pdf",
+      "allowed_hosts": ["cdnbbsr.s3waas.gov.in"]
+    },
+    {
+      "exam": "cuet-ug", "year": 2026, "format": "cuet_final", "source": "NTA",
+      "label": "CUET (UG) 2026 final answer keys (all subjects and shifts)",
+      "url": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2026/06/202606231857909583.pdf",
+      "allowed_hosts": ["cdnbbsr.s3waas.gov.in"]
     }
   ],
   "missing": [

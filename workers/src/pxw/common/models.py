@@ -4,14 +4,16 @@ from __future__ import annotations
 
 from datetime import datetime
 from enum import StrEnum
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 BucketName = Literal["SOURCE_DOCS", "PUBLIC_ASSETS", "USER_UPLOADS"]
 JobKind = Literal["PROCESS_DOCUMENT", "PARSE_ANSWER_KEY", "AI_CLASSIFY", "AI_SOLVE", "AI_VERIFY", "AI_SEO"]
 JobStatus = Literal["QUEUED", "RUNNING", "SUCCEEDED", "DEAD", "CANCELLED"]
-SectionHint = Literal["PHYSICS", "CHEMISTRY", "MATHEMATICS"]
+# The subject code the question belongs to, in the format of subjects.code (PHYSICS, BOTANY, ACCOUNTANCY ...); the
+# promotion looks it up among the exam's own subjects.
+SectionHint = Annotated[str, StringConstraints(pattern=r"^[A-Z][A-Z0-9_]{1,31}$")]
 QuestionTypeGuess = Literal["SINGLE_MCQ", "MULTI_MCQ", "NUMERICAL"]
 
 
@@ -119,6 +121,8 @@ class PaperIn(BaseModel):
     shift: int | None = None
     paper_code: str | None = None
     language: str = "en"
+    # Questions the exam body set, from its official key (CUET UG); guards against incomplete source copies.
+    expected_questions: int | None = Field(default=None, ge=1, le=1000)
 
 
 class SourceDocumentIn(BaseModel):

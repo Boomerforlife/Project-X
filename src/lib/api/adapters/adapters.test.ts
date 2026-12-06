@@ -18,7 +18,7 @@ import {
 } from "../schemas";
 import { blocksToRichText, figuresNotInBlocks, imageAssets, safeExcerpt, stripPaperHeader } from "./blocks";
 import { chapterSummary, practiceToCard, toChapters, toCounts, toQuestion, toQuestionCard, toSolution, toSubject } from "./content";
-import { difficultyFromApi, examFromApi, examToApi, subjectFromApi, typeFromApi, typeToApi } from "./ids";
+import { difficultyFromApi, examFromApi, examOfChapterSlug, examToApi, subjectFromApi, typeFromApi, typeToApi } from "./ids";
 
 const load = <S extends z.ZodType>(file: string, schema: S): z.output<S> => {
   const json = JSON.parse(readFileSync(resolve(__dirname, "../__fixtures__", file), "utf8"));
@@ -30,6 +30,11 @@ describe("ids", () => {
     expect(examToApi("neet")).toBe("neet-ug");
     expect(examFromApi("neet-ug")).toBe("neet");
     expect(examFromApi("jee-main")).toBe("jee-main");
+    expect(examFromApi("cuet-ug")).toBeNull();
+    // Chapter slug -> exam: CUET chapters (same "physics" segment as JEE) are not part of the JEE/NEET catalog.
+    expect(examOfChapterSlug("jee-main-physics-laws-of-motion")).toBe("jee-main");
+    expect(examOfChapterSlug("neet-ug-botany-cell-the-unit-of-life")).toBe("neet");
+    expect(examOfChapterSlug("cuet-ug-physics-electrostatics")).toBeNull();
     expect(examFromApi("gate")).toBeNull();
   });
   it("maps botany/zoology to biology with a group", () => {

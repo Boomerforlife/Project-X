@@ -45,6 +45,10 @@ class ManifestEntry(BaseModel):
     exam_date: str | None = None
     paper_code: str | None = None
     layout: str = "nta_cbt_v1"
+    # The paper's subject (subjects.code) when the paper is one subject and its pages do not say which (CUET UG).
+    subject: str | None = Field(default=None, pattern=r"^[A-Z][A-Z0-9_]{1,31}$")
+    # Questions in the paper per the official key (CUET UG): stored on the paper, checked before full-paper listing.
+    expected_questions: int | None = Field(default=None, ge=1, le=1000)
 
 
 class Manifest(BaseModel):
