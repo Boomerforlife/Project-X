@@ -392,6 +392,9 @@ function buildAttempt(session: SessionLike, allItems: SessionDetail["items"]): A
     scope: { source: scopeFromMode(session.mode) },
     questionIds: ids,
     sections: sectionsFor(exam, ids, { countedNumerical: paper?.numerical_counted_per_subject ?? null, numericalNegative: paper?.numerical_negative_marks ?? null }),
+    ...(paper?.counted_blocks?.length
+      ? { countFirst: paper.counted_blocks.map((b) => ({ questionIds: b.question_ids.filter((id) => ids.includes(id)), n: b.count })) }
+      : {}),
     durationSec: session.time_limit_sec ?? draft?.durationSec ?? null,
     startedAt: started,
     updatedAt: listed.last_activity_at ?? draft?.savedAt ?? started,

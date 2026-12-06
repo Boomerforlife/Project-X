@@ -1742,6 +1742,31 @@
                 ]
               }
             ]
+          },
+          "counted_blocks": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                "question_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "count",
+                "question_ids"
+              ]
+            }
           }
         },
         "required": [

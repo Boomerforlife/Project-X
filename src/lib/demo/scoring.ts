@@ -71,8 +71,27 @@ export type AttemptResult = {
   perQuestion: Map<string, QuestionResult>;
 };
 
+/**
+ * NEET Section B ("answer any 10 of 15"): in each block, answered questions after the first `n` (in question order) do
+ * not count, like NTA's evaluation and the server's paper score (migration 0033). The block's maximum is `n` questions.
+ */
+function countFirstRules(attempt: Attempt): { notScored: Set<string>; notInMax: Set<string> } {
+  const notScored = new Set<string>();
+  const notInMax = new Set<string>();
+  const inAttempt = new Set(attempt.questionIds);
+  for (const b of attempt.countFirst ?? []) {
+    const ids = b.questionIds.filter((id) => inAttempt.has(id));
+    const answered = ids.filter((id) => isAnswered(attempt.responses[id]?.answer));
+    answered.slice(b.n).forEach((id) => notScored.add(id));
+    const inMax = new Set([...answered.slice(0, b.n), ...ids.filter((id) => !answered.includes(id))].slice(0, b.n));
+    ids.filter((id) => !inMax.has(id)).forEach((id) => notInMax.add(id));
+  }
+  return { notScored, notInMax };
+}
+
 export function scoreAttempt(attempt: Attempt): AttemptResult {
   const perQuestion = new Map<string, QuestionResult>();
+  const { notScored, notInMax } = countFirstRules(attempt);
   const sections = attempt.sections.map((s) => {
     const row = { id: s.id, name: s.name, subject: s.subject, score: 0, max: 0, correct: 0, incorrect: 0, partial: 0, unattempted: 0 };
     // Questions under a "best n count" rule are totalled after the loop (same rule as the server's paper score).
@@ -89,8 +108,8 @@ export function scoreAttempt(attempt: Attempt): AttemptResult {
       // Like the server: answered questions compete for the n slots; unanswered ones only count towards the maximum.
       if (s.countBest && q.type === s.countBest.type) capped.push({ marks: outcome === "unattempted" ? Number.NaN : marks, max });
       else {
-        row.score += marks;
-        row.max += max;
+        if (!notScored.has(qid)) row.score += marks;
+        if (!notInMax.has(qid)) row.max += max;
       }
       row[outcome] += 1;
       perQuestion.set(qid, { questionId: qid, sectionId: s.id, outcome, marks, max, timeSec: resp?.timeSpentSec ?? 0 });

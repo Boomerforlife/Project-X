@@ -183,6 +183,9 @@ export interface PaperRow {
   /** Migration 0029 (absent on rows built in memory). */
   numerical_negative_marks?: string | null;
   numerical_counted_per_subject?: number | null;
+  /** Migration 0033: blocks in which only the first `count` attempted questions count (NEET Section B), resolved to the
+   * paper's published question ids in question order. */
+  counted_blocks?: { count: number; question_ids: string[] }[] | null;
 }
 export interface SourceRow {
   id: string;

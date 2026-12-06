@@ -60,6 +60,7 @@ const sessionSummary = (s: SessionRow, paper: PaperRow | null = null): SessionSu
         title: paper.title,
         numerical_counted_per_subject: paper.numerical_counted_per_subject ?? null,
         numerical_negative_marks: paper.numerical_negative_marks ?? null,
+        counted_blocks: paper.counted_blocks ?? null,
       }
     : null,
 });

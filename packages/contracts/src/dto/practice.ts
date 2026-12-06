@@ -85,6 +85,11 @@ export const PaperRefSchema = z
     numerical_counted_per_subject: z.int().nullable().optional(),
     /** Negative mark of every numerical question in this paper, when the paper sets one (e.g. "0.00"). */
     numerical_negative_marks: DecSchema.nullable().optional(),
+    /** Blocks where only the first `count` attempted questions, in question order, count (NEET Section B: 10 of 15). */
+    counted_blocks: z
+      .array(z.object({ count: z.int().positive(), question_ids: z.array(z.string()) }))
+      .nullable()
+      .optional(),
   })
   .openapi('PaperRef');
 export type PaperRef = z.infer<typeof PaperRefSchema>;
