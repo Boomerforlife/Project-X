@@ -6,6 +6,11 @@ Its date, shift and subject then come from the key, never from the mirror's file
 in CUET UG's current 37 are left out, and two files of the same key paper are listed once. Papers before FIRST_YEAR
 are left out (their pattern differs: see below).
 
+A sampled survey (SURVEY_PAGES) cannot measure completeness: those papers are listed on identity alone (at least
+MIN_SAMPLE ids read, 90% of them in one key paper), and <out manifest>.expected.tsv records each listed paper's key
+question count for the check after extraction (scripts/cuet/check_papers.sql): a paper with under 90% of them is not
+published.
+
 usage: python scripts/cuet/build_manifest.py <survey dir> <urls.tsv> <out manifest> <key.pdf> [<key.pdf> ...]
 urls.tsv: "<year>\t<n>\t<url>" lines; the survey JSON for <year>-<n>.pdf is <survey dir>/<year>-<n>.json.
 """
@@ -20,7 +25,7 @@ from pathlib import Path
 
 from pxw.answer_keys.cuet_final import cuet_paper_slug, key_by_question, parse_cuet_final_key
 
-# NTA subject code -> (subjects.code, URL segment, short name). Mirrors supabase/migrations/0034_cuet_ug_syllabus.sql.
+# NTA subject code -> (subjects.code, URL segment, short name). Mirrors supabase/migrations/0035_cuet_ug_syllabus.sql.
 SUBJECTS = {
     "101": ("ENGLISH", "english", "English"), "102": ("HINDI", "hindi", "Hindi"),
     "103": ("ASSAMESE", "assamese", "Assamese"), "104": ("BENGALI", "bengali", "Bengali"),
@@ -47,6 +52,7 @@ SHARE = 0.9
 # Sessions follow the 2025+ pattern (50 compulsory questions, 60 minutes, +5/-1). CUET 2024 let candidates choose 40 of
 # 50 in 45 minutes for most papers; its papers are left out until that rule is modelled, rather than practised wrongly.
 FIRST_YEAR = 2025
+MIN_SAMPLE = 8
 
 
 def main(survey: Path, urls: Path, out: Path, key_pdfs: list[str]) -> None:
@@ -54,7 +60,7 @@ def main(survey: Path, urls: Path, out: Path, key_pdfs: list[str]) -> None:
     for k in key_pdfs:
         rows.update(key_by_question(parse_cuet_final_key(k)))
     per_key_paper = Counter((r.exam_date, r.shift, r.subject_code) for r in rows.values())
-    entries, report, seen = [], [], {}
+    entries, report, seen, expected = [], [], {}, {}
     for line in urls.read_text(encoding="utf-8").splitlines():
         year, n, url = line.split("\t")
         name = f"{year}-{n}"
@@ -71,7 +77,8 @@ def main(survey: Path, urls: Path, out: Path, key_pdfs: list[str]) -> None:
             continue
         (d, shift, code), n_hit = hits.most_common(1)[0]
         own, total = n_hit / len(qs), per_key_paper[(d, shift, code)]
-        if own < SHARE or n_hit < SHARE * total:
+        sample = bool(s.get("sample"))
+        if own < SHARE or (sample and n_hit < MIN_SAMPLE) or (not sample and n_hit < SHARE * total):
             report.append((name, f"weak match {n_hit}/{len(qs)} read, key paper has {total}"))
             continue
         if code not in SUBJECTS:
@@ -86,6 +93,7 @@ def main(survey: Path, urls: Path, out: Path, key_pdfs: list[str]) -> None:
             report.append((name, f"same paper as {seen[slug]}"))
             continue
         seen[slug] = name
+        expected[slug] = total
         when = date.fromisoformat(d)
         entries.append({
             "source": "NTA_MIRROR", "url": url, "kind": "QUESTION_PAPER", "paper_slug": slug,
@@ -93,13 +101,15 @@ def main(survey: Path, urls: Path, out: Path, key_pdfs: list[str]) -> None:
             "year": when.year, "exam": "cuet-ug", "exam_date": d, "shift": shift, "paper_code": f"CUET-{code}",
             "layout": "nta_cbt_scan", "subject": subject,
         })
-        report.append((name, f"OK {slug}: {n_hit}/{len(qs)} read, key paper has {total}"))
+        report.append((name, f"OK {slug}: {n_hit}/{len(qs)} read{' (sample)' if sample else ''}, key paper has {total}"))
     out.write_text(json.dumps({
         "_comment": "CUET UG papers re-hosted unchanged by a mirror (NTA does not publish CUET papers itself). Each was "
                     "identified by NTA's own final answer key (question ids); built by scripts/cuet/build_manifest.py.",
         "allowed_hosts": {"NTA_MIRROR": ["cdn-images.prepp.in"]},
         "entries": sorted(entries, key=lambda e: (e["exam_date"], e["shift"] or 0, e["paper_slug"])),
     }, indent=2) + "\n", encoding="utf-8")
+    lines = "".join(f"{k}\t{v}\n" for k, v in sorted(expected.items()))
+    Path(f"{out}.expected.tsv").write_text(lines, encoding="utf-8")
     for name, why in report:
         print(f"{name}\t{why}")
     print(f"\n{len(entries)} papers listed, by year: {dict(Counter(e['year'] for e in entries))}")

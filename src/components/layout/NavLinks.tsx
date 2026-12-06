@@ -16,7 +16,7 @@ import { LEADERBOARD_ENABLED } from "@/lib/demo/progress";
 import { routes } from "@/lib/routes";
 import { availableExams } from "@/lib/session/exams";
 import { DATA_SOURCE } from "@/lib/site";
-import { ACCOUNT_MENU_EXTRAS, examSections, isActive, navItems, type AuthView, type ExamSection, type NavItem } from "./nav";
+import { ACCOUNT_MENU_EXTRAS, ALL_EXAMS_LINK, examSections, isActive, navItems, type AuthView, type ExamSection, type NavItem } from "./nav";
 
 const SIGNUP_LABEL = DATA_SOURCE === "api" ? "Sign up" : "Try the demo";
 const SIGN_OUT_LABEL = DATA_SOURCE === "mock" ? "Sign out of demo" : "Sign out";
@@ -91,7 +91,7 @@ function ExamsMenu({ label, sections, active, pathname }: { label: string; secti
       <div id={id} hidden={!open} className="rise absolute left-0 top-12 z-50 w-[25rem] rounded-xl border border-line-strong bg-surface p-1.5 shadow-[var(--shadow-pop)]">
         <ul className="flex flex-col">
           {sections.map((s) => (
-            <li key={s.track} className="rounded-lg px-3 py-2.5 [&+&]:border-t [&+&]:border-line">
+            <li key={s.id} className="rounded-lg px-3 py-2.5 [&+&]:border-t [&+&]:border-line">
               <Link href={s.links[0]!.href} onClick={() => setOpen(false)} className="group block">
                 <span className="block font-display text-base font-semibold group-hover:underline">{s.name}</span>
                 <span className="block text-xs text-fg-muted">{s.note}</span>
@@ -112,6 +112,14 @@ function ExamsMenu({ label, sections, active, pathname }: { label: string; secti
             </li>
           ))}
         </ul>
+        <Link
+          href={ALL_EXAMS_LINK.href}
+          onClick={() => setOpen(false)}
+          aria-current={pathname === ALL_EXAMS_LINK.href ? "page" : undefined}
+          className="mt-1 flex min-h-10 items-center justify-between rounded-lg border-t border-line px-3 text-sm text-fg-soft hover:text-fg"
+        >
+          {ALL_EXAMS_LINK.label} <span aria-hidden>→</span>
+        </Link>
       </div>
     </div>
   );
@@ -438,9 +446,9 @@ function MenuExams({ label, sections, pathname }: { label: string; sections: Exa
       <p className="pb-1 pt-2 text-xs uppercase tracking-wider text-fg-muted">{label}</p>
       <ul className="flex flex-col">
         {sections.map((s) => {
-          const here = pathname === `/${s.track}` || pathname.startsWith(`/${s.track}/`);
+          const here = pathname === `/${s.id}` || pathname.startsWith(`/${s.id}/`);
           return (
-            <li key={s.track} className="py-2">
+            <li key={s.id} className="py-2">
               <Link href={s.links[0]!.href} aria-current={pathname === s.links[0]!.href ? "page" : undefined} className={cn("flex items-baseline justify-between font-display text-xl", here ? "text-fg" : "text-fg-soft")}>
                 {s.name}
                 {here && <span aria-hidden className="font-pixel text-xs text-fg-subtle">●</span>}
@@ -457,6 +465,9 @@ function MenuExams({ label, sections, pathname }: { label: string; sections: Exa
           );
         })}
       </ul>
+      <Link href={ALL_EXAMS_LINK.href} aria-current={pathname === ALL_EXAMS_LINK.href ? "page" : undefined} className="inline-flex min-h-11 items-center text-sm text-fg-soft hover:text-fg">
+        {ALL_EXAMS_LINK.label} <span aria-hidden className="ml-1">→</span>
+      </Link>
     </li>
   );
 }

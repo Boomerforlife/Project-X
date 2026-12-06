@@ -1,4 +1,4 @@
--- 0035: full CUET UG previous-year papers, the JEE way (0028, 0029). Additive; changes no existing question rows.
+-- 0036: full CUET UG previous-year papers, the JEE way (0028, 0029). Additive; changes no existing question rows.
 --
 -- CUET papers come from NTA's response-sheet layout with NTA's own final keys, but no unit is printed on a question.
 -- Until a person (or a confident rule) sets its unit, a CUET PYQ is published for its full paper only: each CUET
@@ -14,7 +14,7 @@ select s.id, s.slug || '-not-yet-tagged', 'not-yet-tagged', 'Not yet tagged', nu
  where e.slug = 'cuet-ug'
 on conflict (slug) do nothing;
 
--- Marks of a past-paper question follow its exam's published pattern (exam_test_configs, 0033). Promotion inserts
+-- Marks of a past-paper question follow its exam's published pattern (exam_test_configs, 0034). Promotion inserts
 -- questions with the column defaults (+4/-1, JEE Main); a CUET UG paper is +5/-1. On insert of a PYQ that belongs to a
 -- paper, the pattern for its subject (else the exam-wide one) of the same year is used, else the exam's latest pattern.
 -- Exams without a configured pattern (JEE Main, JEE Advanced, NEET) are untouched. The per-paper numerical rule (0029,

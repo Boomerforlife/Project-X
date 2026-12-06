@@ -6,8 +6,8 @@ CUET UG (Common University Entrance Test, Undergraduate, conducted by NTA) on Ta
 
 | Migration | Contents |
 |---|---|
-| `0033_cuet_ug.sql` | Schema only, additive. `subjects.code` CHECK relaxed from PCMB-only to a format check. Added `subjects.official_code`, `category` and `description`, and the `syllabus_versions`, `exam_test_configs`, `mock_tests`, `mock_test_questions` and `user_exam_subjects` tables. `practice_sessions.mock_test_id`. `product_family` on `exams`, `billing_plans` and `billing_entitlements` (default `STUDENT`). The `CUET_UG` exam row (`cuet-ug`, active). |
-| `0034_cuet_ug_syllabus.sql` | **Generated** by `research/cuet/build-migration.mjs` from the research JSON in `research/cuet/`. Contains the 37 subjects, 270 units, 1,157 topics, one syllabus version per subject and the exam-wide 2026 test pattern. Idempotent. |
+| `0034_cuet_ug.sql` | Schema only, additive. `subjects.code` CHECK relaxed from PCMB-only to a format check. Added `subjects.official_code`, `category` and `description`, and the `syllabus_versions`, `exam_test_configs`, `mock_tests`, `mock_test_questions` and `user_exam_subjects` tables. `practice_sessions.mock_test_id`. `product_family` on `exams`, `billing_plans` and `billing_entitlements` (default `STUDENT`). The `CUET_UG` exam row (`cuet-ug`, active). |
+| `0035_cuet_ug_syllabus.sql` | **Generated** by `research/cuet/build-migration.mjs` from the research JSON in `research/cuet/`. Contains the 37 subjects, 270 units, 1,157 topics, one syllabus version per subject and the exam-wide 2026 test pattern. Idempotent. |
 
 New tables follow 0012: RLS on, no client grants. The API reaches them only through the service role.
 
@@ -79,7 +79,7 @@ NTA does not publish CUET question papers. Mirrors re-host candidates' NTA respo
 2. **Keys** (`workers/src/pxw/answer_keys/cuet_final.py`, format `cuet_final` in `workers/manifests/answer-keys.manifest.json`): the 2024 CBT, 2025 and 2026 final keys. A key cell is an option id (2026) or a position 1 to 4 (2024, 2025). "Drop" or anything unreadable is `DROPPED`, never guessed. In 2024, rows that disagree across media are treated as dropped.
 3. **Which papers** (`workers/scripts/cuet/survey.py`, then `build_manifest.py`): a downloaded paper is listed only when NTA's key identifies it, meaning at least 90% of its questions are in one key paper and at least 90% of that key paper's questions were read. Date, shift and subject come from the key, never from the mirror's file name. Each manifest entry carries `subject` (the `subjects.code`), which promotion uses for `section_hint`.
 4. **2024 is left out.** Most 2024 papers let candidates attempt 40 of 50 questions in 45 minutes. Sessions follow the 2025+ pattern (50 questions, 60 minutes), so 2024 papers would be practised wrongly. Add them once that rule is modelled.
-5. **Publishing:** the `pyq-official` job with `PYQ_EXAM=cuet-ug PYQ_PAPER_ONLY=true` publishes answer-only questions into each subject's hidden "Not yet tagged" chapter (migration 0035). Paper questions take the exam pattern's marks on insert (+5 / -1, `exam_test_configs`). Paper-only questions are left out of CUET subject counts, the difficulty mix and mock pools (`LISTED_Q` in `apps/api/src/cuet/service.ts`); they are served only as full papers.
+5. **Publishing:** the `pyq-official` job with `PYQ_EXAM=cuet-ug PYQ_PAPER_ONLY=true` publishes answer-only questions into each subject's hidden "Not yet tagged" chapter (migration 0036). Paper questions take the exam pattern's marks on insert (+5 / -1, `exam_test_configs`). Paper-only questions are left out of CUET subject counts, the difficulty mix and mock pools (`LISTED_Q` in `apps/api/src/cuet/service.ts`); they are served only as full papers.
 6. **Web:** `GET /public/papers?exam=cuet-ug` lists a paper once all its keyed questions are published (and at least 90% of it). It shows on `/cuet/past-papers/`, on its subject page and on `/exams/`, and runs as a timed `PYQ_PAPER` session at `/cbt/cuet/?paper=<slug>`.
 
 A pilot draft file (30 AI-generated Physics questions, unverified) is at `research/cuet/pilot/physics-pilot.json`. It is shaped as an import request with `dry_run: true`. Nothing from it is in the database.
@@ -134,7 +134,7 @@ The CUET player and mock are separate components (`src/components/cuet/`). The J
 
 ## 7. Deploy (not done; needs the owners)
 
-1. **Migration numbers:** check `origin/ownerBkamain` and open PRs for `0033`/`0034`/`0035`. Another developer is working on NEET in parallel. Renumber before merging if needed; both files are self-contained.
+1. **Migration numbers:** check `origin/ownerBkamain` and open PRs for `0034`/`0035`/`0036` (main already has Owner B's `0033_paper_counted_blocks`). Another developer is working on NEET in parallel. Renumber before merging if needed; both files are self-contained.
 2. Apply to prod with `supabase db push --dry-run`, then `--yes` (see the memory note on prod DB access). **Never** use the repo migrator against prod.
 3. Deploy the API first, then the web (check Cloud Build tags and serving revisions first: parallel deploys happen).
 4. Smoke checks:

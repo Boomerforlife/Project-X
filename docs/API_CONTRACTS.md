@@ -308,7 +308,7 @@ Not in §3.1–3.9 above. Paths and purposes are from `packages/contracts/openap
 | POST `/analytics/events` | public | Aggregate daily counters from the web app. Not in openapi.json (plain route in `apps/api/src/analytics/routes.ts`); body ≤ 4 KB |
 | GET `/admin/analytics/daily` | admin | Daily event counters (aggregate only) |
 
-### 3.11 CUET UG (migrations 0033/0034; contracts `dto/cuet.ts`; code `apps/api/src/cuet`)
+### 3.11 CUET UG (migrations 0034-0036; contracts `dto/cuet.ts`; code `apps/api/src/cuet`)
 
 Public: `GET /cuet`, `GET /cuet/subjects/{segment}`, `GET /cuet/mocks`. Student: `GET /me/cuet`, `PUT /me/cuet/subjects`, `POST /cuet/mocks/{slug}/sessions`, `GET /cuet/sessions/{id}/analysis`. Admin: `GET /admin/cuet`, `GET|POST /admin/cuet/mocks`, `POST /admin/cuet/mocks/{slug}/publish|unpublish`, `POST /admin/cuet/subjects`, `PATCH /admin/cuet/subjects/{segment}`, `POST /admin/cuet/subjects/{segment}/syllabus`, `POST /admin/cuet/questions/import`. Practice runs on §3.4 with `exam: "cuet-ug"`. `content_status` is computed (never stored); `SubjectCode` is now a format-checked string (CUET has its own codes). Full description: `docs/CUET_UG.md`.
 

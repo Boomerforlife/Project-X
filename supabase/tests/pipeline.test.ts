@@ -582,7 +582,7 @@ describe('seed data', () => {
   });
 });
 
-describe('CUET UG past papers (0035)', () => {
+describe('CUET UG past papers (0036)', () => {
   it('promotes a CUET paper question under its CUET subject with the pattern marks (+5/-1) and links its NTA key', async () => {
     const exam = (await one<{ id: string }>(db, `select id from exams where slug = 'cuet-ug'`)).id;
     const paper = (

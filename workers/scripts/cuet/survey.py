@@ -1,11 +1,15 @@
 """Structure pass over every downloaded CUET paper: question ids, option ids, image counts. Resumable."""
 import json
+import os
 import sys
 import time
 from multiprocessing import Pool
 from pathlib import Path
 
 OUT = Path(sys.argv[2])
+# SURVEY_PAGES=N reads only the first N pages (at least 5, for the mirror-mark check): enough question ids to identify
+# the paper from NTA's key. A full survey also measures completeness; a sample leaves that to the check after extraction.
+PAGES = int(os.environ.get("SURVEY_PAGES", "0"))
 
 
 def one(pdf: str) -> str:
@@ -23,11 +27,15 @@ def one(pdf: str) -> str:
     t0 = time.time()
     chain = OcrChain([RapidOcrEngine()])
     try:
-        with pymupdf.open(pdf) as doc:
+        with pymupdf.open(pdf) as full:
+            doc = full
+            if PAGES and full.page_count > PAGES:
+                doc = pymupdf.open()
+                doc.insert_pdf(full, to_page=PAGES - 1)
             meta = doc.metadata.get("title")
             marks = strip_mirror_marks(doc)
             groups, passages, stats = parse_scan(doc, frozenset(marks.pop("xrefs")), _ocr_lines(chain))
-            res = {"pdf": pdf, "title": meta, "pages": doc.page_count, "marks": marks, "stats": stats,
+            res = {"pdf": pdf, "title": meta, "pages": full.page_count, "sample": bool(PAGES) and full.page_count > PAGES, "marks": marks, "stats": stats,
                    "passages": {k: [p.first, p.last, len(p.versions), sum(len(v.rects) for v in p.versions)] for k, p in passages.items()},
                    "questions": [{"qid": v[0].qid, "number": v[0].number, "versions": len(v), "images": [len(x.rects) for x in v],
                                   "options": v[0].option_ids, "passage": v[0].passage} for v in groups],

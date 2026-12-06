@@ -9336,6 +9336,29 @@
               }
             ]
           },
+          "paper": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "year": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "slug",
+              "title",
+              "year"
+            ],
+            "description": "The previous-year paper of a full-paper (PYQ_PAPER) session; null for mocks and practice."
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -9415,6 +9438,7 @@
         "required": [
           "session_id",
           "mock",
+          "paper",
           "status",
           "started_at",
           "total",

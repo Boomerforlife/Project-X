@@ -4,7 +4,7 @@ import { TsSchema } from '../primitives';
 import { PracticeQuestionSchema, SessionSummarySchema } from './practice';
 
 /**
- * CUET UG (migrations 0033/0034, apps/api/src/cuet). CUET runs on the shared engine: questions, sessions and attempts
+ * CUET UG (migrations 0034-0036, apps/api/src/cuet). CUET runs on the shared engine: questions, sessions and attempts
  * are the ordinary ones (exam slug `cuet-ug`, subject slug `cuet-ug-<segment>`). These DTOs add the subject registry,
  * versioned syllabi, the official test pattern, subject mock tests, subject selection and the CUET dashboard.
  *

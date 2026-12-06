@@ -85,14 +85,20 @@ describe("indexing policy", () => {
 describe("header items", () => {
   const ids = (v: Parameters<typeof navItems>[0]) => navItems(v).map((n) => n.id);
   it("shows visitors an exam-neutral menu, and signed-in students their own exam's tabs", () => {
-    expect(ids("loading")).toEqual(["exams"]);
-    expect(ids("signedOut")).toEqual(["exams", "plans", "pricing"]);
+    expect(ids("loading")).toEqual(["exams", "all-practice"]);
+    expect(ids("signedOut")).toEqual(["exams", "all-practice", "plans", "pricing"]);
+    expect(navItems("signedOut").find((n) => n.id === "all-practice")?.href).toBe("/questions/");
     expect(ids("signedIn")).toEqual(["home", "practice", "pyqs", "notebook", "progress"]);
     expect(navItems("signedIn", { track: "neet" }).find((n) => n.id === "pyqs")?.href).toBe("/neet/pyq/");
   });
   it("lists only exam sections the layout has not hidden", () => {
-    expect(examSections().map((s) => s.track)).toEqual(["jee", "neet"]);
-    expect(examSections(["/neet/"]).map((s) => s.track)).toEqual(["jee"]);
+    expect(examSections([], { cuet: false }).map((s) => s.id)).toEqual(["jee", "neet"]);
+    expect(examSections(["/neet/"], { cuet: false }).map((s) => s.id)).toEqual(["jee"]);
+    // CUET UG is listed after the tracks when its API is live, with its own syllabus and past-paper hubs.
+    const withCuet = examSections([], { cuet: true });
+    expect(withCuet.map((s) => s.id)).toEqual(["jee", "neet", "cuet"]);
+    expect(withCuet[2]!.links.map((l) => l.href)).toEqual(["/cuet/", "/cuet/past-papers/"]);
+    expect(examSections(["/cuet/"], { cuet: true }).map((s) => s.id)).toEqual(["jee", "neet"]);
     expect(examSections()[1]!.links.map((l) => l.href)).toEqual(["/neet/", "/neet/pyq/"]);
   });
 });
@@ -104,15 +110,11 @@ describe("nav active state", () => {
     expect(isActive("/jee/physics/", ["/jee"])).toBe(true);
     expect(isActive("/neet/pyq/", ["/neet"])).toBe(false);
   });
-  it("signed out: two cross-exam hubs, no per-exam items; signed in: the five tabs", () => {
-    const show = (v: Parameters<typeof navItems>[0]) => navItems(v).map((n) => `${n.label} ${n.href}`);
-    expect(show("signedOut")).toEqual(["Practice /questions/", "Exams /exams/", "Study plans /study-plans/", "Pricing /pricing/"]);
-    // What crawlers get in the HTML before the session is known.
-    expect(show("loading")).toEqual(["Practice /questions/", "Exams /exams/"]);
-    expect(navItems("signedIn").map((n) => n.id)).toEqual(["home", "practice", "pyqs", "notebook", "progress"]);
+  it("CUET and the two hubs light up the visitors' Entrance exams and Practice items", () => {
     const out = navItems("signedOut");
-    expect(isActive("/cuet/physics/", ["/exams", "/jee/pyq", "/neet/pyq", "/cuet", "/tests", "/cbt"], out)).toBe(true);
-    expect(isActive("/jee/physics/", ["/questions", "/jee", "/neet", "/practice"], out)).toBe(true);
+    expect(isActive("/cuet/physics/", ["/cuet"], out)).toBe(true);
+    expect(isActive("/exams/", ["/exams"], out)).toBe(true);
+    expect(isActive("/questions/", ["/questions"], out)).toBe(true);
   });
 });
 

@@ -112,7 +112,7 @@ export const UploadStatusSchema = z.enum(['CONFIRMED', 'REJECTED', 'DELETED']).o
 export type UploadStatus = z.infer<typeof UploadStatusSchema>;
 /**
  * Subject code, unique within an exam. JEE/NEET use PHYSICS…ZOOLOGY; other exams have their own (CUET UG has 37 papers,
- * e.g. ACCOUNTANCY, ENGLISH, GENERAL_APTITUDE_TEST). Validated by format, as in the DB (migration 0033).
+ * e.g. ACCOUNTANCY, ENGLISH, GENERAL_APTITUDE_TEST). Validated by format, as in the DB (migration 0034).
  */
 export const SubjectCodeSchema = z
   .string()

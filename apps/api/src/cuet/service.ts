@@ -14,7 +14,7 @@ import { ApiError, notFound, validation } from '../lib/errors';
 import { iso } from '../lib/http';
 
 /**
- * CUET UG on the shared engine (migrations 0033/0034). Questions, practice sessions and attempts are the ordinary ones;
+ * CUET UG on the shared engine (migrations 0034/0035). Questions, practice sessions and attempts are the ordinary ones;
  * this module adds the subject registry, syllabus, test pattern, subject mocks, subject selection and the dashboard.
  * Counts only ever include PUBLISHED questions with an answer key (publishing needs verification: DB guard 0014).
  */
@@ -22,7 +22,7 @@ import { iso } from '../lib/http';
 export const CUET_EXAM_SLUG = 'cuet-ug';
 /**
  * A question listed for practice, counts and mocks: its unit is active. Previous-year questions without a unit yet sit in
- * the subject's hidden "Not yet tagged" chapter (migration 0035) and are shown only inside their full past paper.
+ * the subject's hidden "Not yet tagged" chapter (migration 0036) and are shown only inside their full past paper.
  */
 export const LISTED_Q = 'exists (select 1 from public.chapters lc where lc.id = q.chapter_id and lc.is_active)';
 /** A subject is READY with enough published questions for this many full-length tests and at least one mock. */

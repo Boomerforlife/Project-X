@@ -1,4 +1,4 @@
--- 0033: CUET UG on the shared exam engine (additive; nothing existing changes behaviour).
+-- 0034: CUET UG on the shared exam engine (additive; nothing existing changes behaviour).
 --
 --  1. subjects.code: the PCMB-only CHECK becomes a format check, so an exam can have its own subjects (CUET has 37
 --     test papers). Existing rows already satisfy it. Subjects gain the exam body's paper code and a category.
