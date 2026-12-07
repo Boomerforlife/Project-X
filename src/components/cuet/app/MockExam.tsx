@@ -531,12 +531,11 @@ function SessionLoader() {
       key={session.id}
       data={{ session, questions: items.map((i) => i.question) }}
       slug={`session:${session.id}`}
-      test={{ title: session.mode === "MIXED" ? "Study plan test" : "Timed drill", subject: CUET_NAME_SHORT, durationMin: Math.ceil(limit / 60), noun: "test", done: fromPlan ? "/plan/?exam=cuet" : undefined }}
+      test={{ title: session.mode === "MIXED" ? "Study plan test" : "Timed drill", subject: fromPlan ? "Study plan" : "Practice", durationMin: Math.ceil(limit / 60), noun: "test", done: fromPlan ? "/plan/?exam=cuet" : undefined }}
     />
   );
 }
 
-const CUET_NAME_SHORT = "CUET UG";
 
 // --------------------------------------------------------------------------------------------------------------- exam
 
