@@ -4,6 +4,8 @@ import { DiagnosticFeature, useHasDiagnostic } from "@/components/app/diagnostic
 import { AdSlot } from "@/components/ads/AdSlot";
 import { PremiumUpgradePrompt } from "@/components/billing/PremiumUpgradePrompt";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { DemoBadge } from "@/components/app/ModeBadge";
 import { FirstSteps, NextActionCard, NotebookLinks, SubjectsSection, ThisWeek, TodayPanel } from "@/components/app/home/HomeSections";
 import { useQuickStart } from "@/components/app/home/useQuickStart";
@@ -24,7 +26,16 @@ import { DemoGate } from "./DemoGate";
  * Subjects. XP, challenges, achievements, the heatmap and attempt history live on /progress/.
  */
 export function DashboardPage() {
-  return <DemoGate fallback={<DashboardSkeleton />}>{(s) => <Home s={s} user={s.user} />}</DemoGate>;
+  return <DemoGate fallback={<DashboardSkeleton />}>{(s) => (s.user.cuet ? <ToCuetHome /> : <Home s={s} user={s.user} />)}</DemoGate>;
+}
+
+/** A CUET UG student's Home is the CUET dashboard (they switch back to JEE/NEET from the exam switcher). */
+function ToCuetHome() {
+  const router = useRouter();
+  useEffect(() => {
+    router.replace("/dashboard/cuet/");
+  }, [router]);
+  return <DashboardSkeleton />;
 }
 
 function greeting() {

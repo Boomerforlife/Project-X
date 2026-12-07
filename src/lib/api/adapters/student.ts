@@ -2,6 +2,9 @@ import type { ActivityDay, BookmarkItem, Me, MistakeItem } from "../schemas";
 import type { CosmeticId, DayActivity, DemoUser, MistakeRecord } from "@/lib/demo/types";
 import { examFromApi } from "./ids";
 
+/** The API slug of CUET UG (its exam is not one of the JEE/NEET `ExamId`s). */
+export const CUET_SLUG = "cuet-ug";
+
 export type LocalPrefs = { showOnLeaderboard: boolean; cosmetic: CosmeticId | null };
 export const DEFAULT_PREFS: LocalPrefs = { showOnLeaderboard: false, cosmetic: null };
 
@@ -9,7 +12,8 @@ export const DEFAULT_PREFS: LocalPrefs = { showOnLeaderboard: false, cosmetic: n
 export function toDemoUser(me: Me, prefs: LocalPrefs = DEFAULT_PREFS): DemoUser {
   return {
     name: me.display_name ?? me.email?.split("@")[0] ?? "Student",
-    exam: (me.target_exam && examFromApi(me.target_exam.slug)) || "jee-main",
+    exam: (me.target_exam && examFromApi(me.target_exam.slug)) || me.exam_preferences.map((p) => examFromApi(p.exam.slug)).find((e) => e !== null) || "jee-main",
+    cuet: me.target_exam?.slug === CUET_SLUG,
     classLevel: me.class_level ?? "12",
     dailyGoal: me.daily_goal_attempts,
     onboarded: me.onboarding_completed,

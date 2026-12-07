@@ -7,6 +7,11 @@ export type CosmeticId = "glasses" | "scarf" | "bowtie" | "crown";
 export type DemoUser = {
   name: string;
   exam: ExamId;
+  /**
+   * CUET UG is the student's current exam (target exam `cuet-ug`). CUET has its own app (/dashboard/cuet/), so `exam`
+   * stays the JEE/NEET exam the student last used and comes back when they switch.
+   */
+  cuet?: boolean;
   classLevel: ClassLevel;
   /** Questions per day. */
   dailyGoal: number;

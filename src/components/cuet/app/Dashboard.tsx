@@ -176,7 +176,7 @@ function Dashboard({ data, reload }: { data: Data; reload: () => void }) {
       {selected.length > 0 && <ReviewSection />}
 
       {(dash.weak_units.length > 0 || dash.recent.length > 0) && (
-        <div className="mt-12 grid gap-10 lg:grid-cols-2">
+        <div id="progress" className="mt-12 grid scroll-mt-20 gap-10 lg:grid-cols-2">
           {dash.weak_units.length > 0 && <WeakUnits dash={dash} />}
           {dash.recent.length > 0 && <Recent dash={dash} />}
         </div>
@@ -675,7 +675,7 @@ function ReviewSection() {
     }
   };
   return (
-    <section aria-labelledby="review-h" className="mt-12">
+    <section id="review" aria-labelledby="review-h" className="mt-12 scroll-mt-20">
       <h2 id="review-h" className="text-2xl font-semibold">
         Review
       </h2>

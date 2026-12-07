@@ -42,11 +42,21 @@ export const NAV: readonly NavItem[] = [
   { id: "pricing", href: "/pricing/", label: COPY.pricing, match: ["/pricing"], audience: "signedOut", icon: "zap" },
 ];
 
+/** The signed-in student's exam section: a JEE/NEET track, or CUET UG (its own pages, chosen in the exam switcher). */
+export type NavTrack = Track | "cuet";
+
 /**
- * Extra destinations in the signed-in avatar menu (desktop) and the phone menu, listed after Study plan. They are not
- * tabs: the signed-in bar keeps its five items.
+ * The same five signed-in tabs for a CUET UG student, pointed at the CUET app: Home is the CUET dashboard, whose
+ * Review section is the CUET notebook (kept apart from JEE/NEET's) and whose weak units and recent sessions are its
+ * progress.
  */
-export const ACCOUNT_MENU_EXTRAS: readonly { href: string; label: string; icon: IconName }[] = [{ href: "/dashboard/cuet/", label: "CUET UG", icon: "grid" }];
+const CUET_TABS: Record<string, Pick<NavItem, "href" | "match">> = {
+  home: { href: "/dashboard/cuet/", match: ["/dashboard/cuet", "/plan"] },
+  practice: { href: "/cuet/", match: ["/cuet", "/practice/session/cuet"] },
+  pyqs: { href: "/cuet/past-papers/", match: ["/cuet/past-papers", "/cuet/mock-tests", "/cbt/cuet", "/results/cuet"] },
+  notebook: { href: "/dashboard/cuet/#review", match: [] },
+  progress: { href: "/dashboard/cuet/#progress", match: [] },
+};
 
 export type AuthView = "loading" | "signedOut" | "signedIn";
 
@@ -54,9 +64,11 @@ export type AuthView = "loading" | "signedOut" | "signedIn";
  * Items for an auth state. While the session is still loading only the exams menu renders: it is true for everyone,
  * and its links (every live exam's chapters and past papers) are in the server HTML for crawlers.
  */
-export function navItems(view: AuthView, opts: { track?: Track } = {}): NavItem[] {
+export function navItems(view: AuthView, opts: { track?: NavTrack } = {}): NavItem[] {
   const track = opts.track ?? "jee";
-  return NAV.filter((n) => (n.audience === "guest" ? view !== "signedIn" : n.audience === view))
+  const items = NAV.filter((n) => (n.audience === "guest" ? view !== "signedIn" : n.audience === view));
+  if (track === "cuet") return items.map((n) => (n.audience === "signedIn" && CUET_TABS[n.id] ? { ...n, ...CUET_TABS[n.id] } : n));
+  return items
     .map((n) => (n.trackScoped && track !== "jee" ? { ...n, href: n.href.replace(/^\/jee\//, `/${track}/`), match: n.match.map((m) => m.replace(/^\/jee/, `/${track}`)) } : n));
 }
 

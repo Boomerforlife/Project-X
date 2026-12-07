@@ -38,6 +38,8 @@ export function Onboarding() {
   const [failed, setFailed] = useState(false);
   const examList = availableExams();
   const [exam, setExam] = useState<ExamId>(examList[0]?.id ?? "jee-main");
+  // CUET UG is offered beside the JEE/NEET exams (API mode only: its pages read the live API); it has its own app.
+  const [cuet, setCuet] = useState(false);
   const [cls, setCls] = useState<ClassLevel>("12");
   const [goal, setGoal] = useState(20);
 
@@ -59,9 +61,9 @@ export function Onboarding() {
   if (!s?.user || signedOut || already) return <PageSkeleton />;
 
   // One live exam: nothing to choose, so that step is skipped and the exam is not asked.
-  const askExam = examList.length > 1;
+  const askExam = examList.length > 1 || API;
 
-  const finish = async (patch: Partial<{ exam: ExamId; classLevel: ClassLevel; dailyGoal: number }>) => {
+  const finish = async (patch: Partial<{ exam: ExamId; cuet: boolean; classLevel: ClassLevel; dailyGoal: number }>) => {
     setBusy(true);
     setFailed(false);
     try {
@@ -101,10 +103,10 @@ export function Onboarding() {
               <p className="mt-2 text-fg-muted">You can switch any time from the header.</p>
               <div className="mt-8 grid gap-3">
                 {examList.map((e) => (
-                  <label key={e.id} className={cn("flex cursor-pointer items-start gap-4 rounded-xl border p-5 transition-colors", exam === e.id ? "border-fg bg-surface-2" : "border-line hover:border-line-strong")}>
-                    <input type="radio" name="exam" className="sr-only" checked={exam === e.id} onChange={() => setExam(e.id)} />
-                    <span aria-hidden className={cn("mt-1 grid size-5 shrink-0 place-items-center rounded-full border", exam === e.id ? "border-fg" : "border-line-strong")}>
-                      {exam === e.id && <span className="size-2.5 rounded-full bg-fg" />}
+                  <label key={e.id} className={cn("flex cursor-pointer items-start gap-4 rounded-xl border p-5 transition-colors", !cuet && exam === e.id ? "border-fg bg-surface-2" : "border-line hover:border-line-strong")}>
+                    <input type="radio" name="exam" className="sr-only" checked={!cuet && exam === e.id} onChange={() => (setExam(e.id), setCuet(false))} />
+                    <span aria-hidden className={cn("mt-1 grid size-5 shrink-0 place-items-center rounded-full border", !cuet && exam === e.id ? "border-fg" : "border-line-strong")}>
+                      {!cuet && exam === e.id && <span className="size-2.5 rounded-full bg-fg" />}
                     </span>
                     <span className="flex-1">
                       <span className="flex flex-wrap items-baseline justify-between gap-2">
@@ -121,6 +123,18 @@ export function Onboarding() {
                     </span>
                   </label>
                 ))}
+                {API && (
+                  <label className={cn("flex cursor-pointer items-start gap-4 rounded-xl border p-5 transition-colors", cuet ? "border-fg bg-surface-2" : "border-line hover:border-line-strong")}>
+                    <input type="radio" name="exam" className="sr-only" checked={cuet} onChange={() => setCuet(true)} />
+                    <span aria-hidden className={cn("mt-1 grid size-5 shrink-0 place-items-center rounded-full border", cuet ? "border-fg" : "border-line-strong")}>
+                      {cuet && <span className="size-2.5 rounded-full bg-fg" />}
+                    </span>
+                    <span className="flex-1">
+                      <span className="text-lg font-semibold">CUET UG</span>
+                      <span className="mt-1 block text-sm text-fg-muted">Central universities: languages, domain subjects and the General Test. You pick your subjects next.</span>
+                    </span>
+                  </label>
+                )}
               </div>
             </fieldset>
           )}
@@ -173,7 +187,7 @@ export function Onboarding() {
               Continue <Icon name="arrowRight" className="size-4" />
             </Button>
           ) : (
-            <Button pixel disabled={busy} onClick={() => finish({ exam: chosenExam, classLevel: cls, dailyGoal: goal })}>
+            <Button pixel disabled={busy} onClick={() => finish({ exam: chosenExam, cuet: askExam && cuet, classLevel: cls, dailyGoal: goal })}>
               {busy ? "Saving…" : "Go to Home"} <Icon name="arrowRight" className="size-4" />
             </Button>
           )}
