@@ -36,6 +36,8 @@ describe("isPossiblePath", () => {
       "/jee/questions/",
       "/jee/questions/a/b/",
       "/jee/chapter-weightage/x/",
+      "/questions/some-cuet-question-slug/",
+      "/exams/x/",
     ])
       expect(isPossiblePath(p), p).toBe(false);
   });
