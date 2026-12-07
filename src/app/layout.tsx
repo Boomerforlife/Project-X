@@ -6,6 +6,7 @@ import "./globals.css";
 import { AdsProvider } from "@/components/ads/AdsProvider";
 import { SiteAdScript } from "@/components/ads/SiteAdScript";
 import { AppReady, NavProgress } from "@/components/layout/AppChrome";
+import { VisitCounter } from "@/components/layout/VisitCounter";
 import { THEME_SCRIPT } from "@/components/theme/theme-script";
 import { Toaster } from "@/components/ui/Toast";
 import { ADS_CONFIG } from "@/lib/ads/config";
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* usePathname() is runtime data; without a boundary, on-demand regeneration of cached routes fails. */}
         <Suspense fallback={null}>
           <NavProgress />
+          <VisitCounter />
         </Suspense>
         <AdsProvider>
           {children}

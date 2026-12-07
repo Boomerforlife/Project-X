@@ -13,8 +13,8 @@ import { SITE, absoluteUrl } from "@/lib/site";
  * promised. Common questions are visible text only: no FAQPage markup (CLAUDE.md §15).
  */
 export const metadata = pageMetadata({
-  title: `About ${SITE.name}: JEE previous-year questions by chapter`,
-  description: `${SITE.name} (tabbyprep.in) is a JEE preparation website: JEE Main previous-year questions sorted by chapter with official NTA answer keys, timed practice and full papers in an exam-style CBT.`,
+  title: `About ${SITE.name}: entrance exam previous-year questions for JEE, NEET and CUET UG`,
+  description: `${SITE.name} (tabbyprep.in) is an entrance exam preparation website: JEE Main, NEET (UG) and CUET UG previous-year questions sorted by chapter or subject with official NTA answer keys, timed practice and full papers in an exam-style CBT.`,
   path: "/about/",
 });
 
@@ -46,10 +46,10 @@ export default async function AboutPage() {
         <section className="space-y-3">
           <h2>What {SITE.name} is</h2>
           <p>
-            {SITE.name} (also written Tabby Prep) is a website for JEE preparation at{" "}
-            <Link href="/">tabbyprep.in</Link>. It is built around previous-year questions (PYQs): the questions NTA actually
-            set in past JEE Main papers, sorted chapter by chapter so you can practise one topic at a time, check the answer,
-            and keep a list of the questions you got wrong.
+            {SITE.name} (also written Tabby Prep) is a website for entrance exam preparation at{" "}
+            <Link href="/">tabbyprep.in</Link>, covering JEE Main, NEET (UG) and CUET UG. It is built around previous-year
+            questions (PYQs): the questions NTA actually set in past papers, sorted chapter by chapter (subject by subject for
+            CUET UG) so you can practise one topic at a time, check the answer, and keep a list of the questions you got wrong.
           </p>
         </section>
 

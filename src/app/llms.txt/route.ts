@@ -16,7 +16,7 @@ export async function GET() {
     "",
     `> ${SITE.description}`,
     "",
-    `${SITE.name} (also written ${SITE.alternateNames.join(", ")}) is an independent JEE preparation website at ${absoluteUrl("/")}. ` +
+    `${SITE.name} (also written ${SITE.alternateNames.join(", ")}) is an independent entrance exam preparation website (JEE Main, NEET (UG), CUET UG) at ${absoluteUrl("/")}. ` +
       "Most questions are previous-year questions from the official papers published by the National Testing Agency (NTA), with answers matched to NTA's final answer key; " +
       "a smaller set are labelled practice questions written for the site. " +
       `${SITE.name} is not affiliated with NTA or any exam body.`,

@@ -22,7 +22,7 @@ import { Dialog } from "@/components/ui/Primitives";
 import { CUET_EXAM, cuetMocksForViewer, cuetOverview, startCuetMock } from "@/lib/api/cuet";
 import { isApiError } from "@/lib/api/errors";
 import { listPapers } from "@/lib/api/public";
-import { completeSession, createSession, submitAttempt } from "@/lib/api/student";
+import { completeSession, createSession, getSession, submitAttempt } from "@/lib/api/student";
 import { cn } from "@/lib/cn";
 import {
   PALETTE_LABEL,
@@ -57,7 +57,9 @@ export function CuetMockEntry() {
 }
 
 function Loader() {
-  return useSearchParams().has("paper") ? <PaperLoader /> : <MockLoader />;
+  const sp = useSearchParams();
+  if (sp.has("session")) return <SessionLoader />;
+  return sp.has("paper") ? <PaperLoader /> : <MockLoader />;
 }
 
 type LoaderState =
@@ -463,12 +465,84 @@ function PaperInstructions({ info, onStart }: { info: PaperInfo; onStart: () => 
   );
 }
 
+// ------------------------------------------------------------------------------------------------- a session by id
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * An existing timed CUET session opened by id (?session=<uuid>): a study-plan diagnostic, checkpoint or timed drill. The
+ * API created it (timer, questions); this only resumes it in the exam shell. `from=plan` sends the student back to the
+ * plan after submitting instead of to the result page.
+ */
+function SessionLoader() {
+  const sp = useSearchParams();
+  const raw = sp.get("session") ?? "";
+  const id = UUID.test(raw) ? raw : null;
+  const fromPlan = sp.get("from") === "plan";
+  const [state, setState] = useState<{ phase: "loading" } | { phase: "error"; error: unknown } | { phase: "ready"; data: Awaited<ReturnType<typeof getSession>> }>({ phase: "loading" });
+  const [nonce, setNonce] = useState(0);
+
+  useEffect(() => {
+    if (!id) return;
+    let live = true;
+    getSession(id).then(
+      (data) => live && setState({ phase: "ready", data }),
+      (error) => live && setState({ phase: "error", error }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [id, nonce]);
+
+  const back = fromPlan ? (
+    <ButtonLink href="/plan/?exam=cuet" variant="secondary">
+      Back to your study plan
+    </ButtonLink>
+  ) : (
+    <ButtonLink href={CUET_ROUTES.dashboard} variant="secondary">
+      CUET UG dashboard
+    </ButtonLink>
+  );
+  if (!id) return <StatePanel title="Test not found" body="This link is incomplete. Open the test again from your study plan." actions={back} />;
+  if (state.phase === "loading") return <QuietLoading label="Opening your test" />;
+  if (state.phase === "error") return <ErrorPanel error={state.error} what="this test" onRetry={() => setNonce((n) => n + 1)} extra={back} />;
+  const { session, items } = state.data;
+  if (session.status !== "ACTIVE") {
+    return (
+      <StatePanel
+        icon="check"
+        title="You have already submitted this test"
+        body="Your answers were saved."
+        actions={
+          <>
+            {fromPlan ? <ButtonLink href="/plan/?exam=cuet">Back to your study plan</ButtonLink> : null}
+            <ButtonLink href={CUET_ROUTES.results(session.id)} variant={fromPlan ? "secondary" : "primary"}>
+              See results
+            </ButtonLink>
+          </>
+        }
+      />
+    );
+  }
+  if (items.length === 0) return <StatePanel title="This test has no questions" body="Nothing was recorded." actions={back} />;
+  const limit = session.time_limit_sec ?? items.length * 150;
+  return (
+    <Exam
+      key={session.id}
+      data={{ session, questions: items.map((i) => i.question) }}
+      slug={`session:${session.id}`}
+      test={{ title: session.mode === "MIXED" ? "Study plan test" : "Timed drill", subject: fromPlan ? "Study plan" : "Practice", durationMin: Math.ceil(limit / 60), noun: "test", done: fromPlan ? "/plan/?exam=cuet" : undefined }}
+    />
+  );
+}
+
+
 // --------------------------------------------------------------------------------------------------------------- exam
 
 type Phase = "exam" | "submitting" | "partial";
 
 /** What the exam header shows; `slug` is the local storage key (a mock slug, or "paper:<slug>"). */
-type ExamInfo = { title: string; subject: string; durationMin: number; noun: "mock" | "paper" };
+type ExamInfo = { title: string; subject: string; durationMin: number; noun: "mock" | "paper" | "test"; done?: string };
 
 function Exam({ data, slug, test }: { data: { session: SessionSummary; questions: PracticeQuestion[] }; slug: string; test: ExamInfo }) {
   const router = useRouter();
@@ -564,8 +638,8 @@ function Exam({ data, slug, test }: { data: { session: SessionSummary; questions
     finished.current = true;
     forgetMockRequest(slug);
     clearBackup(sessionId);
-    router.replace(CUET_ROUTES.results(sessionId));
-  }, [sessionId, slug, router]);
+    router.replace(test.done ?? CUET_ROUTES.results(sessionId));
+  }, [sessionId, slug, router, test.done]);
 
   /** Post every pending answer (a small pool), then complete the session. Safe to call again after a failure. */
   const runSubmission = useCallback(async () => {
@@ -610,7 +684,7 @@ function Exam({ data, slug, test }: { data: { session: SessionSummary; questions
       finished.current = true;
       forgetMockRequest(slug);
       clearBackup(sessionId);
-      router.replace(CUET_ROUTES.results(sessionId));
+      router.replace(test.done ?? CUET_ROUTES.results(sessionId));
       return;
     }
     if (sum.pending > 0 || sum.rejected > 0) {
@@ -619,7 +693,7 @@ function Exam({ data, slug, test }: { data: { session: SessionSummary; questions
       return;
     }
     await finishSession();
-  }, [questions, answers, sessionId, slug, router, setQueueBoth, finishSession]);
+  }, [questions, answers, sessionId, slug, router, setQueueBoth, finishSession, test.done]);
 
   // Timer warnings and auto-submit.
   useEffect(() => {

@@ -19,6 +19,7 @@ import { cuetDashboard, cuetMocksForViewer, cuetOverview, cuetSubjectForViewer, 
 import { isApiError } from "@/lib/api/errors";
 import { cn } from "@/lib/cn";
 import { errorReason, formatPct, formatScore, newUuid } from "./logic";
+import { readCombo } from "../combo";
 import { CuetGate, ErrorPanel, describeError } from "./ui";
 
 const SEG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -117,10 +118,16 @@ function Dashboard({ data, reload }: { data: Data; reload: () => void }) {
           )}
         </div>
         {selected.length > 0 && !editing && (
-          <Button variant="secondary" onClick={openPicker}>
-            <Icon name="pencil" className="size-4" />
-            Edit subjects
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink href={`/plan/?exam=cuet&subjects=${encodeURIComponent(selected.map((s) => s.segment).join(","))}`} variant="secondary">
+              <Icon name="list" className="size-4" />
+              Study plan
+            </ButtonLink>
+            <Button variant="secondary" onClick={openPicker}>
+              <Icon name="pencil" className="size-4" />
+              Edit subjects
+            </Button>
+          </div>
         )}
       </header>
 
@@ -130,7 +137,7 @@ function Dashboard({ data, reload }: { data: Data; reload: () => void }) {
         <section ref={pickerRef} aria-labelledby="pick-h" className="scroll-mt-20">
           <SubjectPicker
             overview={overview}
-            initial={selected.map((s) => s.segment)}
+            initial={selected.length ? selected.map((s) => s.segment) : readCombo()}
             focus={focusSubject}
             max={max}
             canCancel={selected.length > 0}

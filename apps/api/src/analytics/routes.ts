@@ -22,6 +22,10 @@ export const ANALYTICS_EVENTS = [
   'checkout_dismissed',
   'payment_confirmed',
   'payment_link_created',
+  // Site traffic (src/lib/visits.ts): dim is the site section of the page, from a fixed list.
+  'visit',
+  'page_view',
+  'new_visitor',
 ] as const;
 const EVENTS = new Set<string>(ANALYTICS_EVENTS);
 

@@ -196,6 +196,32 @@ describe('CUET mocks, practice and dashboard', () => {
     expect((await j(r)).data.questions).toHaveLength(3);
   });
 
+  it('a study-plan diagnostic covers the units of the chosen CUET subjects only', async () => {
+    const ov = (await j(await h.req('/cuet'))).data;
+    const physics = ov.subjects.find((x: { segment: string }) => x.segment === 'physics');
+    const chemistry = ov.subjects.find((x: { segment: string }) => x.segment === 'chemistry');
+    // One unit (electrostatics) has published questions with an answer key and a difficulty; nothing else does yet.
+    expect(physics.plan_units).toBe(1);
+    expect(chemistry.plan_units).toBe(0);
+
+    const s = await student();
+    const r = await h.req('/plans/diagnostic', { method: 'POST', token: s.t, json: { client_request_id: crypto.randomUUID(), exam: 'cuet-ug', subjects: ['cuet-ug-physics'] } });
+    expect(r.status).toBe(201);
+    const d = (await j(r)).data;
+    expect(d.questions).toHaveLength(1); // one question from each plannable unit
+    expect(qids).toContain(d.questions[0].id);
+    const [row] = await sql<{ slug: string }>(`select e.slug from practice_sessions ps join exams e on e.id = ps.exam_id where ps.id = $1`, [d.session.id]);
+    expect(row!.slug).toBe('cuet-ug');
+
+    // A CUET candidate takes up to 5 subjects: the diagnostic accepts that many (subjects with nothing to test are skipped).
+    const five = ['physics', 'chemistry', 'biology', 'economics', 'english'].map((x) => `cuet-ug-${x}`);
+    const r5 = await h.req('/plans/diagnostic', { method: 'POST', token: s.t, json: { client_request_id: crypto.randomUUID(), exam: 'cuet-ug', subjects: five } });
+    expect(r5.status).toBe(201);
+    // Only subjects with nothing plannable: a clear validation error, not an empty test.
+    const none = await h.req('/plans/diagnostic', { method: 'POST', token: s.t, json: { client_request_id: crypto.randomUUID(), exam: 'cuet-ug', subjects: ['cuet-ug-chemistry'] } });
+    expect(none.status).toBe(400);
+  });
+
   it('creates, guards and publishes a mock; a student takes it with +5/-1 marking', async () => {
     const short = await h.req('/admin/cuet/mocks', { method: 'POST', token: adminT, json: { subject: 'physics', title: 'Auto mock' } });
     expect(short.status).toBe(422); // only 3 published questions; a full mock needs 50

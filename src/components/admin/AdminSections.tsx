@@ -144,6 +144,7 @@ export function OverviewTab({ d }: { d: Data }) {
       <Pending l={d.insights} what="Platform overview" />
       {i && (
         <>
+          <Visits i={i} range={d.range} />
           <section aria-label="Growth" className="space-y-3">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-fg-muted">Growth</h2>
             <KpiGrid>
@@ -226,6 +227,98 @@ export function OverviewTab({ d }: { d: Data }) {
         </p>
       )}
     </Stack>
+  );
+}
+
+const SECTION_LABEL: Record<string, string> = {
+  home: "Home page",
+  jee: "JEE",
+  neet: "NEET",
+  cuet: "CUET UG",
+  exams: "Entrance exams page",
+  questions: "Practice hub",
+  study_plans: "Study plans page",
+  pricing: "Pricing",
+  resources: "Guides",
+  about: "About",
+  dashboard: "Student home",
+  practice: "Practice player",
+  plan: "Study plan",
+  tests: "Tests",
+  cbt: "CBT",
+  results: "Results",
+  login: "Log in",
+  signup: "Sign up",
+  other: "Other pages",
+};
+
+/**
+ * Site visits per day next to registrations: sign-ups alone hide how many people arrive. From the anonymous daily
+ * counters (no person behind a number), so the staff/test filter cannot apply and the numbers are a floor (Do Not Track,
+ * no JavaScript and bots are not counted).
+ */
+function Visits({ i, range }: { i: AdminInsights; range: Data["range"] }) {
+  const days = i.daily.map((r) => r.day);
+  const visits = i.daily.reduce((n, r) => n + r.visits, 0);
+  const views = i.daily.reduce((n, r) => n + r.page_views, 0);
+  const regs = i.daily.reduce((n, r) => n + r.registrations, 0);
+  const since = i.visits.since;
+  const sections = i.visits.by_section;
+  const top = sections.reduce((n, b) => n + b.count, 0);
+  return (
+    <section aria-label="Site visits" className="space-y-3">
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-fg-muted">Site visits</h2>
+      <KpiGrid>
+        <Kpi size="lg" label="Visits today" value={fmt(i.today.visits.current)} current={i.today.visits.current} previous={i.today.visits.previous} vs="yesterday" hint="A visit is the first page someone opens after 30 minutes away (IST day, so far)." />
+        <Kpi size="lg" label="Page views today" value={fmt(i.today.page_views.current)} current={i.today.page_views.current} previous={i.today.page_views.previous} vs="yesterday" hint="Every page shown, including moves between pages." />
+        <Kpi size="lg" label={`Visits, ${RANGE_TEXT[range]}`} value={fmt(visits)} hint={`${fmt(views)} page views · ${visits ? (views / visits).toFixed(1) : "0"} pages per visit`} />
+        <Kpi
+          size="lg"
+          label="Visits per registration"
+          value={regs ? (visits / regs).toFixed(0) : "—"}
+          hint={regs ? `${fmt(regs)} registrations from ${fmt(visits)} visits ${RANGE_IN[range]} (${share(regs, visits)} of visits)` : "No registrations in this range."}
+        />
+      </KpiGrid>
+      <Card className="p-5 sm:p-6">
+        <Two>
+          <TimeSeries
+            title="Visits and registrations"
+            question="How many people arrive, and how many sign up?"
+            days={days}
+            summary={`${fmt(visits)} visits ${RANGE_IN[range]}`}
+            series={[
+              { label: "Visits", values: i.daily.map((r) => r.visits), color: C.primary },
+              { label: "New visitors", values: i.daily.map((r) => r.new_visitors), color: C.blue, kind: "line" },
+              { label: "Registrations", values: i.daily.map((r) => r.registrations), color: C.green, kind: "line" },
+            ]}
+          />
+          <div>
+            <h3 className="font-semibold">Where visits start</h3>
+            <p className="mt-1 text-sm text-fg-muted">The section of the first page of each visit, {RANGE_TEXT[range]}.</p>
+            {sections.length === 0 ? (
+              <p className="mt-4 text-sm text-fg-muted">No visits counted in this range yet.</p>
+            ) : (
+              <ul className="mt-4 space-y-2 text-sm">
+                {sections.slice(0, 10).map((b) => (
+                  <li key={b.key} className="flex items-center gap-3">
+                    <span className="w-40 shrink-0 truncate">{SECTION_LABEL[b.key] ?? b.key}</span>
+                    <span aria-hidden className="h-2 rounded-sm bg-fg/70" style={{ width: `${Math.max(2, (b.count / top) * 100) * 0.6}%` }} />
+                    <span className="tabular-nums text-fg-muted">
+                      {fmt(b.count)} · {share(b.count, top)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </Two>
+        <p className="mt-4 text-xs text-fg-subtle">
+          {since ? `Counted since ${since} (IST). ` : "No visits counted yet: counting starts with the release that added it. "}
+          Anonymous daily totals only: no account, IP or cookie is stored, so staff visits are included and unique people can&rsquo;t be counted. Browsers with Do
+          Not Track or Global Privacy Control on, and known bots, aren&rsquo;t counted, so treat these as a floor.
+        </p>
+      </Card>
+    </section>
   );
 }
 

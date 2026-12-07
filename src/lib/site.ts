@@ -10,9 +10,9 @@ export const SITE = {
   /** The brand with a space, as many people type it. Shown once in visible text (footer, home title) so a search for
    * "tabby prep" finds the site, not only the JSON-LD alternateName. */
   spacedName: "Tabby Prep",
-  tagline: "Free JEE Main PYQs and chapter-wise practice online",
+  tagline: "Free entrance exam practice: JEE, NEET and CUET UG previous-year questions",
   description:
-    "TabbyPrep is a JEE preparation site with thousands of JEE Main previous-year questions (PYQs) sorted by chapter, with official NTA answer keys, timed practice, full papers in an exam-style CBT, and a mistake notebook.",
+    "TabbyPrep is an entrance exam preparation site for JEE Main, NEET (UG) and CUET UG, with thousands of previous-year questions (PYQs) sorted by chapter or subject, official NTA answer keys, timed practice, full papers in an exam-style CBT, and a mistake notebook.",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
   locale: "en_IN",
 } as const;

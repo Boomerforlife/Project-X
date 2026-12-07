@@ -227,7 +227,17 @@ export const AdminInsightsSchema = z.object({
     attempts: Compare,
     papers_started: Compare,
     revenue_paise: Compare,
+    /** Site visits and page views today vs yesterday (see `visits`). */
+    visits: Compare,
+    page_views: Compare,
   }),
+  /**
+   * Site traffic from the anonymous daily counters (POST /analytics/events, no user id, IP or cookie). A visit is the first
+   * page a browser opens after 30 minutes away; page views count every page shown. Visitors with Do Not Track or Global
+   * Privacy Control on, without JavaScript, and known bots are not counted, so these are a floor. `since` is the first
+   * IST day with a counted visit (null until the first one).
+   */
+  visits: z.object({ since: z.string().nullable(), by_section: z.array(Bucket) }),
   users: z.object({
     total: Count,
     total_at_range_start: Count,
@@ -267,6 +277,10 @@ export const AdminInsightsSchema = z.object({
     papers_started: Count,
     papers_submitted: Count,
     revenue_paise: Paise,
+    visits: Count,
+    page_views: Count,
+    /** Browsers counted for the first time (no earlier visit stored in that browser): roughly new visitors. */
+    new_visitors: Count,
   })),
   /** Weekly sign-up cohorts (weeks start Monday, IST): how many of each cohort answered a question in week 0, 1, 2… */
   retention: z.array(z.object({ week_start: z.string(), size: Count, active: z.array(Count) })),

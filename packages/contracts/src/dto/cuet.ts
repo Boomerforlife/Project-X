@@ -64,6 +64,11 @@ export const CuetSubjectSummarySchema = z
     published_questions: z.int(),
     free_questions: z.int(),
     mock_tests: z.int(),
+    /**
+     * Units a study-plan diagnostic can test (published questions with an answer key and a difficulty). 0: no plan yet.
+     * Defaults to 0 so a web build that reaches an older API still renders CUET (it just offers no plan).
+     */
+    plan_units: z.int().default(0),
     content_status: CuetContentStatusSchema,
   })
   .openapi('CuetSubjectSummary');

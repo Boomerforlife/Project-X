@@ -9,9 +9,9 @@ import { pageMetadata } from "@/lib/seo";
 
 // Indexed: the page explains how the feature actually works (no thin page). The plan itself is private and lives at /plan/.
 export const metadata = pageMetadata({
-  title: "JEE Main study plan built from your own results: 1 week, 2 weeks or 1 month",
+  title: "JEE, NEET and CUET UG study plans built from your own results: 1 week, 2 weeks or 1 month",
   description:
-    "A timed diagnostic across the whole JEE Main syllabus, then a 1-week, 2-week or 1-month day-by-day plan built only from your own answers, with original TabbyPrep problems and official PYQs. Part of Tabby Plus.",
+    "A timed diagnostic across your syllabus (JEE Main, NEET or your CUET UG subjects), then a 1-week, 2-week or 1-month day-by-day plan built only from your own answers, from official PYQs and, for JEE Main, original TabbyPrep problems. Part of Tabby Plus.",
   path: "/study-plans/",
 });
 
@@ -19,7 +19,7 @@ const STEPS = [
   {
     n: "1",
     title: "A diagnostic across the whole syllabus",
-    body: "One timed test with a question from every chapter of your exam (JEE Main or NEET), so the report covers the whole syllabus, not a sample. It mixes Easy, Medium and Hard (we aim for about 30% Easy, 50% Medium and 20% Hard). No hints. The clock only runs while the test is open, so you can take it over several sittings. The diagnostic is free.",
+    body: "One timed test with a question from every chapter of your exam (JEE Main or NEET), or from every unit of the CUET UG subjects you take, so the report covers the whole syllabus, not a sample. It mixes Easy, Medium and Hard (we aim for about 30% Easy, 50% Medium and 20% Hard). No hints. For JEE and NEET the clock only runs while the test is open, so you can take it over several sittings; the CUET UG diagnostic runs in the CUET exam screen and is taken in one sitting. The diagnostic is free.",
   },
   {
     n: "2",
@@ -50,7 +50,7 @@ const WHY = [
   },
   {
     title: "Problems you won't find elsewhere",
-    body: "For JEE Main, your plan mixes official previous-year questions with original practice problems made in-house for TabbyPrep and published only here. For NEET, it draws on official NEET previous-year questions with NTA's final answer keys.",
+    body: "For JEE Main, your plan mixes official previous-year questions with original practice problems made in-house for TabbyPrep and published only here. For NEET and CUET UG, it draws on official previous-year questions with NTA's final answer keys.",
   },
 ] as const;
 
@@ -71,8 +71,8 @@ export default function StudyPlansPage() {
           { name: COPY.studyPlans, path: "/study-plans/" },
         ]}
         eyebrow={COPY.studyPlans}
-        title="JEE Main study plan"
-        lede="A day-by-day plan built only from your own results: 1 week, 2 weeks or 1 month, covering every chapter."
+        title="Study plans for JEE, NEET and CUET UG"
+        lede="A day-by-day plan built only from your own results: 1 week, 2 weeks or 1 month, covering every chapter (every unit of your subjects for CUET UG)."
       />
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <ul className="grid gap-4 md:grid-cols-3">
@@ -146,6 +146,9 @@ export default function StudyPlansPage() {
             <p className="text-sm text-fg-muted">The diagnostic is free with an account. The plan is part of Tabby Plus.</p>
           </div>
           <OpenPlanButton />
+          <Link href="/plan/?exam=cuet" className={buttonClass({ variant: "secondary", size: "md" })}>
+            CUET UG plan
+          </Link>
         </div>
 
         <nav aria-label="Related" className="mt-10 flex flex-wrap gap-x-6 gap-y-1 text-sm">
