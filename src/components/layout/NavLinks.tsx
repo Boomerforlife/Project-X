@@ -16,7 +16,7 @@ import { LEADERBOARD_ENABLED } from "@/lib/demo/progress";
 import { routes } from "@/lib/routes";
 import { availableExams } from "@/lib/session/exams";
 import { DATA_SOURCE } from "@/lib/site";
-import { ACCOUNT_MENU_EXTRAS, ALL_EXAMS_LINK, examSections, isActive, navItems, type AuthView, type ExamSection, type NavItem } from "./nav";
+import { ALL_EXAMS_LINK, examSections, isActive, navItems, type AuthView, type ExamSection, type NavItem, type NavTrack } from "./nav";
 
 const SIGNUP_LABEL = DATA_SOURCE === "api" ? "Sign up" : "Try the demo";
 const SIGN_OUT_LABEL = DATA_SOURCE === "mock" ? "Sign out of demo" : "Sign out";
@@ -25,7 +25,7 @@ const SIGN_OUT_LABEL = DATA_SOURCE === "mock" ? "Sign out of demo" : "Sign out";
 export function useAuthView() {
   const s = useDemo();
   const view: AuthView = s === null ? "loading" : s.user ? "signedIn" : "signedOut";
-  const track = s?.user ? EXAMS[s.user.exam].track : "jee";
+  const track: NavTrack = s?.user ? (s.user.cuet ? "cuet" : EXAMS[s.user.exam].track) : "jee";
   return { s, view, track } as const;
 }
 
@@ -151,15 +151,24 @@ function usePopover() {
   return { open, setOpen, ref, btn };
 }
 
+/** CUET UG in the exam switcher. It is not a JEE/NEET `ExamId`: choosing it sets the account's target exam to CUET. */
+const CUET_CHOICE = { id: "cuet", name: "CUET UG", pattern: "Central universities: languages, domain subjects and the General Test" } as const;
+
 export function ExamSwitcher({ compact = false }: { compact?: boolean }) {
   const s = useDemo();
+  const router = useRouter();
   const { open, setOpen, ref, btn } = usePopover();
   const id = useId();
   if (!s?.user) return null;
-  const exam = EXAMS[s.user.exam];
-  const choose = (e: ExamId) => {
-    void updateUser({ exam: e });
+  const cuet = Boolean(s.user.cuet);
+  const exam = cuet ? CUET_CHOICE : EXAMS[s.user.exam];
+  const choices = DATA_SOURCE === "api" ? [...availableExams(), CUET_CHOICE] : availableExams();
+  const choose = (e: ExamId | "cuet") => {
     setOpen(false);
+    if (e === exam.id) return;
+    void updateUser(e === "cuet" ? { cuet: true } : { exam: e });
+    // CUET's pages are a separate app from JEE/NEET's: moving between them opens the new exam's Home.
+    if ((e === "cuet") !== cuet) router.push(e === "cuet" ? "/dashboard/cuet/" : "/dashboard/");
   };
   return (
     <div ref={ref} className="relative">
@@ -182,7 +191,7 @@ export function ExamSwitcher({ compact = false }: { compact?: boolean }) {
       {open && (
         <div id={id} role="menu" className="rise absolute right-0 top-11 z-50 w-72 rounded-xl border border-line-strong bg-surface p-1.5 shadow-[var(--shadow-pop)]">
           <p className="px-2.5 pb-1.5 pt-1 text-xs text-fg-muted">Preparing for</p>
-          {availableExams().map((e) => (
+          {choices.map((e) => (
             <button
               key={e.id}
               role="menuitemradio"
@@ -217,7 +226,6 @@ function Avatar({ name }: { name: string }) {
 /** Account links shared by the desktop avatar menu and the phone menu. */
 const ACCOUNT_LINKS: { href: string; label: string; icon: IconName }[] = [
   { href: routes.studyPlan, label: COPY.studyPlan, icon: "list" },
-  ...ACCOUNT_MENU_EXTRAS,
   { href: routes.account, label: COPY.account, icon: "settings" },
   ...(LEADERBOARD_ENABLED ? [{ href: routes.leaderboard, label: "Leaderboard", icon: "trophy" as const }] : []),
 ];

@@ -112,6 +112,12 @@ describe("student adapters", () => {
     const set = toDemoUser({ ...me, class_level: "dropper", onboarding_completed: true, target_exam: { ...me.target_exam!, slug: "neet-ug" } } as never, { showOnLeaderboard: true, cosmetic: "crown" });
     expect(set).toMatchObject({ exam: "neet", classLevel: "dropper", onboarded: true, showOnLeaderboard: true, cosmetic: "crown" });
     expect(toDemoUser({ ...me, display_name: null, email: "asha@x.in" }).name).toBe("asha");
+    expect(toDemoUser(me).cuet).toBe(false);
+    // A CUET UG student: `cuet` is set and `exam` is the JEE/NEET exam they keep as a preference (to switch back to).
+    const ref = (slug: string) => ({ ...me.target_exam!, slug });
+    const cuet = toDemoUser({ ...me, target_exam: ref("cuet-ug"), exam_preferences: [{ exam: ref("cuet-ug"), is_primary: true, target_year: null }, { exam: ref("neet-ug"), is_primary: false, target_year: null }] } as never);
+    expect(cuet).toMatchObject({ cuet: true, exam: "neet" });
+    expect(toDemoUser({ ...me, target_exam: ref("cuet-ug"), exam_preferences: [] } as never)).toMatchObject({ cuet: true, exam: "jee-main" });
   });
 
   it("toMistakeRecords, toBookmarks and toDayActivity", () => {

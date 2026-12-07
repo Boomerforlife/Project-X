@@ -91,6 +91,15 @@ describe("header items", () => {
     expect(ids("signedIn")).toEqual(["home", "practice", "pyqs", "notebook", "progress"]);
     expect(navItems("signedIn", { track: "neet" }).find((n) => n.id === "pyqs")?.href).toBe("/neet/pyq/");
   });
+  it("points a CUET UG student's five tabs at the CUET pages", () => {
+    const cuet = navItems("signedIn", { track: "cuet" });
+    expect(cuet.map((n) => n.id)).toEqual(["home", "practice", "pyqs", "notebook", "progress"]);
+    expect(cuet.map((n) => n.href)).toEqual(["/dashboard/cuet/", "/cuet/", "/cuet/past-papers/", "/dashboard/cuet/#review", "/dashboard/cuet/#progress"]);
+    expect(isActive("/cuet/economics/", cuet.find((n) => n.id === "practice")!.match, cuet)).toBe(true);
+    expect(isActive("/cuet/past-papers/", cuet.find((n) => n.id === "practice")!.match, cuet)).toBe(false);
+    // Visitors' menus do not change with a track.
+    expect(navItems("signedOut", { track: "cuet" }).map((n) => n.href)).toEqual(navItems("signedOut").map((n) => n.href));
+  });
   it("lists only exam sections the layout has not hidden", () => {
     expect(examSections([], { cuet: false }).map((s) => s.id)).toEqual(["jee", "neet"]);
     expect(examSections(["/neet/"], { cuet: false }).map((s) => s.id)).toEqual(["jee"]);

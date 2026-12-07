@@ -33,7 +33,7 @@ import { PracticeQuestionSchema } from "@projectx/contracts";
 import type { AttemptResult, MistakeItem, PatchMeInput, PublicSolution, SessionDetail, SessionListItem } from "@/lib/api/schemas";
 import { toQuestion as publicToQuestion, solutionFromApi } from "@/lib/api/adapters/content";
 import { fromAnswerResponse, toAnswerResponse, toPracticeQuestion } from "@/lib/api/adapters/practice";
-import { toDayActivity, toDemoUser, toMistakeRecords } from "@/lib/api/adapters/student";
+import { CUET_SLUG, toDayActivity, toDemoUser, toMistakeRecords } from "@/lib/api/adapters/student";
 import { clearUserDrafts, deleteDraft, newClientId, readDraft, writeDraft, type Draft } from "./drafts";
 import { DEFAULT_PREFS, readPrefs, writePrefs, type Prefs } from "./prefs";
 import { registry } from "./registry";
@@ -1240,14 +1240,21 @@ export async function updateUser(patch: Partial<DemoUser>): Promise<void> {
   const body: PatchMeInput = {};
   if (patch.name !== undefined) body.display_name = patch.name.trim().slice(0, 60) || null;
   if (patch.dailyGoal !== undefined) body.daily_goal_attempts = Math.max(1, Math.min(500, Math.round(patch.dailyGoal)));
-  if (patch.exam !== undefined) body.target_exam = examToApi(patch.exam);
+  // Choosing a JEE/NEET exam also leaves CUET; choosing CUET ({ cuet: true }) keeps `exam` as the JEE/NEET exam to return to.
+  const cuet = patch.cuet ?? (patch.exam !== undefined ? false : Boolean(prevUser.cuet));
+  const examNow = patch.exam ?? prevUser.exam;
+  const examChanged = patch.exam !== undefined || cuet !== Boolean(prevUser.cuet);
+  if (examChanged) {
+    patchState((s) => (s.user ? { ...s, user: { ...s.user, cuet } } : s));
+    body.target_exam = cuet ? CUET_SLUG : examToApi(examNow);
+  }
   if (patch.classLevel !== undefined) body.class_level = patch.classLevel;
   if (!Object.keys(body).length) return;
   try {
     await api.patchMe(body);
-    if (patch.exam) {
-      await api.putExamPreferences({ preferences: [{ exam: examToApi(patch.exam), is_primary: true }] });
-      void loadPrivate(patch.exam);
+    if (examChanged) {
+      await api.putExamPreferences({ preferences: examPreferences(Boolean(cuet), examNow) });
+      if (!cuet) void loadPrivate(examNow);
     }
   } catch (e) {
     patchState((s) => ({ ...s, user: prevUser }));
@@ -1256,13 +1263,21 @@ export async function updateUser(patch: Partial<DemoUser>): Promise<void> {
   }
 }
 
+/**
+ * The account's exam preferences: the current exam is primary. A CUET student keeps their JEE/NEET exam as a
+ * non-primary preference, so switching back restores it.
+ */
+function examPreferences(cuet: boolean, exam: ExamId) {
+  return cuet ? [{ exam: CUET_SLUG, is_primary: true }, { exam: examToApi(exam), is_primary: false }] : [{ exam: examToApi(exam), is_primary: true }];
+}
+
 export async function completeOnboarding(patch: Partial<DemoUser>): Promise<void> {
   if (!state.user) return;
   const user = { ...state.user, ...patch };
   // Only what the student chose is saved. "Skip for now" passes no class or goal, so the account keeps its own values
   // instead of the screen's defaults. The exam is always sent: progress and exam preferences are keyed by it.
   const body: PatchMeInput = {
-    target_exam: examToApi(user.exam),
+    target_exam: user.cuet ? CUET_SLUG : examToApi(user.exam),
     ...(patch.dailyGoal !== undefined ? { daily_goal_attempts: Math.max(1, Math.min(500, Math.round(patch.dailyGoal))) } : {}),
     ...(patch.classLevel !== undefined ? { class_level: patch.classLevel } : {}),
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata",
@@ -1270,7 +1285,7 @@ export async function completeOnboarding(patch: Partial<DemoUser>): Promise<void
   };
   try {
     await api.patchMe(body);
-    await api.putExamPreferences({ preferences: [{ exam: examToApi(user.exam), is_primary: true }] });
+    await api.putExamPreferences({ preferences: examPreferences(Boolean(user.cuet), user.exam) });
   } catch (e) {
     handleError(e, "onboarding");
     throw e;
