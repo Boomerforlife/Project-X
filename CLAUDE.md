@@ -8,7 +8,9 @@ Everything below is built and live on https://tabbyprep.in (web and API on Googl
 
 - **Public site and SEO:** landing page, JEE hub, subject and chapter pages, PYQ hub with year and paper pages, public question pages, guides, sitemap and robots, structured data.
 - **Student app:** email and Google sign-in, onboarding, Home, practice library, Learning and Test modes, full-paper CBT with results and review, Notebook (bookmarks, review list, mistakes), Progress, Plus study plans (`/plan/`).
-- **Content:** about 5,250 published questions, mostly JEE Main PYQs with official answer keys; worked solutions on about 4,700 of them.
+- **Content (2026-12-07):** JEE Main about 5,250 published PYQs with official answer keys (worked solutions on about 4,600);
+  NEET (UG) 1,236 PYQs (2020–2025 and the June 2026 re-exam, NTA final keys) with 5 full CBT papers, Section B scored as
+  NTA does (migration 0033); CUET UG past papers (`docs/CUET_UG.md`). NEET sources and gaps: `docs/OCR_TRANSCRIPTION.md`.
 - **Readable questions:** scanned PYQs are transcribed to text (KaTeX) with the scan behind a "View original question" toggle: Mathematics 1,527, Chemistry 1,607, Physics 1,605 (diagrams kept as cropped pictures). See `docs/OCR_TRANSCRIPTION.md`.
 - **Money and admin:** Razorpay (live), AdSense (live, kept out of CBT and practice sessions), admin overview at `/admin/`.
 - **Navigation:** the five-item signed-in layout from the 2026-11-28 UX audit (§9).
