@@ -25,8 +25,8 @@ export const CreateDiagnosticBody = z
   .object({
     client_request_id: UuidSchema,
     exam: SlugSchema.default('jee-main'),
-    /** Subject slugs; default all subjects of the exam. */
-    subjects: z.array(SlugSchema).max(4).optional(),
+    /** Subject slugs; default all subjects of the exam. Up to 6: a CUET UG candidate takes up to 5 subject tests (JEE 3, NEET 4). */
+    subjects: z.array(SlugSchema).max(6).optional(),
     /** Chapter slugs the student has studied; default every chapter of the chosen subjects. */
     chapters: z.array(SlugSchema).max(200).optional(),
     /**

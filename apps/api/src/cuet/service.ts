@@ -117,6 +117,7 @@ export interface SubjectRow {
   published: string;
   free: string;
   mocks: string;
+  plan_units: string;
 }
 
 export const SUBJECT_SQL = `
@@ -129,7 +130,11 @@ export const SUBJECT_SQL = `
            where q.subject_id = s.id and q.publication_status = 'PUBLISHED' and q.answer_key is not null and ${LISTED_Q}) as published,
          (select count(*) from public.questions q
            where q.subject_id = s.id and q.publication_status = 'PUBLISHED' and q.answer_key is not null and q.access_tier = 'FREE' and ${LISTED_Q}) as free,
-         (select count(*) from public.mock_tests m where m.subject_id = s.id and m.publication_status = 'PUBLISHED') as mocks
+         (select count(*) from public.mock_tests m where m.subject_id = s.id and m.publication_status = 'PUBLISHED') as mocks,
+         -- Same rule as the study-plan diagnostic (plans/service.ts resolveScope): a unit it can draw a question from.
+         (select count(*) from public.chapters c where c.subject_id = s.id and c.is_active
+             and exists (select 1 from public.questions q where q.chapter_id = c.id and q.publication_status = 'PUBLISHED'
+                           and q.answer_key is not null and q.difficulty is not null)) as plan_units
     from public.subjects s
     left join public.syllabus_versions v on v.id = s.current_syllabus_id
    where s.exam_id = $1`;
@@ -164,6 +169,7 @@ export function toSummary(r: SubjectRow, questionsPerTest: number): CuetSubjectS
     published_questions: published,
     free_questions: num(r.free),
     mock_tests: mocks,
+    plan_units: num(r.plan_units),
     content_status: contentStatus(published, mocks, questionsPerTest),
   };
 }

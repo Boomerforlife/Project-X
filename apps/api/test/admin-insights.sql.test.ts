@@ -126,6 +126,33 @@ describe('GET /admin/insights', () => {
     expect(after[0]!.n).toBe(before[0]!.n);
   });
 
+  it('reports site visits per day from the anonymous counters, posted through /analytics/events', async () => {
+    const empty = (await (await h.req('/admin/insights?range=7d', { token: adminT })).json() as J).data;
+    expect(empty.visits).toEqual({ since: null, by_section: [] });
+    expect(empty.today.visits).toEqual({ current: 0, previous: 0 });
+
+    // Yesterday (IST) straight into the table; today through the public endpoint the browser uses.
+    await sql(`insert into public.analytics_daily (day, event, dim, count) values ('2026-11-27', 'visit', 'home', 3), ('2026-11-27', 'page_view', 'home', 7)`);
+    const events = [
+      { event: 'page_view', dim: 'cuet' }, { event: 'page_view', dim: 'cuet' }, { event: 'visit', dim: 'cuet' },
+      { event: 'new_visitor' }, { event: 'page_view', dim: 'home' }, { event: 'visit', dim: 'home' },
+      { event: 'not_an_event', dim: 'home' },
+    ];
+    const post = await h.req('/analytics/events', { method: 'POST', body: JSON.stringify({ events }), headers: { 'content-type': 'text/plain' } });
+    expect(post.status).toBe(204);
+
+    const m = (await (await h.req('/admin/insights?range=7d', { token: adminT })).json() as J).data;
+    expect(m.today.visits).toEqual({ current: 2, previous: 3 });
+    expect(m.today.page_views).toEqual({ current: 3, previous: 7 });
+    expect(m.daily.at(-1)).toMatchObject({ day: '2026-11-28', visits: 2, page_views: 3, new_visitors: 1 });
+    expect(m.daily.at(-2)).toMatchObject({ day: '2026-11-27', visits: 3, page_views: 7, new_visitors: 0 });
+    expect(m.visits.since).toBe('2026-11-27');
+    expect(m.visits.by_section).toEqual([{ key: 'home', count: 4 }, { key: 'cuet', count: 1 }]);
+    const unknown = await sql(`select 1 from public.analytics_daily where event = 'not_an_event'`);
+    expect(unknown).toHaveLength(0);
+    await sql(`delete from public.analytics_daily where event in ('visit', 'page_view', 'new_visitor')`);
+  });
+
   it('can leave staff accounts out', async () => {
     const m = (await (await h.req('/admin/insights?range=7d&exclude_staff=true', { token: adminT })).json() as J).data;
     expect(m.exclude_staff).toBe(true);

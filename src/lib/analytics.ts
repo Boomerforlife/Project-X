@@ -17,7 +17,10 @@ export type AnalyticsEvent =
   | "checkout_submitted"
   | "checkout_dismissed"
   | "payment_confirmed"
-  | "payment_link_created";
+  | "payment_link_created"
+  | "visit"
+  | "page_view"
+  | "new_visitor";
 
 const queue: { event: AnalyticsEvent; dim?: string }[] = [];
 let timer: ReturnType<typeof setTimeout> | null = null;

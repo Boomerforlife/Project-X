@@ -6979,6 +6979,46 @@
                   "current",
                   "previous"
                 ]
+              },
+              "visits": {
+                "type": "object",
+                "properties": {
+                  "current": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "previous": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "current",
+                  "previous"
+                ]
+              },
+              "page_views": {
+                "type": "object",
+                "properties": {
+                  "current": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "previous": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "current",
+                  "previous"
+                ]
               }
             },
             "required": [
@@ -6987,7 +7027,43 @@
               "active_users",
               "attempts",
               "papers_started",
-              "revenue_paise"
+              "revenue_paise",
+              "visits",
+              "page_views"
+            ]
+          },
+          "visits": {
+            "type": "object",
+            "properties": {
+              "since": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "by_section": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "count"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "since",
+              "by_section"
             ]
           },
           "users": {
@@ -7524,6 +7600,18 @@
                 "revenue_paise": {
                   "type": "integer",
                   "minimum": 0
+                },
+                "visits": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "page_views": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "new_visitors": {
+                  "type": "integer",
+                  "minimum": 0
                 }
               },
               "required": [
@@ -7535,7 +7623,10 @@
                 "attempts",
                 "papers_started",
                 "papers_submitted",
-                "revenue_paise"
+                "revenue_paise",
+                "visits",
+                "page_views",
+                "new_visitors"
               ]
             }
           },
@@ -7951,6 +8042,7 @@
           "excluded_accounts",
           "capabilities",
           "today",
+          "visits",
           "users",
           "active",
           "registrations",
@@ -8650,6 +8742,10 @@
           },
           "mock_tests": {
             "type": "integer"
+          },
+          "plan_units": {
+            "type": "integer",
+            "default": 0
           },
           "content_status": {
             "$ref": "#/components/schemas/CuetContentStatus"
@@ -10187,7 +10283,7 @@
             "items": {
               "$ref": "#/components/schemas/Slug"
             },
-            "maxItems": 4
+            "maxItems": 6
           },
           "chapters": {
             "type": "array",

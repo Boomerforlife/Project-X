@@ -163,7 +163,8 @@ export async function buildInsights(tx: Tx, now: Date, range: AdminRange, exclud
       `select to_char(g.d, 'YYYY-MM-DD') as day,
               coalesce(r.c, 0) registrations, coalesce(a.active, 0) active_users, coalesce(a.new_active, 0) new_active,
               coalesce(a.attempts, 0) attempts, coalesce(ps.started, 0) papers_started, coalesce(pd.done, 0) papers_submitted,
-              coalesce(o.paise, 0) revenue_paise
+              coalesce(o.paise, 0) revenue_paise, coalesce(v.visits, 0) visits, coalesce(v.page_views, 0) page_views,
+              coalesce(v.new_visitors, 0) new_visitors
          from generate_series($1::date, $2::date, interval '1 day') as g(d)
          left join (select ${day('u.created_at')} d, count(*) c from auth.users u
                      where u.id in ${P} and u.created_at >= ${startTs('$1')} and u.created_at < ${endTs('$2')} group by 1) r on r.d = g.d::date
@@ -178,6 +179,11 @@ export async function buildInsights(tx: Tx, now: Date, range: AdminRange, exclud
                        and s.completed_at >= ${startTs('$1')} and s.completed_at < ${endTs('$2')} group by 1) pd on pd.d = g.d::date
          left join (select ${day('o.paid_at')} d, sum(o.amount_paise) paise from public.billing_orders o
                      where o.user_id in ${P} and o.paid_at >= ${startTs('$1')} and o.paid_at < ${endTs('$2')} group by 1) o on o.d = g.d::date
+         -- Site visits come from the anonymous daily counters (no person behind them), so staff exclusion cannot apply.
+         left join (select v.day d, sum(v.count) filter (where v.event = 'visit') visits, sum(v.count) filter (where v.event = 'page_view') page_views,
+                           sum(v.count) filter (where v.event = 'new_visitor') new_visitors
+                      from public.analytics_daily v
+                     where v.day between $1::date and $2::date and v.event in ('visit', 'page_view', 'new_visitor') group by 1) v on v.d = g.d::date
         order by g.d`,
       [s, e],
     );
@@ -190,12 +196,21 @@ export async function buildInsights(tx: Tx, now: Date, range: AdminRange, exclud
     return {
       day: String(r.day), registrations: n(r.registrations), active_users: active, new_active: fresh, returning_active: Math.max(0, active - fresh),
       attempts: n(r.attempts), papers_started: n(r.papers_started), papers_submitted: n(r.papers_submitted), revenue_paise: n(r.revenue_paise),
+      visits: n(r.visits), page_views: n(r.page_views), new_visitors: n(r.new_visitors),
     };
   });
   const twoDays = await dailySeries([yesterday, today]);
   const tRow = twoDays.find((r) => r.day === today) ?? {};
   const yRow = twoDays.find((r) => r.day === yesterday) ?? {};
   const cmp = (k: string) => ({ current: n(tRow[k]), previous: n(yRow[k]) });
+
+  /* ---------------------------------------------------------------- site visits (anonymous counters) */
+  const visitsSince = await one(`select to_char(min(day), 'YYYY-MM-DD') first from public.analytics_daily where event = 'visit'`);
+  const visitSections = await many(
+    `select case when dim = '' then 'other' else dim end key, sum(count) count from public.analytics_daily
+      where event = 'visit' and day between $1::date and $2::date group by 1 order by 2 desc`,
+    cur,
+  );
 
   /* ---------------------------------------------------------------- DAU / WAU / MAU */
   const uniq = await one(
@@ -396,6 +411,12 @@ export async function buildInsights(tx: Tx, now: Date, range: AdminRange, exclud
       attempts: cmp('attempts'),
       papers_started: cmp('papers_started'),
       revenue_paise: cmp('revenue_paise'),
+      visits: cmp('visits'),
+      page_views: cmp('page_views'),
+    },
+    visits: {
+      since: visitsSince.first ? String(visitsSince.first) : null,
+      by_section: bucket(visitSections),
     },
     users: {
       total: n(users.total),
