@@ -8,6 +8,7 @@ import type {
   PracticeRepo,
   QuestionBundle,
   QuestionRow,
+  QuestionSummaryRow,
   ServiceRepos,
   SessionRow,
   SolutionRow,
@@ -28,7 +29,10 @@ const Q = `q.id, q.slug, q.exam_id, q.subject_id, q.chapter_id, q.topic_id, q.pa
  q.question_text, q.structured_content, q.answer_key, q.answer_key_source, q.source_id, q.source_question_id, q.content_hash,
  q.ingestion_status, q.verification_status, q.publication_status, q.indexability, q.sitemap_include, q.current_solution_id,
  q.seo_title, q.seo_description, q.is_indexable, q.row_version, q.created_at, q.updated_at, q.published_at, q.first_published_at`;
-const OPT = `o.id, o.question_id, o.label, o.sort_order, o.content, o.content_text, o.external_option_id`;
+/** QuestionSummaryRow: what toQuestionSummary reads. About a third of a full row's bytes (no content blocks or answer key). */
+const QSUM = `q.id, q.slug, q.exam_id, q.subject_id, q.chapter_id, q.topic_id, q.origin, q.question_type, q.difficulty, q.year,
+ q.question_text, q.verification_status, q.current_solution_id, q.is_indexable, q.published_at`;
+const OPT =`o.id, o.question_id, o.label, o.sort_order, o.content, o.content_text, o.external_option_id`;
 const SOL = `s.id, s.question_id, s.version, s.final_answer, s.summary, s.steps, s.formulas, s.concepts, s.alternatives, s.shortcuts,
  s.common_mistakes, s.sympy_checks, s.provenance, s.ai_run_id, s.based_on_version_id, s.author_id, s.edit_note, s.review_status,
  s.reviewed_by, s.reviewed_at, s.created_at`;
@@ -91,6 +95,7 @@ function contentRepo(tx: Tx): ContentRepo {
       const q = await one<QuestionRow>(tx, `select ${Q} from public.questions q where q.slug=$1 and ${publicWhere}`, [slug]);
       return q ? bundleFor(tx, q) : null;
     },
+    getListedSummaryBySlug: (slug) => one<QuestionSummaryRow>(tx, `select ${QSUM} from public.questions q where q.slug=$1 and ${publicWhere}`, [slug]),
     getPublishedById: async (id) => {
       const q = await one<QuestionRow>(tx, `select ${Q} from public.questions q where q.id=$1 and ${pubWhere}`, [id]);
       return q ? bundleFor(tx, q) : null;
@@ -100,7 +105,7 @@ function contentRepo(tx: Tx): ContentRepo {
     listRelated: (q, limit) =>
       rows(
         tx,
-        `select ${Q} from public.questions q where ${publicWhere} and q.id<>$1 and q.chapter_id=$2
+        `select ${QSUM} from public.questions q where ${publicWhere} and q.id<>$1 and q.chapter_id=$2
          order by (case when $3::uuid is not null and q.topic_id = $3::uuid then 1 else 0 end) desc, q.is_indexable desc, q.published_at desc, q.id limit $4`,
         [q.id, q.chapter_id, q.topic_id, limit],
       ),
@@ -115,7 +120,7 @@ function contentRepo(tx: Tx): ContentRepo {
       if (f.type) c.push(`q.question_type=${p.add(f.type)}::public.question_type`);
       if (f.year) c.push(`q.year=${p.add(f.year)}`);
       c.push(keysetWhere(p, f.after, ['q.published_at'], 'q.id', 'desc', ['timestamptz']));
-      const r = await rows<Record<string, unknown>>(tx, `select ${Q}, q.published_at::text as _k0 from public.questions q where ${c.join(' and ')} order by q.published_at desc, q.id desc limit ${p.add(f.limit)}`, p.values);
+      const r = await rows<Record<string, unknown>>(tx, `select ${QSUM}, q.published_at::text as _k0 from public.questions q where ${c.join(' and ')} order by q.published_at desc, q.id desc limit ${p.add(f.limit)}`, p.values);
       return keyed(r, 1) as never;
     },
     search: async (f) => {

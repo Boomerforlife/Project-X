@@ -18,7 +18,7 @@ import {
 } from '@projectx/contracts';
 import type { Logger } from '../deps';
 import { iso, isoOrNull } from '../lib/http';
-import type { AssetRow, OptionRow, PaperRow, QuestionBundle, QuestionRow, SolutionRow, SourceRow } from '../repositories/types';
+import type { AssetRow, OptionRow, PaperRow, QuestionBundle, QuestionRow, QuestionSummaryRow, SolutionRow, SourceRow } from '../repositories/types';
 import { questionPath, type TaxIndex } from './taxonomy';
 
 // ---------------------------------------------------------------- assets
@@ -173,7 +173,7 @@ export function questionSeo(q: QuestionRow, tax: TaxIndex): Seo {
   };
 }
 
-export function toQuestionSummary(q: QuestionRow, tax: TaxIndex): QuestionSummary | null {
+export function toQuestionSummary(q: QuestionSummaryRow, tax: TaxIndex): QuestionSummary | null {
   const chapter = q.chapter_id ? tax.chapters.get(q.chapter_id) : undefined;
   if (!chapter) return null;
   const topic = q.topic_id ? tax.topics.get(q.topic_id) : undefined;

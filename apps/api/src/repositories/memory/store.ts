@@ -170,6 +170,7 @@ function contentRepo(s: MemoryState): ContentRepo {
       const q = pub(slug);
       return q ? s.bundle(q) : null;
     },
+    getListedSummaryBySlug: async (slug) => pub(slug) ?? null,
     getPublishedById: async (id) => {
       const q = s.published().find((x) => x.id === id);
       return q ? s.bundle(q) : null;

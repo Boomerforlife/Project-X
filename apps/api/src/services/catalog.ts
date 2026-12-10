@@ -357,13 +357,13 @@ export async function publicQuestion(
 
 export async function relatedQuestions(store: Store, slug: string, limit: number): Promise<Out<QuestionSummary[]>> {
   return store.service(async (r) => {
-    const bundle = await r.content.getPublishedBySlug(slug);
-    if (!bundle) {
+    // Summary row only: finding related questions needs no options, solution, paper or source (the full bundle).
+    const q = await r.content.getListedSummaryBySlug(slug);
+    if (!q) {
       throw new ApiError('NOT_FOUND', 'Question not found', { cache: { cls: 'PUBLIC_NOT_FOUND', tags: [cacheTags.questionSlug(slug)] } });
     }
     const tax = new TaxIndex(await r.taxonomy.load());
-    const rows = await r.content.listRelated(bundle.question, limit);
-    const q = bundle.question;
+    const rows = await r.content.listRelated(q, limit);
     return {
       data: rows.map((x) => toQuestionSummary(x, tax)).filter((x): x is QuestionSummary => x !== null),
       tags: [cacheTags.question(q.id), cacheTags.questionSlug(q.slug), ...(q.chapter_id ? [cacheTags.chapter(q.chapter_id)] : []), cacheTags.qlist],
