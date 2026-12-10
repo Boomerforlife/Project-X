@@ -100,3 +100,18 @@ levers are caching public API responses at the CDN and fewer full web rebuilds (
 **Needs you:** grant `roles/monitoring.viewer` to `projectx-api@projectx-staging-a7k2.iam.gserviceaccount.com` so the
 Google Cloud half of the limits panel can read Cloud Run and Storage usage.
 
+**2026-12-10: over quota (7.0 GB of 5 GB), cause was crawlers.** The owner decided to stay on the Free plan.
+- Who: in 34 hours, `meta-externalagent` (Meta AI training) made 6,261 and `Reflectionbot` 3,053 of about 12,900
+  website requests; browsers about 2,900. 91 % of API calls came from the web server rendering pages for them (5,717
+  distinct question pages in 24 h), so neither Next's in-memory cache (emptied when Cloud Run scales to zero) nor a CDN
+  helps. The same crawl used 4.4 GB of Firebase Hosting transfer in ten days (Blaze includes 10 GB a month).
+- Why a CDN in front of the API was not added: the API is called at its run.app URL, so its `s-maxage` headers are
+  unused, but routing it through Firebase Hosting would add billed Hosting transfer and saves little against one-off
+  crawls.
+- Fix (branch `fix/crawler-egress`): AI-training and scraper crawlers are disallowed in robots.txt and answered 403 by
+  the proxy before rendering (`src/lib/blocked-crawlers.ts`). Search engines, Google's ad crawlers, link previews,
+  user-triggered fetchers and AI search indexers stay allowed. The API's chapter list and related-questions queries
+  read summary columns only, and `/public/questions/{slug}/related` no longer loads the full question bundle.
+- If egress climbs again: check the web logs' user agents first (`gcloud logging read` on `projectx-web`), then
+  `extensions.pg_stat_statements` ordered by rows.
+

@@ -123,6 +123,29 @@ export interface QuestionRow {
   published_at: Date | null;
   first_published_at: Date | null;
 }
+/**
+ * The columns a question summary needs (chapter lists, related questions). It leaves out the content blocks, answer key
+ * and audit fields, which make up most of a row's bytes: these lists run on every crawled page and count against the
+ * Supabase egress quota.
+ */
+export type QuestionSummaryRow = Pick<
+  QuestionRow,
+  | 'id'
+  | 'slug'
+  | 'exam_id'
+  | 'subject_id'
+  | 'chapter_id'
+  | 'topic_id'
+  | 'origin'
+  | 'question_type'
+  | 'difficulty'
+  | 'year'
+  | 'question_text'
+  | 'verification_status'
+  | 'current_solution_id'
+  | 'is_indexable'
+  | 'published_at'
+>;
 export interface OptionRow {
   id: string;
   question_id: string;
@@ -450,10 +473,12 @@ export interface TaxonomyRepo {
 
 export interface ContentRepo {
   getPublishedBySlug(slug: string): Promise<QuestionBundle | null>;
+  /** The same question `getPublishedBySlug` finds, as a summary row only (no options, solution, paper or source). */
+  getListedSummaryBySlug(slug: string): Promise<QuestionSummaryRow | null>;
   getPublishedById(id: string): Promise<QuestionBundle | null>;
   /** Returns the *current* slug of the published question that `oldSlug` redirects to. */
   findRedirectTarget(oldSlug: string): Promise<string | null>;
-  listRelated(q: QuestionRow, limit: number): Promise<QuestionRow[]>;
+  listRelated(q: Pick<QuestionRow, 'id' | 'chapter_id' | 'topic_id'>, limit: number): Promise<QuestionSummaryRow[]>;
   countRelated(q: QuestionRow): Promise<number>;
   listForChapter(f: {
     chapterId: string;
@@ -463,7 +488,7 @@ export interface ContentRepo {
     year?: number | undefined;
     after: PageCursor | null;
     limit: number;
-  }): Promise<Keyed<QuestionRow>[]>;
+  }): Promise<Keyed<QuestionSummaryRow>[]>;
   search(f: {
     q: string;
     examId?: string | undefined;
