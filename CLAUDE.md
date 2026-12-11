@@ -13,6 +13,7 @@ Everything below is built and live on https://tabbyprep.in (web and API on Googl
   NTA does (migration 0033); CUET UG past papers (`docs/CUET_UG.md`). NEET sources and gaps: `docs/OCR_TRANSCRIPTION.md`.
 - **Readable questions:** scanned PYQs are transcribed to text (KaTeX) with the scan behind a "View original question" toggle: Mathematics 1,527, Chemistry 1,607, Physics 1,605 (diagrams kept as cropped pictures). See `docs/OCR_TRANSCRIPTION.md`.
 - **Money and admin:** Razorpay (live), AdSense (live, kept out of CBT and practice sessions), admin overview at `/admin/`.
+- **Referrals (2026-12-12):** "Invite friends" (`/invite/`, links `/r/CODE/`): a new friend who practises gives both students 7 days of Plus. Live behind the API flag `REFERRALS_ENABLED`; rules and rollback in `docs/REFERRALS.md`.
 - **Navigation:** the five-item signed-in layout from the 2026-11-28 UX audit (§9).
 
 ## 1. Product in one sentence
