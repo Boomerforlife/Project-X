@@ -20,6 +20,7 @@ import { isApiError } from "@/lib/api/errors";
 import { me } from "@/lib/api/student";
 import { cn } from "@/lib/cn";
 import { signOut, useAuthStatus } from "@/lib/session/store";
+import { ReferralsTab } from "./ReferralsAdmin";
 import { ActivityTab, ContentTab, EngagementTab, OverviewTab, RevenueTab, SystemTab, UsersTab, type Data } from "./AdminSections";
 
 type Access = "checking" | "ok" | "denied" | "signedOut" | "mock";
@@ -109,6 +110,7 @@ export const TABS = [
   { key: "content", label: "Content & support" },
   { key: "system", label: "System & API" },
   { key: "activity", label: "Activity" },
+  { key: "referrals", label: "Referrals" },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 const RANGES: { key: AdminRange; label: string }[] = [
@@ -274,6 +276,7 @@ function Dashboard() {
         {tab === "content" && <ContentTab d={data} />}
         {tab === "system" && <SystemTab d={data} />}
         {tab === "activity" && <ActivityTab d={data} />}
+        {tab === "referrals" && <ReferralsTab />}
       </div>
     </div>
   );

@@ -77,7 +77,7 @@ interface OrderRow {
 interface EntRow {
   id: string;
   user_id: string;
-  source: 'PURCHASE' | 'PROMO' | 'SUPPORT_GRANT';
+  source: 'PURCHASE' | 'PROMO' | 'SUPPORT_GRANT' | 'REFERRAL';
   order_id: string | null;
   starts_at: string;
   ends_at: string;
@@ -512,7 +512,8 @@ async function lockUser(tx: Tx, userId: string): Promise<void> {
   await tx.query(`select pg_advisory_xact_lock(hashtext('billing:' || $1::text))`, [userId]);
 }
 
-async function grant(
+/** Add `days` of access after the user's current access (stacking). Exported for referrals. */
+export async function grant(
   tx: Tx,
   userId: string,
   days: number,
@@ -534,7 +535,7 @@ async function grant(
 }
 
 /** Revoke one pass; passes stacked after it move earlier by its unused time so no paid time is lost or gained. */
-async function revoke(tx: Tx, entitlementId: string, now: Date, note: string): Promise<EntRow | null> {
+export async function revoke(tx: Tx, entitlementId: string, now: Date, note: string): Promise<EntRow | null> {
   const e = await one<EntRow>(tx, `select id, user_id, source, order_id, starts_at, ends_at, revoked_at from public.billing_entitlements where id=$1`, [entitlementId]);
   if (!e || e.revoked_at) return e;
   await lockUser(tx, e.user_id);

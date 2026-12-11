@@ -720,7 +720,7 @@ export function RevenueTab({ d }: { d: Data }) {
   );
 }
 
-const SOURCE_LABEL: Record<string, string> = { PURCHASE: "bought", PROMO: "promo", SUPPORT_GRANT: "granted by support" };
+const SOURCE_LABEL: Record<string, string> = { PURCHASE: "bought", PROMO: "promo", SUPPORT_GRANT: "granted by support", REFERRAL: "invite reward" };
 const UPGRADE_EVENTS: Record<string, string> = {
   pricing_view: "Pricing page viewed",
   upgrade_prompt_shown: "Upgrade prompt shown",

@@ -46,6 +46,15 @@ const EnvSchema = z.object({
   ADS_ENABLED: bool.default(true),
   REWARDED_ADS_ENABLED: bool.default(false),
   WEB_BASE_URL: z.string().url().optional(),
+  // ---- referrals (migration 0037). Off unless REFERRALS_ENABLED; the numbers are the rules shown to students.
+  REFERRALS_ENABLED: bool.default(false),
+  REFERRAL_REWARD_DAYS: z.coerce.number().int().min(1).max(60).default(7),
+  REFERRAL_FRIEND_DAYS: z.coerce.number().int().min(0).max(60).default(7),
+  REFERRAL_MIN_ATTEMPTS: z.coerce.number().int().min(1).max(500).default(20),
+  REFERRAL_MIN_ACTIVE_DAYS: z.coerce.number().int().min(1).max(30).default(2),
+  REFERRAL_MONTHLY_CAP: z.coerce.number().int().min(0).max(100).default(5),
+  REFERRAL_YEARLY_DAYS_CAP: z.coerce.number().int().min(0).max(366).default(60),
+  REFERRAL_CLAIM_WINDOW_DAYS: z.coerce.number().int().min(1).max(90).default(7),
 });
 
 export type AppConfig = z.infer<typeof EnvSchema> & {

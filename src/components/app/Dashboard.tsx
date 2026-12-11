@@ -20,6 +20,7 @@ import { chooseNextAction, planTaskLabel } from "@/lib/home/next-action";
 import { mistakesDue, openMistakes } from "@/lib/home/mistakes-due";
 import { routes } from "@/lib/routes";
 import { DemoGate } from "./DemoGate";
+import { FriendInviteProgress, InviteFriendsNudge } from "@/components/referrals/HomeReferral";
 
 /**
  * Home (/dashboard/). Where am I, what next, how am I doing. Five sections: Today, Next action, Notebook, This week,
@@ -114,6 +115,9 @@ function Home({ s, user }: { s: DemoState; user: DemoUser }) {
         </div>
       </section>
 
+      {/* Only for a student who joined with a friend's invite (and only while referrals are on). */}
+      <FriendInviteProgress />
+
       {/* The way into a study plan, until this student has started a diagnostic (or is already following a plan). */}
       {hasDiagnostic === false && action.kind !== "plan" && <DiagnosticFeature />}
 
@@ -127,6 +131,9 @@ function Home({ s, user }: { s: DemoState; user: DemoUser }) {
           {/* Below the fold and quiet: the upgrade card shows at most weekly, and never for Plus. */}
           <div className="border-t border-line py-10 empty:hidden">
             <PremiumUpgradePrompt context="dashboard" />
+          </div>
+          <div className="border-t border-line py-6 empty:hidden">
+            <InviteFriendsNudge />
           </div>
           {/* Free tier only, nothing renders for Plus. */}
           <AdSlot placement="dashboard-bottom" />

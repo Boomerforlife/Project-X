@@ -52,6 +52,8 @@ const inputCls = inputClass("mt-1.5");
 function ApiAuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
   const next = safeNext(useSearchParams().get("next"));
+  // Arrived from an invite link (/r/CODE/ stored the code; the app claims it after sign-up).
+  const invited = useSearchParams().get("invited") === "1";
   const s = useDemo();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -117,6 +119,12 @@ function ApiAuthForm({ mode }: { mode: "login" | "signup" }) {
             Continue
           </Link>
         </div>
+      )}
+
+      {mode === "signup" && invited && !signedIn && (
+        <p className="mt-6 rounded-xl border border-plus/40 bg-plus/5 p-4 text-sm">
+          A friend invited you. Once you&rsquo;ve practised a little, you can both get free days of Tabby Plus.
+        </p>
       )}
 
       {AUTH_MODE === "dev" && (

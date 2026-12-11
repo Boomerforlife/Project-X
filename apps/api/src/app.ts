@@ -17,6 +17,7 @@ import { registerBilling } from './billing/routes';
 import { registerClassify } from './classify/routes';
 import { registerEntitlements } from './entitlements/routes';
 import { registerRewards } from './rewards/routes';
+import { registerReferrals } from './referrals/routes';
 import { registerPlans } from './plans/routes';
 import { registerProblems } from './problems/routes';
 import { registerCuet } from './cuet/routes';
@@ -82,6 +83,7 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   registerPlans(v1, guards);
   registerEntitlements(v1, guards);
   registerRewards(v1, guards);
+  registerReferrals(v1, guards);
   registerClassify(v1, guards);
 
   root.route('/api/v1', v1);
