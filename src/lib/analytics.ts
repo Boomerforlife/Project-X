@@ -20,7 +20,8 @@ export type AnalyticsEvent =
   | "payment_link_created"
   | "visit"
   | "page_view"
-  | "new_visitor";
+  | "new_visitor"
+  | "invite_shared";
 
 const queue: { event: AnalyticsEvent; dim?: string }[] = [];
 let timer: ReturnType<typeof setTimeout> | null = null;

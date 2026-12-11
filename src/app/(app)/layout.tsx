@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { Splash } from "@/components/layout/Splash";
 import { CatCameo } from "@/components/mascot/CatCameo";
+import { InviteAutoClaim } from "@/components/referrals/InviteAutoClaim";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { PublicSiteHeader } from "@/components/layout/SiteHeader";
 import { PRIVATE_METADATA } from "@/lib/seo";
@@ -27,6 +28,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <SiteFooter />
       </Suspense>
       <CatCameo />
+      <InviteAutoClaim />
     </>
   );
 }

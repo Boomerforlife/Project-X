@@ -25,6 +25,8 @@ function withNext(path: string, next?: string | null): string {
 export const routes = {
   landing: "/",
   home: "/dashboard/",
+  /** Invite friends (referrals): code, link and counts. */
+  invite: "/invite/",
 
   /** Public practice index across every exam (signed-out "Practice"): each exam's subjects and busiest chapters. */
   practiceAll: () => "/questions/",

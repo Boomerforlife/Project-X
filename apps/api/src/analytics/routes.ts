@@ -26,6 +26,7 @@ export const ANALYTICS_EVENTS = [
   'visit',
   'page_view',
   'new_visitor',
+  'invite_shared',
 ] as const;
 const EVENTS = new Set<string>(ANALYTICS_EVENTS);
 

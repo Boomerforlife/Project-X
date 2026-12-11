@@ -85,7 +85,7 @@ export type Order = z.infer<typeof OrderSchema>;
 export const EntitlementSchema = z
   .object({
     id: UuidSchema,
-    source: z.enum(['PURCHASE', 'PROMO', 'SUPPORT_GRANT']),
+    source: z.enum(['PURCHASE', 'PROMO', 'SUPPORT_GRANT', 'REFERRAL']),
     starts_at: TsSchema,
     ends_at: TsSchema,
     revoked_at: TsSchema.nullable(),

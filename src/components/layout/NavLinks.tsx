@@ -11,6 +11,8 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 import { COPY } from "@/lib/copy";
 import { signOut, updateUser, useDemo } from "@/lib/demo/store";
+import { referralsEnabled } from "@/lib/api/referrals";
+import { useAuthStatus } from "@/lib/session/store";
 import { EXAMS } from "@/lib/exams";
 import { LEADERBOARD_ENABLED } from "@/lib/demo/progress";
 import { routes } from "@/lib/routes";
@@ -230,9 +232,30 @@ const ACCOUNT_LINKS: { href: string; label: string; icon: IconName }[] = [
   ...(LEADERBOARD_ENABLED ? [{ href: routes.leaderboard, label: "Leaderboard", icon: "trophy" as const }] : []),
 ];
 
+const INVITE_LINK = { href: routes.invite, label: "Invite friends", icon: "user" as const };
+
+/** ACCOUNT_LINKS plus "Invite friends" while the API says referrals are on (cached per tab, see lib/api/referrals). */
+function useAccountLinks() {
+  const { status } = useAuthStatus();
+  const [invite, setInvite] = useState(false);
+  useEffect(() => {
+    if (status !== "ready") return;
+    let live = true;
+    void referralsEnabled().then((on) => live && setInvite(on));
+    return () => {
+      live = false;
+    };
+  }, [status]);
+  if (!invite) return ACCOUNT_LINKS;
+  const at = ACCOUNT_LINKS.findIndex((l) => l.href === routes.account);
+  if (at < 0) return [...ACCOUNT_LINKS, INVITE_LINK];
+  return [...ACCOUNT_LINKS.slice(0, at), INVITE_LINK, ...ACCOUNT_LINKS.slice(at)];
+}
+
 function AccountMenu() {
   const s = useDemo();
   const router = useRouter();
+  const accountLinks = useAccountLinks();
   const { open, setOpen, ref, btn } = usePopover();
   const id = useId();
   if (!s?.user) return null;
@@ -251,7 +274,7 @@ function AccountMenu() {
             </p>
           </div>
           <div className="py-1">
-            {ACCOUNT_LINKS.map((l) => (
+            {accountLinks.map((l) => (
               <Link key={l.href} href={l.href} role="menuitem" onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-fg-soft hover:bg-surface-2 hover:text-fg">
                 <Icon name={l.icon} className="size-4 text-fg-muted" />
                 {l.label}
@@ -318,6 +341,7 @@ export function MobileNav({ hidden = [] }: { hidden?: readonly string[] }) {
   const back = useReturnPath();
   const [open, setOpen] = useState(false);
   const panelId = useId();
+  const accountLinks = useAccountLinks();
   const buttonRef = useRef<HTMLButtonElement>(null);
   // The panel is portalled because the header's backdrop-filter would otherwise trap position:fixed inside it.
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
@@ -396,7 +420,7 @@ export function MobileNav({ hidden = [] }: { hidden?: readonly string[] }) {
                     <MenuRow key={item.id} href={item.href} label={item.label} active={isActive(pathname, item.match, nav)} />
                   ),
                 )}
-                {view === "signedIn" && ACCOUNT_LINKS.map((l) => <MenuRow key={l.href} href={l.href} label={l.label} active={pathname.startsWith(l.href)} />)}
+                {view === "signedIn" && accountLinks.map((l) => <MenuRow key={l.href} href={l.href} label={l.label} active={pathname.startsWith(l.href)} />)}
                 <MenuRow href="/resources/" label="Resources" active={pathname.startsWith("/resources/")} subtle />
               </ul>
               <div className="mt-4 flex min-h-12 items-center justify-between rounded-xl border border-line px-3">

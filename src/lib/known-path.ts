@@ -19,6 +19,8 @@ const STATIC_ROOTS = new Set([
   "dashboard",
   // Cross-exam hubs: every entrance exam, and practice across exams.
   "exams",
+  // Invite friends (referrals) and invite links /r/CODE/.
+  "invite",
   "leaderboard",
   "login",
   "mistakes",
@@ -30,6 +32,7 @@ const STATIC_ROOTS = new Set([
   "privacy",
   "progress",
   "questions",
+  "r",
   "refund-policy",
   "resources",
   "results",

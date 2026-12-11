@@ -5225,7 +5225,8 @@
             "enum": [
               "PURCHASE",
               "PROMO",
-              "SUPPORT_GRANT"
+              "SUPPORT_GRANT",
+              "REFERRAL"
             ]
           },
           "starts_at": {
@@ -11035,6 +11036,349 @@
         "required": [
           "nonce",
           "outcome"
+        ]
+      },
+      "ReferralMe": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "code": {
+            "$ref": "#/components/schemas/ReferralCode"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/ReferralRules"
+          },
+          "invited": {
+            "type": "object",
+            "properties": {
+              "joined": {
+                "type": "integer"
+              },
+              "pending": {
+                "type": "integer"
+              },
+              "qualified": {
+                "type": "integer"
+              },
+              "capped": {
+                "type": "integer"
+              },
+              "days_earned": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "joined",
+              "pending",
+              "qualified",
+              "capped",
+              "days_earned"
+            ]
+          },
+          "rewarded_this_month": {
+            "type": "integer"
+          },
+          "days_earned_last_365": {
+            "type": "integer"
+          },
+          "as_friend": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "status": {
+                "$ref": "#/components/schemas/ReferralStatus"
+              },
+              "attempts": {
+                "type": "integer"
+              },
+              "active_days": {
+                "type": "integer"
+              },
+              "reward_days": {
+                "type": "integer"
+              },
+              "qualified_at": {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            },
+            "required": [
+              "status",
+              "attempts",
+              "active_days",
+              "reward_days",
+              "qualified_at"
+            ]
+          },
+          "can_claim": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled",
+          "code",
+          "rules",
+          "invited",
+          "rewarded_this_month",
+          "days_earned_last_365",
+          "as_friend",
+          "can_claim"
+        ]
+      },
+      "ReferralCode": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[A-Z0-9]{6,12}$",
+        "example": "K7Q2MX"
+      },
+      "ReferralRules": {
+        "type": "object",
+        "properties": {
+          "reward_days": {
+            "type": "integer",
+            "description": "Plus days the referrer gets when a friend qualifies"
+          },
+          "friend_days": {
+            "type": "integer",
+            "description": "Plus days the friend gets when they qualify"
+          },
+          "min_attempts": {
+            "type": "integer",
+            "description": "Answers the friend must submit"
+          },
+          "min_active_days": {
+            "type": "integer",
+            "description": "Distinct days (IST) the friend must practise on"
+          },
+          "monthly_cap": {
+            "type": "integer",
+            "description": "Most rewarded referrals per referrer per calendar month (IST)"
+          },
+          "yearly_days_cap": {
+            "type": "integer",
+            "description": "Most Plus days a referrer can earn from referrals in 365 days"
+          },
+          "claim_window_days": {
+            "type": "integer",
+            "description": "A code can only be entered this many days after sign-up"
+          }
+        },
+        "required": [
+          "reward_days",
+          "friend_days",
+          "min_attempts",
+          "min_active_days",
+          "monthly_cap",
+          "yearly_days_cap",
+          "claim_window_days"
+        ]
+      },
+      "ReferralStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "QUALIFIED",
+          "REJECTED"
+        ]
+      },
+      "ClaimReferralBody": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "AdminReferrals": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/ReferralRules"
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "codes": {
+                "type": "integer"
+              },
+              "joined": {
+                "type": "integer"
+              },
+              "pending": {
+                "type": "integer"
+              },
+              "qualified": {
+                "type": "integer"
+              },
+              "rejected": {
+                "type": "integer"
+              },
+              "days_granted": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "codes",
+              "joined",
+              "pending",
+              "qualified",
+              "rejected",
+              "days_granted"
+            ]
+          },
+          "top_referrers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "user_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "joined": {
+                  "type": "integer"
+                },
+                "qualified": {
+                  "type": "integer"
+                },
+                "rejected": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "user_id",
+                "joined",
+                "qualified",
+                "rejected"
+              ]
+            }
+          },
+          "recent": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminReferral"
+            }
+          }
+        },
+        "required": [
+          "enabled",
+          "rules",
+          "summary",
+          "top_referrers",
+          "recent"
+        ]
+      },
+      "AdminReferral": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "referrer_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "referee_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReferralStatus"
+          },
+          "referrer_reward": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "GRANTED",
+              "CAPPED",
+              null
+            ]
+          },
+          "referee_attempts": {
+            "type": "integer"
+          },
+          "referee_active_days": {
+            "type": "integer"
+          },
+          "created_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "qualified_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "rejected_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "reject_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "referrer_id",
+          "referee_id",
+          "code",
+          "status",
+          "referrer_reward",
+          "referee_attempts",
+          "referee_active_days",
+          "created_at",
+          "qualified_at",
+          "rejected_at",
+          "reject_reason"
+        ]
+      },
+      "RejectReferralBody": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "ReferralSweepResult": {
+        "type": "object",
+        "properties": {
+          "checked": {
+            "type": "integer"
+          },
+          "qualified": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "checked",
+          "qualified"
         ]
       },
       "ClassifyList": {
@@ -25894,6 +26238,583 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/RewardClaimResult"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/referrals/me": {
+      "get": {
+        "summary": "My invite code, invite counts and (if invited) my progress to the friend reward",
+        "description": "Also settles pending referrals involving the caller (no cron). enabled=false when the feature is off.",
+        "tags": [
+          "referrals"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (cache: PRIVATE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ReferralMe"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/referrals/claim": {
+      "post": {
+        "summary": "Enter a friend's invite code (new accounts only, once)",
+        "description": "Refusals carry error.details.reason: REFERRAL_DISABLED, REFERRAL_CODE_INVALID, REFERRAL_SELF, REFERRAL_ALREADY_REFERRED, REFERRAL_ACCOUNT_TOO_OLD, REFERRAL_EMAIL_USED. Re-sending the code already used returns 200.",
+        "tags": [
+          "referrals"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimReferralBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success (cache: PRIVATE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ReferralMe"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/referrals": {
+      "get": {
+        "summary": "Referral totals, top referrers and the latest 100 referrals",
+        "tags": [
+          "admin",
+          "referrals"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (cache: PRIVATE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AdminReferrals"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/referrals/{id}/reject": {
+      "post": {
+        "summary": "Reject a referral and revoke any Plus days it granted",
+        "tags": [
+          "admin",
+          "referrals"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectReferralBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success (cache: PRIVATE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "ok": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        }
+                      },
+                      "required": [
+                        "ok"
+                      ]
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/referrals/sweep": {
+      "post": {
+        "summary": "Check every pending referral now and pay out the ones that qualified",
+        "tags": [
+          "admin",
+          "referrals"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (cache: PRIVATE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ReferralSweepResult"
                     },
                     "meta": {
                       "$ref": "#/components/schemas/Meta"

@@ -1595,6 +1595,72 @@ export type Database = {
         };
         Relationships: [];
       };
+      referral_codes: {
+        Row: {
+          user_id: string
+          code: string
+          created_at: string
+        };
+        Insert: {
+          user_id: string
+          code: string
+          created_at?: string
+        };
+        Update: {
+          user_id?: string
+          code?: string
+          created_at?: string
+        };
+        Relationships: [];
+      };
+      referrals: {
+        Row: {
+          id: string
+          referrer_id: string | null
+          referee_id: string
+          code: string
+          referee_email_norm: string | null
+          status: string
+          referrer_reward: string | null
+          referrer_entitlement_id: string | null
+          referee_entitlement_id: string | null
+          created_at: string
+          qualified_at: string | null
+          rejected_at: string | null
+          reject_reason: string | null
+        };
+        Insert: {
+          id?: string
+          referrer_id?: string | null
+          referee_id: string
+          code: string
+          referee_email_norm?: string | null
+          status?: string
+          referrer_reward?: string | null
+          referrer_entitlement_id?: string | null
+          referee_entitlement_id?: string | null
+          created_at?: string
+          qualified_at?: string | null
+          rejected_at?: string | null
+          reject_reason?: string | null
+        };
+        Update: {
+          id?: string
+          referrer_id?: string | null
+          referee_id?: string
+          code?: string
+          referee_email_norm?: string | null
+          status?: string
+          referrer_reward?: string | null
+          referrer_entitlement_id?: string | null
+          referee_entitlement_id?: string | null
+          created_at?: string
+          qualified_at?: string | null
+          rejected_at?: string | null
+          reject_reason?: string | null
+        };
+        Relationships: [];
+      };
       review_events: {
         Row: {
           id: number
@@ -2380,7 +2446,7 @@ export type Database = {
       answer_key_source: 'OFFICIAL' | 'HUMAN' | 'AI_CONSENSUS';
       app_role: 'ADMIN' | 'REVIEWER';
       asset_kind: 'IMAGE' | 'DIAGRAM' | 'TABLE_IMAGE' | 'ORIGINAL_CROP';
-      billing_entitlement_source: 'PURCHASE' | 'PROMO' | 'SUPPORT_GRANT';
+      billing_entitlement_source: 'PURCHASE' | 'PROMO' | 'SUPPORT_GRANT' | 'REFERRAL';
       billing_order_status: 'CREATED' | 'PAID' | 'FAILED' | 'REFUNDED';
       check_kind: 'OFFICIAL_KEY_MATCH' | 'INDEPENDENT_ANSWER_AGREEMENT' | 'SYMPY_CHECK' | 'AI_CRITIQUE' | 'CONTENT_COMPLETENESS' | 'CLASSIFICATION_CONFIDENCE';
       check_result: 'PASS' | 'FAIL' | 'INCONCLUSIVE' | 'SKIPPED' | 'ERROR';
@@ -2421,7 +2487,7 @@ export const enumValues = {
   answer_key_source: ['OFFICIAL', 'HUMAN', 'AI_CONSENSUS'],
   app_role: ['ADMIN', 'REVIEWER'],
   asset_kind: ['IMAGE', 'DIAGRAM', 'TABLE_IMAGE', 'ORIGINAL_CROP'],
-  billing_entitlement_source: ['PURCHASE', 'PROMO', 'SUPPORT_GRANT'],
+  billing_entitlement_source: ['PURCHASE', 'PROMO', 'SUPPORT_GRANT', 'REFERRAL'],
   billing_order_status: ['CREATED', 'PAID', 'FAILED', 'REFUNDED'],
   check_kind: ['OFFICIAL_KEY_MATCH', 'INDEPENDENT_ANSWER_AGREEMENT', 'SYMPY_CHECK', 'AI_CRITIQUE', 'CONTENT_COMPLETENESS', 'CLASSIFICATION_CONFIDENCE'],
   check_result: ['PASS', 'FAIL', 'INCONCLUSIVE', 'SKIPPED', 'ERROR'],
