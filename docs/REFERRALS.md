@@ -1,7 +1,9 @@
 # Referrals ("Invite friends")
 
-Status: built 2026-12-09 on branch `feat/referrals`, **off by default**. Nothing changes in production until migration
-0037 is applied and the API runs with `REFERRALS_ENABLED=true`.
+Status: **live since 2026-12-12** (PR #118, invite-link fix PR #119). Migration 0037 applied; API revision
+`projectx-api-00069-gif` runs with `REFERRALS_ENABLED=true` and the default rules below (20 answers on 2 days, 7 + 7 days,
+5 friends a month, 60 days a year, 7-day claim window); web `projectx-web-00102-niy`. To switch it off, move API traffic to
+`projectx-api-00067-wiv` (same image, flag off) or unset the flag.
 
 ## What students see
 
@@ -52,3 +54,12 @@ Over a cap, the friend still gets their days; the referral is recorded as `refer
 4. Deploy the web. With the API flag off, nothing new is visible.
 5. Turn it on: redeploy the API revision with `REFERRALS_ENABLED=true` (plus any rule overrides).
 6. To turn it off again: unset the flag. Days already granted stay; pending referrals simply wait.
+
+Notes from the 2026-12-12 rollout:
+
+* Production migrations are recorded in Supabase's `supabase_migrations.schema_migrations` (version `0037`), not in the
+  repo migrator's `local_meta.applied_migrations`. `npm run db:migrate -- --url <prod> --status` therefore reports every
+  file as pending: never run the migrator against production. 0037 was applied in one transaction (file, then the
+  `schema_migrations` row) with a post-check of the tables, RLS and the enum value.
+* Behind Cloud Run a route handler's `req.url` is the container's address (`https://0.0.0.0:8080`), so redirects must not
+  be built from it. `/r/CODE/` uses a relative `Location` (PR #119); found on the 0 % tagged revision before traffic moved.
