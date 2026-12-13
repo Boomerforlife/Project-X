@@ -21,6 +21,7 @@ import { mistakesDue, openMistakes } from "@/lib/home/mistakes-due";
 import { routes } from "@/lib/routes";
 import { DemoGate } from "./DemoGate";
 import { FriendInviteProgress, InviteFriendsNudge } from "@/components/referrals/HomeReferral";
+import { ReferFriendsCard } from "@/components/referrals/ReferFriendsCard";
 
 /**
  * Home (/dashboard/). Where am I, what next, how am I doing. Five sections: Today, Next action, Notebook, This week,
@@ -114,6 +115,9 @@ function Home({ s, user }: { s: DemoState; user: DemoUser }) {
           <TodayPanel s={s} user={user} />
         </div>
       </section>
+
+      {/* Dismissible invite card; renders nothing while referrals are off or the card was closed. */}
+      <ReferFriendsCard className="mb-10" />
 
       {/* Only for a student who joined with a friend's invite (and only while referrals are on). */}
       <FriendInviteProgress />

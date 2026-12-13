@@ -4,6 +4,7 @@ import { CatCameo } from "@/components/mascot/CatCameo";
 import { InviteAutoClaim } from "@/components/referrals/InviteAutoClaim";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { PublicSiteHeader } from "@/components/layout/SiteHeader";
+import { SiteTour } from "@/components/tour/SiteTour";
 import { PRIVATE_METADATA } from "@/lib/seo";
 
 /**
@@ -29,6 +30,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </Suspense>
       <CatCameo />
       <InviteAutoClaim />
+      <SiteTour />
     </>
   );
 }

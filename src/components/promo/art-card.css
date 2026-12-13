@@ -1,0 +1,58 @@
+/* The promo card. --art is the accent token set by ArtCard. */
+.art-card {
+  position: relative;
+  padding-top: 2.5rem; /* headroom for the cat */
+}
+/* A floating card's transparent headroom must not swallow clicks on the page behind it. */
+.art-card[data-floating-card] .art-card__frame {
+  pointer-events: auto;
+}
+.art-card__cat {
+  position: absolute;
+  top: 0;
+  right: 4rem;
+  z-index: 1;
+  height: 2.75rem; /* its feet overlap the frame by a few px */
+  pointer-events: none;
+}
+.art-card__frame {
+  padding: 2px;
+  background: linear-gradient(135deg, var(--art), var(--line-strong) 45%, var(--line-strong) 70%, var(--art));
+}
+.art-card__body {
+  position: relative;
+  overflow: hidden;
+  padding: 1.25rem;
+  background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--art) 16%, transparent), transparent 60%), var(--surface);
+}
+.art-card__dots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mask-image: linear-gradient(225deg, black, transparent 65%);
+}
+/* A small cluster of pixel "sparks", bottom right. */
+.art-card__sparks {
+  position: absolute;
+  right: 1.75rem;
+  bottom: 1.75rem;
+  width: 6px;
+  height: 6px;
+  pointer-events: none;
+  background: var(--art);
+  opacity: 0.55;
+  box-shadow:
+    12px -12px 0 -1px var(--art),
+    -10px 8px 0 -1.5px var(--art),
+    10px 10px 0 -2px var(--art),
+    -4px -18px 0 -2px var(--art);
+}
+.art-card__close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 2;
+}
+.art-card__eyebrow {
+  color: var(--art);
+}

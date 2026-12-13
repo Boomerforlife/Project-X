@@ -18,6 +18,7 @@ import { LEADERBOARD_ENABLED } from "@/lib/demo/progress";
 import { routes } from "@/lib/routes";
 import { availableExams } from "@/lib/session/exams";
 import { DATA_SOURCE } from "@/lib/site";
+import { isDashboardPath, startSiteTour } from "@/lib/tour/steps";
 import { ALL_EXAMS_LINK, examSections, isActive, navItems, type AuthView, type ExamSection, type NavItem, type NavTrack } from "./nav";
 
 const SIGNUP_LABEL = DATA_SOURCE === "api" ? "Sign up" : "Try the demo";
@@ -51,6 +52,7 @@ export function DesktopNav({ hidden = [] }: { hidden?: readonly string[] }) {
           <li key={item.id}>
             <Link
               href={item.href}
+              data-tour={`nav-${item.id}`}
               aria-current={active ? "page" : undefined}
               className={cn("relative rounded-md px-3 py-2 text-sm transition-colors", active ? "text-fg" : "text-fg-muted hover:text-fg")}
             >
@@ -252,16 +254,29 @@ function useAccountLinks() {
   return [...ACCOUNT_LINKS.slice(0, at), INVITE_LINK, ...ACCOUNT_LINKS.slice(at)];
 }
 
+/** "Site tour" in the account menus. The tour runs on Home, so from any other page it goes there first. */
+function useReplayTour() {
+  const router = useRouter();
+  const pathname = usePathname() ?? "/";
+  const { track } = useAuthView();
+  return () => {
+    const here = isDashboardPath(pathname);
+    startSiteTour({ defer: !here });
+    if (!here) router.push(track === "cuet" ? "/dashboard/cuet/" : "/dashboard/");
+  };
+}
+
 function AccountMenu() {
   const s = useDemo();
   const router = useRouter();
   const accountLinks = useAccountLinks();
+  const replayTour = useReplayTour();
   const { open, setOpen, ref, btn } = usePopover();
   const id = useId();
   if (!s?.user) return null;
   return (
     <div ref={ref} className="relative">
-      <button ref={btn} type="button" aria-expanded={open} aria-controls={id} aria-label="Account menu" onClick={() => setOpen((o) => !o)} className="grid size-9 place-items-center rounded-md hover:bg-surface-2">
+      <button ref={btn} data-tour="account" type="button" aria-expanded={open} aria-controls={id} aria-label="Account menu" onClick={() => setOpen((o) => !o)} className="grid size-9 place-items-center rounded-md hover:bg-surface-2">
         <Avatar name={s.user.name} />
       </button>
       {open && (
@@ -280,6 +295,20 @@ function AccountMenu() {
                 {l.label}
               </Link>
             ))}
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                // The tour hands focus back here when it ends.
+                btn.current?.focus();
+                replayTour();
+              }}
+              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-fg-soft hover:bg-surface-2 hover:text-fg"
+            >
+              <Icon name="info" className="size-4 text-fg-muted" />
+              Site tour
+            </button>
           </div>
           <button
             type="button"
@@ -342,6 +371,7 @@ export function MobileNav({ hidden = [] }: { hidden?: readonly string[] }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const accountLinks = useAccountLinks();
+  const replayTour = useReplayTour();
   const buttonRef = useRef<HTMLButtonElement>(null);
   // The panel is portalled because the header's backdrop-filter would otherwise trap position:fixed inside it.
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
@@ -381,6 +411,7 @@ export function MobileNav({ hidden = [] }: { hidden?: readonly string[] }) {
       {view === "signedIn" && <TierBadge />}
       <button
         ref={buttonRef}
+        data-tour={view === "signedIn" ? "account" : undefined}
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
@@ -421,6 +452,21 @@ export function MobileNav({ hidden = [] }: { hidden?: readonly string[] }) {
                   ),
                 )}
                 {view === "signedIn" && accountLinks.map((l) => <MenuRow key={l.href} href={l.href} label={l.label} active={pathname.startsWith(l.href)} />)}
+                {view === "signedIn" && (
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        buttonRef.current?.focus();
+                        replayTour();
+                      }}
+                      className="flex h-14 w-full items-center border-b border-line text-left font-display text-xl text-fg-soft"
+                    >
+                      Site tour
+                    </button>
+                  </li>
+                )}
                 <MenuRow href="/resources/" label="Resources" active={pathname.startsWith("/resources/")} subtle />
               </ul>
               <div className="mt-4 flex min-h-12 items-center justify-between rounded-xl border border-line px-3">
@@ -530,6 +576,7 @@ export function BottomTabs() {
             <li key={item.id}>
               <Link
                 href={item.href}
+                data-tour={`nav-${item.id}`}
                 aria-current={active ? "page" : undefined}
                 className={cn("relative flex h-16 flex-col items-center justify-center gap-1 text-[0.7rem] transition-colors", active ? "text-fg" : "text-fg-muted hover:text-fg")}
               >

@@ -43,6 +43,7 @@ function devForced(): boolean {
 function pageIsBusy(): boolean {
   if (document.hidden) return true;
   if (document.querySelector('[role="dialog"][aria-modal="true"], dialog[open]')) return true;
+  if (document.querySelector("[data-floating-card]")) return true;
   const el = document.activeElement as HTMLElement | null;
   if (el) {
     const tag = el.tagName;

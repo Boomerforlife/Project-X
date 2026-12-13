@@ -1,0 +1,39 @@
+/* The site tour: a dimmed page, a spotlight on one element, and a small card in the art-card style. */
+.site-tour {
+  position: fixed;
+  inset: 0;
+  z-index: 100; /* above the header, the tab bar and menus */
+}
+.site-tour[data-dim] {
+  background: rgb(0 0 0 / 0.68);
+}
+/* The spotlight: its own huge shadow dims everything around it. */
+.site-tour__hole {
+  position: fixed;
+  border-radius: 0.5rem;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 2px var(--physics),
+    0 0 0 200vmax rgb(0 0 0 / 0.68);
+}
+.site-tour__card {
+  --art: var(--physics);
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: min(22rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  overflow-y: auto;
+}
+/* Inset, so the pixel-cut clip-path on the primary button cannot hide the focus ring. */
+.site-tour button:focus-visible {
+  outline: 2px solid var(--physics);
+  outline-offset: -4px;
+}
+.site-tour__eyebrow {
+  color: var(--art);
+}
+.site-tour__cat {
+  height: 2.5rem;
+  flex-shrink: 0;
+}
