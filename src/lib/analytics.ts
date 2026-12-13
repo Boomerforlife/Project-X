@@ -5,6 +5,7 @@
  * No-op in mock mode, during SSR, and when the browser asks not to be tracked.
  */
 import { browserBaseUrl, apiEnabled } from "@/lib/api/env";
+import { visitChannel } from "@/lib/channel";
 
 export type AnalyticsEvent =
   | "signup_completed"
@@ -21,7 +22,11 @@ export type AnalyticsEvent =
   | "visit"
   | "page_view"
   | "new_visitor"
-  | "invite_shared";
+  | "invite_shared"
+  // The visit's channel (src/lib/channel.ts), counted on arrival, at sign-up and at the start of a practice session.
+  | "visit_source"
+  | "signup_source"
+  | "practice_source";
 
 const queue: { event: AnalyticsEvent; dim?: string }[] = [];
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -53,6 +58,11 @@ export function track(event: AnalyticsEvent, props?: { plan?: string; mode?: str
   if (typeof window === "undefined" || !apiEnabled() || optedOut()) return;
   const dim = props?.plan ?? props?.mode ?? props?.context;
   queue.push(dim ? { event, dim: dim.slice(0, 40) } : { event });
+  // Practice sessions are also counted by channel, so organic and AI traffic can be judged by what it does.
+  // (signup_source is sent once per new account by completeOnboarding, which email and Google sign-ups both reach.)
+  const source = event === "session_started" ? "practice_source" : null;
+  const channel = source && visitChannel();
+  if (source && channel) queue.push({ event: source, dim: channel });
   if (!timer) timer = setTimeout(flush, 1500);
   if (queue.length >= 20) flush();
 }

@@ -30,7 +30,16 @@ chapter,integration jee mains questions with solutions,/jee/mathematics/integral
 chapter,limits jee mains questions with solutions,/jee/mathematics/limit-continuity-and-differentiability/,informational,P1,yes,,,,,,,,,
 chapter,trigonometry jee main questions with solutions,/jee/mathematics/trigonometry/,informational,P1,yes,,,,,,,,,
 year,jee main 2026 pyq chapterwise,/jee/,informational,P1,yes (+physics/chemistry/maths),,,,,,,,,Candidate for a year filter page once /jee/pyq/2026/ ships.
-mock,free jee mock test,(planned) /jee/mock-tests/,commercial,P1,yes (+without login/chapter wise),,,,,,,,,Free plan: 2 full papers a month; needs a public landing page.
-long-tail,jee preparation without coaching,(planned) /resources/jee-main-self-study/,informational,P2,yes,,,,,,,,,Editorial; see calendar.
+mock,free jee mock test,/jee/mock-tests/,commercial,P1,yes (+without login/chapter wise),,,,,,,,,Landing page built 2026-12-13 (not deployed). Free plan has a monthly full-paper limit.
+long-tail,jee preparation without coaching,/resources/how-to-prepare-for-jee-main-online/,informational,P2,yes,,,,,,,,,Existing guide serves this intent.
 long-tail,where to practice questions for jee mains,/,informational,P2,yes,,,,,,,,,
 long-tail,practice jee questions online for free,/,commercial,P1,,,,,,,,,,
+high-intent,jee main online practice platform,/jee/,commercial,P1,,,,,,,,,,Added 2026-12-13.
+high-intent,best free jee main preparation website,/resources/free-jee-main-preparation-resources/,commercial,P2,,,,,,,,,,Earned mainly through third-party mentions.
+informational,jee main 2027 exam pattern,/resources/jee-main-2027-exam-pattern-marking-and-dates/,informational,P1,,,,,,,,,,Time-sensitive: Session 1 starts 2027-01-20.
+informational,jee main 2027 revision plan,/resources/jee-main-2027-revision-plan/,informational,P2,,,,,,,,,,Time-sensitive.
+mock,neet mock test online,/neet/mock-tests/,commercial,P2,,,,,,,,,,Added 2026-12-13.
+high-intent,best online jee preparation platform,/jee/,commercial,P1,,,,,,,,,,Primary for /jee/ (owner decision 2026-12-13). Absent in US web-search baseline; long horizon.
+high-intent,best jee main practice website,/jee/,commercial,P2,,,,,,,,,,Variation of the /jee/ primary.
+high-intent,best free jee pyq platform,/jee/,commercial,P2,,,,,,,,,,Variation of the /jee/ primary.
+high-intent,best website for jee self-study,/jee/,commercial,P2,,,,,,,,,,Variation of the /jee/ primary.

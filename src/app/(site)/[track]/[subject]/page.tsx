@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import { getChapters, getExams, getQuestionCounts, getSubjects } from "@/lib/data";
 import { TRACKS, TRACK_INFO, examLabel, isTrack } from "@/lib/exams";
 import { pageMetadata, safeMetadata, NOT_FOUND_METADATA } from "@/lib/seo";
+import { MostAskedChapters } from "@/components/site/MostAskedChapters";
 import { SUBJECT_STYLE } from "@/lib/subjects";
 
 export async function generateStaticParams() {
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: PageProps<"/[track]/[subject]
     return pageMetadata({
       // The count includes practice questions written for the site, so the number is never labelled "PYQs".
       title: n ? `${name} ${d.s.name} PYQs Chapter-wise, with Answers` : `${name} ${d.s.name}: chapter-wise practice`,
-      description: `${n ? `${n.toLocaleString("en-IN")} ${name} ${d.s.name} questions, most of them previous-year questions (PYQs),` : `${name} ${d.s.name} practice`} across ${chapters.length} chapters, with answers. Pick a chapter, practise free online and see how often each chapter is asked. ${d.s.summary}`.trim(),
+      description: `${n ? `${n.toLocaleString("en-IN")} ${name} ${d.s.name} questions, most of them previous-year questions (PYQs),` : `${name} ${d.s.name} practice`} across ${chapters.length} chapters, with answers. Practise free and see which chapters are asked most.`,
       path: `/${d.track}/${d.s.id}/`,
       noindex: !isSubjectIndexable(d.s.id, chapters, counts),
     });
@@ -79,7 +80,7 @@ export default async function SubjectPage({ params }: PageProps<"/[track]/[subje
             <Icon name="play" className="size-3.5" /> Pick a chapter to practise
           </ButtonLink>
           <span className="text-sm tabular-nums text-fg-muted">
-            {chapters.length} chapters · {total.toLocaleString("en-IN")} questions
+            {chapters.length} chapters · {total.toLocaleString("en-IN")} {track === "jee" ? "questions (PYQs and practice)" : "questions"}
           </span>
           {total > 0 && (
             <Link href={`/${track}/chapter-weightage/#${s.id}`} className="text-sm text-fg-soft underline-offset-4 hover:text-fg hover:underline">
@@ -117,6 +118,8 @@ export default async function SubjectPage({ params }: PageProps<"/[track]/[subje
             );
           }),
         )}
+
+        {total > 0 && <MostAskedChapters track={track} subject={s.id} subjectName={s.name} exam={exam} />}
 
         <nav aria-label="Other subjects" className="flex flex-wrap gap-3 border-t border-line pt-8 text-sm">
           <span className="text-fg-muted">Other subjects:</span>

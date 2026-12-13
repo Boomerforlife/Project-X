@@ -26,6 +26,8 @@ export async function SiteFooter() {
         { href: "/jee/", label: examLabel("jee", jeeExams) },
         ...jee.map((s) => ({ href: `/jee/${s.id}/`, label: s.name })),
         { href: "/jee/pyq/", label: "JEE PYQs" },
+        { href: "/jee/mock-tests/", label: "JEE Main mock tests" },
+        { href: "/jee/chapter-weightage/", label: "Chapter weightage" },
       ],
     },
     ...(neet.length
@@ -36,6 +38,7 @@ export async function SiteFooter() {
               { href: "/neet/", label: "NEET UG" },
               ...neet.map((s) => ({ href: `/neet/${s.id}/`, label: s.name })),
               { href: "/neet/pyq/", label: "NEET PYQs" },
+              { href: "/neet/mock-tests/", label: "NEET mock tests" },
             ],
           },
         ]

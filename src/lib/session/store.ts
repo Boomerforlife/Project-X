@@ -22,6 +22,7 @@ import { setTokenProvider } from "@/lib/api/auth";
 import { browserBaseUrl, flags } from "@/lib/api/env";
 import { ApiError, isApiError } from "@/lib/api/errors";
 import { authSignOut, getAccessToken, onAuthChange } from "@/lib/auth/session";
+import { visitChannel } from "@/lib/channel";
 import { catalog } from "@/lib/data/catalog";
 import { dayKey, daysAgo } from "@/lib/demo/dates";
 import { EXAMS } from "@/lib/exams";
@@ -1273,6 +1274,7 @@ function examPreferences(cuet: boolean, exam: ExamId) {
 
 export async function completeOnboarding(patch: Partial<DemoUser>): Promise<void> {
   if (!state.user) return;
+  const firstTime = !state.user.onboarded;
   const user = { ...state.user, ...patch };
   // Only what the student chose is saved. "Skip for now" passes no class or goal, so the account keeps its own values
   // instead of the screen's defaults. The exam is always sent: progress and exam preferences are keyed by it.
@@ -1291,6 +1293,9 @@ export async function completeOnboarding(patch: Partial<DemoUser>): Promise<void
     throw e;
   }
   patchState((s) => ({ ...s, user: { ...user, onboarded: true } }));
+  // Onboarding completes once per account, whether it was made with email or Google: count the new account's channel here.
+  const channel = firstTime && visitChannel();
+  if (channel) track("signup_source", { context: channel });
   void loadPrivate(user.exam);
 }
 

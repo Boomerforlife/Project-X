@@ -5,6 +5,8 @@ import { Kitty } from "@/components/brand/Kitty";
 import { EmptyState, PageHeader } from "@/components/layout/PageHeader";
 import { ChapterLinkList } from "@/components/site/ChapterLinkList";
 import { PracticeStrip } from "@/components/site/PracticeStrip";
+import { JeeOverview } from "@/components/site/JeeOverview";
+import { freeAllowance } from "@/lib/free-allowance";
 import { SignedOutOnly } from "@/components/site/SignedOutOnly";
 import { UpcomingExams } from "@/components/site/UpcomingExams";
 import type { ExamId } from "@/contracts";
@@ -31,11 +33,12 @@ const COPY = {
     heading: "JEE practice",
     /** Used while JEE Main is the only exam with questions: no claim about JEE Advanced. */
     mainOnly: {
-      title: "JEE Main Chapter-wise Questions: Physics, Chemistry & Maths PYQs",
-      description: (n: string) =>
-        `${n} JEE Main questions, most of them previous-year questions (PYQs), sorted by chapter across Physics, Chemistry and Mathematics, with answers. Practise free online in learning or timed mode, then sit full papers in an exam-style CBT.`,
-      heading: "JEE Main chapter-wise practice",
-      lede: "Practise chapter by chapter, then sit full JEE Main papers in the exam-style interface.",
+      title: (mocks: boolean) => `Best Online JEE Preparation Platform | Free PYQs${mocks ? " & Mock Tests" : ""} – TabbyPrep`,
+      description: (n: string, mocks: boolean) =>
+        `Free to start: chapter-wise JEE Main PYQs, ${mocks ? "previous-year mock tests, " : ""}PYQ answers matched to NTA keys and a mistake notebook. ${n} questions.`,
+      heading: (mocks: boolean) => `Best online JEE Main preparation with real PYQs${mocks ? " and mock tests" : ""}`,
+      lede: (mocks: boolean) =>
+        `TabbyPrep is a free-to-start online JEE preparation platform for JEE Main: practise previous-year questions chapter by chapter, ${mocks ? "sit real papers as mock tests, " : ""}and keep a notebook of what you got wrong.`,
     },
     lede: "One syllabus, two exams. Practise chapter by chapter, then sit full JEE Main or JEE Advanced papers in the exam-style interface.",
     ledeNoPapers: "One syllabus, two exams. Practise chapter by chapter and check every answer.",
@@ -59,12 +62,16 @@ export async function generateMetadata({ params }: PageProps<"/[track]">) {
     // Only claim full papers when real (non-demo) papers exist; only index when some chapter has enough published questions.
     const hasPapers = papers.some((p) => !p.isDemo);
     const mainOnly = track === "jee" && examLabel(track, await getExams(track)) === "JEE Main" && counts.total > 0 ? COPY.jee.mainOnly : null;
-    return pageMetadata({
-      title: mainOnly?.title ?? COPY[track].title,
-      description: mainOnly ? mainOnly.description(counts.total.toLocaleString("en-IN")) : hasPapers ? COPY[track].description : COPY[track].descriptionNoPapers,
+    const hasMocks = hasPapers && FULL_PAPERS;
+    const title = mainOnly ? mainOnly.title(hasMocks) : COPY[track].title;
+    const metadata = pageMetadata({
+      title,
+      description: mainOnly ? mainOnly.description(counts.total.toLocaleString("en-IN"), hasMocks) : hasPapers ? COPY[track].description : COPY[track].descriptionNoPapers,
       path: `/${track}/`,
       noindex: subjects.length === 0 || !isTrackIndexable(chapters, counts),
     });
+    // This title already names the brand, so it skips the root layout's "%s · TabbyPrep" template.
+    return mainOnly ? { ...metadata, title: { absolute: title } } : metadata;
   });
 }
 
@@ -73,6 +80,10 @@ export default async function TrackHubPage({ params }: PageProps<"/[track]">) {
   if (!isTrack(track)) notFound();
   const info = TRACK_INFO[track];
   const [exams, subjects, chapters, counts, papers] = await Promise.all([getExams(track), getSubjects(track), getChapters({ track }), getQuestionCounts(track), getPyqPapers(track).catch(() => [])]);
+  const realPapers = papers.filter((p) => !p.isDemo);
+  const mainOnly = track === "jee" && exams.length === 1 && exams[0] === "jee-main" && counts.total > 0;
+  const free = mainOnly ? await freeAllowance().catch(() => null) : null;
+  const hasMocks = FULL_PAPERS && realPapers.length > 0;
   const upcomingLive: ExamId[] = track === "jee" && (await liveTracks()).includes("neet") ? [...exams, "neet"] : exams;
 
   const chapterNames = Object.fromEntries(chapters.map((c) => [`${c.subject}/${c.slug}`, c.name]));
@@ -85,8 +96,8 @@ export default async function TrackHubPage({ params }: PageProps<"/[track]">) {
           { name: info.name, path: `/${track}/` },
         ]}
         eyebrow={(exams.length ? exams : info.exams).map((e) => EXAMS[e].name).join(" · ")}
-        title={track === "jee" && exams.length === 1 && exams[0] === "jee-main" && counts.total > 0 ? COPY.jee.mainOnly.heading : COPY[track].heading}
-        lede={papers.some((p) => !p.isDemo) ? (track === "jee" && !exams.includes("jee-advanced") ? COPY.jee.mainOnly.lede : COPY[track].lede) : COPY[track].ledeNoPapers}
+        title={mainOnly ? COPY.jee.mainOnly.heading(hasMocks) : COPY[track].heading}
+        lede={papers.some((p) => !p.isDemo) ? (track === "jee" && !exams.includes("jee-advanced") ? COPY.jee.mainOnly.lede(hasMocks) : COPY[track].lede) : mainOnly ? COPY.jee.mainOnly.lede(false) : COPY[track].ledeNoPapers}
       >
         <div className="mt-8 flex flex-wrap gap-2">
           {subjects.map((s) => (
@@ -102,6 +113,11 @@ export default async function TrackHubPage({ params }: PageProps<"/[track]">) {
           {subjects.length > 0 && (
             <Link href={routes.pyq(track)} className="inline-flex min-h-11 items-center rounded-md border border-line px-3 text-sm text-fg-soft hover:border-line-strong hover:text-fg">
               {WORDS.pyqs} →
+            </Link>
+          )}
+          {realPapers.length > 0 && FULL_PAPERS && (
+            <Link href={`/${track}/mock-tests/`} className="inline-flex min-h-11 items-center rounded-md border border-line px-3 text-sm text-fg-soft hover:border-line-strong hover:text-fg">
+              Mock tests →
             </Link>
           )}
           {subjects.length > 0 && (
@@ -193,7 +209,7 @@ export default async function TrackHubPage({ params }: PageProps<"/[track]">) {
                   {s.summary && <p className="mt-2 max-w-2xl text-sm text-fg-muted">{s.summary}</p>}
                 </div>
                 <p className="text-sm tabular-nums text-fg-muted">
-                  {list.length} chapters · {counts.bySubject.get(s.id) ?? 0} questions
+                  {list.length} chapters · {counts.bySubject.get(s.id) ?? 0} {track === "jee" ? "questions (PYQs and practice)" : "questions"}
                 </p>
               </div>
               {groups.map((g) => (
@@ -212,6 +228,7 @@ export default async function TrackHubPage({ params }: PageProps<"/[track]">) {
           );
         })}
       </div>
+      {mainOnly && <JeeOverview questions={counts.total} papers={FULL_PAPERS ? realPapers.length : 0} years={realPapers.map((p) => p.year)} free={free} />}
       {track === "jee" && <UpcomingExams live={upcomingLive} className="pb-14" />}
     </>
   );

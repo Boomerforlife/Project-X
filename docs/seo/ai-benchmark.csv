@@ -1,0 +1,27 @@
+date,engine,query,mentioned,cited,position,accurate,top_sources,notes
+2026-12-13,WebSearch tool (US proxy),best online JEE preparation platform,no,no,,,"c360, vedantu, aakashdigital, pw, unacademy",Baseline before deploy. Not an AI assistant answer.
+2026-12-13,WebSearch tool (US proxy),best JEE preparation website in India,no,no,,,"newsbytesapp, pw, c360, vedantu, itechguides",Baseline before deploy. Not an AI assistant answer.
+2026-12-13,WebSearch tool (US proxy),best free JEE Main preparation website,no,no,,,"c360, getmyuni, producthunt, itechguides (only 4)",Baseline before deploy. Not an AI assistant answer.
+2026-12-13,WebSearch tool (US proxy),best websites for JEE self-study,no,no,,,"newsbytesapp, c360, itechguides, sathee, infinitylearn",Baseline before deploy. Not an AI assistant answer.
+2026-12-13,WebSearch tool (US proxy),best online JEE coaching alternatives,no,no,,,"vedantu, pw, gauravtiwari, c360, geeksforgeeks",Baseline before deploy. Not an AI assistant answer.
+2026-12-13,WebSearch tool (US proxy),free JEE Main PYQ practice,no,no,,,"aakash, sathee, vedantu, c360, pw",Baseline before deploy. Not an AI assistant answer.
+2026-12-13,WebSearch tool (US proxy),chapter-wise JEE Main previous year questions,no,no,,,"sathee, pw, c360, byjus, unacademy",Baseline before deploy. Not an AI assistant answer.
+2026-12-13,WebSearch tool (US proxy),best JEE mock test websites,no,no,,,"amityonline, newsbytesapp, allen, sathee, c360",Baseline before deploy. Not an AI assistant answer.
+2026-12-13,WebSearch tool (US proxy),JEE Main online practice platform,no,no,,,"pw, c360, digit.in, vedantu, collegedekho",Baseline before deploy. Not an AI assistant answer.
+2026-12-13,WebSearch tool (US proxy),JEE preparation without coaching,no,no,,,"pw, sathee, vedantu, c360, adda247",Baseline before deploy. Not an AI assistant answer.
+2026-12-13,WebSearch tool (US proxy),JEE Main question bank online,no,no,,,"aglasem, easetolearn, embibe, toppersexam, pw",Baseline before deploy. Not an AI assistant answer.
+2026-12-13,WebSearch tool (US proxy),best JEE practice platform for beginners,no,no,,,"itechguides, placementpreparation, idtech, c360, sparkl",Baseline before deploy. Not an AI assistant answer.
+2026-12-13,WebSearch tool (US proxy),JEE Main chapter-wise weightage,no,no,,,"vedantu, pw, testbook, c360 (only 4)",Baseline before deploy. Not an AI assistant answer.
+2026-12-13,WebSearch tool (US proxy),how to prepare for JEE Main online,no,no,,,"coursera, sathee, bmu.edu.in, kopykitab, c360",Baseline before deploy. Not an AI assistant answer.
+2026-12-13,WebSearch tool (US proxy),how to practise JEE PYQs,no,no,,,"sathee, cracku, pw, sparkl, c360",Baseline before deploy. Not an AI assistant answer.
+2026-12-13,WebSearch tool (US proxy),kinematics JEE Main PYQ,no,no,,,"c360, sathee, collegedunia, byjus, collegedekho",Baseline before deploy. Not an AI assistant answer.
+2026-12-13,WebSearch tool (US proxy),electrostatics JEE Main PYQ,no,no,,,"sathee, competishun, collegedunia, scribd, collegedekho",Baseline before deploy. Not an AI assistant answer.
+2026-12-13,WebSearch tool (US proxy),free JEE Main mock test without login,no,no,,,"c360, pw, byjus, aakash, collegedekho",Baseline before deploy. Not an AI assistant answer.
+2026-12-13,WebSearch tool (US proxy),JEE Main previous year papers CBT online,no,no,,,"pw, aakash, vedantu, c360, collegedekho",Baseline before deploy. Not an AI assistant answer.
+2026-12-13,WebSearch tool (US proxy),NEET previous year questions chapter wise,no,no,,,"sathee, c360, vedantu, pw, byjus",Baseline before deploy. Not an AI assistant answer.
+2026-12-13,WebSearch tool (US proxy),CUET UG previous year papers online practice,no,no,,,"testbook, collegedunia, pw, adda247, allen",Baseline before deploy. Not an AI assistant answer.
+2026-12-13,WebSearch tool (US proxy),tabbyprep,no,no,,,"arxiv, tableau, restaurant365, unboundmedicine, walmart",Baseline before deploy. Not an AI assistant answer.
+2026-12-13,WebSearch tool (US proxy),tabby prep,no,no,,,"arxiv, adoptapet, socket.dev, drupal, npmjs",Baseline before deploy. Not an AI assistant answer.
+2026-12-13,WebSearch tool (US proxy),tabbyprep JEE,no,no,,,"brilliant, itechguides, coursera, apple, tataplay",Baseline before deploy. Not an AI assistant answer.
+2026-11-21,Gemini,What is TabbyPrep (tabbyprep.in)?,yes,yes,,partly,tabbyprep.in,Repeated two claims from old site copy; both since removed.
+2026-11-21,Gemini,best free sites for chapter-wise JEE Main PYQs,only because the prompt named it,,,,MARKS (MathonGo); ExamSIDE; Quizrr; AcadXL; SelfStudys,

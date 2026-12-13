@@ -86,7 +86,8 @@ export default function PrivacyPage() {
           <p>
             Our own analytics only count events per day (for example, how many practice sessions were completed). They
             store no user id, no IP address and no cookie, and they are switched off when your browser sends Do Not
-            Track or Global Privacy Control.
+            Track or Global Privacy Control. They also count which kind of place a visit came from (for example a search
+            engine, an AI assistant or a video site), never the page address or what you searched for.
           </p>
         </LegalSection>
 

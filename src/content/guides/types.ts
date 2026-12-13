@@ -1,13 +1,15 @@
 /**
  * Editorial guides (served at /resources/[slug]/). Plain typed data, no CMS, no MDX dependency.
- * Rules: evergreen only; no invented statistics, credentials or exam rules. Anything that changes by year
- * (dates, pattern, syllabus, fees, eligibility) must point readers to the official NTA / JoSAA sources.
+ * Rules: no invented statistics, credentials or exam rules. Anything that changes by year (dates, pattern, syllabus,
+ * fees, eligibility) is either left to the official NTA / JoSAA sources, or stated only in a guide that names the year,
+ * lists the official documents in `sources` and says when they were checked.
  */
 export type GuideBlock =
   | { type: "p"; text: string }
   | { type: "ul"; items: string[] }
   | { type: "ol"; items: string[] }
   | { type: "note"; text: string }
+  | { type: "table"; caption: string; head: string[]; rows: string[][] }
   | { type: "link"; text: string; href: string; label: string };
 
 export type GuideSection = {
@@ -33,4 +35,6 @@ export type Guide = {
   practiceLinks: { label: string; href: string }[];
   /** Slugs of related guides. */
   related: string[];
+  /** Official documents the facts come from, for guides that state year-specific rules. `checked` is an ISO date. */
+  sources?: { checked: string; items: { label: string; href: string }[] };
 };

@@ -10,9 +10,16 @@ import { guide as howToKeepAMistakeNotebookForJee } from "./how-to-keep-a-mistak
 import { guide as commonMistakesInJeeChemistryPreparation } from "./common-mistakes-in-jee-chemistry-preparation";
 import { guide as howToStudyJeeMathematicsCalculusAndAlgebra } from "./how-to-study-jee-mathematics-calculus-and-algebra";
 
+import { guide as jeeMain2027ExamPattern } from "./jee-main-2027-exam-pattern-marking-and-dates";
+import { guide as jeeMain2027RevisionPlan } from "./jee-main-2027-revision-plan";
+import { guide as freeJeeMainPreparationResources } from "./free-jee-main-preparation-resources";
+
 export type { Guide, GuideBlock, GuideSection } from "./types";
 
 export const GUIDES: Guide[] = [
+  jeeMain2027ExamPattern,
+  jeeMain2027RevisionPlan,
+  freeJeeMainPreparationResources,
   howToPrepareForJeeMainOnline,
   howToPractiseJeePreviousYearQuestions,
   howToPrepareForJeePhysics,

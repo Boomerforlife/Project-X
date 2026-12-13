@@ -78,6 +78,18 @@ describe("apiFetch", () => {
     expect(g).toHaveBeenCalledTimes(1);
   });
 
+  it("retries with its own signal, so React's fetch memoization cannot replay the failed response", async () => {
+    const f = vi
+      .fn()
+      .mockResolvedValueOnce(json(errBody("RATE_LIMITED"), { status: 429, headers: { "Retry-After": "0" } }))
+      .mockResolvedValueOnce(json({ data: 1 }));
+    vi.stubGlobal("fetch", f);
+    await apiFetch("/x", { schema: z.number() });
+    const signals = f.mock.calls.map((c) => (c[1] as RequestInit).signal);
+    expect(signals[0]).toBeUndefined(); // the first request stays memoized, so one render asks once
+    expect(signals[1]).toBeInstanceOf(AbortSignal);
+  });
+
   it("maps network failures to NETWORK", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("fetch failed"))));
     await expect(apiFetch("/x", { schema: z.number(), retry: 0 })).rejects.toMatchObject({ code: "NETWORK" });

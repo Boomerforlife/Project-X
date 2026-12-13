@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { track } from "@/lib/analytics";
+import { channelOf, rememberChannel } from "@/lib/channel";
 import { excluded, isBot, onPage, sectionOf } from "@/lib/visits";
 
 /** Counts page views and visits for the admin overview (anonymous daily counters; see `@/lib/visits`). Renders nothing. */
@@ -17,7 +18,13 @@ export function VisitCounter() {
       Date.now(),
     );
     track("page_view", { context: section });
-    if (visit) track("visit", { context: section });
+    if (visit) {
+      track("visit", { context: section });
+      // Where this visit came from (search engine, AI assistant, social, ...): only the code is counted.
+      const channel = channelOf({ referrer: document.referrer, search: window.location.search, host: window.location.hostname });
+      rememberChannel(localStorage, channel);
+      track("visit_source", { context: channel });
+    }
     if (newVisitor) track("new_visitor");
   }, [pathname]);
   return null;

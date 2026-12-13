@@ -153,6 +153,25 @@ describe('GET /admin/insights', () => {
     await sql(`delete from public.analytics_daily where event in ('visit', 'page_view', 'new_visitor')`);
   });
 
+  it('counts the acquisition channel events by code and ignores unknown events in the same batch', async () => {
+    const events = [
+      { event: 'visit_source', dim: 'search_google' }, { event: 'visit_source', dim: 'search_google' },
+      { event: 'signup_source', dim: 'ai_chatgpt' }, { event: 'practice_source', dim: 'direct' },
+      { event: 'other_source', dim: 'direct' },
+    ];
+    const post = await h.req('/analytics/events', { method: 'POST', body: JSON.stringify({ events }), headers: { 'content-type': 'text/plain' } });
+    expect(post.status).toBe(204);
+
+    const rows = await sql(`select event, dim, count::int as count from public.analytics_daily
+                             where event like '%\\_source' order by event`);
+    expect(rows).toEqual([
+      { event: 'practice_source', dim: 'direct', count: 1 },
+      { event: 'signup_source', dim: 'ai_chatgpt', count: 1 },
+      { event: 'visit_source', dim: 'search_google', count: 2 },
+    ]);
+    await sql(`delete from public.analytics_daily where event like '%\\_source'`);
+  });
+
   it('can leave staff accounts out', async () => {
     const m = (await (await h.req('/admin/insights?range=7d&exclude_staff=true', { token: adminT })).json() as J).data;
     expect(m.exclude_staff).toBe(true);

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { loadCuetMocks, loadCuetOverview, loadCuetPapers } from "@/components/cuet/site/data";
 import { CUET_ROUTES, cuetSubjectIndexable } from "@/components/cuet/meta";
 import { GUIDES } from "@/content/guides";
-import { getChapters, getPyqPapers, getQuestionCounts, getSitemapQuestions, getSubjects } from "@/lib/data";
+import { FULL_PAPERS, getChapters, getPyqPapers, getQuestionCounts, getSitemapQuestions, getSubjects } from "@/lib/data";
 import { routes } from "@/lib/routes";
 import { TRACKS } from "@/lib/exams";
 import { isChapterIndexable, isSubjectIndexable, isTrackIndexable } from "@/lib/indexing";
@@ -43,6 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         .map((c) => ({ url: absoluteUrl(`/${track}/${c.subject}/${c.slug}/`), priority: 0.7 })),
     );
     if (real.length) out.push({ url: absoluteUrl(`/${track}/pyq/`), priority: 0.8 });
+    if (real.length && FULL_PAPERS) out.push({ url: absoluteUrl(`/${track}/mock-tests/`), priority: 0.8 });
     out.push(...[...new Set(real.map((p) => p.year))].map((y) => ({ url: absoluteUrl(`/${track}/pyq/${y}/`), priority: 0.7 })));
     out.push(...real.map((p) => ({ url: absoluteUrl(routes.pyqPaper(track, p.year, p.slug)), priority: 0.6 })));
   }
