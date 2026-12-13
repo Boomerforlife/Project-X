@@ -18,6 +18,7 @@ import { DashboardSkeleton, Segmented, Skeleton } from "@/components/ui/Primitiv
 import { cuetDashboard, cuetMocksForViewer, cuetOverview, cuetSubjectForViewer, setCuetSubjects, startCuetReview } from "@/lib/api/cuet";
 import { isApiError } from "@/lib/api/errors";
 import { cn } from "@/lib/cn";
+import { ReferFriendsCard } from "@/components/referrals/ReferFriendsCard";
 import { errorReason, formatPct, formatScore, newUuid } from "./logic";
 import { readCombo } from "../combo";
 import { CuetGate, ErrorPanel, describeError } from "./ui";
@@ -132,6 +133,7 @@ function Dashboard({ data, reload }: { data: Data; reload: () => void }) {
       </header>
 
       {!editing && <NextStep dash={dash} onSelect={openPicker} />}
+      {!editing && <ReferFriendsCard className="mt-8" />}
 
       {editing && (
         <section ref={pickerRef} aria-labelledby="pick-h" className="scroll-mt-20">
@@ -265,7 +267,7 @@ function NextStep({ dash, onSelect }: { dash: CuetDashboard; onSelect: () => voi
       );
   }
   return (
-    <section aria-labelledby="next-h" className="surface relative mt-8 overflow-hidden p-6 sm:p-8">
+    <section aria-labelledby="next-h" data-tour="next-action" className="surface relative mt-8 overflow-hidden p-6 sm:p-8">
       <div aria-hidden className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_100%_0%,black,transparent_55%)]" />
       <div className="relative flex flex-wrap items-end justify-between gap-6">
         <div className="min-w-0 max-w-2xl">
