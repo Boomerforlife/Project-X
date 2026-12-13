@@ -115,3 +115,16 @@ Google Cloud half of the limits panel can read Cloud Run and Storage usage.
 - If egress climbs again: check the web logs' user agents first (`gcloud logging read` on `projectx-web`), then
   `extensions.pg_stat_statements` ordered by rows.
 
+**2026-12-14: second wave, restriction deadline.** The dashboard says projects are restricted from 9 Jan 2027 if
+the org stays over quota, so the 13 Dec–13 Jan cycle must stay under 5 GB (about 160 MB a day). The first cycle day
+used 0.42 GB.
+- Who: `meta-webindexer` (Meta's AI-search indexer) began on 12 Dec and made about 40,000 requests on 13 Dec, around
+  1,700 an hour, against 2,000–2,600 from people. It renders pages and fetches every prefetch link with a fresh `_rsc`
+  query, so the CDN never answers for it. API GETs went from 7,700 to 17,000 a day. It is now in the blocked list.
+  OpenAI's search crawler (OAI-SearchBot) stays allowed by owner decision.
+- Repeats: on 13 Dec, 258 distinct chapter URLs were fetched from the API 5,277 times (127 MB), about half of all API
+  traffic. The API now keeps signed-out `/public/*` and `/taxonomy/*` responses in memory for their `s-maxage` (at most
+  1 hour; `apps/api/src/lib/response-cache.ts`). It empties within about 10 s of any write to a content table,
+  read from Postgres's own table statistics, so admin edits and publishing jobs show up as before. Responses carry
+  `X-Api-Cache: HIT` or `MISS`.
+

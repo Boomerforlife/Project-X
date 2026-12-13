@@ -23,12 +23,30 @@ import { registerProblems } from './problems/routes';
 import { registerCuet } from './cuet/routes';
 import { registerAdminRoutes } from './routes/admin/index';
 import { registerPublic, registerSystem } from './routes/public';
+import { contentFingerprint, createResponseCache } from './lib/response-cache';
 import { registerPractice, registerStudent } from './routes/student';
 
 /** Largest JSON body any route accepts (admin content edits are the biggest, well under this). */
 export const JSON_BODY_LIMIT = 1024 * 1024;
 
-export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
+export function createApp(baseDeps: AppDeps): OpenAPIHono<AppEnv> {
+  // Signed-out public reads answered from memory outside tests (Supabase egress, 2026-12-14; see lib/response-cache.ts).
+  const responseCache =
+    baseDeps.config.APP_ENV === 'test'
+      ? null
+      : createResponseCache({
+          prefixes: ['/api/v1/public/', '/api/v1/taxonomy/'],
+          maxTtlMs: 60 * 60_000,
+          maxBytes: 64 * 1024 * 1024,
+          maxEntryBytes: 2 * 1024 * 1024,
+          checkEveryMs: 10_000,
+          fingerprint: () => contentFingerprint(baseDeps.db),
+          onError: (e) => baseDeps.logger.warn('response cache disabled: content fingerprint unavailable', { error: String(e) }),
+        });
+  // Every web-cache purge (admin edits) first empties this instance's response cache, so the page the web refetches is new.
+  const deps: AppDeps = responseCache
+    ? { ...baseDeps, cache: { purgeTags: (tags) => (responseCache.clear(), baseDeps.cache.purgeTags(tags)) } }
+    : baseDeps;
   // Taxonomy + chapter counts cached for 5 minutes outside tests (Supabase egress, 2026-11-28).
   const store = deps.store ?? createSqlStore(deps.db, { taxonomyCacheMs: deps.config.APP_ENV === 'test' ? 0 : 5 * 60_000 });
   const root = new OpenAPIHono<AppEnv>();
@@ -38,6 +56,8 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   // 5 MiB check and the Razorpay webhook caps itself at 256 KB, both below or outside this limit.
   const capped = bodyLimit({ maxSize: JSON_BODY_LIMIT, onError: (c) => errorResponse(c as never, 'PAYLOAD_TOO_LARGE', 413, 'Request body too large') });
   root.use('/api/v1/*', (c, next) => (c.req.path === '/api/v1/uploads' ? next() : capped(c, next)));
+  // Inside CORS and the request context, so cached answers still get fresh CORS, request-id and security headers.
+  if (responseCache) root.use('/api/v1/*', responseCache.middleware);
 
   const v1 = new OpenAPIHono<AppEnv>({
     defaultHook: (result, c) => {

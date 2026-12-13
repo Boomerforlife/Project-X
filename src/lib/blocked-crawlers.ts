@@ -16,6 +16,9 @@
  */
 export const BLOCKED_CRAWLERS = [
   "meta-externalagent", // Meta AI training
+  // Meta AI search indexer. Added 2026-12-14: it began on 12 Dec and made about 40,000 requests a day (1,700 an hour),
+  // rendering pages and fetching every prefetch link with a fresh `_rsc` query, so the CDN never answers for it.
+  "meta-webindexer",
   "Reflectionbot",
   "GPTBot", // OpenAI training (OAI-SearchBot and ChatGPT-User stay allowed)
   "ClaudeBot", // Anthropic training (Claude-SearchBot and Claude-User stay allowed)
