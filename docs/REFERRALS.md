@@ -2,8 +2,10 @@
 
 Status: **live since 2026-12-12** (PR #118, invite-link fix PR #119). Migration 0037 applied; API revision
 `projectx-api-00069-gif` runs with `REFERRALS_ENABLED=true` and the default rules below (20 answers on 2 days, 7 + 7 days,
-5 friends a month, 60 days a year, 7-day claim window); web `projectx-web-00102-niy`. To switch it off, move API traffic to
-`projectx-api-00067-wiv` (same image, flag off) or unset the flag.
+5 friends a month, 60 days a year, 7-day claim window); web `projectx-web-00102-niy`. To switch it off, set
+`REFERRALS_ENABLED=false` on the serving API revision (`gcloud run services update projectx-api --update-env-vars
+REFERRALS_ENABLED=false --no-traffic --tag <x>`, then move traffic to that revision). Do not roll back to `00067-wiv`
+any more: later revisions carry other fixes (the signed-out response cache, PR #123), which that would undo.
 
 ## What students see
 
