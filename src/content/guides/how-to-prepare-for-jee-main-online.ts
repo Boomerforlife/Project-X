@@ -162,11 +162,14 @@ export const guide: Guide = {
   ],
   practiceLinks: [
     { label: "Practise JEE questions", href: "/jee/" },
+    { label: "JEE Main mock tests", href: "/jee/mock-tests/" },
     { label: "Physics practice", href: "/jee/physics/" },
     { label: "Chemistry practice", href: "/jee/chemistry/" },
     { label: "Mathematics practice", href: "/jee/mathematics/" },
   ],
   related: [
+    "jee-main-2027-exam-pattern-marking-and-dates",
+    "free-jee-main-preparation-resources",
     "how-to-practise-chapter-wise-jee-questions",
     "how-to-analyse-a-mock-test",
     "how-to-prepare-for-jee-without-coaching",

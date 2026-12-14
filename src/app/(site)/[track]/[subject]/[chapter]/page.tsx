@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TabbyMascot } from "@/components/mascot/TabbyMascot";
+import { CHAPTER_PAGE } from "@/components/chapter/chapter-page-size";
 import { ChapterQuestions, type ChapterRow } from "@/components/chapter/ChapterQuestions";
+import { RowBody, type RowCard } from "@/components/chapter/RowBody";
 import { PractiseSheet } from "@/components/chapter/PractiseSheet";
 import { EmptyState, PageHeader } from "@/components/layout/PageHeader";
-import { DifficultyChip, TypeChip } from "@/components/ui/Badges";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 import { FULL_PAPERS, getChapter, getChapters, getQuestionCounts, getQuestions, getSubjects } from "@/lib/data";
-import { RichText, richTextToPlain } from "@/components/content/RichText";
+import { richTextToPlain } from "@/components/content/RichText";
 import { routes } from "@/lib/routes";
 import type { QuestionCard } from "@/contracts";
 import { EXAMS, TRACKS, TRACK_INFO, isTrack, type Track } from "@/lib/exams";
@@ -76,7 +77,11 @@ export default async function ChapterPage({ params }: PageProps<"/[track]/[subje
   // Newest paper first; questions without a year (written for TabbyPrep) last, in the API's order.
   const ordered = [...qs].sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
   const rows: ChapterRow[] = ordered.map((q) => ({ id: q.id, slug: q.slug, year: q.year ?? null, type: q.type, difficulty: q.difficulty ?? null, topic: q.topic ?? null, publicPage: Boolean(q.publicPage) }));
-  const bodies = Object.fromEntries(ordered.map((q) => [q.id, <RowBody key={q.id} q={q} />]));
+  // Rows the list shows first are rendered here; the others travel as text (see ChapterQuestions).
+  const bodies = Object.fromEntries(ordered.slice(0, CHAPTER_PAGE).map((q) => [q.id, <RowBody key={q.id} q={q} />]));
+  const later: Record<string, RowCard> = Object.fromEntries(
+    ordered.slice(CHAPTER_PAGE).map((q) => [q.id, { stem: q.stem, year: q.year, type: q.type, difficulty: q.difficulty }]),
+  );
   const topicNames = Object.fromEntries(c.topics.map((t) => [t.slug, t.name]));
   const years = [...new Set(ordered.map((q) => q.year).filter((y): y is number => typeof y === "number"))].sort((a, b) => b - a);
   // Signed-out visitors practise right on the public question pages (no login); the first one starts the chapter.
@@ -121,7 +126,7 @@ export default async function ChapterPage({ params }: PageProps<"/[track]/[subje
           </h2>
           {qs.length ? (
             <>
-              <ChapterQuestions rows={rows} bodies={bodies} track={track} exam={info.primaryExam} subject={s.id} chapter={c.slug} chapterName={c.name} topicNames={topicNames} />
+              <ChapterQuestions rows={rows} bodies={bodies} later={later} track={track} exam={info.primaryExam} subject={s.id} chapter={c.slug} chapterName={c.name} topicNames={topicNames} />
               <ChapterAnalysis stats={stats} chapter={c.name} exam={exam} track={track} />
               <AllQuestions questions={ordered} track={track} chapter={c.name} />
             </>
@@ -176,24 +181,6 @@ export default async function ChapterPage({ params }: PageProps<"/[track]/[subje
             )}
           </nav>
         </aside>
-      </div>
-    </>
-  );
-}
-
-/** A question row's content, rendered on the server (maths included) and handed to the filterable list. */
-function RowBody({ q }: { q: QuestionCard }) {
-  return (
-    <>
-      {/* The question leads; generous leading and padding keep inline maths from being clipped by the clamp. */}
-      <p className="line-clamp-4 break-words py-1 text-base leading-[1.75] text-fg-soft group-hover:text-fg sm:text-[1.0625rem]">
-        <RichText value={q.stem} inline />
-      </p>
-      <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-line pt-3 text-xs text-fg-muted">
-        {/* Only previous-year questions carry a year. */}
-        {q.year ? <span className="rounded-sm border border-line px-1.5 py-0.5 text-[11px] text-fg-muted">PYQ {q.year}</span> : null}
-        <TypeChip type={q.type} />
-        {q.difficulty && <DifficultyChip difficulty={q.difficulty} />}
       </div>
     </>
   );

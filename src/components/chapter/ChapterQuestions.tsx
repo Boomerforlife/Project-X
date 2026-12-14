@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useMemo, useState, type ReactNode } from "react";
@@ -14,23 +15,32 @@ import { routes } from "@/lib/routes";
 import { QUESTION_TYPE_LABEL } from "@/lib/subjects";
 import { applyFilters, filterOptions, type ChapterRow } from "@/lib/chapter-filter";
 import { useQueryState } from "./useQueryState";
+import { CHAPTER_PAGE } from "./chapter-page-size";
 import { AdSlot, useInfeedPositions } from "@/components/ads/AdSlot";
 import { useWhenLoaded } from "@/lib/useWhenLoaded";
+import type { RowCard } from "./RowBody";
+
+/** Rows past the server-rendered first page are typeset here, so KaTeX only downloads when one is shown. */
+const LaterRowBody = dynamic(() => import("./RowBody").then((m) => m.RowBody), {
+  loading: () => <span aria-hidden className="block h-16 animate-pulse rounded bg-surface-2 motion-reduce:animate-none" />,
+});
 
 export type { ChapterRow } from "@/lib/chapter-filter";
 
-const PAGE = 25;
+const PAGE = CHAPTER_PAGE;
 const DIFF_LABEL: Record<Difficulty, string> = { easy: "Easy", medium: "Medium", hard: "Hard" };
 
 /**
  * The chapter's question list for everyone (UX audit P1.2): filter by year, type, difficulty and topic (when topics are
  * tagged), plus the student's own mistakes and bookmarks when signed in; "Practise these" walks the filtered list in the
- * player with Previous/Next. Row bodies are rendered on the server (maths included) and passed in, so the HTML stays
- * complete for crawlers and this island ships no KaTeX.
+ * player with Previous/Next. The first page of rows is rendered on the server (maths included) and passed in as
+ * `bodies`; the rest arrive as plain text in `later` and are typeset in the browser only when shown. Sending every
+ * rendered row made large chapter pages several megabytes. Crawlers reach every question through the page's index.
  */
 export function ChapterQuestions({
   rows,
   bodies,
+  later,
   track,
   exam,
   subject,
@@ -40,6 +50,7 @@ export function ChapterQuestions({
 }: {
   rows: ChapterRow[];
   bodies: Record<string, ReactNode>;
+  later: Record<string, RowCard>;
   track: Track;
   exam: ExamId;
   subject: SubjectId;
@@ -159,7 +170,7 @@ export function ChapterQuestions({
               <>
                 <span className="w-7 shrink-0 pt-1 font-pixel text-[0.65rem] tabular-nums text-fg-subtle group-hover:text-fg-muted">{String(i + 1).padStart(2, "0")}</span>
                 <div className="min-w-0 flex-1">
-                  {bodies[r.id]}
+                  {bodies[r.id] ?? (later[r.id] ? <LaterRowBody q={later[r.id]!} /> : null)}
                   <div className="mt-3 flex flex-wrap gap-2 empty:hidden">{badges}</div>
                 </div>
               </>

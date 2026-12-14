@@ -3,14 +3,15 @@ import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import type { Chapter, Subject } from "@/contracts";
-import { pct, questionStats, yearSpan, type QuestionStats } from "@/lib/chapter-stats";
+import type { Subject } from "@/contracts";
+import { pct, yearSpan } from "@/lib/chapter-stats";
 import { cn } from "@/lib/cn";
-import { getChapters, getExams, getQuestions, getSubjects } from "@/lib/data";
+import { getExams, getSubjects } from "@/lib/data";
 import { TRACKS, TRACK_INFO, examLabel, isTrack, type Track } from "@/lib/exams";
 import { routes } from "@/lib/routes";
 import { NOT_FOUND_METADATA, pageMetadata, safeMetadata } from "@/lib/seo";
 import { SUBJECT_STYLE } from "@/lib/subjects";
+import { subjectWeightage, type ChapterWeight } from "@/lib/weightage";
 
 /**
  * /jee/chapter-weightage/: how many previous-year questions each chapter has, per subject and per year, counted from the
@@ -21,22 +22,20 @@ export async function generateStaticParams() {
   return TRACKS.map((track) => ({ track }));
 }
 
-type Row = { chapter: Chapter; stats: QuestionStats };
-type SubjectBlock = { subject: Subject; rows: Row[]; total: number };
+type SubjectBlock = { subject: Subject; rows: ChapterWeight[]; total: number };
 
 async function load(track: string) {
   if (!isTrack(track)) return null;
-  const [subjects, chapters, exams] = await Promise.all([getSubjects(track), getChapters({ track }), getExams(track)]);
-  const rows: Row[] = await Promise.all(
-    chapters.map(async (c) => ({ chapter: c, stats: questionStats(await getQuestions({ subject: c.subject, chapter: c.slug, track })) })),
-  );
-  const blocks: SubjectBlock[] = subjects
-    .map((s) => {
-      // Weightage counts previous-year questions only; practice questions written for the site are left out.
-      const list = rows.filter((r) => r.chapter.subject === s.id).sort((a, b) => b.stats.pyq - a.stats.pyq);
+  const [subjects, exams] = await Promise.all([getSubjects(track), getExams(track)]);
+  // Weightage counts previous-year questions only; practice questions written for the site are left out.
+  const all = await Promise.all(
+    subjects.map(async (s) => {
+      const list = await subjectWeightage(track, s.id);
       return { subject: s, rows: list, total: list.reduce((n, r) => n + r.stats.pyq, 0) };
-    })
-    .filter((b) => b.total > 0);
+    }),
+  );
+  const rows = all.flatMap((b) => b.rows);
+  const blocks: SubjectBlock[] = all.filter((b) => b.total > 0);
   const total = blocks.reduce((n, b) => n + b.total, 0);
   const years = [...new Set(rows.flatMap((r) => r.stats.years.map((y) => y.year)))].sort((a, b) => b - a);
   return { track: track as Track, blocks, total, years, exam: examLabel(track as Track, exams) };

@@ -64,7 +64,7 @@ export function isPossiblePath(pathname: string): boolean {
   if (STATIC_ROOTS.has(root!)) return !SINGLE_PAGE_ROOTS.has(root!) || s.length === 1;
   if (!isTrack(root!)) return false;
   if (s.length === 1) return true;
-  if (second === "chapter-weightage") return s.length === 2;
+  if (second === "chapter-weightage" || second === "mock-tests") return s.length === 2;
   if (second === "questions") return s.length === 3;
   if (second === "pyq") {
     if (s.length === 2) return true;

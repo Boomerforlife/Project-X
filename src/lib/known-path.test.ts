@@ -15,6 +15,8 @@ describe("isPossiblePath", () => {
       "/jee/physics/electrostatics/",
       "/neet/biology/cell/",
       "/jee/chapter-weightage/",
+      "/jee/mock-tests/",
+      "/neet/mock-tests/",
       "/jee/pyq/",
       "/jee/pyq/2024/",
       "/jee/pyq/2024/jee-main-2024-04-08-shift-1/",
@@ -36,6 +38,7 @@ describe("isPossiblePath", () => {
       "/jee/questions/",
       "/jee/questions/a/b/",
       "/jee/chapter-weightage/x/",
+      "/jee/mock-tests/x/",
       "/questions/some-cuet-question-slug/",
       "/exams/x/",
     ])

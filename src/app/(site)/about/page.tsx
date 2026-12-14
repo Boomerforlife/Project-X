@@ -3,8 +3,9 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { OnwardLinks } from "@/components/site/OnwardLinks";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { brandFacts, fmt, type TrackFacts } from "@/lib/brand-facts";
+import { LEGAL } from "@/lib/legal";
 import { PAPERS_VISIBLE } from "@/lib/data";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, webApplicationJsonLd } from "@/lib/seo";
 import { SITE, absoluteUrl } from "@/lib/site";
 
 /**
@@ -33,6 +34,7 @@ export default async function AboutPage() {
           isPartOf: { "@id": `${SITE.url}/#website` },
         }}
       />
+      <JsonLd data={webApplicationJsonLd()} />
       <PageHeader
         crumbs={[
           { name: "Home", path: "/" },
@@ -101,14 +103,22 @@ export default async function AboutPage() {
             sorts them by chapter for practice.
           </Qa>
           <Qa q="Which exams does it cover?">
-            JEE Main previous-year questions in Physics, Chemistry and Mathematics today. Other exams are added only when their
-            questions are checked, and appear on the site when they are ready.
+            JEE Main, NEET (UG) and CUET UG. The counts above are what is published today; an exam appears only once its
+            questions are on the site.
           </Qa>
           <Qa q="Are the answers correct?">
             Previous-year answers are checked against NTA&rsquo;s final answer key, and each question page shows its answer
             source. If you think a question or answer is wrong, use the report button on that question or{" "}
             <Link href="/contact/">contact us</Link>.
           </Qa>
+        </section>
+
+        <section className="space-y-3">
+          <h2>Who runs it</h2>
+          <p>
+            {SITE.name} is run by {LEGAL.operator}, based in {LEGAL.address}. Questions, corrections and complaints go to{" "}
+            <a href={`mailto:${LEGAL.supportEmail}`}>{LEGAL.supportEmail}</a> or the <Link href="/contact/">contact page</Link>.
+          </p>
         </section>
 
         <OnwardLinks keys={["practice", "pyqs", "studyPlans", "pricing", "contact"]} />

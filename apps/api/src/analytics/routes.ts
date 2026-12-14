@@ -27,6 +27,10 @@ export const ANALYTICS_EVENTS = [
   'page_view',
   'new_visitor',
   'invite_shared',
+  // Acquisition channel (src/lib/channel.ts on the web): dim is a code such as search_google or ai_chatgpt.
+  'visit_source',
+  'signup_source',
+  'practice_source',
 ] as const;
 const EVENTS = new Set<string>(ANALYTICS_EVENTS);
 

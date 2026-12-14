@@ -40,6 +40,40 @@ function Block({ b }: { b: GuideBlock }) {
           ))}
         </ol>
       );
+    case "table":
+      return (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <caption className="sr-only">{b.caption}</caption>
+            <thead className="text-xs text-fg-muted">
+              <tr className="border-b border-line">
+                {b.head.map((h) => (
+                  <th key={h} scope="col" className="py-2 pr-4 font-medium">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {b.rows.map((r) => (
+                <tr key={r.join("|")} className="border-b border-line/60 align-top">
+                  {r.map((c, i) =>
+                    i === 0 ? (
+                      <th key={i} scope="row" className="py-2 pr-4 font-medium text-fg-soft">
+                        {c}
+                      </th>
+                    ) : (
+                      <td key={i} className="py-2 pr-4 text-fg-muted">
+                        {c}
+                      </td>
+                    ),
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
     case "note":
       return <p className="rounded-lg border border-line bg-surface p-4 text-sm leading-relaxed text-fg-muted">{b.text}</p>;
     case "link": {
@@ -68,7 +102,7 @@ export default async function GuidePage({ params }: PageProps<"/resources/[slug]
   const related = g.related.map(getGuide).filter((x): x is NonNullable<typeof x> => !!x);
   return (
     <>
-      <JsonLd data={articleJsonLd({ title: g.title, description: g.description, path, published: g.published, updated: g.updated })} />
+      <JsonLd data={articleJsonLd({ title: g.title, description: g.description, path, published: g.published, updated: g.updated, citations: g.sources?.items.map((s) => s.href) })} />
       <PageHeader
         crumbs={[
           { name: "Home", path: "/" },
@@ -94,6 +128,32 @@ export default async function GuidePage({ params }: PageProps<"/resources/[slug]
               ))}
             </section>
           ))}
+          {g.sources && (
+            <section aria-labelledby="sources-h" className="space-y-3 text-sm">
+              <h2 id="sources-h" className="text-xl font-semibold">
+                Official sources
+              </h2>
+              <p className="text-fg-muted">
+                Checked on <time dateTime={g.sources.checked}>{fmt(g.sources.checked)}</time>. NTA can revise any of this, so confirm on the official site before you rely on it.
+              </p>
+              <ul className="list-disc space-y-1.5 pl-5">
+                {g.sources.items.map((s) => (
+                  <li key={s.href}>
+                    <a href={s.href} rel="noopener" className="break-words underline underline-offset-4 hover:text-fg">
+                      {s.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <p className="text-sm text-fg-subtle">
+            Written and maintained by the TabbyPrep team. Spotted a mistake?{" "}
+            <Link href="/contact/" className="underline underline-offset-4 hover:text-fg">
+              Tell us
+            </Link>
+            .
+          </p>
           <section className="rounded-xl border border-line bg-surface p-6">
             <h2 className="text-xl font-semibold">Put it into practice</h2>
             <ul className="mt-3 flex flex-wrap gap-2">

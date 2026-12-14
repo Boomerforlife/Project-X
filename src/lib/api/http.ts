@@ -109,7 +109,9 @@ export async function apiFetch<S extends z.ZodType>(path: string, opts: ApiFetch
   let attempt = 0;
   for (;;) {
     try {
-      return await once(path, opts);
+      // While rendering, React memoizes identical GETs, failures included: without a signal of its own a retry gets the
+      // same 429 back and never reaches the API (this failed whole builds).
+      return await once(path, attempt && !opts.signal ? { ...opts, signal: new AbortController().signal } : opts);
     } catch (e) {
       const retriable =
         e instanceof ApiError && (e.code === "NETWORK" || e.status === 429 || e.status === 503) && attempt < maxRetry;

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LEGAL } from "@/lib/legal";
 import { INDEXABLE, SITE, absoluteUrl, SOCIAL_PROFILES } from "@/lib/site";
 
 /**
@@ -88,6 +89,7 @@ export function siteJsonLd() {
     url: `${SITE.url}/`,
     logo: { "@type": "ImageObject", url: absoluteUrl("/logo.png"), width: 512, height: 512 },
     description: SITE.description,
+    contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: LEGAL.supportEmail, url: absoluteUrl("/contact/") },
     ...(SITE_PROFILES.length ? { sameAs: SITE_PROFILES } : {}),
   };
   return [
@@ -106,8 +108,29 @@ export function siteJsonLd() {
   ];
 }
 
+/**
+ * The product as an entity (what kind of thing it is, who it is for, that it is free to start). No rating or review:
+ * there are none to quote, so this is a description for machines, not a bid for a rich result.
+ */
+export function webApplicationJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "@id": `${SITE.url}/#app`,
+    name: SITE.name,
+    url: `${SITE.url}/`,
+    description: SITE.description,
+    applicationCategory: "EducationalApplication",
+    operatingSystem: "Any (web browser)",
+    inLanguage: "en-IN",
+    audience: { "@type": "EducationalAudience", educationalRole: "student", geographicArea: { "@type": "Country", name: "India" } },
+    offers: { "@type": "Offer", price: "0", priceCurrency: "INR", description: "Free tier: chapter practice with answers. Optional paid Plus pass." },
+    publisher: { "@id": `${SITE.url}/#organization` },
+  };
+}
+
 /** Article markup for editorial guides. Describes only what the page shows: no ratings, no invented author. */
-export function articleJsonLd(a: { title: string; description: string; path: string; published: string; updated: string }) {
+export function articleJsonLd(a: { title: string; description: string; path: string; published: string; updated: string; citations?: string[] }) {
   const org = { "@type": "Organization", "@id": `${SITE.url}/#organization`, name: SITE.name, url: `${SITE.url}/` };
   return {
     "@context": "https://schema.org",
@@ -118,6 +141,7 @@ export function articleJsonLd(a: { title: string; description: string; path: str
     datePublished: a.published,
     dateModified: a.updated,
     inLanguage: "en-IN",
+    ...(a.citations?.length ? { citation: a.citations } : {}),
     author: org,
     publisher: { ...org, logo: { "@type": "ImageObject", url: absoluteUrl("/logo.png") } },
   };

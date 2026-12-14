@@ -96,6 +96,14 @@ export default async function PyqHubPage({ params }: PageProps<"/[track]/pyq">) 
             ))}
           </div>
         )}
+        {real.length > 0 && FULL_PAPERS && (
+          <p className="mt-4 text-sm text-fg-muted">
+            Want to sit one as a test?{" "}
+            <Link href={`/${track}/mock-tests/`} className="text-fg underline underline-offset-4">
+              How the mock tests work
+            </Link>
+          </p>
+        )}
         {years.length > 0 && (
           <nav aria-label="Years" className="mt-6 flex flex-wrap gap-2">
             {years.map(({ year, papers: list }) => (

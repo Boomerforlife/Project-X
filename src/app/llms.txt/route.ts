@@ -51,7 +51,13 @@ export async function GET() {
     "",
     `- [About ${SITE.name}](${absoluteUrl("/about/")}): what the site is and where its questions come from`,
     `- [JEE practice by subject and chapter](${absoluteUrl("/jee/")})`,
-    ...(FULL_PAPERS ? [`- [Full JEE Main previous-year papers in an exam-style CBT](${absoluteUrl("/jee/pyq/")})`] : []),
+    ...(FULL_PAPERS
+      ? [
+          `- [Full JEE Main previous-year papers in an exam-style CBT](${absoluteUrl("/jee/pyq/")})`,
+          `- [JEE Main mock tests from previous-year papers](${absoluteUrl("/jee/mock-tests/")}): free account needed; monthly limit on the free plan`,
+        ]
+      : []),
+    `- [JEE Main chapter-wise weightage](${absoluteUrl("/jee/chapter-weightage/")}): previous-year question counts per chapter and year`,
     `- [Free and Plus plans](${absoluteUrl("/pricing/")})`,
     `- [Contact](${absoluteUrl("/contact/")})`,
     "",
