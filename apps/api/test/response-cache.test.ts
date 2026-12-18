@@ -1,11 +1,12 @@
 import { Hono } from 'hono';
 import { describe, expect, it } from 'vitest';
+import { createContentVersion } from '../src/lib/content-version';
 import { createResponseCache, sharedTtlMs } from '../src/lib/response-cache';
 
 const CONTENT = 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400, stale-if-error=86400';
 const LIST = 'public, max-age=0, s-maxage=300, stale-while-revalidate=600';
 
-function setup(over: { maxBytes?: number; maxEntryBytes?: number } = {}) {
+function setup(over: { maxBytes?: number; maxEntryBytes?: number; longTtlMs?: number } = {}) {
   let t = 1_000_000;
   let fp = 'v1';
   let fpFails = false;
@@ -16,12 +17,16 @@ function setup(over: { maxBytes?: number; maxEntryBytes?: number } = {}) {
     maxTtlMs: 3_600_000,
     maxBytes: over.maxBytes ?? 1_000_000,
     maxEntryBytes: over.maxEntryBytes ?? 100_000,
-    checkEveryMs: 10_000,
-    fingerprint: async () => {
-      fpReads++;
-      if (fpFails) throw new Error('db down');
-      return fp;
-    },
+    ...(over.longTtlMs ? { longTtlMs: over.longTtlMs, longFromSMaxAgeSec: 3600 } : {}),
+    version: createContentVersion({
+      checkEveryMs: 10_000,
+      fingerprint: async () => {
+        fpReads++;
+        if (fpFails) throw new Error('db down');
+        return fp;
+      },
+      now: () => t,
+    }),
     now: () => t,
   });
   const app = new Hono();
@@ -85,6 +90,13 @@ describe('sharedTtlMs', () => {
     expect(sharedTtlMs(LIST, 3_600_000)).toBe(300_000);
     expect(sharedTtlMs('public, max-age=300, s-maxage=86400', 3_600_000)).toBe(3_600_000);
   });
+  it('gives content responses the long lifetime and keeps short lists short', () => {
+    const long = { ttlMs: 86_400_000, fromSMaxAgeSec: 3600 };
+    expect(sharedTtlMs(CONTENT, 3_600_000, long)).toBe(86_400_000);
+    expect(sharedTtlMs('public, max-age=300, s-maxage=86400', 3_600_000, long)).toBe(86_400_000);
+    expect(sharedTtlMs(LIST, 3_600_000, long)).toBe(300_000);
+    expect(sharedTtlMs('private, no-store', 3_600_000, long)).toBe(0);
+  });
   it('refuses anything not meant for shared caches', () => {
     expect(sharedTtlMs(null, 1000)).toBe(0);
     expect(sharedTtlMs('private, no-store', 1000)).toBe(0);
@@ -107,6 +119,21 @@ describe('response cache', () => {
     expect(b.headers.get('Cache-Tag')).toBe('chslug-optics');
     expect(b.headers.get('Content-Type')).toContain('application/json');
     expect(b.headers.get('X-Request-Id')).not.toBe(a.headers.get('X-Request-Id'));
+  });
+
+  it('keeps content responses for the long lifetime while the version is unchanged', async () => {
+    const s = setup({ longTtlMs: 86_400_000 });
+    await s.get('/api/v1/public/chapters/optics');
+    s.tick(23 * 3_600_000);
+    await s.get('/api/v1/public/chapters/optics');
+    expect(s.calls['chapter']).toBe(1);
+    await s.get('/api/v1/public/papers');
+    s.tick(301_000);
+    await s.get('/api/v1/public/papers'); // lists keep their 5 minutes
+    expect(s.calls['papers']).toBe(2);
+    s.tick(2 * 3_600_000);
+    await s.get('/api/v1/public/chapters/optics');
+    expect(s.calls['chapter']).toBe(2);
   });
 
   it('keys on path and query string', async () => {
@@ -217,8 +244,7 @@ describe('response cache', () => {
       maxTtlMs: 3_600_000,
       maxBytes: 1_000_000,
       maxEntryBytes: 100_000,
-      checkEveryMs: 10_000,
-      fingerprint: async () => 'v',
+      version: createContentVersion({ checkEveryMs: 10_000, fingerprint: async () => 'v' }),
     });
     const app = new Hono();
     app.use('*', cache.middleware);

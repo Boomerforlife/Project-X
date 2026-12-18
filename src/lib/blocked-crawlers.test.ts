@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import robots from "@/app/robots";
-import { BLOCKED_CRAWLERS, isBlockedCrawler } from "./blocked-crawlers";
+import { BLOCKED_CRAWLERS, REFUSED_PREFETCH_PATH, isBlockedCrawler, pageOnlyCrawlerRewrites } from "./blocked-crawlers";
 
 const blocked = [
   // Seen in the web logs, 9–10 Dec 2026.
@@ -55,5 +55,23 @@ describe("robots.txt", () => {
     const rules = Array.isArray(r.rules) ? r.rules : [r.rules];
     expect(rules).toContainEqual({ userAgent: [...BLOCKED_CRAWLERS], disallow: "/" });
     expect(rules).toContainEqual({ userAgent: "*", allow: "/" });
+  });
+});
+
+describe("page-only crawler rewrites", () => {
+  const [rule] = pageOnlyCrawlerRewrites();
+  const uaRe = new RegExp(`^${rule!.has[0]!.value}$`); // Next matches `has` values as a whole-string regex
+  it("matches OAI-SearchBot's prefetch data requests and sends them to the 403 route", () => {
+    expect(uaRe.test("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; OAI-SearchBot/1.0; +https://openai.com/searchbot")).toBe(true);
+    expect(rule!.has[1]).toEqual({ type: "query", key: "_rsc" });
+    expect(rule!.destination).toBe(REFUSED_PREFETCH_PATH);
+  });
+  it("never matches people, ChatGPT-User or other crawlers", () => {
+    for (const ua of [
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36",
+      "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+      "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.1.1 Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)",
+    ]) expect(uaRe.test(ua)).toBe(false);
   });
 });

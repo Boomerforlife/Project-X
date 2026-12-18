@@ -42,3 +42,32 @@ const BLOCKED_RE = new RegExp(`(?:^|[^A-Za-z0-9-])(?:${BLOCKED_CRAWLERS.map(esca
 export function isBlockedCrawler(userAgent: string | null | undefined): boolean {
   return !!userAgent && BLOCKED_RE.test(userAgent);
 }
+
+/**
+ * Crawlers allowed to read every page but not the background data Next.js fetches for links a page might open next
+ * (owner decision 2026-12-18). On 17–18 Dec OAI-SearchBot made about 20,500 requests a day, 83 % of all traffic,
+ * and about 19,100 of them were those prefetches (`?_rsc=`). A search indexer only needs the HTML, so refusing the
+ * prefetches keeps every page indexable for ChatGPT search while removing most of the load. ChatGPT-User (a person
+ * asking ChatGPT to open a page) is not affected.
+ *
+ * Enforced by next.config.ts rewrites, not src/proxy.ts: Next strips `_rsc` and the RSC headers from the request the
+ * proxy sees, so only the router can tell a prefetch from a page.
+ */
+export const PAGE_ONLY_CRAWLERS = ["OAI-SearchBot"] as const;
+
+/** Where refused prefetches are sent (src/app/api/crawler-refused/route.ts answers 403). */
+export const REFUSED_PREFETCH_PATH = "/api/crawler-refused/";
+
+/** next.config.ts `rewrites().beforeFiles`: a page-only crawler's `_rsc` requests go to the 403 route. */
+export function pageOnlyCrawlerRewrites() {
+  return [
+    {
+      source: "/:path*",
+      has: [
+        { type: "header" as const, key: "user-agent", value: `.*(?:${PAGE_ONLY_CRAWLERS.map(escape).join("|")}).*` },
+        { type: "query" as const, key: "_rsc" },
+      ],
+      destination: REFUSED_PREFETCH_PATH,
+    },
+  ];
+}
