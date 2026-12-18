@@ -7,17 +7,19 @@
  *
  * What is cached: only GET requests under the given path prefixes, with no Authorization header and no
  * If-None-Match, whose response is a 200 JSON body marked `public` with an `s-maxage`. An entry lives for that
- * s-maxage, capped at `maxTtlMs`, so time-dependent lists keep their short lifetime.
+ * s-maxage, capped at `maxTtlMs`, so time-dependent lists keep their short lifetime. Content responses (s-maxage of
+ * an hour or more) live `longTtlMs` (24 h since 2026-12-18: with 1 h most chapter pages were never asked for twice in
+ * time, so the cache missed about half the time).
  *
- * Freshness: `fingerprint()` is re-read at most every `checkEveryMs` while the cache is in use. It must change
- * whenever public content may have changed (the API uses Postgres's per-table write counters), so admin edits and
- * the publishing jobs, which run in their own process, are picked up within seconds on every instance. When it changes,
- * or cannot be read, everything is dropped. `clear()` drops everything at once; the API calls it before purging the
+ * Freshness: the content version (lib/content-version.ts) changes whenever public content may have changed (the API
+ * uses Postgres's per-table write counters), so admin edits and the publishing jobs, which run in their own process,
+ * are picked up within seconds on every instance. When it changes, or cannot be read, everything is dropped. `clear()` drops everything at once; the API calls it before purging the
  * web cache, so a page refetched right after an admin edit never gets the old copy from this instance.
  */
 import type { MiddlewareHandler } from 'hono';
 import type { Db } from '@projectx/db';
 import type { AppEnv } from './http';
+import type { ContentVersion } from './content-version';
 
 /**
  * Tables that students' own activity writes to, and that no cached public response reads. Writes to them are left out
@@ -55,16 +57,19 @@ export interface ResponseCacheOptions {
   prefixes: readonly string[];
   /** Upper bound on an entry's life, whatever its s-maxage says. */
   maxTtlMs: number;
+  /**
+   * Content responses (s-maxage of at least `longFromSMaxAgeSec`) live this long instead. Safe because the content
+   * version empties the cache within seconds of any change; shorter s-maxage values (lists, search) keep their own.
+   */
+  longTtlMs?: number;
+  longFromSMaxAgeSec?: number;
   /** Total body bytes kept; the least recently used entries are dropped first. */
   maxBytes: number;
   /** Larger bodies are not kept. */
   maxEntryBytes: number;
-  /** How often the content fingerprint is re-read while the cache is in use. */
-  checkEveryMs: number;
-  /** Changes whenever public content may have changed. A throw disables the cache until it can be read again. */
-  fingerprint: () => Promise<string>;
+  /** Changes whenever public content may have changed (lib/content-version.ts). null disables the cache. */
+  version: ContentVersion;
   now?: () => number;
-  onError?: (e: unknown) => void;
 }
 
 export interface ResponseCache {
@@ -85,13 +90,19 @@ interface Entry {
 const SKIP_HEADERS = new Set(['set-cookie', 'x-request-id', 'retry-after', 'date', 'content-length']);
 
 /** Milliseconds an entry may live: s-maxage of a public response, capped; 0 when the response must not be shared. */
-export function sharedTtlMs(cacheControl: string | null, maxTtlMs: number): number {
+export function sharedTtlMs(
+  cacheControl: string | null,
+  maxTtlMs: number,
+  long?: { ttlMs: number; fromSMaxAgeSec: number },
+): number {
   if (!cacheControl) return 0;
   const cc = cacheControl.toLowerCase();
   if (!/(^|[\s,])public([\s,]|$)/.test(cc) || /no-store|private|no-cache/.test(cc)) return 0;
   const m = /(?:^|[\s,])s-maxage=(\d+)/.exec(cc);
   if (!m) return 0;
-  return Math.min(Number(m[1]) * 1000, maxTtlMs);
+  const sMaxAge = Number(m[1]);
+  if (long && sMaxAge >= long.fromSMaxAgeSec) return long.ttlMs;
+  return Math.min(sMaxAge * 1000, maxTtlMs);
 }
 
 export function createResponseCache(opts: ResponseCacheOptions): ResponseCache {
@@ -103,8 +114,7 @@ export function createResponseCache(opts: ResponseCacheOptions): ResponseCache {
   /** Bumped on every clear, so a response computed before a clear is not stored after it. */
   let epoch = 0;
   let fp: string | null = null;
-  let checkedAt = 0;
-  let checking: Promise<boolean> | null = null;
+  const long = opts.longTtlMs ? { ttlMs: opts.longTtlMs, fromSMaxAgeSec: opts.longFromSMaxAgeSec ?? 3600 } : undefined;
 
   const clear = () => {
     map.clear();
@@ -118,26 +128,12 @@ export function createResponseCache(opts: ResponseCacheOptions): ResponseCache {
     bytes -= e.size;
   };
 
-  /** True when the cache may be used: the fingerprint was read recently, and everything is dropped if it changed. */
-  const ready = (): Promise<boolean> => {
-    if (fp !== null && now() - checkedAt < opts.checkEveryMs) return Promise.resolve(true);
-    checking ??= (async () => {
-      try {
-        const v = await opts.fingerprint();
-        if (v !== fp) clear();
-        fp = v;
-        checkedAt = now();
-        return true;
-      } catch (e) {
-        clear();
-        fp = null;
-        opts.onError?.(e);
-        return false;
-      } finally {
-        checking = null;
-      }
-    })();
-    return checking;
+  /** True when the cache may be used; everything is dropped when the content version changes or cannot be read. */
+  const ready = async (): Promise<boolean> => {
+    const v = await opts.version.current();
+    if (v !== fp) clear();
+    fp = v;
+    return v !== null;
   };
 
   const middleware: MiddlewareHandler<AppEnv> = async (c, next) => {
@@ -172,7 +168,7 @@ export function createResponseCache(opts: ResponseCacheOptions): ResponseCache {
     const res = c.res;
     if (res.status !== 200 || res.headers.has('set-cookie')) return;
     if (!(res.headers.get('content-type') ?? '').includes('application/json')) return;
-    const ttl = sharedTtlMs(res.headers.get('cache-control'), opts.maxTtlMs);
+    const ttl = sharedTtlMs(res.headers.get('cache-control'), opts.maxTtlMs, long);
     if (ttl <= 0) return;
     const body = await res.clone().text();
     const size = Buffer.byteLength(body);

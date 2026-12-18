@@ -582,32 +582,59 @@ export interface SqlStoreOptions {
    * share of Supabase egress (2026-11-28: ~75k full taxonomy loads in two weeks). 0 = no cache (tests).
    */
   taxonomyCacheMs?: number;
+  /**
+   * When given, the taxonomy is kept for `ttlMs` (24 h) for as long as the content version is unchanged, and reloaded
+   * as soon as it changes (2026-12-18: the 5-minute reload of about 580 KB was the largest remaining egress). While
+   * the version is unknown, `taxonomyCacheMs` applies as before.
+   */
+  taxonomyVersion?: TaxonomyVersion;
   now?: () => number;
 }
 
-type Cached<T> = { at: number; value: Promise<T> };
+/** `peek` must not query: it is called inside a transaction (see lib/content-version.ts). */
+export interface TaxonomyVersion {
+  peek(): string | null;
+  ttlMs: number;
+}
 
-/** Wraps a TaxonomyRepo so concurrent and repeated calls share one result for `ttlMs`. Failed loads are not cached. */
-export function cachedTaxonomy(inner: (tx: Tx) => TaxonomyRepo, ttlMs: number, now: () => number = Date.now) {
+type Cached<T> = { at: number; version: string | null; value: Promise<T> };
+
+/**
+ * Wraps a TaxonomyRepo so concurrent and repeated calls share one result: for `version.ttlMs` while the content
+ * version is known and unchanged, otherwise for `ttlMs`. Failed loads are not cached.
+ */
+export function cachedTaxonomy(
+  inner: (tx: Tx) => TaxonomyRepo,
+  ttlMs: number,
+  now: () => number = Date.now,
+  version?: TaxonomyVersion,
+) {
   let load: Cached<Awaited<ReturnType<TaxonomyRepo['load']>>> | null = null;
   let counts: Cached<Awaited<ReturnType<TaxonomyRepo['publishedCounts']>>> | null = null;
-  const fresh = (c: { at: number } | null) => c !== null && now() - c.at < ttlMs;
+  const fresh = (c: Cached<unknown> | null, v: string | null) => {
+    if (c === null) return false;
+    const age = now() - c.at;
+    if (v !== null && version) return c.version === v && age < version.ttlMs;
+    return age < ttlMs;
+  };
   return (tx: Tx): TaxonomyRepo => {
     if (ttlMs <= 0) return inner(tx);
     const repo = inner(tx);
     return {
       load: () => {
-        if (!fresh(load)) {
+        const v = version?.peek() ?? null;
+        if (!fresh(load, v)) {
           const value = repo.load();
-          load = { at: now(), value };
+          load = { at: now(), version: v, value };
           value.catch(() => { load = null; });
         }
         return load!.value;
       },
       publishedCounts: () => {
-        if (!fresh(counts)) {
+        const v = version?.peek() ?? null;
+        if (!fresh(counts, v)) {
           const value = repo.publishedCounts();
-          counts = { at: now(), value };
+          counts = { at: now(), version: v, value };
           value.catch(() => { counts = null; });
         }
         return counts!.value;
@@ -617,7 +644,7 @@ export function cachedTaxonomy(inner: (tx: Tx) => TaxonomyRepo, ttlMs: number, n
 }
 
 export function createSqlStore(db: Db, opts: SqlStoreOptions = {}): Store {
-  const taxonomy = cachedTaxonomy(taxonomyRepo, opts.taxonomyCacheMs ?? 0, opts.now);
+  const taxonomy = cachedTaxonomy(taxonomyRepo, opts.taxonomyCacheMs ?? 0, opts.now, opts.taxonomyVersion);
   return {
     service: (fn) =>
       db.withService((tx) => {

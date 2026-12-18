@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import renamedQuestionSlugs from "./src/lib/renamed-question-slugs.json";
+import { pageOnlyCrawlerRewrites } from "./src/lib/blocked-crawlers";
 
 /** Origin ("https://host[:port]") of a URL-ish env value, or null when unset/invalid. */
 function originOf(value: string | undefined): string | null {
@@ -110,6 +111,10 @@ const nextConfig: NextConfig = {
         permanent: true,
       })),
     ];
+  },
+  // OAI-SearchBot may read every page but not Next's prefetch data (src/lib/blocked-crawlers.ts, PAGE_ONLY_CRAWLERS).
+  async rewrites() {
+    return { beforeFiles: pageOnlyCrawlerRewrites(), afterFiles: [], fallback: [] };
   },
   async headers() {
     const csp = buildCspHeaders();

@@ -128,3 +128,12 @@ used 0.42 GB.
   read from Postgres's own table statistics, so admin edits and publishing jobs show up as before. Responses carry
   `X-Api-Cache: HIT` or `MISS`.
 
+**2026-12-18: still about 300 MB a day (1.6 GB by 18 Dec).** Budget to finish the cycle under 5 GB: about 130 MB a day.
+- OAI-SearchBot rose to about 20,500 requests a day, 83 % of all traffic; about 19,100 were Next.js prefetch data
+  requests (`?_rsc=`). Owner decision: limit its share. It now gets 403 for prefetch data only
+  (`PAGE_ONLY_CRAWLERS` in `src/lib/blocked-crawlers.ts`); every page stays crawlable, and ChatGPT-User is unaffected.
+- The API re-read the whole taxonomy (about 580 KB) every 5 minutes, about 165 MB a day with constant crawler
+  traffic. The taxonomy and content responses (s-maxage of an hour or more) are now kept 24 hours while the content
+  version is unchanged (`apps/api/src/lib/content-version.ts`), and reloaded within about 10 s of any content write.
+  Replaying 17–18 Dec traffic, public-page reads drop from about 111 MB to about 18 MB a day.
+
