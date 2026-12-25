@@ -24,6 +24,6 @@ export function shortName(displayName: string | null): string | null {
   return initial ? `${first} ${initial.toUpperCase()}.` : first;
 }
 
-export function publicName(userId: string, displayName: string | null, visibility: 'ALIAS' | 'NAME' | 'HIDDEN'): string {
-  return (visibility === 'NAME' ? shortName(displayName) : null) ?? aliasFor(userId);
+export function publicName(userId: string, displayName: string | null, visibility: 'ALIAS' | 'NAME' | 'HIDDEN', chosen: string | null = null): string {
+  return (visibility === 'NAME' ? shortName(displayName) : null) ?? (chosen || aliasFor(userId));
 }

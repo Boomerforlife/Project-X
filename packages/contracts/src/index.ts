@@ -4,6 +4,7 @@ export * from './domain/content';
 export * from './domain/answers';
 export * from './domain/refs';
 export * from './domain/xp';
+export * from './domain/nickname';
 export * from './errors';
 export * from './pagination';
 export * from './ingestion';

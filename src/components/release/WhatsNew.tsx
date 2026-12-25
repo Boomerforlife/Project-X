@@ -57,7 +57,7 @@ function Announcement({ s, open }: { s: DemoState; open: boolean }) {
       title: "XP and levels that mean something",
       body: `New questions, mistakes you fix later, practice days and full papers earn XP.${xp > 0 ? ` What you had is kept: you are on level ${level(xp).level} with ${xp.toLocaleString("en-IN")} XP.` : ""}`,
     },
-    { icon: "crown" as const, title: "Leaderboard", body: "Weekly and all-time. You appear under a nickname unless you choose your first name, or to be hidden." },
+    { icon: "crown" as const, title: "Leaderboard", body: "Weekly and all-time. You start with a random nickname. Set your own, use your first name, or stay hidden." },
     { icon: "book" as const, title: "Clearer navigation", body: "The leaderboard has its own link at the top, and your level is always in view next to your menu." },
     { icon: "spark" as const, title: "Tabby Plus, explained properly", body: "See what each part looks like and how many free papers you have left this month." },
   ];

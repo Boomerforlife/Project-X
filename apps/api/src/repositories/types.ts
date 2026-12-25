@@ -274,6 +274,7 @@ export interface ProfileRow {
   onboarding_completed_at: Date | null;
   class_level: '11' | '12' | 'dropper' | null;
   leaderboard_visibility: 'ALIAS' | 'NAME' | 'HIDDEN';
+  leaderboard_alias: string | null;
   last_seen_release: string | null;
   created_at: Date;
 }
@@ -573,7 +574,7 @@ export interface UserRepo {
   getProfile(userId: string): Promise<ProfileRow | null>;
   updateProfile(
     userId: string,
-    patch: Partial<Pick<ProfileRow, 'display_name' | 'timezone' | 'target_exam_id' | 'target_year' | 'daily_goal_attempts' | 'class_level' | 'leaderboard_visibility' | 'last_seen_release'>> & {
+    patch: Partial<Pick<ProfileRow, 'display_name' | 'timezone' | 'target_exam_id' | 'target_year' | 'daily_goal_attempts' | 'class_level' | 'leaderboard_visibility' | 'leaderboard_alias' | 'last_seen_release'>> & {
       onboarding_completed?: true;
     },
   ): Promise<ProfileRow | null>;

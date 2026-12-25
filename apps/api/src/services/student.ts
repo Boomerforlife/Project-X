@@ -1,3 +1,4 @@
+import { cleanNickname } from '@projectx/contracts';
 import type {
   AttemptHistoryItem,
   BookmarkItem,
@@ -16,6 +17,7 @@ import { requireSecret } from '../config';
 import type { AppDeps, AuthUser } from '../deps';
 import { ApiError, notFound, validation } from '../lib/errors';
 import { iso, isoOrNull, paginate } from '../lib/http';
+import { aliasFor } from '../xp/alias';
 import { toQuestionSummary } from '../mappers/question';
 import { TaxIndex } from '../mappers/taxonomy';
 import type { PageCursor, ProfileRow, QuestionRow, ServiceRepos, Store } from '../repositories/types';
@@ -49,6 +51,8 @@ async function buildMe(store: Store, user: AuthUser, profile: ProfileRow, prefs:
     class_level: profile.class_level,
     onboarding_completed: profile.onboarding_completed_at !== null,
     leaderboard_visibility: profile.leaderboard_visibility,
+    leaderboard_alias: profile.leaderboard_alias,
+    leaderboard_default_alias: aliasFor(user.id),
     last_seen_release: profile.last_seen_release,
     roles,
     exam_preferences: prefs.flatMap((p) => {
@@ -79,6 +83,7 @@ export async function patchMe(store: Store, user: AuthUser, body: PatchMeBody): 
   if (body.daily_goal_attempts !== undefined) patch.daily_goal_attempts = body.daily_goal_attempts;
   if (body.class_level !== undefined) patch.class_level = body.class_level;
   if (body.leaderboard_visibility !== undefined) patch.leaderboard_visibility = body.leaderboard_visibility;
+  if (body.leaderboard_alias !== undefined) patch.leaderboard_alias = body.leaderboard_alias === null ? null : cleanNickname(body.leaderboard_alias);
   if (body.last_seen_release !== undefined) patch.last_seen_release = body.last_seen_release;
   if (body.onboarding_completed) patch.onboarding_completed = true;
   if (body.target_exam !== undefined) {

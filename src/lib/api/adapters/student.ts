@@ -20,6 +20,7 @@ export function toDemoUser(me: Me, prefs: LocalPrefs = DEFAULT_PREFS): DemoUser 
     onboarded: me.onboarding_completed,
     joinedAt: me.created_at,
     ...(me.leaderboard_visibility !== undefined ? { leaderboardVisibility: me.leaderboard_visibility } : {}),
+    ...(me.leaderboard_alias !== undefined ? { nickname: me.leaderboard_alias, defaultNickname: me.leaderboard_default_alias } : {}),
     ...(me.last_seen_release !== undefined ? { lastSeenRelease: me.last_seen_release } : {}),
     cosmetic: prefs.cosmetic,
   };

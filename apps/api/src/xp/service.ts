@@ -68,6 +68,7 @@ interface BoardRow {
   xp: number;
   total: number;
   display_name: string | null;
+  alias: string | null;
   visibility: LeaderboardVisibility;
   rank: number;
 }
@@ -82,11 +83,11 @@ export async function leaderboard(d: XpDeps, userId: string, period: Leaderboard
   const shown = `${board} b join public.profiles p on p.id = b.user_id and p.leaderboard_visibility <> 'HIDDEN'`;
 
   return d.db.withService(async (tx) => {
-    const [me] = await rows<{ xp: number; total: number; display_name: string | null; visibility: LeaderboardVisibility }>(
+    const [me] = await rows<{ xp: number; total: number; display_name: string | null; alias: string | null; visibility: LeaderboardVisibility }>(
       tx,
       `select coalesce((select b.xp from ${board} b where b.user_id = p.id), 0)::int as xp,
               coalesce((select total_xp from public.user_xp where user_id = p.id), 0)::int as total,
-              p.display_name, p.leaderboard_visibility as visibility
+              p.display_name, p.leaderboard_alias as alias, p.leaderboard_visibility as visibility
          from public.profiles p where p.id=$2`,
       [weekStart, userId],
     );
@@ -103,7 +104,7 @@ export async function leaderboard(d: XpDeps, userId: string, period: Leaderboard
       tx,
       `select r.*, coalesce(x.total_xp, 0)::int as total from (
          select t.*, rank() over (order by t.xp desc)::int as rank from (
-           select b.user_id, b.xp::int as xp, b.reached_at, p.display_name, p.leaderboard_visibility as visibility
+           select b.user_id, b.xp::int as xp, b.reached_at, p.display_name, p.leaderboard_alias as alias, p.leaderboard_visibility as visibility
              from ${shown} order by b.xp desc, b.reached_at, b.user_id limit $2) t) r
          left join public.user_xp x on x.user_id = r.user_id
         order by r.xp desc, r.reached_at, r.user_id offset $3`,
@@ -119,7 +120,7 @@ export async function leaderboard(d: XpDeps, userId: string, period: Leaderboard
       total_ranked: pos?.total ?? 0,
       rows: list.slice(0, LEADERBOARD_PAGE_SIZE).map((r) => ({
         rank: r.rank,
-        name: publicName(r.user_id, r.display_name, r.visibility),
+        name: publicName(r.user_id, r.display_name, r.visibility, r.alias),
         level: levelForXp(r.total).level,
         xp: r.xp,
         is_you: r.user_id === userId,
@@ -128,7 +129,7 @@ export async function leaderboard(d: XpDeps, userId: string, period: Leaderboard
         rank: ranked ? (pos?.above ?? 0) + 1 : null,
         xp: me.xp,
         level: levelForXp(me.total).level,
-        name: publicName(userId, me.display_name, me.visibility),
+        name: publicName(userId, me.display_name, me.visibility, me.alias),
         visibility: me.visibility,
         xp_to_next: ranked && pos?.next_xp != null ? pos.next_xp - me.xp + 1 : null,
       },

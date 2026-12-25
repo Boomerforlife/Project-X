@@ -14,7 +14,7 @@ export function demoLeaderboard(s: DemoState, period: LeaderboardPeriod, page: n
   const mine = xpState(s);
   const xp = period === "week" ? mine.week : mine.total;
   const visibility = s.user?.leaderboardVisibility ?? "ALIAS";
-  const name = visibility === "NAME" ? (s.user?.name ?? "You") : "Clever Tabby 101";
+  const name = visibility === "NAME" ? (s.user?.name ?? "You") : (s.user?.nickname ?? "Clever Tabby 101");
   const peers = PEERS.map((n, i) => {
     const total = Math.max(120, 9800 - i * 330);
     // Two of them tie, so the shared rank is visible in the demo.

@@ -52,7 +52,7 @@ const ATT = `a.id, a.user_id, a.question_id, a.session_id, a.client_attempt_id, 
  a.time_spent_ms, a.activity_date::text as activity_date, a.submitted_at`;
 const SESS_RET = `id, user_id, client_request_id, mode, exam_id, subject_id, chapter_id, topic_id, paper_id, filters, question_ids, status, attempted_count, correct_count, score::text as score, started_at, completed_at, last_activity_at, ui_mode, time_limit_sec`;
 const JOB = `j.id, j.kind, j.idempotency_key, j.status, j.priority, j.attempts, j.max_attempts, j.run_after, j.locked_by, j.last_error, j.question_id, j.source_document_id, j.created_at, j.finished_at`;
-const PROFILE = `p.id, p.display_name, p.timezone, p.target_exam_id, p.target_year, p.daily_goal_attempts, p.onboarding_completed_at, p.class_level, p.leaderboard_visibility, p.last_seen_release, p.created_at`;
+const PROFILE = `p.id, p.display_name, p.timezone, p.target_exam_id, p.target_year, p.daily_goal_attempts, p.onboarding_completed_at, p.class_level, p.leaderboard_visibility, p.leaderboard_alias, p.last_seen_release, p.created_at`;
 
 const rows = async <T>(tx: Tx, sql: string, params: readonly unknown[] = []): Promise<T[]> => (await tx.query<T>(sql, params)).rows;
 const one = async <T>(tx: Tx, sql: string, params: readonly unknown[] = []): Promise<T | null> => (await rows<T>(tx, sql, params))[0] ?? null;

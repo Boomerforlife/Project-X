@@ -143,7 +143,7 @@ export function seedMemory(): MemoryState {
   addMcq(IDS.qDraft, 'demo-draft', 'SINGLE_MCQ', [1], { publication_status: 'DRAFT', verification_status: 'AUTOMATED_CHECKS_PASSED', published_at: null, first_published_at: null, answer_key: null, answer_key_source: null });
   for (const [u, r] of [[IDS.admin, ['ADMIN']], [IDS.reviewer, ['REVIEWER']]] as const) s.roles.set(u, [...r]);
   for (const u of [IDS.user, IDS.user2, IDS.admin, IDS.reviewer]) {
-    s.profiles.set(u, { id: u, display_name: null, timezone: 'Asia/Kolkata', target_exam_id: null, target_year: null, daily_goal_attempts: 2, onboarding_completed_at: null, class_level: null, leaderboard_visibility: 'ALIAS', last_seen_release: null, created_at: new Date() });
+    s.profiles.set(u, { id: u, display_name: null, timezone: 'Asia/Kolkata', target_exam_id: null, target_year: null, daily_goal_attempts: 2, onboarding_completed_at: null, class_level: null, leaderboard_visibility: 'ALIAS', leaderboard_alias: null, last_seen_release: null, created_at: new Date() });
   }
   return s;
 }

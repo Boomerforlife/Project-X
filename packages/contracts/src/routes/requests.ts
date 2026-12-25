@@ -128,6 +128,8 @@ export const PatchMeBody = z
     class_level: ClassLevelSchema.nullable().optional(),
     onboarding_completed: z.literal(true).optional(),
     leaderboard_visibility: LeaderboardVisibilitySchema.optional(),
+    /** Null or blank goes back to the generated nickname. Any text; kept to `NICKNAME_MAX` characters. */
+    leaderboard_alias: z.string().max(200).nullable().optional(),
     last_seen_release: z.string().regex(/^[a-z0-9.-]{1,40}$/).optional(),
   })
   .refine((v) => Object.values(v).some((x) => x !== undefined), { message: 'at least one field required' })

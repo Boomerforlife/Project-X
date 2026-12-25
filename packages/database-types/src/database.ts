@@ -1284,6 +1284,7 @@ export type Database = {
           class_level: string | null
           leaderboard_visibility: string
           last_seen_release: string | null
+          leaderboard_alias: string | null
         };
         Insert: {
           id: string
@@ -1298,6 +1299,7 @@ export type Database = {
           class_level?: string | null
           leaderboard_visibility?: string
           last_seen_release?: string | null
+          leaderboard_alias?: string | null
         };
         Update: {
           id?: string
@@ -1312,6 +1314,7 @@ export type Database = {
           class_level?: string | null
           leaderboard_visibility?: string
           last_seen_release?: string | null
+          leaderboard_alias?: string | null
         };
         Relationships: [];
       };

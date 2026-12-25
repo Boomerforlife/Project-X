@@ -142,6 +142,23 @@ describe('leaderboard', () => {
     expect((await h.req('/users/me', { method: 'PATCH', token: u.t, json: { leaderboard_visibility: 'EVERYONE' } })).status).toBe(400);
   });
 
+  it('a chosen nickname replaces the generated one and can be undone', async () => {
+    const a = await student('Nick One', 40);
+    const b = await student('Nick Two', 40);
+    const save = async (t: string, v: string | null) => h.req('/users/me', { method: 'PATCH', token: t, json: { leaderboard_alias: v } });
+    const me = (await j(await h.req('/users/me', { token: a.t }))).data;
+    expect(me).toMatchObject({ leaderboard_alias: null, leaderboard_default_alias: aliasFor(a.id) });
+    expect((await j(await save(a.t, '  Night   Owl '))).data.leaderboard_alias).toBe('Night Owl');
+    expect((await board(a.t)).data.me.name).toBe('Night Owl');
+    expect((await board(b.t)).data.rows.map((r: { name: string }) => r.name)).toContain('Night Owl');
+    // Any text goes, shared names included; only the length is cut.
+    for (const v of ['Night Owl', 'x', '<b>hi</b>', '🐈 cat.exe', 'O\'Neil "99"']) expect((await j(await save(b.t, v))).data.leaderboard_alias).toBe(v);
+    expect((await j(await save(b.t, 'z'.repeat(50)))).data.leaderboard_alias).toBe('z'.repeat(30));
+    expect((await j(await save(b.t, '   '))).data.leaderboard_alias).toBeNull();
+    await save(a.t, null);
+    expect((await board(a.t)).data.me.name).toBe(aliasFor(a.id));
+  });
+
   it('last week is not on this week’s board but stays in all time; pages do not overlap', async () => {
     const old = await student('Old Timer', 0);
     await sql(`select app_private.xp_award($1, 'OPENING', 'opening', 9999, now() - interval '8 days', null, null)`, [old.id]);

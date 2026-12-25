@@ -2425,6 +2425,15 @@
           "leaderboard_visibility": {
             "$ref": "#/components/schemas/LeaderboardVisibility"
           },
+          "leaderboard_alias": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "leaderboard_default_alias": {
+            "type": "string"
+          },
           "last_seen_release": {
             "type": [
               "string",
@@ -2561,6 +2570,13 @@
           },
           "leaderboard_visibility": {
             "$ref": "#/components/schemas/LeaderboardVisibility"
+          },
+          "leaderboard_alias": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
           },
           "last_seen_release": {
             "type": "string",
