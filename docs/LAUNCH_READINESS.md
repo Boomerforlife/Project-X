@@ -6,10 +6,20 @@ Details live elsewhere: deploy and operations `docs/DEPLOYMENT_GCP.md`, per-serv
 billing / ads / classification `docs/MONETIZATION_HANDOVER.md`, SEO `docs/SEO_LAUNCH_CHECKLIST.md`, content policy
 `docs/CONTENT_SOURCES.md`.
 
-## Ready, not deployed: product overhaul (2026-12-25, branch `feat/product-overhaul`)
+## Latest release: product overhaul (live 2026-12-26, PR #126, `main` 8480433)
 
-Deploy in this order: migration 0038 (`supabase db push`), API, web. Do not ship the web first: against the older API the leaderboard page can only show an error.
-For password reset, set up custom SMTP first, then build the web with `_AUTH_PASSWORD_RESET=on`.
+| Piece | Live | Roll back to |
+|---|---|---|
+| API | `projectx-api-00077-gub` (`api:w1-20261226-overhaul`, environment unchanged) | `projectx-api-00075-yow` |
+| Web | `projectx-web-00113-beq` (`web-w1-20261226-overhaul`, build settings copied from `web-ownerb-20261218-oaiprefetch2`) | `projectx-web-00111-dam` |
+| Database | migration 0038 (XP, leaderboard, `profiles.last_seen_release`) | leave it in place: the older API works with it |
+
+Roll back the web before the API (`gcloud run services update-traffic`), then release Firebase Hosting again to clear the CDN.
+New tables that students' activity writes to must be added to `ACTIVITY_TABLES` (`apps/api/src/lib/response-cache.ts`), or every
+answer empties the 24 h caches; `apps/api/test/xp.sql.test.ts` checks this.
+
+**Password reset is built but off.** Set up custom SMTP in Supabase, then build the web with `_AUTH_PASSWORD_RESET=on`. Until then
+the login page sends students to Contact.
 
 ## What is live
 
