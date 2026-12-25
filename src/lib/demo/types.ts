@@ -20,6 +20,9 @@ export type DemoUser = {
   joinedAt: string;
   /** How other students see this one on the leaderboard. Undefined on an API that has no leaderboard yet. */
   leaderboardVisibility?: LeaderboardVisibility;
+  /** Chosen leaderboard nickname; null uses `defaultNickname`. Undefined on an API that cannot save one. */
+  nickname?: string | null;
+  defaultNickname?: string;
   /** Last "What's new" release this account has seen; null for none, undefined when the API does not track it. */
   lastSeenRelease?: string | null;
   cosmetic: CosmeticId | null;

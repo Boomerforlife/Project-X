@@ -22,3 +22,6 @@ Contract changes are additive-only within `/api/v1`. Breaking changes require `/
 - `AttemptResult` += `xp` (`earned`, `kind`, `goal_day`) on newly submitted answers; `SessionDetail` and the `complete` response (`SessionProgress`) += `xp_earned`.
 - `Me` / `PatchMeBody` += `leaderboard_visibility` (`ALIAS` default | `NAME` | `HIDDEN`), `last_seen_release`.
 - `XP_RULES`, `LEVEL_TIERS`, `levelForXp` exported: the one definition of XP and levels.
+
+## Leaderboard nickname (additive, migration 0039)
+- `Me` += `leaderboard_alias` (chosen nickname or null), `leaderboard_default_alias`; `PatchMeBody` += `leaderboard_alias` (any text, trimmed to `NICKNAME_MAX`; null or blank resets).

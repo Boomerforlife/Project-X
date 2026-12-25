@@ -204,7 +204,7 @@ Unknown slug → 404.
 | GET | `/leaderboard?period=week\|all&page=1..20` | 25 a page, shared places for ties, `me` is exact at any rank. Names only: nickname, or first name and last initial when chosen. No user ids or emails |
 
 XP is awarded by database triggers on `attempts` and `practice_sessions`; no endpoint accepts XP. `PATCH /users/me` takes
-`leaderboard_visibility` (`ALIAS` default, `NAME`, `HIDDEN`) and `last_seen_release` (the "What's new" dialog, once per
+`leaderboard_visibility` (`ALIAS` default, `NAME`, `HIDDEN`), `leaderboard_alias` (own nickname, null for the generated one; migration 0039) and `last_seen_release` (the "What's new" dialog, once per
 `RELEASE.id` in `src/lib/release.ts`).
 
 ### 3.6 Doubts & uploads

@@ -134,6 +134,8 @@ export function demoLogin(name = "Aarav") {
       onboarded: false,
       joinedAt: nowIso(),
       leaderboardVisibility: "ALIAS",
+      nickname: null,
+      defaultNickname: "Clever Tabby 101",
       cosmetic: null,
     },
     v: s.v,

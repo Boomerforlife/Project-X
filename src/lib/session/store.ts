@@ -1302,6 +1302,16 @@ export async function updateUser(patch: Partial<DemoUser>): Promise<void> {
 const seenReleases = new Set<string>();
 
 /** Saves on the account that this student has seen a release's "What's new". */
+export async function saveNickname(value: string | null): Promise<string | null> {
+  try {
+    const me = await api.patchMe({ leaderboard_alias: value });
+    patchState((s) => (s.user ? { ...s, user: { ...s.user, nickname: me.leaderboard_alias ?? null } } : s));
+    return null;
+  } catch {
+    return "Couldn't save it. Try again.";
+  }
+}
+
 export async function acknowledgeRelease(id: string): Promise<void> {
   seenReleases.add(id);
   patchState((s) => (s.user ? { ...s, user: { ...s.user, lastSeenRelease: id } } : s));

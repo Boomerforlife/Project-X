@@ -113,6 +113,13 @@ export function removeMistake(qid: string): Promise<void> {
 /** Student screens outside the shared players (CUET) report what an answer earned, or ask for the new total. */
 export const applyXp: typeof remote.applyXp = API ? remote.applyXp : () => undefined;
 export const refreshXp: () => Promise<void> = API ? remote.refreshXp : () => Promise.resolve();
+/** Save a leaderboard nickname (null: back to the random one). Resolves to a message when it was not saved. */
+export const saveNickname: (value: string | null) => Promise<string | null> = API
+  ? remote.saveNickname
+  : (value) => {
+      local.updateUser({ nickname: value });
+      return Promise.resolve(null);
+    };
 export const acknowledgeRelease: (id: string) => Promise<void> = API ? remote.acknowledgeRelease : (id) => Promise.resolve(local.updateUser({ lastSeenRelease: id }));
 
 export const attemptsList: (s: DemoState) => Attempt[] = local.attemptsList;

@@ -22,6 +22,10 @@ export const MeSchema = z
     onboarding_completed: z.boolean(),
     /** Migration 0038; absent on older API builds. */
     leaderboard_visibility: LeaderboardVisibilitySchema.optional(),
+    /** The nickname the student chose, or null for the generated one (migration 0039). */
+    leaderboard_alias: z.string().nullable().optional(),
+    /** The generated nickname, used while `leaderboard_alias` is null. */
+    leaderboard_default_alias: z.string().optional(),
     /** The last product update the student closed (null: none yet). */
     last_seen_release: z.string().nullable().optional(),
     roles: z.array(AppRoleSchema),
