@@ -140,7 +140,7 @@ All builds run as `projectx-build@` (push to the `projectx` registry, write logs
 compute account has Editor, so builds must not run as it (the `cloudbuild.*.yaml` files set `serviceAccount`).
 Web builds must pass every current substitution (check the last web build's `_ADS`, `_FEATURE_PAPERS`, ad slots) and use a new `_TAG`: reusing a tag or dropping a substitution silently turns a feature off.
 Redeploy:
-* Web: `gcloud builds submit . --config cloudbuild.web.yaml --ignore-file .gcloudignore.web --substitutions _TAG=web-staging-N,_SITE_URL=https://tabbyprep.in,_AUTH_GOOGLE=on,_ALLOW_INDEXING=true,_FEATURE_PAPERS=on,_ADS=live,_ADSENSE_SLOT_DISPLAY=5382495553,_ADSENSE_SLOT_INFEED=4910441008,_ADSENSE_SLOT_MULTIPLEX=6312433849,_SUPABASE_PUBLISHABLE_KEY=<publishable key>`
+* Web: `gcloud builds submit . --config cloudbuild.web.yaml --ignore-file .gcloudignore.web --substitutions _TAG=web-staging-N,_SITE_URL=https://tabbyprep.in,_AUTH_GOOGLE=on,_ALLOW_INDEXING=true,_FEATURE_PAPERS=on,_ADS=live,_ADSENSE_SLOT_DISPLAY=5382495553,_ADSENSE_SLOT_INFEED=4910441008,_ADSENSE_INFEED_LAYOUT_KEY=-fb+5w+4e-db+86,_ADSENSE_SLOT_MULTIPLEX=6312433849,_SUPABASE_PUBLISHABLE_KEY=<publishable key>`
   (the full set the live build `web-w1-20261128-uxia` used; leaving one out silently switches that feature off.)
   then `infra/gcp/deploy-web-staging.sh web-staging-N`, then `infra/gcp/firebase-hosting.sh deploy` (clears the CDN).
 * API: `gcloud builds submit . --config cloudbuild.api.yaml --substitutions _TAG=staging-N`, then `infra/gcp/deploy-api-staging.sh staging-N`.
