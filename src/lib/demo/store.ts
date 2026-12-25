@@ -27,7 +27,6 @@ export const useDemo: () => DemoState | null = API ? remote.useDemo : local.useD
 export const getDemoState: () => DemoState = API ? remote.getDemoState : local.getDemoState;
 export const demoSaveFailed: () => boolean = API ? remote.demoSaveFailed : local.demoSaveFailed;
 export const dayKey = local.dayKey;
-export const XP = API ? remote.XP : local.XP;
 
 export function demoLogin(name?: string) {
   if (!API) local.demoLogin(name);
@@ -110,6 +109,11 @@ export function removeMistake(qid: string): Promise<void> {
   local.removeMistake(qid);
   return Promise.resolve();
 }
+
+/** Student screens outside the shared players (CUET) report what an answer earned, or ask for the new total. */
+export const applyXp: typeof remote.applyXp = API ? remote.applyXp : () => undefined;
+export const refreshXp: () => Promise<void> = API ? remote.refreshXp : () => Promise.resolve();
+export const acknowledgeRelease: (id: string) => Promise<void> = API ? remote.acknowledgeRelease : (id) => Promise.resolve(local.updateUser({ lastSeenRelease: id }));
 
 export const attemptsList: (s: DemoState) => Attempt[] = local.attemptsList;
 export const inProgress: (s: DemoState) => Attempt[] = local.inProgress;

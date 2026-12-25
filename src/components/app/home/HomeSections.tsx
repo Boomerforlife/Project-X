@@ -83,7 +83,7 @@ export function TodayPanel({ s, user }: { s: DemoState; user: DemoUser }) {
 
 /* ───────── 2 · Next action ───────── */
 
-export function NextActionCard({ action, track, starting, onStart }: { action: NextAction; track: Track; starting: boolean; onStart: () => void }) {
+export function NextActionCard({ action, track, starting, onStart, planLink = true }: { action: NextAction; track: Track; starting: boolean; onStart: () => void; planLink?: boolean }) {
   let icon: React.ReactNode = <Icon name="zap" className="size-5" />;
   let plain = false;
   let kicker = "";
@@ -174,7 +174,7 @@ export function NextActionCard({ action, track, starting, onStart }: { action: N
         </div>
         <div className="flex gap-2">{cta}</div>
       </div>
-      {action.kind !== "plan" && (
+      {planLink && action.kind !== "plan" && (
         <div className="mt-3">
           <ButtonLink href={routes.studyPlan} variant="secondary" size="lg" className="w-full sm:w-auto">
             <Icon name="target" className="size-4" /> Study plan <Icon name="arrowRight" className="size-4" />

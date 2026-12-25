@@ -340,6 +340,9 @@ function practiceRepo(s: MemoryState): PracticeRepo {
     attemptsForSession: async (u, sid) => s.attempts.filter((a) => a.user_id === u && a.session_id === sid),
     findAttempt: async (u, cid) => s.attempts.find((a) => a.user_id === u && a.client_attempt_id === cid) ?? null,
     findAttemptForSessionQuestion: async (sid, qid) => s.attempts.find((a) => a.session_id === sid && a.question_id === qid) ?? null,
+    // XP lives in the database triggers; the memory store has none.
+    xpForAttempt: async () => null,
+    xpForSession: async () => null,
     insertAttempt: async (a) => {
       if (s.attempts.some((x) => x.user_id === a.user_id && x.client_attempt_id === a.client_attempt_id)) return null;
       if (a.session_id && s.attempts.some((x) => x.session_id === a.session_id && x.question_id === a.question_id)) return null;

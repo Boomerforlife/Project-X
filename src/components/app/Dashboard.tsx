@@ -19,13 +19,14 @@ import { EXAMS } from "@/lib/exams";
 import { chooseNextAction, planTaskLabel } from "@/lib/home/next-action";
 import { mistakesDue, openMistakes } from "@/lib/home/mistakes-due";
 import { routes } from "@/lib/routes";
+import { LevelStrip } from "@/components/xp/LevelPanel";
 import { DemoGate } from "./DemoGate";
 import { FriendInviteProgress, InviteFriendsNudge } from "@/components/referrals/HomeReferral";
 import { ReferFriendsCard } from "@/components/referrals/ReferFriendsCard";
 
 /**
  * Home (/dashboard/). Where am I, what next, how am I doing. Five sections: Today, Next action, Notebook, This week,
- * Subjects. XP, challenges, achievements, the heatmap and attempt history live on /progress/.
+ * Subjects, with one line for the level. The XP breakdown, goals, achievements, the heatmap and attempt history live on /progress/.
  */
 export function DashboardPage() {
   return <DemoGate fallback={<DashboardSkeleton />}>{(s) => (s.user.cuet ? <ToCuetHome /> : <Home s={s} user={s.user} />)}</DemoGate>;
@@ -87,6 +88,8 @@ function Home({ s, user }: { s: DemoState; user: DemoUser }) {
             : `${Math.max(0, STREAK_MIN_QUESTIONS - td.answered)} more question${STREAK_MIN_QUESTIONS - td.answered === 1 ? "" : "s"} keeps your ${st.current}-day streak going.`
           : "Ten focused questions is a good way to start the day.";
   const hasDiagnostic = useHasDiagnostic();
+  // One study-plan prompt at a time: on a first visit it is step 2 of "Three ways to begin", later this feature, then a link.
+  const showDiagnostic = hasDiagnostic === false && action.kind !== "plan" && !firstRun;
   const dateLabel = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
 
   return (
@@ -110,7 +113,7 @@ function Home({ s, user }: { s: DemoState; user: DemoUser }) {
             </p>
             <p className="mt-2 max-w-xl text-lg leading-relaxed text-fg-muted">{summary}</p>
 
-            <NextActionCard action={action} track={track} starting={starting} onStart={start} />
+            <NextActionCard action={action} track={track} starting={starting} onStart={start} planLink={!showDiagnostic && !firstRun} />
           </div>
           <TodayPanel s={s} user={user} />
         </div>
@@ -123,12 +126,15 @@ function Home({ s, user }: { s: DemoState; user: DemoUser }) {
       <FriendInviteProgress />
 
       {/* The way into a study plan, until this student has started a diagnostic (or is already following a plan). */}
-      {hasDiagnostic === false && action.kind !== "plan" && <DiagnosticFeature />}
+      {showDiagnostic && <DiagnosticFeature />}
 
       {firstRun ? (
         <FirstSteps track={track} starting={starting} onStart={start} />
       ) : (
         <>
+          <div className="mb-10">
+            <LevelStrip s={s} />
+          </div>
           <NotebookLinks open={open.length} due={due.length} review={Object.keys(s.review).length} bookmarks={Object.keys(s.bookmarks).length} />
           <ThisWeek s={s} user={user} />
           <SubjectsSection s={s} user={user} track={track} />

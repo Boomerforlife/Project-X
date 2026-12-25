@@ -2,6 +2,7 @@
 
 import { AdSlot } from "@/components/ads/AdSlot";
 import { PremiumUpgradePrompt } from "@/components/billing/PremiumUpgradePrompt";
+import { SessionXp } from "@/components/xp/SessionXp";
 import { PaperAnalysis } from "./PaperAnalysis";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -89,10 +90,13 @@ export function ResultsPage() {
       </div>
     );
   }
-  return <Results attempt={a} bookmarks={s.bookmarks} allAttempts={Object.values(s.attempts)} />;
+  // The server's total for the session (with any paper bonus), else the sum of the answers checked in this visit.
+  const checked = a.questionIds.flatMap((q) => s.earned?.[`${a.id}:${q}`]?.xp ?? []);
+  const sessionXp = s.sessionXp?.[a.id] ?? (checked.length ? checked.reduce((x, y) => x + y, 0) : null);
+  return <Results attempt={a} bookmarks={s.bookmarks} allAttempts={Object.values(s.attempts)} sessionXp={sessionXp} />;
 }
 
-function Results({ attempt: a, bookmarks, allAttempts }: { attempt: Attempt; bookmarks: Record<string, string>; allAttempts: Attempt[] }) {
+function Results({ attempt: a, bookmarks, allAttempts, sessionXp }: { attempt: Attempt; bookmarks: Record<string, string>; allAttempts: Attempt[]; sessionXp: number | null }) {
   const router = useRouter();
   const r = useMemo(() => scoreAttempt(a), [a]);
   const [filter, setFilter] = useState<Filter>("all");
@@ -129,7 +133,7 @@ function Results({ attempt: a, bookmarks, allAttempts }: { attempt: Attempt; boo
     });
     return chaptersToWorkOn(items, 3);
   }, [a.questionIds, r]);
-  const weakest = weak[0] ?? null;
+  const missed = r.incorrect + r.partial;
   const chapterName = (subject: string, chapter: string) => catalog.chapter(subject as never, chapter)?.name ?? chapter.replace(/-/g, " ");
 
   // Previous / Next through the (filtered) review list; arrows only when focus is not in a field.
@@ -265,6 +269,8 @@ function Results({ attempt: a, bookmarks, allAttempts }: { attempt: Attempt; boo
         </Card>
       </div>
 
+      <SessionXp xp={sessionXp} />
+
       {/* A diagnostic's score leads straight into its report: the one big next step on this screen. */}
       {isDiagnostic && <DiagnosticResultCta correct={r.correct} total={a.questionIds.length} />}
 
@@ -295,30 +301,27 @@ function Results({ attempt: a, bookmarks, allAttempts }: { attempt: Attempt; boo
 
       {/* Next actions */}
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        {weakest && (
-          <ButtonLink href={routes.chapterPractise(track, weakest.subject, weakest.chapter)}>
-            <Icon name="target" className="size-4" /> Practise {chapterName(weakest.subject, weakest.chapter)}
-          </ButtonLink>
-        )}
-        {a.kind === "paper" && a.mode !== "cbt" && (
-          <Button pixel disabled={busy} onClick={() => retry("cbt")}>
-            <Icon name="monitor" className="size-4" /> Retry in exam-style CBT
+        {missed > 0 && (
+          <Button variant={isDiagnostic ? "secondary" : "primary"} pixel={!isDiagnostic} disabled={busy} onClick={practiseMistakes}>
+            <Icon name="target" className="size-4" /> Practise the {missed} you missed
           </Button>
         )}
-        {a.kind === "paper" && a.mode === "cbt" && (
-          <Button pixel disabled={busy} onClick={() => retry("cbt")}>
-            <Icon name="rotate" className="size-4" /> Retry this paper
+        {a.kind === "paper" && (
+          <Button variant={missed > 0 ? "secondary" : "primary"} disabled={busy} onClick={() => retry("cbt")}>
+            <Icon name={a.mode === "cbt" ? "rotate" : "monitor"} className="size-4" /> {a.mode === "cbt" ? "Retry this paper" : "Retry in exam-style CBT"}
           </Button>
         )}
-        {a.kind === "practice" && (
-          <Button variant="secondary" disabled={busy} onClick={() => retry("test")}>
-            <Icon name="rotate" className="size-4" /> Retry as a timed test
-          </Button>
-        )}
-        {r.incorrect + r.partial > 0 && (
-          <Button variant="secondary" disabled={busy} onClick={practiseMistakes}>
-            <Icon name="target" className="size-4" /> Practise the {r.incorrect + r.partial} you missed
-          </Button>
+        {a.kind === "practice" && !isDiagnostic && (
+          <>
+            {missed === 0 && (
+              <ButtonLink href={back.href} pixel>
+                Practise more
+              </ButtonLink>
+            )}
+            <Button variant="secondary" disabled={busy} onClick={() => retry("test")}>
+              <Icon name="rotate" className="size-4" /> Retry as a timed test
+            </Button>
+          </>
         )}
         {a.kind === "paper" && (
           <ButtonLink href={routes.pyq(track)} variant="ghost">
@@ -448,9 +451,12 @@ function Results({ attempt: a, bookmarks, allAttempts }: { attempt: Attempt; boo
           </ol>
         )}
       </section>
-      <div className="mt-10">
-        <PremiumUpgradePrompt context="results" />
-      </div>
+      {/* A paper already shows what its analysis would add; one upgrade message per page is enough. */}
+      {!(API && a.kind === "paper") && !isDiagnostic && (
+        <div className="mt-10 empty:hidden">
+          <PremiumUpgradePrompt context="results" />
+        </div>
+      )}
       {/* After the whole review (never between a question and its solution), and never at the end of a CBT mock. */}
       {a.mode !== "cbt" && <AdSlot placement="results-bottom" />}
     </div>

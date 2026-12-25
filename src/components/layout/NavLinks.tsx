@@ -6,6 +6,8 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
 import { createPortal } from "react-dom";
 import type { ExamId } from "@/contracts";
 import { TierBadge } from "@/components/billing/TierBadge";
+import { LevelMark } from "@/components/xp/LevelPanel";
+import { PixelBar } from "@/components/ui/Primitives";
 import { ThemeToggle } from "@/components/theme/Theme";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
@@ -14,12 +16,13 @@ import { signOut, updateUser, useDemo } from "@/lib/demo/store";
 import { referralsEnabled } from "@/lib/api/referrals";
 import { useAuthStatus } from "@/lib/session/store";
 import { EXAMS } from "@/lib/exams";
-import { LEADERBOARD_ENABLED } from "@/lib/demo/progress";
+import { level, xpState } from "@/lib/demo/progress";
+import type { DemoState } from "@/lib/demo/types";
 import { routes } from "@/lib/routes";
 import { availableExams } from "@/lib/session/exams";
 import { DATA_SOURCE } from "@/lib/site";
 import { isDashboardPath, startSiteTour } from "@/lib/tour/steps";
-import { ALL_EXAMS_LINK, examSections, isActive, navItems, type AuthView, type ExamSection, type NavItem, type NavTrack } from "./nav";
+import { ALL_EXAMS_LINK, examSections, isActive, navItems, tabItems, type AuthView, type ExamSection, type NavItem, type NavTrack } from "./nav";
 
 const SIGNUP_LABEL = DATA_SOURCE === "api" ? "Sign up" : "Try the demo";
 const SIGN_OUT_LABEL = DATA_SOURCE === "mock" ? "Sign out of demo" : "Sign out";
@@ -54,10 +57,10 @@ export function DesktopNav({ hidden = [] }: { hidden?: readonly string[] }) {
               href={item.href}
               data-tour={`nav-${item.id}`}
               aria-current={active ? "page" : undefined}
-              className={cn("relative rounded-md px-3 py-2 text-sm transition-colors", active ? "text-fg" : "text-fg-muted hover:text-fg")}
+              className={cn("relative block whitespace-nowrap rounded-md px-2 py-2 text-sm transition-colors xl:px-3", active ? "text-fg" : "text-fg-muted hover:text-fg")}
             >
               {item.label}
-              {active && <span aria-hidden className="absolute inset-x-3 -bottom-[13px] h-0.5 bg-fg" />}
+              {active && <span aria-hidden className="absolute inset-x-2 -bottom-[10px] h-0.5 bg-fg xl:inset-x-3" />}
             </Link>
           </li>
         );
@@ -184,7 +187,7 @@ export function ExamSwitcher({ compact = false }: { compact?: boolean }) {
         aria-label={`Target exam: ${exam.name}. Change exam`}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "flex h-9 items-center gap-1.5 rounded-md border border-line px-2.5 text-sm text-fg-soft transition-colors hover:border-line-strong hover:text-fg",
+          "flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-line px-2.5 text-sm text-fg-soft transition-colors hover:border-line-strong hover:text-fg",
           compact && "h-11",
         )}
       >
@@ -193,13 +196,12 @@ export function ExamSwitcher({ compact = false }: { compact?: boolean }) {
         <Icon name="chevronDown" className="size-3.5 text-fg-muted" />
       </button>
       {open && (
-        <div id={id} role="menu" className="rise absolute right-0 top-11 z-50 w-72 rounded-xl border border-line-strong bg-surface p-1.5 shadow-[var(--shadow-pop)]">
+        <div id={id} className="rise absolute right-0 top-11 z-50 w-72 rounded-xl border border-line-strong bg-surface p-1.5 shadow-[var(--shadow-pop)]">
           <p className="px-2.5 pb-1.5 pt-1 text-xs text-fg-muted">Preparing for</p>
           {choices.map((e) => (
             <button
               key={e.id}
-              role="menuitemradio"
-              aria-checked={e.id === exam.id}
+              aria-pressed={e.id === exam.id}
               type="button"
               onClick={() => choose(e.id)}
               className={cn("flex w-full items-start gap-3 rounded-lg px-2.5 py-2 text-left hover:bg-surface-2", e.id === exam.id && "bg-surface-2")}
@@ -231,8 +233,23 @@ function Avatar({ name }: { name: string }) {
 const ACCOUNT_LINKS: { href: string; label: string; icon: IconName }[] = [
   { href: routes.studyPlan, label: COPY.studyPlan, icon: "list" },
   { href: routes.account, label: COPY.account, icon: "settings" },
-  ...(LEADERBOARD_ENABLED ? [{ href: routes.leaderboard, label: "Leaderboard", icon: "trophy" as const }] : []),
 ];
+
+/** Who is signed in and how far along they are. Opens the page where the level is explained. */
+function LevelIdentity({ s, onNavigate }: { s: DemoState; onNavigate?: () => void }) {
+  const xp = xpState(s);
+  const lv = level(xp.total);
+  const cuet = Boolean(s.user?.cuet);
+  return (
+    <Link href={cuet ? routes.leaderboard : routes.progress} onClick={onNavigate} className="block rounded-lg px-2.5 py-2 hover:bg-surface-2">
+      <span className="flex items-baseline justify-between gap-3 text-xs text-fg-muted">
+        <LevelMark level={lv.level} />
+        <span className="tabular-nums">{lv.toNext.toLocaleString("en-IN")} XP to level {lv.level + 1}</span>
+      </span>
+      <PixelBar value={lv.into / lv.span} segments={20} className="mt-2 h-1.5" colorClass="bg-mathematics" label={`Progress to level ${lv.level + 1}`} />
+    </Link>
+  );
+}
 
 const INVITE_LINK = { href: routes.invite, label: "Invite friends", icon: "user" as const };
 
@@ -274,30 +291,34 @@ function AccountMenu() {
   const { open, setOpen, ref, btn } = usePopover();
   const id = useId();
   if (!s?.user) return null;
+  const lv = level(xpState(s).total).level;
   return (
     <div ref={ref} className="relative">
-      <button ref={btn} data-tour="account" type="button" aria-expanded={open} aria-controls={id} aria-label="Account menu" onClick={() => setOpen((o) => !o)} className="grid size-9 place-items-center rounded-md hover:bg-surface-2">
+      <button ref={btn} data-tour="account" type="button" aria-expanded={open} aria-controls={id} aria-label={`Account menu, level ${lv}`} onClick={() => setOpen((o) => !o)} className="flex h-9 items-center gap-2 rounded-md pl-0.5 pr-1.5 hover:bg-surface-2">
         <Avatar name={s.user.name} />
+        <LevelMark level={lv} />
       </button>
       {open && (
-        <div id={id} role="menu" className="rise absolute right-0 top-11 z-50 w-64 rounded-xl border border-line-strong bg-surface p-1.5 shadow-[var(--shadow-pop)]">
-          <div className="border-b border-line px-2.5 pb-2.5 pt-1.5">
-            <p className="text-sm font-medium">{s.user.name}</p>
-            <p className="text-xs text-fg-muted">
-              {DATA_SOURCE === "mock" ? "Demo account · " : ""}
-              {EXAMS[s.user.exam].name}
-            </p>
+        <div id={id} className="rise absolute right-0 top-11 z-50 w-72 rounded-xl border border-line-strong bg-surface p-1.5 shadow-[var(--shadow-pop)]">
+          <div className="border-b border-line pb-1.5">
+            <div className="px-2.5 pb-1 pt-1.5">
+              <p className="truncate text-sm font-medium">{s.user.name}</p>
+              <p className="text-xs text-fg-muted">
+                {DATA_SOURCE === "mock" ? "Demo account · " : ""}
+                {s.user.cuet ? CUET_CHOICE.name : EXAMS[s.user.exam].name}
+              </p>
+            </div>
+            <LevelIdentity s={s} onNavigate={() => setOpen(false)} />
           </div>
           <div className="py-1">
             {accountLinks.map((l) => (
-              <Link key={l.href} href={l.href} role="menuitem" onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-fg-soft hover:bg-surface-2 hover:text-fg">
+              <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-fg-soft hover:bg-surface-2 hover:text-fg">
                 <Icon name={l.icon} className="size-4 text-fg-muted" />
                 {l.label}
               </Link>
             ))}
             <button
               type="button"
-              role="menuitem"
               onClick={() => {
                 setOpen(false);
                 // The tour hands focus back here when it ends.
@@ -312,7 +333,6 @@ function AccountMenu() {
           </div>
           <button
             type="button"
-            role="menuitem"
             onClick={() => {
               signOut();
               router.push("/");
@@ -408,7 +428,16 @@ export function MobileNav({ hidden = [] }: { hidden?: readonly string[] }) {
           {SIGNUP_LABEL}
         </Link>
       )}
-      {view === "signedIn" && <TierBadge />}
+      {view === "signedIn" && s && (
+        <>
+          {/* The menu shows it too: the narrowest phones have no room for both. */}
+          <TierBadge className="max-[400px]:hidden" />
+          <Link href={routes.leaderboard} data-tour="nav-leaderboard" aria-label={`Level ${level(xpState(s).total).level}. Open the leaderboard`} className="inline-flex h-11 items-center gap-1.5 rounded-md px-1.5 hover:bg-surface-2">
+            <Icon name="trophy" className="size-4 text-mathematics" />
+            <span aria-hidden className="font-pixel text-[0.6rem] tabular-nums text-mathematics">LV {level(xpState(s).total).level}</span>
+          </Link>
+        </>
+      )}
       <button
         ref={buttonRef}
         data-tour={view === "signedIn" ? "account" : undefined}
@@ -432,7 +461,8 @@ export function MobileNav({ hidden = [] }: { hidden?: readonly string[] }) {
           <div id={panelId} hidden={!open} className="fixed inset-x-0 bottom-0 top-14 z-40 overflow-y-auto border-t border-line bg-bg">
             <nav aria-label="Menu" className="mx-auto max-w-6xl px-4 py-4">
               {s?.user && (
-                <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3">
+                <div className="mb-4 rounded-xl border border-line bg-surface p-3">
+                <div className="mb-2 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <Avatar name={s.user.name} />
                     <div>
@@ -441,6 +471,8 @@ export function MobileNav({ hidden = [] }: { hidden?: readonly string[] }) {
                     </div>
                   </div>
                   <ExamSwitcher compact />
+                </div>
+                <LevelIdentity s={s} onNavigate={() => setOpen(false)} />
                 </div>
               )}
               <ul className="flex flex-col">
@@ -451,6 +483,7 @@ export function MobileNav({ hidden = [] }: { hidden?: readonly string[] }) {
                     <MenuRow key={item.id} href={item.href} label={item.label} active={isActive(pathname, item.match, nav)} />
                   ),
                 )}
+                {view === "signedIn" && <MenuRow href={routes.leaderboard} label={COPY.leaderboard} active={pathname.startsWith(routes.leaderboard)} />}
                 {view === "signedIn" && accountLinks.map((l) => <MenuRow key={l.href} href={l.href} label={l.label} active={pathname.startsWith(l.href)} />)}
                 {view === "signedIn" && (
                   <li>
@@ -566,7 +599,7 @@ export function BottomTabs() {
     };
   }, [signedIn]);
   if (!signedIn) return null;
-  const nav: NavItem[] = navItems("signedIn", { track });
+  const nav: NavItem[] = tabItems(track);
   return (
     <nav data-chrome aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md supports-[backdrop-filter]:bg-bg/85 lg:hidden">
       <ul className="mx-auto grid max-w-xl grid-cols-5">

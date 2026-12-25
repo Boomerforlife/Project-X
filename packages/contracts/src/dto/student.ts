@@ -4,6 +4,7 @@ import { ChapterRefSchema, ExamRefSchema, SubjectRefSchema } from '../domain/ref
 import { AppRoleSchema, DoubtStatusSchema } from '../enums';
 import { DateStringSchema, DecSchema, TsSchema, UuidSchema } from '../primitives';
 import { QuestionSummarySchema } from './public';
+import { LeaderboardVisibilitySchema } from './xp';
 
 export const ClassLevelSchema = z.enum(['11', '12', 'dropper']).openapi('ClassLevel');
 export type ClassLevel = z.infer<typeof ClassLevelSchema>;
@@ -19,6 +20,10 @@ export const MeSchema = z
     daily_goal_attempts: z.int(),
     class_level: ClassLevelSchema.nullable(),
     onboarding_completed: z.boolean(),
+    /** Migration 0038; absent on older API builds. */
+    leaderboard_visibility: LeaderboardVisibilitySchema.optional(),
+    /** The last product update the student closed (null: none yet). */
+    last_seen_release: z.string().nullable().optional(),
     roles: z.array(AppRoleSchema),
     exam_preferences: z.array(
       z.object({ exam: ExamRefSchema, is_primary: z.boolean(), target_year: z.int().nullable() }),

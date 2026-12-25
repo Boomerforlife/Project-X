@@ -31,6 +31,8 @@ export {
   PaperSummarySchema,
   PaperQuestionSchema,
   PaperAnalysisSchema,
+  XpSummarySchema,
+  LeaderboardSchema,
 } from "@projectx/contracts";
 import type { z } from "zod";
 import type { PatchMeBody as PatchMeBodySchema, ExamPreferencesBody as ExamPrefsSchema, CreateSessionBody as CreateSessionSchema, SubmitAttemptBody as SubmitAttemptSchema } from "@projectx/contracts";
@@ -72,4 +74,8 @@ export type {
   ErrorCode,
   PaperSummary,
   PaperAnalysis,
+  XpSummary,
+  Leaderboard,
+  LeaderboardPeriod,
+  LeaderboardVisibility,
 } from "@projectx/contracts";

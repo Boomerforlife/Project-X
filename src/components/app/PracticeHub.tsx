@@ -399,7 +399,7 @@ function Launcher({ s }: { s: DemoState & { user: NonNullable<DemoState["user"]>
                   ["test", "Test", "Timed. Answers and solutions appear after you submit."],
                 ] as const
               ).map(([id, l, d]) => (
-                <label key={id} className={cn("cursor-pointer rounded-lg border p-4 transition-colors", mode === id ? "border-fg bg-surface-2" : "border-line hover:border-line-strong")}>
+                <label key={id} className={cn("cursor-pointer rounded-lg border p-4 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-fg", mode === id ? "border-fg bg-surface-2" : "border-line hover:border-line-strong")}>
                   <input type="radio" name="mode" className="sr-only" checked={mode === id} onChange={() => setMode(id)} />
                   <span className="font-medium">{l}</span>
                   <span className="mt-1 block text-sm text-fg-muted">{d}</span>

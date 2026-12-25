@@ -139,17 +139,29 @@ export function Dialog({
 }
 
 export function Segmented<T extends string>({ value, onChange, options, label, className }: { value: T; onChange: (v: T) => void; options: { id: T; label: React.ReactNode }[]; label: string; className?: string }) {
+  // One tab stop; arrow keys move and select, as in a native radio group.
+  const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const at = options.findIndex((o) => o.id === value);
+    const to = (at + step + options.length) % options.length;
+    onChange(options[to]!.id);
+    e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')[to]?.focus();
+  };
+  const picked = options.some((o) => o.id === value);
   return (
-    <div role="radiogroup" aria-label={label} className={cn("inline-flex max-w-full overflow-x-auto no-scrollbar rounded-xl border border-line bg-surface-2 p-1", className)}>
-      {options.map((o) => (
+    <div role="radiogroup" aria-label={label} onKeyDown={onKeyDown} className={cn("inline-flex max-w-full overflow-x-auto no-scrollbar rounded-xl border border-line bg-surface-2 p-1", className)}>
+      {options.map((o, i) => (
         <button
           key={o.id}
           type="button"
           role="radio"
           aria-checked={value === o.id}
+          tabIndex={value === o.id || (!picked && i === 0) ? 0 : -1}
           onClick={() => onChange(o.id)}
           className={cn(
-            "h-9 whitespace-nowrap rounded-[9px] px-3.5 text-sm font-medium transition-colors",
+            "h-9 whitespace-nowrap rounded-[9px] px-3.5 max-sm:h-11 text-sm font-medium transition-colors",
             value === o.id ? "bg-surface text-fg shadow-[var(--shadow-card)] ring-1 ring-line-strong" : "text-fg-muted hover:text-fg",
           )}
         >

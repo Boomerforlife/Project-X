@@ -1789,6 +1789,9 @@
           },
           "score": {
             "$ref": "#/components/schemas/Dec"
+          },
+          "xp_earned": {
+            "type": "integer"
           }
         },
         "required": [
@@ -1922,6 +1925,9 @@
                 "attempt"
               ]
             }
+          },
+          "xp_earned": {
+            "type": "integer"
           }
         },
         "required": [
@@ -1979,6 +1985,9 @@
               "integer",
               "null"
             ]
+          },
+          "xp": {
+            "$ref": "#/components/schemas/XpEarned"
           }
         },
         "required": [
@@ -2058,6 +2067,42 @@
             ]
           }
         ]
+      },
+      "XpEarned": {
+        "type": "object",
+        "properties": {
+          "earned": {
+            "type": "integer"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/XpKind"
+          },
+          "goal_day": {
+            "type": "boolean",
+            "description": "This answer also completed today's practice-day bonus (included in `earned`)"
+          }
+        },
+        "required": [
+          "earned",
+          "kind",
+          "goal_day"
+        ]
+      },
+      "XpKind": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "CORRECT",
+          "ATTEMPT",
+          "FIXED",
+          "GOAL_DAY",
+          "PAPER",
+          "OPENING",
+          null
+        ],
+        "description": "What the answer itself earned"
       },
       "PaperAnalysis": {
         "type": "object",
@@ -2377,6 +2422,15 @@
           "onboarding_completed": {
             "type": "boolean"
           },
+          "leaderboard_visibility": {
+            "$ref": "#/components/schemas/LeaderboardVisibility"
+          },
+          "last_seen_release": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "roles": {
             "type": "array",
             "items": {
@@ -2439,6 +2493,14 @@
           null
         ]
       },
+      "LeaderboardVisibility": {
+        "type": "string",
+        "enum": [
+          "ALIAS",
+          "NAME",
+          "HIDDEN"
+        ]
+      },
       "AppRole": {
         "type": "string",
         "enum": [
@@ -2496,6 +2558,13 @@
             "enum": [
               true
             ]
+          },
+          "leaderboard_visibility": {
+            "$ref": "#/components/schemas/LeaderboardVisibility"
+          },
+          "last_seen_release": {
+            "type": "string",
+            "pattern": "^[a-z0-9.-]{1,40}$"
           }
         }
       },
@@ -11379,6 +11448,191 @@
         "required": [
           "checked",
           "qualified"
+        ]
+      },
+      "XpSummary": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "level": {
+            "type": "integer"
+          },
+          "today": {
+            "type": "integer",
+            "description": "XP earned today (IST)"
+          },
+          "this_week": {
+            "type": "integer",
+            "description": "XP since Monday 00:00 IST"
+          },
+          "week_start": {
+            "$ref": "#/components/schemas/DateString"
+          },
+          "goal_day": {
+            "type": "object",
+            "properties": {
+              "answers": {
+                "type": "integer"
+              },
+              "needed": {
+                "type": "integer"
+              },
+              "earned": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "answers",
+              "needed",
+              "earned"
+            ],
+            "description": "Progress to today's practice-day bonus"
+          },
+          "breakdown": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "$ref": "#/components/schemas/XpKind"
+                },
+                "xp": {
+                  "type": "integer"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "kind",
+                "xp",
+                "count"
+              ]
+            },
+            "description": "All-time XP by what earned it"
+          }
+        },
+        "required": [
+          "total",
+          "level",
+          "today",
+          "this_week",
+          "week_start",
+          "goal_day",
+          "breakdown"
+        ]
+      },
+      "Leaderboard": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/LeaderboardPeriod"
+          },
+          "week_start": {
+            "$ref": "#/components/schemas/DateString"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "total_ranked": {
+            "type": "integer",
+            "description": "Students on this board"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeaderboardRow"
+            },
+            "description": "Equal XP shares a rank (1, 2, 2, 4)"
+          },
+          "me": {
+            "type": "object",
+            "properties": {
+              "rank": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Null with no XP in this period, or when hidden"
+              },
+              "xp": {
+                "type": "integer"
+              },
+              "level": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string",
+                "description": "How other students see you"
+              },
+              "visibility": {
+                "$ref": "#/components/schemas/LeaderboardVisibility"
+              },
+              "xp_to_next": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "XP needed to pass the student above; null at the top or unranked"
+              }
+            },
+            "required": [
+              "rank",
+              "xp",
+              "level",
+              "name",
+              "visibility",
+              "xp_to_next"
+            ]
+          }
+        },
+        "required": [
+          "period",
+          "week_start",
+          "page",
+          "has_more",
+          "total_ranked",
+          "rows",
+          "me"
+        ]
+      },
+      "LeaderboardPeriod": {
+        "type": "string",
+        "enum": [
+          "week",
+          "all"
+        ]
+      },
+      "LeaderboardRow": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "level": {
+            "type": "integer"
+          },
+          "xp": {
+            "type": "integer"
+          },
+          "is_you": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "rank",
+          "name",
+          "level",
+          "xp",
+          "is_you"
         ]
       },
       "ClassifyList": {
@@ -26815,6 +27069,241 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/ReferralSweepResult"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/me/xp": {
+      "get": {
+        "summary": "My XP: total, level, today, this week and what earned it",
+        "description": "XP is awarded by the server when an answer is graded (rules: XP_RULES in packages/contracts). Days and weeks are IST.",
+        "tags": [
+          "student"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (cache: PRIVATE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/XpSummary"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/leaderboard": {
+      "get": {
+        "summary": "Practice XP leaderboard (this week or all time) and my place on it",
+        "description": "Signed-in students only. Students appear under an alias unless they chose to show their first name; hidden students are left out. Equal XP shares a rank. Lists the top 500; `me` is exact at any rank.",
+        "tags": [
+          "student"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "$ref": "#/components/schemas/LeaderboardPeriod"
+            },
+            "required": false,
+            "name": "period",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (cache: PRIVATE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Leaderboard"
                     },
                     "meta": {
                       "$ref": "#/components/schemas/Meta"

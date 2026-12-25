@@ -12,6 +12,7 @@ import { Dialog, Kbd, PixelBar } from "@/components/ui/Primitives";
 import { DemoBadge } from "@/components/app/ModeBadge";
 import { LoadingScreen, SESSION_MESSAGES } from "@/components/states/Loading";
 import { cn } from "@/lib/cn";
+import { earnedNote } from "@/lib/xp";
 import { catalog } from "@/lib/data/catalog";
 import { isAnswered, outcomeFor } from "@/lib/demo/scoring";
 import { checkAnswer, ensureAttempt, publicSlugForQuestion, setCurrent, setResponse, singleQuestionId, startSingleBySlug, submitAttempt, toggleBookmark, toggleReview, usePending, useSubmitState, useDemo } from "@/lib/demo/store";
@@ -208,6 +209,7 @@ function Player({ attempt: a, state: s, backHref }: { attempt: Attempt; state: D
 
   const checking = usePending(a.id, qid);
   const outcome = q && learning && resp?.checked ? outcomeFor(a, q, resp).outcome : null;
+  const earned = useDemo()?.earned?.[`${a.id}:${qid}`] ?? null;
 
   // Encouragement line, chosen on the client only after the student checks an answer (never on SSR or resume).
   const justChecked = useRef<string | null>(null);
@@ -352,10 +354,18 @@ function Player({ attempt: a, state: s, backHref }: { attempt: Attempt; state: D
               <div className="text-sm">
                 <p className="font-medium">{outcome === "correct" ? "Correct" : outcome === "partial" ? "Partially correct" : "Not quite"}</p>
                 {feedbackMsg && <p className="text-fg-soft">{feedbackMsg}</p>}
-                <p className="text-fg-muted">
-                  {outcome === "correct" ? "+10 XP" : outcome === "partial" ? "Some correct options are missing. +5 XP" : "Added to your mistake notebook. Read the solution, then try a similar one."}
-                </p>
+                {outcome !== "correct" && (
+                  <p className="text-fg-muted">
+                    {outcome === "partial" ? "Some correct options are missing." : "Added to your mistake notebook. Read the solution, then try a similar one."}
+                  </p>
+                )}
               </div>
+              {earned && (
+                <p className="ml-auto shrink-0 text-right">
+                  {earned.xp > 0 && <span className="font-pixel text-sm tabular-nums text-mathematics">+{earned.xp} XP</span>}
+                  {earnedNote(earned) && <span className="mt-0.5 block max-w-40 text-xs text-fg-muted">{earnedNote(earned)}</span>}
+                </p>
+              )}
             </div>
           )}
 

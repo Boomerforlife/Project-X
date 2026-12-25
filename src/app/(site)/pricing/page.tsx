@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
 import { PlanCompare } from "@/components/billing/PlanCompare";
+import { PlusShowcase } from "@/components/billing/PlusShowcase";
 import { PricingPlans } from "@/components/billing/PricingPlans";
 import { EmptyState, PageHeader } from "@/components/layout/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
@@ -14,7 +15,7 @@ import { SITE } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: `Pricing: Free and ${SITE.name} Plus`,
-  description: `Practice questions and answers are free. ${SITE.name} Plus adds longer study plans, the full diagnostic report and more problem versions. One-time passes, no auto-renewal.`,
+  description: `Practice questions and answers are free. ${SITE.name} Plus adds a study plan built from your results, the full diagnostic report${FULL_PAPERS ? " and unlimited full papers with analysis" : ""}. One-time passes, no auto-renewal.`,
   path: "/pricing/",
 });
 
@@ -49,6 +50,7 @@ export default async function PricingPage() {
     { q: "Does it renew automatically?", a: "No. Every pass is a single payment. When it ends you go back to Free; your history, bookmarks, plans and results stay." },
     { q: "I already have Plus. Can I buy more?", a: "Yes. A new pass starts when your current one ends, so you never lose days." },
     { q: "Can a parent pay?", a: "Yes. From Account & billing you can create a payment link and share it. Whoever opens it can pay; Plus is added to your account." },
+    { q: "Does Plus change my XP or leaderboard place?", a: "No. XP comes only from practice, and Plus gives no bonus." },
     { q: "Refunds", a: "See the refund policy. A fully refunded pass is removed from your account." },
   ];
 
@@ -60,13 +62,14 @@ export default async function PricingPage() {
           { name: "Pricing", path: "/pricing/" },
         ]}
         eyebrow="Pricing"
-        title="Free to practise. Plus for the full prep."
-        lede="Every question and solution is free, with no daily cap. Plus gives you more room to plan, diagnose and repeat, for one payment that never renews."
+        title="Practise for free. Get a plan with Plus."
+        lede={`Questions, answers and your notebook stay free, with no daily cap. Plus tells you what to work on each day${FULL_PAPERS ? ", lets you sit every paper and shows where the marks went" : " and rates every chapter"}. One payment, never renewed.`}
       />
       <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
         {data ? (
           <>
             <PricingPlans data={data} groups={groups} highlights={plusHighlights(groups)} />
+            <PlusShowcase papers={FULL_PAPERS} freePapers={data.free.full_papers_per_month} />
             <PlanCompare groups={groups} />
           </>
         ) : (

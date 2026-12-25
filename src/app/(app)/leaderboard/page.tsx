@@ -1,4 +1,4 @@
-import { LeaderboardPage } from "@/components/app/ProgressPages";
+import { LeaderboardPage } from "@/components/xp/Leaderboard";
 
 export const metadata = { title: "Leaderboard" };
 

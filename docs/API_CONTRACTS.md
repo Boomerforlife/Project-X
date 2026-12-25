@@ -196,6 +196,17 @@ Unknown slug → 404.
 | DELETE `/users/me/mistakes/:questionId` | — | 204 (dismiss) |
 | GET `/users/me/doubts` | `cursor`, `limit` | `{ id, question: QuestionSummary|null, body, status, created_at, attachment_url: string|null }[]` (signed URL ≤15 min) |
 
+### 3.5a XP and leaderboard (`user`, PRIVATE; migration 0038; contracts `dto/xp.ts`, rules `domain/xp.ts`; code `apps/api/src/xp`)
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/users/me/xp` | Total, today, this week, level, practice-day progress, breakdown by kind |
+| GET | `/leaderboard?period=week\|all&page=1..20` | 25 a page, shared places for ties, `me` is exact at any rank. Names only: nickname, or first name and last initial when chosen. No user ids or emails |
+
+XP is awarded by database triggers on `attempts` and `practice_sessions`; no endpoint accepts XP. `PATCH /users/me` takes
+`leaderboard_visibility` (`ALIAS` default, `NAME`, `HIDDEN`) and `last_seen_release` (the "What's new" dialog, once per
+`RELEASE.id` in `src/lib/release.ts`).
+
 ### 3.6 Doubts & uploads
 | Method Path | Auth | Request | → |
 |---|---|---|---|

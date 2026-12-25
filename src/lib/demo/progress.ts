@@ -1,8 +1,5 @@
-/**
- * Progress & gamification selectors (demo). In production these numbers come
- * from Person 2's analytics endpoints; the rules below are the PROPOSED
- * definitions to agree on (what counts as a streak day, how XP is earned).
- */
+/** Progress selectors over the student's state. In API mode the numbers behind them come from the server. */
+import { LEVEL_TIERS, XP_RULES, levelForXp } from "@projectx/contracts";
 import type { SubjectId } from "@/contracts";
 import { catalog } from "@/lib/data/catalog";
 import { EXAMS } from "@/lib/exams";
@@ -10,12 +7,11 @@ import { dayKey, daysAgo, startOfWeek } from "./dates";
 import { flags } from "@/lib/api/env";
 import { DATA_SOURCE } from "@/lib/site";
 import { judge, scoreAttempt } from "./scoring";
-import type { CosmeticId, DemoState } from "./types";
+import type { CosmeticId, DemoState, XpState } from "./types";
 
 const API = DATA_SOURCE === "api";
 /** Papers/CBT (and anything built on them) are hidden in API mode unless the demo flag is on. */
 export const PAPERS_ENABLED = !API || flags.papers === "demo" || flags.papers === "on";
-export const LEADERBOARD_ENABLED = !API || flags.leaderboard === "demo";
 
 /**
  * A day only counts towards a streak with real practice behind it. Mock mode
@@ -86,25 +82,31 @@ export function thisWeek(s: DemoState) {
 
 /* ---------- Levels ---------- */
 
-export const TIERS = [
-  { min: 1, name: "Novice" },
-  { min: 5, name: "Apprentice" },
-  { min: 10, name: "Scholar" },
-  { min: 15, name: "Adept" },
-  { min: 20, name: "Expert" },
-  { min: 30, name: "Master" },
-];
+/**
+ * XP from the server; before it has loaded (or on an API without XP), the sum over the loaded activity, which is what
+ * the opening balance was worked out from.
+ */
+export function xpState(s: DemoState): XpState {
+  if (s.xp) return s.xp;
+  const t = totals(s);
+  const td = today(s);
+  const solved = { kind: "CORRECT" as const, xp: t.correct * XP_RULES.correct, count: t.correct };
+  const missed = { kind: "ATTEMPT" as const, xp: t.xp - solved.xp, count: t.answered - t.correct };
+  return {
+    total: t.xp,
+    today: td.xp,
+    week: thisWeek(s).xp,
+    goalDay: { answers: Math.min(td.answered, XP_RULES.goalDayAnswers), needed: XP_RULES.goalDayAnswers, earned: td.answered >= XP_RULES.goalDayAnswers },
+    breakdown: [solved, missed].filter((b) => b.xp > 0),
+  };
+}
 
-/** XP needed to *reach* level n: 50·n·(n−1). Level 2 at 100, 3 at 300, 10 at 4500. */
-const levelStart = (n: number) => 50 * n * (n - 1);
+export const level = levelForXp;
 
-export function level(xp: number) {
-  let n = 1;
-  while (levelStart(n + 1) <= xp) n++;
-  const from = levelStart(n);
-  const to = levelStart(n + 1);
-  const tier = [...TIERS].reverse().find((t) => n >= t.min)!;
-  return { level: n, tier: tier.name, into: xp - from, span: to - from, toNext: to - xp };
+/** The next thing a level brings: a kitty item or a new tier, whichever comes first. Null past the last one. */
+export function nextUnlock(current: number): { level: number; name: string } | null {
+  const all = [...COSMETICS.map((c) => ({ level: c.level, name: `${c.name} for the kitty` })), ...LEVEL_TIERS.map((t) => ({ level: t.min, name: `${t.name} tier` }))];
+  return all.filter((x) => x.level > current).sort((a, b) => a.level - b.level)[0] ?? null;
 }
 
 /* ---------- Subject / chapter breakdown (from real attempt responses) ---------- */
@@ -219,7 +221,8 @@ export type Achievement = { id: string; name: string; desc: string; icon: PixelI
 export type PixelIconName = "spark" | "flame" | "flame2" | "hundred" | "scroll" | "target" | "loop" | "atom" | "monitor" | "crown" | "star" | "book";
 
 export function achievements(s: DemoState): Achievement[] {
-  const t = totals(s);
+  // Activity is loaded for the last four months only; the per-subject totals cover the whole account.
+  const answered = Math.max(totals(s).answered, s.server?.subjects.reduce((n, x) => n + x.answered, 0) ?? 0);
   const st = streaks(s);
   const subs = scoredAttempts(s);
   const papers = subs.filter((a) => a.attempt.kind === "paper").length;
@@ -233,11 +236,11 @@ export function achievements(s: DemoState): Achievement[] {
     id, name, desc, icon, done: have >= need, progress: [Math.min(have, need), need],
   });
   const list = [
-    A("first", "First steps", "Answer your first question.", "spark", t.answered, 1),
+    A("first", "First steps", "Answer your first question.", "spark", answered, 1),
     A("streak7", "Week-long", "Keep a 7-day practice streak.", "flame", st.longest, 7),
     A("streak30", "Habit formed", "Keep a 30-day practice streak.", "flame2", st.longest, 30),
-    A("q100", "Centurion", "Answer 100 questions.", "hundred", t.answered, 100),
-    A("q1000", "Thousand club", "Answer 1,000 questions.", "book", t.answered, 1000),
+    A("q100", "Centurion", "Answer 100 questions.", "hundred", answered, 100),
+    A("q1000", "Thousand club", "Answer 1,000 questions.", "book", answered, 1000),
     A("paper", "Full paper", "Submit a full paper or mock test.", "scroll", papers, 1),
     A("sharp", "Sharpshooter", "Score 90% accuracy in a session of 10+ questions.", "target", sharp ? 1 : 0, 1),
     A("comeback", "Comeback", "Clear 5 questions from your mistake notebook.", "loop", cleared, 5),
@@ -265,38 +268,13 @@ export function challenges(s: DemoState) {
   const nSub = EXAMS[exam].subjects.length;
   const goal = (s.user?.dailyGoal ?? 20) * 5;
   const list = [
-    { id: "volume", name: `Answer ${goal} questions`, xp: 100, have: w.answered, need: goal },
-    { id: "paper", name: "Finish a full paper or mock", xp: 150, have: papers, need: 1 },
-    { id: "mistakes", name: "Clear 5 mistakes", xp: 75, have: cleared, need: 5 },
-    { id: "spread", name: `Practise all ${nSub} subjects`, xp: 50, have: [...w.subjects].filter((x) => EXAMS[exam].subjects.includes(x as SubjectId)).length, need: nSub },
+    { id: "volume", name: `Answer ${goal} questions`, have: w.answered, need: goal },
+    { id: "paper", name: "Finish a full paper or mock", have: papers, need: 1 },
+    { id: "mistakes", name: "Clear 5 mistakes", have: cleared, need: 5 },
+    { id: "spread", name: `Practise all ${nSub} subjects`, have: [...w.subjects].filter((x) => EXAMS[exam].subjects.includes(x as SubjectId)).length, need: nSub },
   ];
-  // API mode: no paper bonus, and the per-day subject split is not available from the server.
+  // API mode: the per-day subject split is not available from the server.
   return API ? list.filter((c) => c.id !== "spread" && (PAPERS_ENABLED || c.id !== "paper")) : list;
-}
-
-/* ---------- Leaderboard (mock peers) ---------- */
-
-const PEERS = [
-  "Ananya R.", "Vihaan K.", "Ishita M.", "Kabir S.", "Diya P.", "Arjun N.", "Meera J.", "Reyansh T.", "Saanvi G.", "Aditya B.",
-  "Myra D.", "Rohan V.", "Tara L.", "Krish A.", "Zoya H.",
-];
-
-/**
- * Weekly practice XP among students preparing for the same exam. It measures
- * effort this week — not marks, not an exam rank. Names are demo data.
- */
-export function leaderboard(s: DemoState) {
-  const exam = s.user?.exam ?? "jee-main";
-  const seed = startOfWeek().getTime() / 86400000 + exam.length;
-  const w = thisWeek(s);
-  const dayOfWeek = ((new Date().getDay() + 6) % 7) + 1; // 1..7
-  const peers = PEERS.map((name, i) => {
-    const base = 1700 - i * 105 + ((seed * (i + 7)) % 90);
-    return { name, xp: Math.max(40, Math.round((base * dayOfWeek) / 7)), you: false };
-  });
-  const rows = [...peers, { name: s.user?.showOnLeaderboard === false ? "You (hidden from others)" : `${s.user?.name ?? "You"} (you)`, xp: w.xp, you: true }];
-  rows.sort((a, b) => b.xp - a.xp);
-  return rows.map((r, i) => ({ ...r, rank: i + 1 }));
 }
 
 /* ---------- Kitty wardrobe ---------- */

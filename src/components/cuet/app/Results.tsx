@@ -15,6 +15,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Bar, PageSkeleton } from "@/components/ui/Primitives";
 import { cuetSessionAnalysis } from "@/lib/api/cuet";
 import { getSession } from "@/lib/api/student";
+import { SessionXp } from "@/components/xp/SessionXp";
 import { cn } from "@/lib/cn";
 import { formatDuration, formatMarks, formatPct, formatScore, fromResponse, subjectSegment } from "./logic";
 import { forgetMockRequest } from "./storage";
@@ -162,6 +163,7 @@ function ResultsView({ analysis: a, detail }: { analysis: CuetSessionAnalysis; d
         </div>
         {timed && <p className="mt-3 text-xs text-fg-muted">A retry starts a fresh attempt. This result stays in your history.</p>}
       </section>
+      <SessionXp xp={detail.xp_earned} />
 
       {/* Units */}
       {a.by_unit.length > 0 && (

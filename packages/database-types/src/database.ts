@@ -1282,6 +1282,8 @@ export type Database = {
           created_at: string
           updated_at: string
           class_level: string | null
+          leaderboard_visibility: string
+          last_seen_release: string | null
         };
         Insert: {
           id: string
@@ -1294,6 +1296,8 @@ export type Database = {
           created_at?: string
           updated_at?: string
           class_level?: string | null
+          leaderboard_visibility?: string
+          last_seen_release?: string | null
         };
         Update: {
           id?: string
@@ -1306,6 +1310,8 @@ export type Database = {
           created_at?: string
           updated_at?: string
           class_level?: string | null
+          leaderboard_visibility?: string
+          last_seen_release?: string | null
         };
         Relationships: [];
       };
@@ -2367,6 +2373,45 @@ export type Database = {
         };
         Relationships: [];
       };
+      user_xp: {
+        Row: {
+          user_id: string
+          total_xp: number
+          reached_at: string
+        };
+        Insert: {
+          user_id: string
+          total_xp?: number
+          reached_at?: string
+        };
+        Update: {
+          user_id?: string
+          total_xp?: number
+          reached_at?: string
+        };
+        Relationships: [];
+      };
+      user_xp_weekly: {
+        Row: {
+          week_start: string
+          user_id: string
+          xp: number
+          reached_at: string
+        };
+        Insert: {
+          week_start: string
+          user_id: string
+          xp?: number
+          reached_at?: string
+        };
+        Update: {
+          week_start?: string
+          user_id?: string
+          xp?: number
+          reached_at?: string
+        };
+        Relationships: [];
+      };
       verification_checks: {
         Row: {
           id: string
@@ -2433,6 +2478,39 @@ export type Database = {
           reasons?: string[]
           started_at?: string
           finished_at?: string | null
+        };
+        Relationships: [];
+      };
+      xp_events: {
+        Row: {
+          user_id: string
+          kind: string
+          ref: string
+          xp: number
+          day: string
+          attempt_id: string | null
+          session_id: string | null
+          created_at: string
+        };
+        Insert: {
+          user_id: string
+          kind: string
+          ref: string
+          xp: number
+          day: string
+          attempt_id?: string | null
+          session_id?: string | null
+          created_at?: string
+        };
+        Update: {
+          user_id?: string
+          kind?: string
+          ref?: string
+          xp?: number
+          day?: string
+          attempt_id?: string | null
+          session_id?: string | null
+          created_at?: string
         };
         Relationships: [];
       };

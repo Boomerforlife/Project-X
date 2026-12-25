@@ -24,6 +24,7 @@ import { isApiError } from "@/lib/api/errors";
 import { listPapers } from "@/lib/api/public";
 import { completeSession, createSession, getSession, submitAttempt } from "@/lib/api/student";
 import { cn } from "@/lib/cn";
+import { refreshXp } from "@/lib/demo/store";
 import {
   PALETTE_LABEL,
   classifySubmitError,
@@ -636,6 +637,7 @@ function Exam({ data, slug, test }: { data: { session: SessionSummary; questions
       }
     }
     finished.current = true;
+    void refreshXp();
     forgetMockRequest(slug);
     clearBackup(sessionId);
     router.replace(test.done ?? CUET_ROUTES.results(sessionId));

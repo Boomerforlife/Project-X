@@ -5,7 +5,7 @@
  * Rules (CLAUDE.md §2.4, §18.5: no invented capabilities):
  *  - Numbers for Free come from the server (`GET /entitlements` anonymous view, `GET /billing/plans`), never hardcoded.
  *  - A row whose feature is not visible in this build (papers flag, ads off) is left out instead of promised.
- *  - Plus limits mirror `planLimits("PLUS")` in the API policy: 14-day plans, 120 minutes a day, no variant cap.
+ *  - Plus limits mirror `planLimits("PLUS")` in the API policy: 30-day plans, 120 minutes a day, no variant cap.
  */
 import type { Entitlements } from "@projectx/contracts";
 
@@ -85,17 +85,18 @@ export function compareGroups(i: CompareInput): CompareGroup[] {
   const exams: CompareRow[] = [];
   if (i.papersVisible) {
     exams.push({
-      feature: "Full papers and CBT mocks",
+      feature: "Full previous-year papers",
+      detail: "In the exam-style CBT, as a timed test, or untimed",
       free: i.freeFullPapersPerMonth !== null ? limited(`${i.freeFullPapersPerMonth} a month`) : limited("Monthly limit"),
       plus: yes("Unlimited"),
-      highlight: "Unlimited full papers and CBT mocks",
+      highlight: "Unlimited full papers, in the CBT or timed",
     });
     exams.push({
       feature: "Paper analysis",
       detail: "Chapter-by-chapter marks, time per question, comparison with your last attempt",
       free: limited("Score and subject totals"),
       plus: yes(),
-      highlight: "Full paper analysis after every paper",
+      highlight: "Marks by chapter and time per question after every paper",
     });
   }
 
@@ -115,7 +116,14 @@ export function compareGroups(i: CompareInput): CompareGroup[] {
   ];
 }
 
-/** The "what Plus adds" list for the Plus card, in table order. */
+/** Strongest reason to upgrade first; rows not named here follow in table order. */
+const HIGHLIGHT_ORDER = ["Study plan", "Full previous-year papers", "Paper analysis", "Diagnostic report"];
+
+/** The "what Plus adds" list for the Plus card. */
 export function plusHighlights(groups: CompareGroup[]): string[] {
-  return groups.flatMap((g) => g.rows).flatMap((r) => (r.highlight ? [r.highlight] : []));
+  const at = (r: CompareRow) => (HIGHLIGHT_ORDER.indexOf(r.feature) + 1 || HIGHLIGHT_ORDER.length + 1);
+  return groups
+    .flatMap((g) => g.rows)
+    .sort((a, b) => at(a) - at(b))
+    .flatMap((r) => (r.highlight ? [r.highlight] : []));
 }

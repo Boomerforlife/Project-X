@@ -15,6 +15,7 @@ Everything below is built and live on https://tabbyprep.in (web and API on Googl
 - **Money and admin:** Razorpay (live), AdSense (live, kept out of CBT and practice sessions), admin overview at `/admin/`.
 - **Referrals (2026-12-12):** "Invite friends" (`/invite/`, links `/r/CODE/`): a new friend who practises gives both students 7 days of Plus. Live behind the API flag `REFERRALS_ENABLED`; rules and rollback in `docs/REFERRALS.md`.
 - **Tour and prompts (2026-12-13):** skippable site tour for signed-in students (`src/components/tour/`, replay from the profile menu), a sign-up card for visitors and a dismissible invite card on Home (`src/components/promo/`, `ReferFriendsCard`).
+- **XP, leaderboard, What's new (2026-12-25, branch `feat/product-overhaul`, not deployed):** server-awarded XP and levels, weekly and all-time leaderboard with nicknames by default, a once-per-release announcement, reworked pricing and Practice pages. Needs migration 0038 before the API and web.
 - **Navigation:** the five-item signed-in layout from the 2026-11-28 UX audit (§9).
 
 ## 1. Product in one sentence
@@ -236,7 +237,7 @@ Navigation direction chosen:
 - Desktop: compact horizontal navbar.
 - Mobile: logo, compact kitty treatment, and hamburger navigation for visitors (with Sign up always visible).
 - Signed-in phones and tablets: a five-item bottom tab bar (Home, Practice, PYQs, Notebook, Progress), hidden in the practice player and the CBT; the hamburger holds account items (owner decision 2026-11-28, UX audit section E).
-- One auth-aware header on every route with chrome (`src/components/layout/nav.ts`). Signed out: Practice, PYQs, Study plans, Pricing. Signed in: Home, Practice, PYQs, Notebook, Progress; the avatar menu holds Study plan, Account & billing and Sign out.
+- One auth-aware header on every route with chrome (`src/components/layout/nav.ts`). Signed out: Practice, PYQs, Study plans, Pricing. Signed in: Home, Practice, PYQs, Notebook, Progress, plus Leaderboard on desktop (phones reach it from the level badge in the header and the menu); the avatar menu holds Study plan, Account & billing and Sign out.
 - Initial navigation concepts were Practice, PYQs, Plans, Profile; Plans moved into Home as its "what next" answer and Notebook was added for the three lists in §8.
 - Practice screen should minimize distractions.
 - CBT uses its own exam-focused shell.

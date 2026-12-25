@@ -17,9 +17,9 @@ describe("pricing comparison (only what the server enforces and this build shows
   });
 
   it("never sells full papers / CBT when the build hides them", () => {
-    expect(feature(base, "Full papers and CBT mocks")).toBeUndefined();
+    expect(feature(base, "Full previous-year papers")).toBeUndefined();
     expect(plusHighlights(compareGroups(base)).join(" ")).not.toMatch(/CBT|full paper/i);
-    const on = feature({ ...base, papersVisible: true }, "Full papers and CBT mocks");
+    const on = feature({ ...base, papersVisible: true }, "Full previous-year papers");
     expect(on?.free).toEqual({ kind: "limited", text: "2 a month" });
     expect(on?.plus.text).toBe("Unlimited");
   });
@@ -39,6 +39,13 @@ describe("pricing comparison (only what the server enforces and this build shows
     // The study plan row has no server numbers in it, so it stays.
     expect(feature(off, "Study plan")?.free.kind).toBe("no");
     expect(feature(off, "Practice questions")?.free.text).toBe("Unlimited");
+  });
+
+  it("leads the Plus card with the study plan and papers", () => {
+    const h = plusHighlights(compareGroups({ ...base, papersVisible: true, adsLive: true }));
+    expect(h[0]).toMatch(/study plan/);
+    expect(h[1]).toMatch(/^Unlimited full papers/);
+    expect(h.at(-1)).toMatch(/^No ads/);
   });
 
   it("highlights only rows where Plus adds something", () => {

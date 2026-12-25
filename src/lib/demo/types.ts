@@ -1,3 +1,4 @@
+import type { LeaderboardVisibility, XpKind } from "@projectx/contracts";
 import type { AttemptMode, ExamId, MarkingScheme, Response, SubjectId } from "@/contracts";
 
 export type ClassLevel = "11" | "12" | "dropper";
@@ -17,9 +18,25 @@ export type DemoUser = {
   dailyGoal: number;
   onboarded: boolean;
   joinedAt: string;
-  showOnLeaderboard: boolean;
+  /** How other students see this one on the leaderboard. Undefined on an API that has no leaderboard yet. */
+  leaderboardVisibility?: LeaderboardVisibility;
+  /** Last "What's new" release this account has seen; null for none, undefined when the API does not track it. */
+  lastSeenRelease?: string | null;
   cosmetic: CosmeticId | null;
 };
+
+/** XP as the server awarded it (GET /users/me/xp). */
+export type XpState = {
+  total: number;
+  today: number;
+  week: number;
+  /** Progress to today's practice-day bonus. */
+  goalDay: { answers: number; needed: number; earned: boolean };
+  breakdown: { kind: XpKind; xp: number; count: number }[];
+};
+
+/** What one checked answer earned. `xp` is 0 for a repeat, a rushed answer or past the daily cap. */
+export type XpEarned = { xp: number; kind: XpKind | null; goalDay: boolean };
 
 export type AttemptSection = {
   id: string;
@@ -93,6 +110,12 @@ export type DemoState = {
   mistakes: Record<string, MistakeRecord>;
   /** Keyed by local date YYYY-MM-DD. */
   activity: Record<string, DayActivity>;
+  /** Missing until loaded, and on an API without XP: read it through `xpState` (progress.ts). */
+  xp?: XpState;
+  /** Keyed `attemptId:questionId`: answers checked in this visit. */
+  earned?: Record<string, XpEarned>;
+  /** Attempt id -> XP the finished session earned, including any paper bonus. */
+  sessionXp?: Record<string, number>;
   /** API mode only: server-owned progress that the local rules cannot derive. */
   server?: {
     streak: { current: number; longest: number; todayAttempts: number; goalMetToday: boolean } | null;

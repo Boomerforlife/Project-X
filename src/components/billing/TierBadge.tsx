@@ -24,9 +24,13 @@ export function TierBadge({ className }: { className?: string }) {
   return (
     <Link
       href="/pricing/"
-      className={cn("group inline-flex h-7 items-center gap-1.5 rounded-md border border-line px-2 text-xs text-fg-muted transition-colors hover:border-plus/60 hover:text-fg", className)}
+      className={cn("group inline-flex h-7 shrink-0 items-center whitespace-nowrap gap-1.5 rounded-md border border-line px-2 text-xs text-fg-muted transition-colors hover:border-plus/60 hover:text-fg", className)}
     >
-      Free <span aria-hidden className="text-fg-subtle">·</span> <span className="text-plus">Get Plus</span>
+      {/* The narrowest desktop header has room for the action only. */}
+      <span className="contents lg:max-xl:hidden">
+        Free <span aria-hidden className="text-fg-subtle">·</span>
+      </span>{" "}
+      <span className="text-plus">Get Plus</span>
     </Link>
   );
 }

@@ -428,6 +428,11 @@ Triggers (security definer, `search_path=''`):
   `today := (now() at time zone tz)::date`; effective current = stored current if `last_active_date >= today-1` else 0.
   (Timezone changes do not rewrite past `activity_date`s.)
 
+### 0038 XP and leaderboard
+`xp_events` (ledger, one row per award, unique per student + kind + reference), `user_xp` (all-time total) and
+`user_xp_weekly` (IST weeks from Monday). Written only by `app_private.xp_*` trigger functions. Existing practice becomes
+one `OPENING` award per student. `profiles` += `leaderboard_visibility`, `last_seen_release`. Rollback steps are in the file's header.
+
 ### 0011 doubts & uploads
 ```sql
 user_uploads(id, user_id uuid not null references auth.users on delete cascade, purpose upload_purpose not null,

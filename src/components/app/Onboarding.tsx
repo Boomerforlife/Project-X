@@ -103,7 +103,7 @@ export function Onboarding() {
               <p className="mt-2 text-fg-muted">You can switch any time from the header.</p>
               <div className="mt-8 grid gap-3">
                 {examList.map((e) => (
-                  <label key={e.id} className={cn("flex cursor-pointer items-start gap-4 rounded-xl border p-5 transition-colors", !cuet && exam === e.id ? "border-fg bg-surface-2" : "border-line hover:border-line-strong")}>
+                  <label key={e.id} className={cn("flex cursor-pointer items-start gap-4 rounded-xl border p-5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-fg", !cuet && exam === e.id ? "border-fg bg-surface-2" : "border-line hover:border-line-strong")}>
                     <input type="radio" name="exam" className="sr-only" checked={!cuet && exam === e.id} onChange={() => (setExam(e.id), setCuet(false))} />
                     <span aria-hidden className={cn("mt-1 grid size-5 shrink-0 place-items-center rounded-full border", !cuet && exam === e.id ? "border-fg" : "border-line-strong")}>
                       {!cuet && exam === e.id && <span className="size-2.5 rounded-full bg-fg" />}
@@ -124,7 +124,7 @@ export function Onboarding() {
                   </label>
                 ))}
                 {API && (
-                  <label className={cn("flex cursor-pointer items-start gap-4 rounded-xl border p-5 transition-colors", cuet ? "border-fg bg-surface-2" : "border-line hover:border-line-strong")}>
+                  <label className={cn("flex cursor-pointer items-start gap-4 rounded-xl border p-5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-fg", cuet ? "border-fg bg-surface-2" : "border-line hover:border-line-strong")}>
                     <input type="radio" name="exam" className="sr-only" checked={cuet} onChange={() => setCuet(true)} />
                     <span aria-hidden className={cn("mt-1 grid size-5 shrink-0 place-items-center rounded-full border", cuet ? "border-fg" : "border-line-strong")}>
                       {cuet && <span className="size-2.5 rounded-full bg-fg" />}
@@ -150,7 +150,7 @@ export function Onboarding() {
                       ["dropper", "Repeater", "Full-time preparation"],
                     ] as [ClassLevel, string, string][]
                   ).map(([id, l, sub]) => (
-                    <label key={id} className={cn("cursor-pointer rounded-xl border p-5 transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2", cls === id ? "border-fg bg-surface-2" : "border-line hover:border-line-strong")}>
+                    <label key={id} className={cn("cursor-pointer rounded-xl border p-5 transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-fg", cls === id ? "border-fg bg-surface-2" : "border-line hover:border-line-strong")}>
                       <input type="radio" name="cls" className="sr-only" checked={cls === id} onChange={() => setCls(id)} />
                       <span className="block text-lg font-semibold">{l}</span>
                       <span className="mt-1 block text-sm text-fg-muted">{sub}</span>
@@ -163,7 +163,7 @@ export function Onboarding() {
                 <p className="mt-2 text-fg-muted">{STREAK_MIN_QUESTIONS === 1 ? "A streak day counts once you answer a question." : `A streak day counts once you answer at least ${STREAK_MIN_QUESTIONS} questions.`} Your goal is just for you.</p>
                 <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
                   {GOALS.map((g) => (
-                    <label key={g.n} className={cn("cursor-pointer rounded-xl border p-5 text-center transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2", goal === g.n ? "border-fg bg-surface-2" : "border-line hover:border-line-strong")}>
+                    <label key={g.n} className={cn("cursor-pointer rounded-xl border p-5 text-center transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-fg", goal === g.n ? "border-fg bg-surface-2" : "border-line hover:border-line-strong")}>
                       <input type="radio" name="goal" className="sr-only" checked={goal === g.n} onChange={() => setGoal(g.n)} />
                       <span className="block font-display text-3xl font-semibold tabular-nums">{g.n}</span>
                       <span className="block text-sm">{g.label}</span>

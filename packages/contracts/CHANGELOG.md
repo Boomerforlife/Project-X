@@ -16,3 +16,9 @@ Contract changes are additive-only within `/api/v1`. Breaking changes require `/
 - New `POST /practice/sessions/{id}/complete` -> `SessionProgress`, idempotent; ABANDONED -> 409 (B5).
 - New `GET /users/me/activity?from&to` -> `ActivityDay[]` (default last 120 days, max span 400 days) (B6).
 - Types `TaxonomyTree`, `TaxonomyExam` exported.
+
+## XP and leaderboard (additive, migration 0038)
+- New `GET /users/me/xp` -> `XpSummary`; new `GET /leaderboard?period=week|all&page` -> `Leaderboard` (signed-in only, no user ids).
+- `AttemptResult` += `xp` (`earned`, `kind`, `goal_day`) on newly submitted answers; `SessionDetail` and the `complete` response (`SessionProgress`) += `xp_earned`.
+- `Me` / `PatchMeBody` += `leaderboard_visibility` (`ALIAS` default | `NAME` | `HIDDEN`), `last_seen_release`.
+- `XP_RULES`, `LEVEL_TIERS`, `levelForXp` exported: the one definition of XP and levels.

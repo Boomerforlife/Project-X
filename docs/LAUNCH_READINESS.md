@@ -6,6 +6,11 @@ Details live elsewhere: deploy and operations `docs/DEPLOYMENT_GCP.md`, per-serv
 billing / ads / classification `docs/MONETIZATION_HANDOVER.md`, SEO `docs/SEO_LAUNCH_CHECKLIST.md`, content policy
 `docs/CONTENT_SOURCES.md`.
 
+## Ready, not deployed: product overhaul (2026-12-25, branch `feat/product-overhaul`)
+
+Deploy in this order: migration 0038 (`supabase db push`), API, web. Do not ship the web first: against the older API the leaderboard page can only show an error.
+For password reset, set up custom SMTP first, then build the web with `_AUTH_PASSWORD_RESET=on`.
+
 ## What is live
 
 | Piece | Where | State |

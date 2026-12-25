@@ -10,6 +10,7 @@ import {
   SessionStatusSchema,
 } from '../enums';
 import { DecSchema, SlugSchema, TsSchema, UuidSchema } from '../primitives';
+import { XpEarnedSchema } from './xp';
 import { PublicOptionSchema, PublicSolutionSchema } from './public';
 
 export const PracticeQuestionSchema = z
@@ -56,6 +57,8 @@ export const SessionProgressSchema = z
     correct_count: z.int(),
     total: z.int(),
     score: DecSchema,
+    /** XP the session earned, including any paper bonus. Only on the response to completing it (absent on older API builds). */
+    xp_earned: z.int().optional(),
   })
   .openapi('SessionProgress');
 export type SessionProgress = z.infer<typeof SessionProgressSchema>;
@@ -72,6 +75,8 @@ export const AttemptResultSchema = z
     session: SessionProgressSchema.nullable(),
     response: AnswerResponseSchema,
     time_spent_ms: z.int().nullable(),
+    /** Only on the response to a newly submitted answer (absent on older API builds and in session detail). */
+    xp: XpEarnedSchema.optional(),
   })
   .openapi('AttemptResult');
 export type AttemptResult = z.infer<typeof AttemptResultSchema>;
@@ -122,6 +127,8 @@ export const SessionDetailSchema = z
   .object({
     session: SessionSummarySchema.extend({ completed_at: TsSchema.nullable() }),
     items: z.array(z.object({ question: PracticeQuestionSchema, attempt: AttemptResultSchema.nullable() })),
+    /** XP this session earned, including any paper bonus (absent on older API builds). */
+    xp_earned: z.int().optional(),
   })
   .openapi('SessionDetail');
 export type SessionDetail = z.infer<typeof SessionDetailSchema>;

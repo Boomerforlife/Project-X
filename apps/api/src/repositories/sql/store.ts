@@ -1,3 +1,4 @@
+import type { XpKind } from '@projectx/contracts';
 import type { Db } from '@projectx/db';
 import type {
   AdminRepo,
@@ -51,7 +52,7 @@ const ATT = `a.id, a.user_id, a.question_id, a.session_id, a.client_attempt_id, 
  a.time_spent_ms, a.activity_date::text as activity_date, a.submitted_at`;
 const SESS_RET = `id, user_id, client_request_id, mode, exam_id, subject_id, chapter_id, topic_id, paper_id, filters, question_ids, status, attempted_count, correct_count, score::text as score, started_at, completed_at, last_activity_at, ui_mode, time_limit_sec`;
 const JOB = `j.id, j.kind, j.idempotency_key, j.status, j.priority, j.attempts, j.max_attempts, j.run_after, j.locked_by, j.last_error, j.question_id, j.source_document_id, j.created_at, j.finished_at`;
-const PROFILE = `p.id, p.display_name, p.timezone, p.target_exam_id, p.target_year, p.daily_goal_attempts, p.onboarding_completed_at, p.class_level, p.created_at`;
+const PROFILE = `p.id, p.display_name, p.timezone, p.target_exam_id, p.target_year, p.daily_goal_attempts, p.onboarding_completed_at, p.class_level, p.leaderboard_visibility, p.last_seen_release, p.created_at`;
 
 const rows = async <T>(tx: Tx, sql: string, params: readonly unknown[] = []): Promise<T[]> => (await tx.query<T>(sql, params)).rows;
 const one = async <T>(tx: Tx, sql: string, params: readonly unknown[] = []): Promise<T | null> => (await rows<T>(tx, sql, params))[0] ?? null;
@@ -269,6 +270,11 @@ function practiceRepo(tx: Tx): PracticeRepo {
          returning id, user_id, question_id, session_id, client_attempt_id, request_hash, response, is_correct, score::text as score, time_spent_ms, activity_date::text as activity_date, submitted_at`,
         [a.user_id, a.question_id, a.session_id, a.client_attempt_id, a.request_hash, JSON.stringify(a.response), a.is_correct, a.score, a.time_spent_ms, a.submitted_at],
       ),
+    xpForAttempt: async (id) => {
+      const ev = await rows<{ kind: XpKind; xp: number }>(tx, `select kind, xp from public.xp_events where attempt_id=$1`, [id]);
+      return { earned: ev.reduce((n, e) => n + e.xp, 0), kind: ev.find((e) => e.kind !== 'GOAL_DAY')?.kind ?? null, goal_day: ev.some((e) => e.kind === 'GOAL_DAY') };
+    },
+    xpForSession: async (id) => num((await one<{ n: number }>(tx, `select coalesce(sum(xp), 0)::int as n from public.xp_events where session_id=$1`, [id]))?.n),
   };
 }
 const uuidArray = (n: number): string => `array(select value::uuid from jsonb_array_elements_text($${n}::jsonb))`;

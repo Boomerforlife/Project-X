@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Kitty } from "@/components/brand/Kitty";
 import { EmptyState, PageHeader } from "@/components/layout/PageHeader";
 import { ChapterLinkList } from "@/components/site/ChapterLinkList";
-import { PracticeStrip } from "@/components/site/PracticeStrip";
+import { PracticeStart } from "@/components/site/PracticeStart";
 import { JeeOverview } from "@/components/site/JeeOverview";
 import { freeAllowance } from "@/lib/free-allowance";
 import { SignedOutOnly } from "@/components/site/SignedOutOnly";
@@ -90,6 +90,8 @@ export default async function TrackHubPage({ params }: PageProps<"/[track]">) {
 
   return (
     <>
+      {/* Students who are signed in get their own opening below instead of the introduction. */}
+      <SignedOutOnly>
       <PageHeader
         crumbs={[
           { name: "Home", path: "/" },
@@ -126,19 +128,18 @@ export default async function TrackHubPage({ params }: PageProps<"/[track]">) {
             </Link>
           )}
           {subjects.length > 0 && (
-            <SignedOutOnly>
-              <Link
-                href={routes.signup(routes.practice(track))}
-                className="inline-flex min-h-11 items-center rounded-md border border-line px-3 text-sm text-fg-soft hover:border-line-strong hover:text-fg"
-              >
-                {WORDS.timedTest} · free account →
-              </Link>
-            </SignedOutOnly>
+            <Link
+              href={routes.signup(routes.practice(track))}
+              className="inline-flex min-h-11 items-center rounded-md border border-line px-3 text-sm text-fg-soft hover:border-line-strong hover:text-fg"
+            >
+              {WORDS.timedTest} · free account →
+            </Link>
           )}
         </div>
       </PageHeader>
+      </SignedOutOnly>
 
-      {subjects.length > 0 && <PracticeStrip track={track} chapterNames={chapterNames} />}
+      <PracticeStart track={track} examName={(exams.length ? exams : info.exams).map((e) => EXAMS[e].name).join(" · ")} subjects={subjects.map((s) => ({ id: s.id, name: s.name }))} chapterNames={chapterNames} />
 
       {subjects.length === 0 && (
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
@@ -155,6 +156,7 @@ export default async function TrackHubPage({ params }: PageProps<"/[track]">) {
       )}
 
       {subjects.length > 0 && (
+      <SignedOutOnly>
       <section aria-labelledby="exams-h" className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
         <h2 id="exams-h" className="sr-only">
           Exams
@@ -190,6 +192,7 @@ export default async function TrackHubPage({ params }: PageProps<"/[track]">) {
           })}
         </div>
       </section>
+      </SignedOutOnly>
       )}
 
       <div className="mx-auto max-w-6xl space-y-16 px-4 py-14 sm:px-6">
@@ -228,7 +231,11 @@ export default async function TrackHubPage({ params }: PageProps<"/[track]">) {
           );
         })}
       </div>
-      {mainOnly && <JeeOverview questions={counts.total} papers={FULL_PAPERS ? realPapers.length : 0} years={realPapers.map((p) => p.year)} free={free} />}
+      {mainOnly && (
+        <SignedOutOnly>
+          <JeeOverview questions={counts.total} papers={FULL_PAPERS ? realPapers.length : 0} years={realPapers.map((p) => p.year)} free={free} />
+        </SignedOutOnly>
+      )}
       {track === "jee" && <UpcomingExams live={upcomingLive} className="pb-14" />}
     </>
   );
