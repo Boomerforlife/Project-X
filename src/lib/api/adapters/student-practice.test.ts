@@ -108,9 +108,9 @@ describe("practice adapters", () => {
 describe("student adapters", () => {
   it("toDemoUser maps Me with defaults", () => {
     const me = load("me.json", MeSchema);
-    expect(toDemoUser(me)).toMatchObject({ name: "Dev One", exam: "jee-main", classLevel: "12", dailyGoal: 10, onboarded: false, showOnLeaderboard: false, cosmetic: null });
-    const set = toDemoUser({ ...me, class_level: "dropper", onboarding_completed: true, target_exam: { ...me.target_exam!, slug: "neet-ug" } } as never, { showOnLeaderboard: true, cosmetic: "crown" });
-    expect(set).toMatchObject({ exam: "neet", classLevel: "dropper", onboarded: true, showOnLeaderboard: true, cosmetic: "crown" });
+    expect(toDemoUser(me)).toMatchObject({ name: "Dev One", exam: "jee-main", classLevel: "12", dailyGoal: 10, onboarded: false, cosmetic: null });
+    const set = toDemoUser({ ...me, class_level: "dropper", onboarding_completed: true, target_exam: { ...me.target_exam!, slug: "neet-ug" } } as never, { cosmetic: "crown" });
+    expect(set).toMatchObject({ exam: "neet", classLevel: "dropper", onboarded: true, cosmetic: "crown" });
     expect(toDemoUser({ ...me, display_name: null, email: "asha@x.in" }).name).toBe("asha");
     expect(toDemoUser(me).cuet).toBe(false);
     // A CUET UG student: `cuet` is set and `exam` is the JEE/NEET exam they keep as a preference (to switch back to).

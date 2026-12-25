@@ -22,6 +22,7 @@ export const COPY = {
   bookmarks: "Bookmarks",
   review: "Review list",
   progress: "Progress",
+  leaderboard: "Leaderboard",
   studyPlan: "Study plan",
   studyPlans: "Study plans",
   pricing: "Pricing",

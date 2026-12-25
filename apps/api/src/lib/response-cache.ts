@@ -31,7 +31,7 @@ export const ACTIVITY_TABLES = [
   'daily_activity', 'user_family_status', 'mistakes', 'bookmarks', 'review_events', 'streaks', 'goals', 'profiles',
   'user_exam_preferences', 'user_exam_subjects', 'user_roles', 'study_plans', 'referrals', 'referral_codes',
   'billing_orders', 'billing_events', 'billing_entitlements', 'billing_full_paper_usage', 'billing_promo_redemptions',
-  'billing_payment_links', 'ad_reward_claims', 'doubts', 'ai_runs', 'user_uploads',
+  'billing_payment_links', 'ad_reward_claims', 'doubts', 'ai_runs', 'user_uploads', 'xp_events', 'user_xp', 'user_xp_weekly',
 ] as const;
 
 /**

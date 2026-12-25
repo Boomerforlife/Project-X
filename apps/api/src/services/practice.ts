@@ -283,9 +283,11 @@ export async function getSession(
       }
       items.push({ question, attempt });
     }
+    const xpEarned = await r.practice.xpForSession(s.id);
     return {
       session: { ...sessionSummary(s, await paperOf(r, s)), completed_at: isoOrNull(s.completed_at) },
       items,
+      ...(xpEarned !== null ? { xp_earned: xpEarned } : {}),
     };
   });
 }
@@ -393,13 +395,17 @@ export async function completeSession(store: Store, userId: string, id: string):
   return store.service(async (r) => {
     const s = await r.practice.getSession(userId, id);
     if (!s) throw notFound('Session');
-    if (s.status === 'COMPLETED') return sessionProgress(s);
+    const done = async (row: SessionRow): Promise<SessionProgress> => {
+      const xp = await r.practice.xpForSession(row.id);
+      return { ...sessionProgress(row), ...(xp !== null ? { xp_earned: xp } : {}) };
+    };
+    if (s.status === 'COMPLETED') return done(s);
     if (s.status !== 'ACTIVE') throw invalidState(s.status, 'complete');
     const updated = await r.practice.completeSession(userId, id);
-    if (updated) return sessionProgress(updated);
+    if (updated) return done(updated);
     // lost a race (e.g. the last attempt auto-completed it); re-read
     const again = await r.practice.getSession(userId, id);
-    if (again?.status === 'COMPLETED') return sessionProgress(again);
+    if (again?.status === 'COMPLETED') return done(again);
     throw invalidState(again?.status ?? s.status, 'complete');
   });
 }
@@ -520,6 +526,7 @@ export async function submitAttempt(
     }
     const after = body.session_id ? await r.practice.getSession(user.id, body.session_id) : null;
     // Rule 6: correct answer + solution only after the attempt is stored
-    return { replayed: false, data: await attemptResult(r, deps, inserted, bundle, after) };
+    const xp = await r.practice.xpForAttempt(inserted.id);
+    return { replayed: false, data: { ...(await attemptResult(r, deps, inserted, bundle, after)), ...(xp ? { xp } : {}) } };
   });
 }

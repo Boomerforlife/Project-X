@@ -29,7 +29,7 @@ const blocked: Storage = {
 
 describe("tour steps", () => {
   it("runs in the agreed order, with the account step last", () => {
-    expect(TOUR_STEPS.map((s) => s.id)).toEqual(["welcome", "next-action", "nav-practice", "nav-pyqs", "nav-notebook", "nav-progress", "account"]);
+    expect(TOUR_STEPS.map((s) => s.id)).toEqual(["welcome", "next-action", "nav-practice", "nav-pyqs", "nav-notebook", "nav-progress", "nav-leaderboard", "account"]);
     expect(TOUR_STEPS[0]!.target).toBeNull();
   });
 

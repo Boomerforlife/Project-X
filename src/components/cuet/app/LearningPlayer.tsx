@@ -22,6 +22,7 @@ import { startCuetPractice, startCuetReview } from "@/lib/api/cuet";
 import { ApiError, isApiError } from "@/lib/api/errors";
 import { addBookmark, completeSession, getSession, listBookmarks, removeBookmark, submitAttempt } from "@/lib/api/student";
 import { cn } from "@/lib/cn";
+import { applyXp, refreshXp } from "@/lib/demo/store";
 import {
   formatMarks,
   formatScore,
@@ -283,6 +284,7 @@ function Player({ initial }: { initial: Loaded }) {
       const r = await submitAttempt({ client_attempt_id: pend.id, question_id: q.id, session_id: sessionId, response, time_spent_ms: elapsed });
       delete pendingIds.current[q.id];
       applyResult(r);
+      applyXp(r.xp);
       setAnnounce(`Answer submitted. ${r.is_correct ? "Correct" : "Incorrect"}, ${formatMarks(r.score)} marks. The solution is below.`);
     } catch (e) {
       if (isApiError(e) && (e.code === "ALREADY_ATTEMPTED" || e.code === "IDEMPOTENCY_CONFLICT")) {
@@ -340,6 +342,7 @@ function Player({ initial }: { initial: Loaded }) {
     setFinishError(null);
     try {
       await completeSession(sessionId);
+      void refreshXp();
       clearDrafts(sessionId);
       router.push(CUET_ROUTES.results(sessionId));
     } catch (e) {
@@ -506,6 +509,7 @@ function Player({ initial }: { initial: Loaded }) {
                   <Icon name={result.is_correct ? "check" : "x"} className="size-4" />
                 </span>
                 <p className="flex-1 font-semibold">{result.is_correct ? "Correct" : "Incorrect"}</p>
+                {result.xp && result.xp.earned > 0 && <p className="font-pixel text-sm tabular-nums text-mathematics">+{result.xp.earned} XP</p>}
                 <p className="font-display text-lg font-semibold tabular-nums">{formatMarks(result.score)}</p>
               </div>
               {!result.is_correct && <p className="text-sm text-fg-muted">Saved to your CUET mistakes, so you can practise it again from the dashboard.</p>}

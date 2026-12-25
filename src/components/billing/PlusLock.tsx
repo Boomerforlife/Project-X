@@ -21,8 +21,9 @@ export function PlusLock({ used, limit, resetsOn }: { used: number; limit: numbe
       <p className="mt-2 text-fg-muted">
         {used} of {limit} used. They reset on {fmt(resetsOn)}. Only full {COPY.papers} are limited: chapter practice, answers and solutions stay free with no cap, and your past {COPY.papers} and results stay available.
       </p>
+      <p className="mt-2 text-fg-muted">Plus removes the limit, and adds marks by chapter and time per question after each paper.</p>
       <div className="mt-5 flex flex-wrap gap-3">
-        <ButtonLink href={pricingHref(here)}>Get unlimited {COPY.papers}</ButtonLink>
+        <ButtonLink variant="plus" href={pricingHref(here)}>Get unlimited {COPY.papers}</ButtonLink>
         <ButtonLink href={routes.allQuestions} variant="secondary">
           Keep practising
         </ButtonLink>

@@ -9,6 +9,7 @@
  * talk to this module through the actions below; swapping it for real API
  * calls should not require touching page layouts.
  */
+import { XP_RULES } from "@projectx/contracts";
 import { useSyncExternalStore } from "react";
 import type { ExamId, Response, ResponseValue, SubjectId } from "@/contracts";
 import { catalog } from "@/lib/data/catalog";
@@ -100,8 +101,6 @@ function blankResponse(questionId: string): Response {
   return { questionId, answer: null, checked: false, markedForReview: false, visited: false, timeSpentSec: 0, savedAt: null };
 }
 
-export const XP = { correct: 10, partial: 5, incorrect: 2, paperBonus: 50, mistakeCleared: 15 } as const;
-
 function addActivity(s: DemoState, entries: { subject: SubjectId; outcome: string; seconds: number }[], bonusXp = 0): DemoState {
   if (!entries.length && !bonusXp) return s;
   const k = dayKey();
@@ -114,9 +113,8 @@ function addActivity(s: DemoState, entries: { subject: SubjectId; outcome: strin
     subjects[e.subject] = (subjects[e.subject] ?? 0) + 1;
     if (e.outcome === "correct") {
       correct += 1;
-      xp += XP.correct;
-    } else if (e.outcome === "partial") xp += XP.partial;
-    else xp += XP.incorrect;
+      xp += XP_RULES.correct;
+    } else xp += XP_RULES.attempt;
   }
   xp += bonusXp;
   return { ...s, activity: { ...s.activity, [k]: { answered, correct, xp, seconds, subjects } } };
@@ -135,7 +133,7 @@ export function demoLogin(name = "Aarav") {
       dailyGoal: 20,
       onboarded: false,
       joinedAt: nowIso(),
-      showOnLeaderboard: true,
+      leaderboardVisibility: "ALIAS",
       cosmetic: null,
     },
     v: s.v,
@@ -328,8 +326,11 @@ export function checkAnswer(attemptId: string, qid: string) {
       ...s,
       attempts: { ...s.attempts, [attemptId]: { ...a, updatedAt: nowIso(), responses: { ...a.responses, [qid]: { ...r, checked: true } } } },
     };
+    const before = next.activity[dayKey()]?.xp ?? 0;
     next = recordOutcome(next, attemptId, q.subject, qid, outcome, r.timeSpentSec);
-    return next;
+    const xp = (next.activity[dayKey()]?.xp ?? 0) - before;
+    const kind = outcome !== "correct" ? "ATTEMPT" : xp === XP_RULES.fixed ? "FIXED" : "CORRECT";
+    return { ...next, earned: { ...next.earned, [`${attemptId}:${qid}`]: { xp, kind, goalDay: false } } };
   });
 }
 
@@ -343,7 +344,7 @@ function recordOutcome(s: DemoState, attemptId: string, subject: SubjectId, qid:
       : { questionId: qid, attemptId, at: nowIso(), category: null, status: "open", resolvedAt: null, reattempts: 0 };
   } else if (outcome === "correct" && existing && existing.status === "open") {
     mistakes[qid] = { ...existing, status: "resolved", resolvedAt: nowIso(), reattempts: existing.reattempts + 1 };
-    bonus = XP.mistakeCleared;
+    bonus = XP_RULES.fixed - XP_RULES.correct;
   }
   return addActivity({ ...s, mistakes }, [{ subject, outcome, seconds }], bonus);
 }
@@ -367,7 +368,7 @@ export function submitAttempt(attemptId: string) {
       answered++;
       next = recordOutcome(next, attemptId, q.subject, qid, outcome, r.timeSpentSec);
     }
-    if (a.kind === "paper" && answered >= a.questionIds.length / 2) next = addActivity(next, [], XP.paperBonus);
+    if (a.kind === "paper" && answered >= a.questionIds.length / 2) next = addActivity(next, [], XP_RULES.paper);
     return next;
   });
 }

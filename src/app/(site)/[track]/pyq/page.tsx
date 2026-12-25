@@ -82,19 +82,18 @@ export default async function PyqHubPage({ params }: PageProps<"/[track]/pyq">) 
         }
       >
         {tabs.length > 1 && (
-          <div className="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Exam">
+          <nav className="mt-8 flex flex-wrap gap-2" aria-label="Exam">
             {tabs.map((t) => (
               <Link
                 key={t}
                 href={routes.pyq(t)}
-                role="tab"
-                aria-selected={t === track}
+                aria-current={t === track ? "page" : undefined}
                 className={cn("inline-flex min-h-11 items-center rounded-md border px-3 text-sm", t === track ? "border-fg bg-surface-2 text-fg" : "border-line text-fg-muted hover:text-fg")}
               >
                 {TRACK_INFO[t].name}
               </Link>
             ))}
-          </div>
+          </nav>
         )}
         {real.length > 0 && FULL_PAPERS && (
           <p className="mt-4 text-sm text-fg-muted">

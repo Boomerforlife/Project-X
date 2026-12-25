@@ -48,6 +48,8 @@ async function buildMe(store: Store, user: AuthUser, profile: ProfileRow, prefs:
     daily_goal_attempts: profile.daily_goal_attempts,
     class_level: profile.class_level,
     onboarding_completed: profile.onboarding_completed_at !== null,
+    leaderboard_visibility: profile.leaderboard_visibility,
+    last_seen_release: profile.last_seen_release,
     roles,
     exam_preferences: prefs.flatMap((p) => {
       const e = tax.exams.get(p.exam_id);
@@ -76,6 +78,8 @@ export async function patchMe(store: Store, user: AuthUser, body: PatchMeBody): 
   if (body.target_year !== undefined) patch.target_year = body.target_year;
   if (body.daily_goal_attempts !== undefined) patch.daily_goal_attempts = body.daily_goal_attempts;
   if (body.class_level !== undefined) patch.class_level = body.class_level;
+  if (body.leaderboard_visibility !== undefined) patch.leaderboard_visibility = body.leaderboard_visibility;
+  if (body.last_seen_release !== undefined) patch.last_seen_release = body.last_seen_release;
   if (body.onboarding_completed) patch.onboarding_completed = true;
   if (body.target_exam !== undefined) {
     if (body.target_exam === null) patch.target_exam_id = null;

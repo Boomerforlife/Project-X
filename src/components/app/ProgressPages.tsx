@@ -1,6 +1,7 @@
 "use client";
 
 import { AdSlot } from "@/components/ads/AdSlot";
+import { PremiumUpgradePrompt } from "@/components/billing/PremiumUpgradePrompt";
 import { BillingSection } from "@/components/billing/BillingSection";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -8,26 +9,27 @@ import { Suspense, useState } from "react";
 import { Kitty } from "@/components/brand/Kitty";
 import { Heatmap, TrendBars } from "@/components/charts/Charts";
 import { ThemeChooser } from "@/components/theme/Theme";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { LevelPanel, XpBreakdown } from "@/components/xp/LevelPanel";
+import { VisibilityChoice } from "@/components/xp/VisibilityChoice";
 import { Icon } from "@/components/ui/Icon";
 import { PixelIcon } from "@/components/ui/PixelIcon";
-import { Bar, Card, Dialog, Eyebrow, PageSkeleton, PixelBar, Segmented } from "@/components/ui/Primitives";
+import { Bar, Card, Dialog, Eyebrow, PageSkeleton, Segmented } from "@/components/ui/Primitives";
 import { DemoBadge } from "@/components/app/ModeBadge";
 import { cn } from "@/lib/cn";
 import { catalog } from "@/lib/data/catalog";
 import { formatDuration, relativeDay } from "@/lib/demo/dates";
-import { COSMETICS, LEADERBOARD_ENABLED, STREAK_MIN_QUESTIONS, achievements, chapterStats, challenges, leaderboard, level, streaks, subjectStats, thisWeek, totals, weeklyTrend } from "@/lib/demo/progress";
+import { COSMETICS, STREAK_MIN_QUESTIONS, achievements, chapterStats, challenges, level, streaks, subjectStats, thisWeek, totals, weeklyTrend, xpState } from "@/lib/demo/progress";
 import { DATA_SOURCE } from "@/lib/site";
 import { availableExams } from "@/lib/session/exams";
-import { Kitty as KittyMark } from "@/components/brand/Kitty";
-import { XP, attemptsList, completeOnboarding, signOut, updateUser } from "@/lib/demo/store";
+import { attemptsList, completeOnboarding, signOut, updateUser } from "@/lib/demo/store";
 import { scoreAttempt } from "@/lib/demo/scoring";
 import type { Attempt } from "@/lib/demo/types";
-import { xpRuleCopy } from "@/lib/home/xp-copy";
 import { routes } from "@/lib/routes";
 import type { ClassLevel, DemoState } from "@/lib/demo/types";
 import { EXAMS, type Track } from "@/lib/exams";
 import { SUBJECT_STYLE } from "@/lib/subjects";
+import { EmptyState } from "@/components/layout/PageHeader";
 import { DemoGate } from "./DemoGate";
 
 type S = DemoState & { user: NonNullable<DemoState["user"]> };
@@ -58,9 +60,9 @@ function ProgressTabs({ s }: { s: S }) {
 function TabNav({ tab }: { tab: Tab }) {
   const items: { id: Tab | "leaderboard"; label: string; href: string }[] = [
     { id: "overview", label: "Overview", href: routes.progress },
-    { id: "tests", label: "Tests", href: routes.progressTests },
+    { id: "tests", label: "Sessions", href: routes.progressTests },
     { id: "achievements", label: "Achievements", href: `${routes.progress}?tab=achievements` },
-    ...(LEADERBOARD_ENABLED ? [{ id: "leaderboard" as const, label: "Leaderboard", href: routes.leaderboard }] : []),
+    { id: "leaderboard", label: "Leaderboard", href: routes.leaderboard },
   ];
   return (
     <nav aria-label="Progress sections" className="mt-6 flex gap-1 overflow-x-auto border-b border-line">
@@ -82,13 +84,14 @@ function Progress({ s, tab }: { s: S; tab: Tab }) {
   const track = EXAMS[s.user.exam].track;
   const t = totals(s);
   const st = streaks(s);
-  const lv = level(t.xp);
   const w = thisWeek(s);
   const ach = achievements(s);
   const ch = challenges(s);
   const subjects = subjectStats(s);
+  const empty = t.answered === 0 && xpState(s).total === 0 && subjects.every((x) => x.answered === 0);
   const weakest = chapterStats(s)
-    .filter((c) => c.answered >= 2)
+    // A chapter that is going well is not one to revisit.
+    .filter((c) => c.answered >= 2 && c.correct / c.answered < 0.8)
     .sort((a, b) => a.correct / a.answered - b.correct / b.answered)
     .slice(0, 5);
 
@@ -102,58 +105,43 @@ function Progress({ s, tab }: { s: S; tab: Tab }) {
 
       <TabNav tab={tab} />
 
-      {tab === "tests" && <TestsTab s={s} />}
+      {tab === "tests" && <SessionsTab s={s} />}
       {tab === "achievements" && <AchievementsTab s={s} ach={ach} ch={ch} />}
-      {tab === "overview" && (
+      {tab === "overview" && empty && (
+        <div className="mt-8">
+          <EmptyState
+            title="Your progress starts with one session"
+            body="Answer a few questions and this page fills in: your level, accuracy by subject, activity and the chapters to revisit."
+            kitty={<Kitty pose="sit" className="h-24 w-auto text-fg" />}
+          >
+            <ButtonLink href={routes.practice(track)} pixel>
+              Choose a chapter
+            </ButtonLink>
+          </EmptyState>
+        </div>
+      )}
+      {tab === "overview" && !empty && (
         <>
       <div className="mt-8 grid gap-4 md:grid-cols-[1.3fr_1fr]">
-        <Card className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center">
-          <Kitty pose="sit" cosmetic={s.user.cosmetic} className="h-28 w-auto shrink-0 self-center text-fg" />
-          <div className="flex-1">
-            <div className="flex items-baseline gap-3">
-              <p className="font-display text-4xl font-semibold tabular-nums">Level {lv.level}</p>
-              <span className="pixel-corners bg-surface-2 px-2 py-1 font-pixel text-[0.6rem] uppercase tracking-widest text-mathematics">{lv.tier}</span>
-            </div>
-            <PixelBar value={lv.into / lv.span} segments={24} className="mt-4" colorClass="bg-mathematics" label="Progress to next level" />
-            <p className="mt-2 text-sm tabular-nums text-fg-muted">
-              {lv.into.toLocaleString("en-IN")} / {lv.span.toLocaleString("en-IN")} XP · {t.xp.toLocaleString("en-IN")} total
-            </p>
-            <details className="mt-3 text-xs text-fg-muted">
-              <summary className="cursor-pointer select-none hover:text-fg">How XP works</summary>
-              <p className="mt-2 leading-relaxed">
-                {DATA_SOURCE === "api" ? "XP is a display score worked out from your recorded answers, not stored separately and not a rating. " : ""}
-                {xpRuleCopy(XP)} Opening the app or clicking around earns nothing.
-              </p>
-            </details>
-          </div>
-        </Card>
-        <Card className="grid grid-cols-2 gap-5 p-6">
-          {[
-            ["Current streak", `${st.current} days`, <PixelIcon key="f" name="flame" className="size-4 text-review" />, routes.practice(track)],
-            ["Longest streak", `${st.longest} days`, <PixelIcon key="f2" name="flame2" className="size-4 text-fg-muted" />, null],
-            ["Questions practised", t.answered.toLocaleString("en-IN"), null, routes.practice(track)],
-            ["Overall accuracy", t.accuracy === null ? "—" : `${Math.round(t.accuracy * 100)}%`, null, routes.mistakes],
-            ["This week", `${w.answered} questions`, null, routes.practice(track)],
-            ["Time this week", formatDuration(w.seconds), null, null],
-          ].map(([k, v, icon, href]) => {
-            const body = (
-              <>
-                <p className="flex items-center gap-1.5 text-xs text-fg-muted">
-                  {icon}
-                  {k as string}
-                </p>
-                <p className="mt-1 font-display text-xl font-semibold tabular-nums">{v as string}</p>
-              </>
-            );
-            return href ? (
-              <Link key={k as string} href={href as string} className="-m-2 block rounded-lg p-2 transition-colors hover:bg-surface-2">
-                {body}
-              </Link>
-            ) : (
-              <div key={k as string}>{body}</div>
-            );
-          })}
-          <p className="col-span-2 text-xs text-fg-muted">{STREAK_MIN_QUESTIONS === 1 ? "A streak day needs at least one answered question." : `A streak day needs at least ${STREAK_MIN_QUESTIONS} answered questions.`}</p>
+        <LevelPanel s={s} />
+        <Card className="p-6">
+          <h2 className="font-medium">Practice so far</h2>
+          <dl className="mt-5 grid grid-cols-2 gap-x-5 gap-y-6">
+            {[
+              ["Current streak", `${st.current} ${st.current === 1 ? "day" : "days"}`],
+              ["Longest streak", `${st.longest} ${st.longest === 1 ? "day" : "days"}`],
+              ["Questions this week", w.answered.toLocaleString("en-IN")],
+              ["Time this week", formatDuration(w.seconds)],
+              ["Last four months", `${t.answered.toLocaleString("en-IN")} questions`],
+              ["Accuracy", t.accuracy === null ? "—" : `${Math.round(t.accuracy * 100)}%`],
+            ].map(([k, v]) => (
+              <div key={k}>
+                <dt className="text-xs text-fg-muted">{k}</dt>
+                <dd className="mt-1 font-display text-xl font-semibold tabular-nums">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-5 text-xs text-fg-muted">{STREAK_MIN_QUESTIONS === 1 ? "A streak day needs at least one answered question." : `A streak day needs at least ${STREAK_MIN_QUESTIONS} answered questions.`}</p>
         </Card>
       </div>
 
@@ -181,7 +169,7 @@ function Progress({ s, tab }: { s: S; tab: Tab }) {
                   <Link href={routes.subject(track, x.subject)} className="-m-2 block rounded-lg p-2 transition-colors hover:bg-surface-2">
                     <div className="flex items-baseline justify-between text-sm">
                       <span className={cn("font-medium", SUBJECT_STYLE[x.subject].text)}>{name}</span>
-                      <span className="tabular-nums text-fg-muted">{x.accuracy === null ? "Not practised yet" : `${Math.round(x.accuracy * 100)}% · ${x.answered} questions`}</span>
+                      <span className="tabular-nums text-fg-muted">{x.accuracy === null ? "Not practised yet" : `${Math.round(x.accuracy * 100)}% · ${x.answered} question${x.answered === 1 ? "" : "s"}`}</span>
                     </div>
                     {x.accuracy !== null && <Bar value={x.accuracy} className="mt-2" colorClass={SUBJECT_STYLE[x.subject].bg} label={`${name} accuracy`} />}
                   </Link>
@@ -193,7 +181,7 @@ function Progress({ s, tab }: { s: S; tab: Tab }) {
         <Card className="p-6">
           <h2 className="font-medium">Chapters to revisit</h2>
           {weakest.length === 0 ? (
-            <p className="mt-4 text-sm text-fg-muted">Practise a few chapters and the weakest ones will show up here.</p>
+            <p className="mt-4 text-sm text-fg-muted">Nothing stands out. Chapters where you get fewer than 8 in 10 right show up here.</p>
           ) : (
             <ul className="mt-4 divide-y divide-line">
               {weakest.map((c) => (
@@ -216,7 +204,10 @@ function Progress({ s, tab }: { s: S; tab: Tab }) {
         </Card>
       </div>
 
-      {LEADERBOARD_ENABLED && <LeaderboardTeaser s={s} />}
+      <XpBreakdown s={s} className="mt-4" />
+      <div className="mt-4 empty:hidden">
+        <PremiumUpgradePrompt context="progress" />
+      </div>
         </>
       )}
       <AdSlot placement="notebook-bottom" />
@@ -225,7 +216,7 @@ function Progress({ s, tab }: { s: S; tab: Tab }) {
 }
 
 function Wardrobe({ s }: { s: S }) {
-  const lv = level(totals(s).xp).level;
+  const lv = level(xpState(s).total).level;
   return (
     <section aria-labelledby="wr-h" className="mt-12">
       <h2 id="wr-h" className="text-xl font-semibold">
@@ -269,75 +260,6 @@ function WardrobeItem({ label, sub, active, disabled, onClick, children }: { lab
         {sub}
       </span>
     </button>
-  );
-}
-
-/* ---------------- /leaderboard/ ---------------- */
-
-export function LeaderboardPage() {
-  if (!LEADERBOARD_ENABLED) {
-    return (
-      <div className="mx-auto flex max-w-lg flex-col items-center px-4 py-24 text-center">
-        <KittyMark pose="sleep" className="h-20 w-auto text-fg-subtle" />
-        <h1 className="mt-8 text-3xl font-semibold">No leaderboard yet</h1>
-        <p className="mt-3 text-fg-muted">A weekly board will come once there are enough real students to make it meaningful. Your own progress is on the Progress page.</p>
-      </div>
-    );
-  }
-  return <DemoGate>{(s) => <Leaderboard s={s} />}</DemoGate>;
-}
-
-function Leaderboard({ s }: { s: S }) {
-  const rows = leaderboard(s);
-  const me = rows.find((r) => r.you)!;
-  const max = rows[0].xp || 1;
-  return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
-      <Eyebrow className="flex items-center gap-2">
-        {EXAMS[s.user.exam].name} · this week <DemoBadge />
-      </Eyebrow>
-      <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">Leaderboard</h1>
-      <Card className="mt-6 p-5 text-sm">
-        <p className="font-medium">What&rsquo;s ranked</p>
-        <p className="mt-1 leading-relaxed text-fg-muted">
-          Practice XP earned this week (Monday to Sunday) by students preparing for the same exam. It rewards consistent, genuine practice. It is <span className="text-fg">not</span> a
-          score, a percentile or a JEE/NEET rank. Only first names and an initial are shown. Other students here are demo data.
-        </p>
-        <label className="mt-4 flex cursor-pointer items-center gap-3">
-          <input type="checkbox" checked={s.user.showOnLeaderboard} onChange={(e) => updateUser({ showOnLeaderboard: e.target.checked })} className="size-4 accent-current" />
-          Show my name to other students
-        </label>
-      </Card>
-
-      <div className="mt-6 flex items-center gap-4 rounded-xl border border-line-strong bg-surface-2 p-4">
-        <span className="font-pixel text-lg tabular-nums text-mathematics">#{me.rank}</span>
-        <div className="flex-1">
-          <p className="font-medium">Your position</p>
-          <p className="text-sm text-fg-muted">
-            {me.rank === 1 ? "Top of the board this week." : `${(rows[me.rank - 2].xp - me.xp + 1).toLocaleString("en-IN")} XP to move up one place.`}
-          </p>
-        </div>
-        <span className="font-display text-xl font-semibold tabular-nums">{me.xp.toLocaleString("en-IN")}</span>
-      </div>
-
-      <ol className="mt-4 overflow-hidden rounded-xl border border-line bg-surface">
-        {rows.map((r) => (
-          <li key={r.name} className={cn("grid grid-cols-[2.5rem_1fr_auto] items-center gap-3 border-b border-line px-4 py-3 last:border-0", r.you && "bg-surface-2")}>
-            <span className={cn("font-pixel text-xs tabular-nums", r.rank <= 3 ? "text-mathematics" : "text-fg-muted")}>
-              {r.rank <= 3 ? <PixelIcon name="crown" className="size-4" /> : r.rank}
-              {r.rank <= 3 && <span className="sr-only">{r.rank}</span>}
-            </span>
-            <div className="min-w-0">
-              <p className={cn("truncate text-sm", r.you && "font-medium")}>{r.name}</p>
-              <div className="mt-1.5 h-1 rounded-full bg-surface-3">
-                <div className={cn("h-full rounded-full", r.you ? "bg-fg" : "bg-fg/30")} style={{ width: `${(r.xp / max) * 100}%` }} />
-              </div>
-            </div>
-            <span className="text-sm tabular-nums text-fg-muted">{r.xp.toLocaleString("en-IN")} XP</span>
-          </li>
-        ))}
-      </ol>
-    </div>
   );
 }
 
@@ -432,14 +354,13 @@ function Account({ s }: { s: S }) {
           </div>
         </Card>
 
-        {LEADERBOARD_ENABLED && (
-        <Card className="p-6">
-          <h2 className="font-medium">Privacy</h2>
-          <label className="mt-3 flex cursor-pointer items-center gap-3 text-sm">
-            <input type="checkbox" checked={u.showOnLeaderboard} onChange={(e) => updateUser({ showOnLeaderboard: e.target.checked })} className="size-4 accent-current" />
-            Show my first name on the weekly leaderboard
-          </label>
-        </Card>
+        {u.leaderboardVisibility !== undefined && (
+          <Card className="p-6">
+            <VisibilityChoice user={u} />
+            <Link href={routes.leaderboard} className="mt-2 inline-flex min-h-11 items-center text-sm underline underline-offset-4 hover:text-fg">
+              Open the leaderboard
+            </Link>
+          </Card>
         )}
 
         {DATA_SOURCE === "api" ? (
@@ -511,7 +432,7 @@ function AchievementsTab({ s, ach, ch }: { s: S; ach: ReturnType<typeof achievem
     <>
       <section aria-labelledby="ch-h" className="mt-12">
         <h2 id="ch-h" className="text-xl font-semibold">
-          Weekly challenges
+          This week&rsquo;s goals
         </h2>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {ch.map((c) => {
@@ -521,7 +442,7 @@ function AchievementsTab({ s, ach, ch }: { s: S; ach: ReturnType<typeof achievem
                 <Card className={cn("h-full p-5", done && "border-ok/40")}>
                   <div className="flex items-start justify-between gap-2">
                     <p className="font-medium leading-snug">{c.name}</p>
-                    {done ? <PixelIcon name="check" className="size-4 shrink-0 text-ok" /> : <span className="shrink-0 font-pixel text-[0.6rem] text-mathematics">+{c.xp} XP</span>}
+                    {done && <PixelIcon name="check" className="size-4 shrink-0 text-ok" />}
                   </div>
                   <Bar value={c.have / c.need} className="mt-4" colorClass={done ? "bg-ok" : "bg-fg"} label={c.name} />
                   <p className="mt-2 flex items-center justify-between text-xs tabular-nums text-fg-muted">
@@ -575,52 +496,45 @@ function AchievementsTab({ s, ach, ch }: { s: S; ach: ReturnType<typeof achievem
   );
 }
 
-/* ---------------- Leaderboard teaser (only when the board is enabled) ---------------- */
+/* ---------------- Sessions tab ---------------- */
 
-function LeaderboardTeaser({ s }: { s: S }) {
-  const me = leaderboard(s).find((r) => r.you);
-  if (!me) return null;
-  return (
-    <Card className="mt-4 flex flex-wrap items-center justify-between gap-4 p-6">
-      <div>
-        <h2 className="font-medium">This week&rsquo;s board</h2>
-        <p className="mt-1 text-sm text-fg-muted">You are #{me.rank} on practice XP since Monday. Not an exam rank.</p>
-      </div>
-      <Link href={routes.leaderboard} className="inline-flex min-h-11 items-center gap-1 text-sm text-fg-muted hover:text-fg">
-        View leaderboard <Icon name="arrowRight" className="size-3.5" />
-      </Link>
-    </Card>
-  );
-}
+const SESSION_FILTERS = [
+  { id: "all", label: "All" },
+  { id: "timed", label: "Papers and timed tests" },
+  { id: "learning", label: "Learning" },
+] as const;
+type SessionFilter = (typeof SESSION_FILTERS)[number]["id"];
 
-/* ---------------- Tests tab ---------------- */
-
-function TestsTab({ s }: { s: S }) {
+function SessionsTab({ s }: { s: S }) {
   const track = EXAMS[s.user.exam].track;
-  // Full papers and timed tests (test mode / CBT); untimed learning sessions are not "tests".
-  const rows = attemptsList(s).filter((a) => a.kind === "paper" || a.mode === "test" || a.mode === "cbt");
-  if (rows.length === 0) {
-    return (
-      <div className="mt-8 flex flex-col items-center rounded-2xl border border-dashed border-line-strong px-6 py-14 text-center">
-        <Kitty pose="sleep" className="h-16 w-auto text-fg-subtle" />
-        <p className="mt-4 font-medium">No papers or timed tests yet</p>
-        <p className="mt-1 text-sm text-fg-muted">Attempt a previous-year paper and it will be listed here, with your score.</p>
-        <Link href={routes.pyq(track)} className="mt-5 inline-flex min-h-11 items-center gap-1 text-sm underline underline-offset-4 hover:text-fg">
-          Browse PYQs <Icon name="arrowRight" className="size-3.5" />
-        </Link>
-      </div>
-    );
-  }
+  const [filter, setFilter] = useState<SessionFilter>("all");
+  const all = attemptsList(s);
+  const timed = (a: Attempt) => a.kind === "paper" || a.mode === "test" || a.mode === "cbt";
+  const rows = filter === "all" ? all : all.filter((a) => timed(a) === (filter === "timed"));
   return (
     <section aria-labelledby="tests-h" className="mt-8">
-      <h2 id="tests-h" className="sr-only">
-        Your papers and timed tests
-      </h2>
-      <ul className="surface divide-y divide-line">
-        {rows.map((a) => (
-          <TestRow key={a.id} a={a} track={track} />
-        ))}
-      </ul>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="tests-h" className="text-xl font-semibold">
+          Recent sessions
+        </h2>
+        {all.length > 0 && <Segmented label="Show" value={filter} onChange={setFilter} options={[...SESSION_FILTERS]} />}
+      </div>
+      {rows.length === 0 ? (
+        <div className="mt-5 flex flex-col items-center rounded-2xl border border-dashed border-line-strong px-6 py-14 text-center">
+          <Kitty pose="sleep" className="h-16 w-auto text-fg-subtle" />
+          <p className="mt-4 font-medium">{filter === "learning" ? "No learning sessions yet" : filter === "timed" ? "No papers or timed tests yet" : "No sessions yet"}</p>
+          <p className="mt-1 text-sm text-fg-muted">{filter === "timed" ? "Attempt a previous-year paper and it will be listed here, with your score." : "Practise a chapter and it will be listed here."}</p>
+          <ButtonLink href={filter === "timed" ? routes.pyq(track) : routes.practice(track)} variant="secondary" className="mt-5">
+            {filter === "timed" ? "Browse PYQs" : "Choose a chapter"}
+          </ButtonLink>
+        </div>
+      ) : (
+        <ul className="surface mt-5 divide-y divide-line">
+          {rows.map((a) => (
+            <TestRow key={a.id} a={a} track={track} />
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

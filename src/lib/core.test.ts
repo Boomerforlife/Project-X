@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Blocks } from "@/components/content/Blocks";
 import { parseRichText, richTextToPlain } from "@/components/content/RichText";
-import { examSections, isActive, navItems } from "@/components/layout/nav";
+import { examSections, isActive, navItems, tabItems } from "@/components/layout/nav";
 import type { Question } from "@/contracts";
 import { getChapters, getPublicQuestions, getQuestions, getSolution, getSubjects } from "@/lib/data";
 import { isCardIndexable, isChapterIndexable, isQuestionIndexable } from "@/lib/indexing";
@@ -88,11 +88,16 @@ describe("header items", () => {
     expect(ids("loading")).toEqual(["exams", "all-practice"]);
     expect(ids("signedOut")).toEqual(["exams", "all-practice", "plans", "pricing"]);
     expect(navItems("signedOut").find((n) => n.id === "all-practice")?.href).toBe("/questions/");
-    expect(ids("signedIn")).toEqual(["home", "practice", "pyqs", "notebook", "progress"]);
+    expect(ids("signedIn")).toEqual(["home", "practice", "pyqs", "notebook", "progress", "leaderboard"]);
     expect(navItems("signedIn", { track: "neet" }).find((n) => n.id === "pyqs")?.href).toBe("/neet/pyq/");
   });
+  it("keeps five tabs on phones, with Progress lit on the leaderboard", () => {
+    const tabs = tabItems("jee");
+    expect(tabs.map((n) => n.id)).toEqual(["home", "practice", "pyqs", "notebook", "progress"]);
+    expect(tabs.filter((n) => isActive("/leaderboard/", n.match, tabs)).map((n) => n.id)).toEqual(["progress"]);
+  });
   it("points a CUET UG student's five tabs at the CUET pages", () => {
-    const cuet = navItems("signedIn", { track: "cuet" });
+    const cuet = tabItems("cuet");
     expect(cuet.map((n) => n.id)).toEqual(["home", "practice", "pyqs", "notebook", "progress"]);
     expect(cuet.map((n) => n.href)).toEqual(["/dashboard/cuet/", "/cuet/", "/cuet/past-papers/", "/dashboard/cuet/#review", "/dashboard/cuet/#progress"]);
     expect(isActive("/cuet/economics/", cuet.find((n) => n.id === "practice")!.match, cuet)).toBe(true);

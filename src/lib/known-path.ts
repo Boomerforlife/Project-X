@@ -34,6 +34,7 @@ const STATIC_ROOTS = new Set([
   "questions",
   "r",
   "refund-policy",
+  "reset-password",
   "resources",
   "results",
   "review",

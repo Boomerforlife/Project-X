@@ -1,3 +1,4 @@
+import type { XpEarned } from '@projectx/contracts';
 import type {
   AnswerKey,
   AnswerKeySource,
@@ -272,6 +273,8 @@ export interface ProfileRow {
   daily_goal_attempts: number;
   onboarding_completed_at: Date | null;
   class_level: '11' | '12' | 'dropper' | null;
+  leaderboard_visibility: 'ALIAS' | 'NAME' | 'HIDDEN';
+  last_seen_release: string | null;
   created_at: Date;
 }
 export interface PrefRow {
@@ -547,6 +550,9 @@ export interface PracticeRepo {
   findAttemptForSessionQuestion(sessionId: string, questionId: string): Promise<AttemptRow | null>;
   /** Returns null on any unique conflict (caller re-reads). Triggers update stats/session. */
   insertAttempt(a: Omit<AttemptRow, 'id' | 'activity_date'>): Promise<AttemptRow | null>;
+  /** XP the answer earned (awarded by the attempts_xp trigger). Null where XP is not available (memory store). */
+  xpForAttempt(attemptId: string): Promise<XpEarned | null>;
+  xpForSession(sessionId: string): Promise<number | null>;
   /** Questions of the user's open mistakes/bookmarks are handled inside selectQuestionIds. */
 }
 
@@ -567,7 +573,7 @@ export interface UserRepo {
   getProfile(userId: string): Promise<ProfileRow | null>;
   updateProfile(
     userId: string,
-    patch: Partial<Pick<ProfileRow, 'display_name' | 'timezone' | 'target_exam_id' | 'target_year' | 'daily_goal_attempts' | 'class_level'>> & {
+    patch: Partial<Pick<ProfileRow, 'display_name' | 'timezone' | 'target_exam_id' | 'target_year' | 'daily_goal_attempts' | 'class_level' | 'leaderboard_visibility' | 'last_seen_release'>> & {
       onboarding_completed?: true;
     },
   ): Promise<ProfileRow | null>;

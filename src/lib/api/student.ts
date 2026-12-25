@@ -21,6 +21,9 @@ import {
   SessionListItemSchema,
   SessionProgressSchema,
   StreakSchema,
+  XpSummarySchema,
+  LeaderboardSchema,
+  type LeaderboardPeriod,
   type CreateSessionInput,
   type ExamPreferencesInput,
   type PatchMeInput,
@@ -55,6 +58,12 @@ export async function putExamPreferences(body: ExamPreferencesInput) {
 }
 export async function progress(exam?: string) {
   return (await authed(`/users/me/progress${qs({ exam })}`, { schema: ProgressSchema })).data;
+}
+export async function xp() {
+  return (await authed("/users/me/xp", { schema: XpSummarySchema })).data;
+}
+export async function leaderboard(period: LeaderboardPeriod, page: number) {
+  return (await authed(`/leaderboard${qs({ period, page })}`, { schema: LeaderboardSchema })).data;
 }
 export async function streak() {
   return (await authed("/users/me/streak", { schema: StreakSchema })).data;

@@ -17,8 +17,9 @@ export const TOUR_STEPS: readonly TourStep[] = [
   { id: "nav-practice", target: "nav-practice", title: "Practice", body: "Browse subjects and chapters, then answer questions at your own pace." },
   { id: "nav-pyqs", target: "nav-pyqs", title: "PYQs", body: "Previous years' papers. Attempt a full one when you want exam practice." },
   { id: "nav-notebook", target: "nav-notebook", title: "Notebook", body: "Your bookmarks, review list and mistakes. Come back here to reattempt what you got wrong." },
-  { id: "nav-progress", target: "nav-progress", title: "Progress", body: "See how your practice is going and which chapters need more work." },
-  { id: "account", target: "account", title: "Your account", body: "Study plan, invite friends and account settings are in this menu. Choose Site tour there to replay this." },
+  { id: "nav-progress", target: "nav-progress", title: "Progress", body: "Your level, accuracy and which chapters need more work." },
+  { id: "nav-leaderboard", target: "nav-leaderboard", title: "Leaderboard", body: "New questions and fixed mistakes earn XP. See where your week of practice puts you." },
+  { id: "account", target: "account", title: "Your account", body: "Your level, study plan and account settings are in this menu. Choose Site tour there to replay this." },
 ];
 
 export const TOUR_SEEN_KEY = "tabby.tour.v1";

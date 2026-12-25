@@ -10,7 +10,7 @@ import { Icon } from "@/components/ui/Icon";
 import {  } from "@/components/ui/Primitives";
 import { DemoBadge } from "@/components/app/ModeBadge";
 import { demoLogin, useDemo } from "@/lib/demo/store";
-import { AUTH_GOOGLE, AUTH_MODE, DEV_USERS } from "@/lib/auth/config";
+import { AUTH_GOOGLE, AUTH_MODE, AUTH_PASSWORD_RESET, DEV_USERS } from "@/lib/auth/config";
 import { devSignIn, emailSignIn, emailSignUp, googleSignIn, providerDisplayName } from "@/lib/auth/session";
 import * as studentApi from "@/lib/api/student";
 import { DATA_SOURCE } from "@/lib/site";
@@ -200,6 +200,13 @@ function ApiAuthForm({ mode }: { mode: "login" | "signup" }) {
               </span>
             )}
           </label>
+          {mode === "login" && (
+            <p className="-my-1 text-right text-sm">
+              <Link href={AUTH_PASSWORD_RESET ? "/reset-password/" : "/contact/"} className="inline-flex min-h-11 items-center text-fg-muted underline underline-offset-4 hover:text-fg">
+                {AUTH_PASSWORD_RESET ? "Forgot password?" : "Forgot password? Contact us"}
+              </Link>
+            </p>
+          )}
           <Button type="submit" size="lg" pixel className="w-full" disabled={busy}>
             {busy ? "One moment…" : mode === "login" ? "Log in" : "Create account"}
           </Button>

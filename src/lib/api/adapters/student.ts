@@ -1,12 +1,13 @@
-import type { ActivityDay, BookmarkItem, Me, MistakeItem } from "../schemas";
-import type { CosmeticId, DayActivity, DemoUser, MistakeRecord } from "@/lib/demo/types";
+import type { ActivityDay, BookmarkItem, Me, MistakeItem, XpSummary } from "../schemas";
+import type { CosmeticId, DayActivity, DemoUser, MistakeRecord, XpState } from "@/lib/demo/types";
+import { XP_RULES } from "@projectx/contracts";
 import { examFromApi } from "./ids";
 
 /** The API slug of CUET UG (its exam is not one of the JEE/NEET `ExamId`s). */
 export const CUET_SLUG = "cuet-ug";
 
-export type LocalPrefs = { showOnLeaderboard: boolean; cosmetic: CosmeticId | null };
-export const DEFAULT_PREFS: LocalPrefs = { showOnLeaderboard: false, cosmetic: null };
+export type LocalPrefs = { cosmetic: CosmeticId | null };
+export const DEFAULT_PREFS: LocalPrefs = { cosmetic: null };
 
 /** `Me` -> the frontend profile. Missing server fields get the same defaults the demo used. */
 export function toDemoUser(me: Me, prefs: LocalPrefs = DEFAULT_PREFS): DemoUser {
@@ -18,9 +19,14 @@ export function toDemoUser(me: Me, prefs: LocalPrefs = DEFAULT_PREFS): DemoUser 
     dailyGoal: me.daily_goal_attempts,
     onboarded: me.onboarding_completed,
     joinedAt: me.created_at,
-    showOnLeaderboard: prefs.showOnLeaderboard,
+    ...(me.leaderboard_visibility !== undefined ? { leaderboardVisibility: me.leaderboard_visibility } : {}),
+    ...(me.last_seen_release !== undefined ? { lastSeenRelease: me.last_seen_release } : {}),
     cosmetic: prefs.cosmetic,
   };
+}
+
+export function toXpState(x: XpSummary): XpState {
+  return { total: x.total, today: x.today, week: x.this_week, goalDay: x.goal_day, breakdown: x.breakdown };
 }
 
 /** Mistakes keyed by question id. `category` is a local overlay, so it starts null. */
@@ -56,7 +62,8 @@ export function toDayActivity(days: readonly ActivityDay[]): Record<string, DayA
     out[d.date] = {
       answered: d.attempts,
       correct: d.correct,
-      xp: 10 * d.correct + 2 * (d.attempts - d.correct),
+      // Only a stand-in until GET /users/me/xp answers (the opening balance on the server used the same sum).
+      xp: XP_RULES.correct * d.correct + XP_RULES.attempt * (d.attempts - d.correct),
       seconds: Math.round(d.total_time_ms / 1000),
       subjects: {},
     };

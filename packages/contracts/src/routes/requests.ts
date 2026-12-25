@@ -18,6 +18,7 @@ import {
   VerificationStatusSchema,
 } from '../enums';
 import { ClassLevelSchema } from '../dto/student';
+import { LeaderboardVisibilitySchema } from '../dto/xp';
 import { pageQuery } from '../pagination';
 import { SlugSchema, UuidSchema } from '../primitives';
 
@@ -126,6 +127,8 @@ export const PatchMeBody = z
     daily_goal_attempts: z.int().min(1).max(500).optional(),
     class_level: ClassLevelSchema.nullable().optional(),
     onboarding_completed: z.literal(true).optional(),
+    leaderboard_visibility: LeaderboardVisibilitySchema.optional(),
+    last_seen_release: z.string().regex(/^[a-z0-9.-]{1,40}$/).optional(),
   })
   .refine((v) => Object.values(v).some((x) => x !== undefined), { message: 'at least one field required' })
   .openapi('PatchMeBody');

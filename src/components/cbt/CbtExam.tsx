@@ -79,7 +79,13 @@ export function CbtEntry() {
     if (a?.status === "submitted") router.replace(`/results/?id=${a.id}&from=cbt`);
   }, [a?.status, a?.id, router]);
 
-  if (s === null || status === "loading" || (signedIn && !a && id && lookedUp !== id)) return <Shell><p className="p-10 text-center text-fg-muted">Loading exam…</p></Shell>;
+  // Only this browser knows an attempt was opened as a CBT. Without that note the attempt still exists: open it as a timed test.
+  const elsewhere = a && a.mode !== "cbt" && a.status !== "submitted" ? a.id : null;
+  useEffect(() => {
+    if (elsewhere) router.replace(routes.session(elsewhere));
+  }, [elsewhere, router]);
+
+  if (elsewhere || s === null || status === "loading" || (signedIn && !a && id && lookedUp !== id)) return <Shell><p className="p-10 text-center text-fg-muted">Loading exam…</p></Shell>;
   if (!s.user) {
     const back = id ? `/cbt/?id=${encodeURIComponent(id)}` : routes.pyq();
     return (

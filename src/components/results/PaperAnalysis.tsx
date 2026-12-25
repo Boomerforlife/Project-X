@@ -5,8 +5,10 @@
  * full question review above this section.
  */
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { PlusBadge } from "@/components/billing/PlusBadge";
+import { AnalysisPreview } from "@/components/billing/PlusPreviews";
+import { pricingHref, useCurrentUrl } from "@/components/billing/pricingNext";
+import { ButtonLink } from "@/components/ui/Button";
 import { Bar, Card } from "@/components/ui/Primitives";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
@@ -29,6 +31,7 @@ const subjectText = (segment: string, name: string) => {
 export function PaperAnalysis({ sessionId }: { sessionId: string }) {
   const [state, setState] = useState<{ id: string; value: State } | null>(null);
   const { entitlements } = useAds();
+  const here = useCurrentUrl();
   useEffect(() => {
     let live = true;
     sessionAnalysis(sessionId).then(
@@ -55,7 +58,8 @@ export function PaperAnalysis({ sessionId }: { sessionId: string }) {
       {s.status === "loading" && <p className="mt-4 text-sm text-fg-muted">Loading analysis…</p>}
       {s.status === "error" && <p className="mt-4 text-sm text-fg-muted">The analysis couldn&rsquo;t load. Reload the page to try again.</p>}
       {s.status === "locked" && (
-        <Card className="mt-4 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <Card className="mt-4 grid items-center gap-6 border-plus/30 p-5 sm:p-6 md:grid-cols-[1.2fr_1fr]">
+          <AnalysisPreview className="md:order-last" />
           <div>
             <p className="font-medium">See where the marks went</p>
             <ul className="mt-2 space-y-1 text-sm text-fg-soft">
@@ -63,12 +67,12 @@ export function PaperAnalysis({ sessionId }: { sessionId: string }) {
               <li>Time per question, on right vs wrong answers, and your slowest questions</li>
               <li>Each subject compared with your previous attempt</li>
             </ul>
+            {entitlements?.payments_enabled !== false && (
+              <ButtonLink href={pricingHref(here)} variant="plus" className="mt-5 max-sm:w-full">
+                See this paper&rsquo;s analysis with Plus
+              </ButtonLink>
+            )}
           </div>
-          {entitlements?.payments_enabled !== false && (
-            <Link href="/pricing/" className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-fg px-4 text-sm font-medium text-bg hover:bg-fg-soft">
-              Get Plus
-            </Link>
-          )}
         </Card>
       )}
       {s.status === "ok" && <AnalysisBody a={s.data} />}

@@ -17,7 +17,9 @@ import { Icon } from "@/components/ui/Icon";
 import { DashboardSkeleton, Segmented, Skeleton } from "@/components/ui/Primitives";
 import { cuetDashboard, cuetMocksForViewer, cuetOverview, cuetSubjectForViewer, setCuetSubjects, startCuetReview } from "@/lib/api/cuet";
 import { isApiError } from "@/lib/api/errors";
+import { LevelStrip } from "@/components/xp/LevelPanel";
 import { cn } from "@/lib/cn";
+import { useDemo } from "@/lib/demo/store";
 import { ReferFriendsCard } from "@/components/referrals/ReferFriendsCard";
 import { errorReason, formatPct, formatScore, newUuid } from "./logic";
 import { readCombo } from "../combo";
@@ -78,6 +80,7 @@ function DashboardLoader() {
 
 function Dashboard({ data, reload }: { data: Data; reload: () => void }) {
   const { dash, overview, mocks } = data;
+  const s = useDemo();
   const sp = useSearchParams();
   const rawSubject = sp.get("subject");
   const focusSubject = rawSubject && SEG.test(rawSubject) ? rawSubject : null;
@@ -133,6 +136,11 @@ function Dashboard({ data, reload }: { data: Data; reload: () => void }) {
       </header>
 
       {!editing && <NextStep dash={dash} onSelect={openPicker} />}
+      {!editing && s?.user && (
+        <div className="mt-8">
+          <LevelStrip s={s} />
+        </div>
+      )}
       {!editing && <ReferFriendsCard className="mt-8" />}
 
       {editing && (

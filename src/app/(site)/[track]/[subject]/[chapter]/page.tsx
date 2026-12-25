@@ -166,22 +166,30 @@ export default async function ChapterPage({ params }: PageProps<"/[track]/[subje
               </Link>
             </section>
           )}
-          <nav aria-label="Adjacent chapters" className="space-y-2 border-t border-line pt-6">
-            {prev && (
-              <Link href={`/${track}/${s.id}/${prev.slug}/`} className="block text-fg-muted hover:text-fg">
-                <span aria-hidden>← </span>
-                {prev.name}
-              </Link>
-            )}
-            {next && (
-              <Link href={`/${track}/${s.id}/${next.slug}/`} className="block text-fg-muted hover:text-fg">
-                {next.name}
-                <span aria-hidden> →</span>
-              </Link>
-            )}
-          </nav>
         </aside>
       </div>
+      <nav aria-label="Adjacent chapters" className="mx-auto grid max-w-6xl gap-3 px-4 pb-14 sm:grid-cols-2 sm:px-6">
+        {prev ? (
+          <Link href={`/${track}/${s.id}/${prev.slug}/`} className="surface flex min-h-14 items-center gap-3 p-4 transition-colors hover:border-line-strong">
+            <Icon name="chevronLeft" className="size-4 shrink-0 text-fg-muted" />
+            <span className="min-w-0">
+              <span className="block text-xs text-fg-muted">Previous chapter</span>
+              <span className="block truncate font-medium">{prev.name}</span>
+            </span>
+          </Link>
+        ) : (
+          <span aria-hidden className="max-sm:hidden" />
+        )}
+        {next && (
+          <Link href={`/${track}/${s.id}/${next.slug}/`} className="surface flex min-h-14 items-center justify-end gap-3 p-4 text-right transition-colors hover:border-line-strong">
+            <span className="min-w-0">
+              <span className="block text-xs text-fg-muted">Next chapter</span>
+              <span className="block truncate font-medium">{next.name}</span>
+            </span>
+            <Icon name="chevronRight" className="size-4 shrink-0 text-fg-muted" />
+          </Link>
+        )}
+      </nav>
     </>
   );
 }

@@ -4,14 +4,17 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import type { ExamId } from "@/contracts";
+import { useEntitlements } from "@/components/ads/AdsProvider";
+import { pricingHref } from "@/components/billing/pricingNext";
 import { Button } from "@/components/ui/Button";
+import { Dialog } from "@/components/ui/Primitives";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { toast } from "@/components/ui/Toast";
 import { QuotaExceededError } from "@/lib/billing/quota";
 import { cn } from "@/lib/cn";
 import { relativeDay } from "@/lib/demo/dates";
 import { scoreAttempt } from "@/lib/demo/scoring";
-import { demoLogin, rememberPapers, startPaper, useDemo } from "@/lib/demo/store";
+import { demoLogin, discardAttempt, rememberPapers, startPaper, useDemo } from "@/lib/demo/store";
 import type { Attempt, DemoState } from "@/lib/demo/types";
 import { routes } from "@/lib/routes";
 import { DATA_SOURCE } from "@/lib/site";
@@ -79,6 +82,7 @@ export function PaperActions({ paper }: { paper: PaperRef }) {
   const atts = attemptsFor(s, paper.slug);
   const open = atts.find((a) => a.status === "in_progress");
   const latest = atts.find((a) => a.status === "submitted");
+  const [discarding, setDiscarding] = useState(false);
   return (
     <section aria-labelledby="attempt-h">
       <h2 id="attempt-h" className="sr-only">
@@ -89,11 +93,34 @@ export function PaperActions({ paper }: { paper: PaperRef }) {
           <p className="text-sm">
             You have an attempt in progress <span className="text-fg-muted">({open.mode === "cbt" ? "CBT" : open.mode === "test" ? "timed test" : "untimed"}, started {relativeDay(open.startedAt)})</span>.
           </p>
-          <Link href={resumeHref(open)} className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-fg px-4 text-sm font-medium text-bg hover:bg-fg-soft">
-            <Icon name="play" className="size-4" /> Resume
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="ghost" onClick={() => setDiscarding(true)}>
+              Discard
+            </Button>
+            <Link href={resumeHref(open)} className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-fg px-4 text-sm font-medium text-bg hover:bg-fg-soft">
+              <Icon name="play" className="size-4" /> Resume
+            </Link>
+          </div>
         </div>
       )}
+      <Dialog open={discarding && Boolean(open)} onClose={() => setDiscarding(false)} title="Discard this attempt?">
+        <p className="text-sm text-fg-soft">
+          It will be closed without a score, so you can start the paper again. Answers you have not submitted are lost. It still counts towards this month&rsquo;s papers on a Free account.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-end gap-2">
+          <Button variant="secondary" onClick={() => setDiscarding(false)}>
+            Keep it
+          </Button>
+          <Button
+            onClick={() => {
+              setDiscarding(false);
+              if (open) void discardAttempt(open.id);
+            }}
+          >
+            Discard attempt
+          </Button>
+        </div>
+      </Dialog>
       <div className="grid gap-3 sm:grid-cols-3">
         {MODES.map((m, i) => (
           <button
@@ -114,13 +141,35 @@ export function PaperActions({ paper }: { paper: PaperRef }) {
           </button>
         ))}
       </div>
+      {signedIn && <PaperAllowance />}
       <p className="mt-3 text-xs text-fg-muted">
         {ready && !signedIn
           ? "A free account saves your attempt and score. Free accounts have a monthly full-paper limit; Plus is unlimited."
-          : "Free accounts have a monthly full-paper limit; Plus is unlimited. Retrying never overwrites an earlier attempt or its score."}
-        {open ? " Finish or resume your current attempt first." : ""}
+          : "Retrying never overwrites an earlier attempt or its score."}
+        {open ? " Resume or discard your current attempt first." : ""}
       </p>
     </section>
+  );
+}
+
+/** How many full papers a Free student can still start this month, from the server. Nothing for Plus (no limit). */
+function PaperAllowance() {
+  const { entitlements: e, paymentsEnabled } = useEntitlements();
+  const pathname = usePathname() ?? null;
+  const limit = e?.limits.full_papers_per_month;
+  if (!e || limit == null) return null;
+  const left = Math.max(0, limit - e.limits.full_papers_used);
+  return (
+    <p className="mt-3 flex flex-wrap items-center gap-x-3 text-sm">
+      <span className={left === 0 ? "text-review" : "text-fg-soft"}>
+        {left === 0 ? `You have used all ${limit} free papers this month.` : `${left} of ${limit} free papers left this month.`}
+      </span>
+      {paymentsEnabled && (
+        <Link href={pricingHref(pathname)} className="inline-flex min-h-11 items-center text-plus underline underline-offset-4">
+          Unlimited with Plus
+        </Link>
+      )}
+    </p>
   );
 }
 

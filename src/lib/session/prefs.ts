@@ -1,6 +1,6 @@
 /**
  * Per-device preferences that the backend does not model yet (labelled in the UI):
- * review list (LATER-L2), mistake categories (L1), leaderboard opt-in and kitty cosmetic.
+ * review list (LATER-L2), mistake categories (L1) and kitty cosmetic.
  */
 import type { Question } from "@/contracts";
 import type { CosmeticId, MistakeCategory } from "@/lib/demo/types";
@@ -11,10 +11,9 @@ export type Prefs = {
   /** Minimal copies of review-list questions so the list renders after a reload (device-local). */
   reviewStubs: Record<string, Question>;
   categories: Record<string, MistakeCategory>;
-  showOnLeaderboard: boolean;
   cosmetic: CosmeticId | null;
 };
-export const DEFAULT_PREFS: Prefs = { v: 1, review: {}, reviewStubs: {}, categories: {}, showOnLeaderboard: true, cosmetic: null };
+export const DEFAULT_PREFS: Prefs = { v: 1, review: {}, reviewStubs: {}, categories: {}, cosmetic: null };
 
 const key = (userId: string) => `projectx-prefs-v1:${userId}`;
 

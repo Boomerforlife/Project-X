@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { BillingMe, BillingPlan, BillingPlans } from "@projectx/contracts";
 import { useEntitlements } from "@/components/ads/AdsProvider";
@@ -85,6 +86,8 @@ export function PricingPlans({ data, groups, highlights }: { data: BillingPlans;
   const [selected, setSelected] = useState<string>(() => (paid.find((p) => p.badge === "RECOMMENDED") ?? paid[0])?.code ?? "");
   const plan = paid.find((p) => p.code === selected) ?? paid[0];
   const groupId = useId();
+  const quota = me?.quota.full_papers;
+  const usedPapers = !isPlus && quota && quota.limit !== null && quota.used > 0 ? { used: quota.used, limit: quota.limit } : null;
 
   useEffect(() => {
     track("pricing_view");
@@ -123,7 +126,7 @@ export function PricingPlans({ data, groups, highlights }: { data: BillingPlans;
 
       <div className="grid items-stretch gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         {/* Free: approachable and complete for daily practice, not a crippled teaser. */}
-        <section aria-labelledby="free-h" className="surface flex flex-col p-6 sm:p-7">
+        <section aria-labelledby="free-h" className="surface flex flex-col p-6 max-md:order-last sm:p-7">
           <h2 id="free-h" className="font-display text-xl font-semibold">
             Free
           </h2>
@@ -137,8 +140,8 @@ export function PricingPlans({ data, groups, highlights }: { data: BillingPlans;
               <Li key={l}>{l}</Li>
             ))}
           </ul>
-          <ButtonLink href={signedIn ? "/practice/" : "/signup/"} variant="secondary" className="mt-7 w-full">
-            {signedIn ? "Go to practice" : "Start practising free"}
+          <ButtonLink href={signedIn ? routes.home : "/signup/"} variant="secondary" className="mt-7 w-full">
+            {signedIn ? "Go to Home" : "Start practising free"}
           </ButtonLink>
         </section>
 
@@ -150,7 +153,12 @@ export function PricingPlans({ data, groups, highlights }: { data: BillingPlans;
               Tabby Plus
             </h2>
           </div>
-          <p className="mt-1 text-sm text-fg-soft">Everything in Free, with more room to plan, diagnose and repeat.</p>
+          <p className="mt-1 text-sm text-fg-soft">Everything in Free, plus a plan and the full picture.</p>
+          {usedPapers && (
+            <p className="mt-3 border-l-2 border-plus pl-3 text-sm">
+              You have used {usedPapers.used} of {usedPapers.limit} free papers this month.
+            </p>
+          )}
 
           {paid.length > 0 && plan ? (
             <>
@@ -266,11 +274,19 @@ export function PlanButton({
   const requestId = useRef<{ plan: string; id: string } | null>(null);
 
   if (ready && !signedIn) {
+    // Most visitors here have no account yet. Either way they come back to pricing (with its own next intact).
     return (
-      // Back to pricing (with its own next intact) after signing in.
-      <ButtonLink href={routes.login(routes.pricing(next))} variant={variant} size="lg" className="w-full">
-        Sign in to get Plus
-      </ButtonLink>
+      <div>
+        <ButtonLink href={routes.signup(routes.pricing(next))} variant={variant} size="lg" className="w-full">
+          {label}
+        </ButtonLink>
+        <p className="mt-1 text-center text-sm text-fg-muted">
+          You&rsquo;ll create a free account first.{" "}
+          <Link href={routes.login(routes.pricing(next))} className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-fg">
+            Log in instead
+          </Link>
+        </p>
+      </div>
     );
   }
 

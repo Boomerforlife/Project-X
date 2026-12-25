@@ -21,20 +21,17 @@ const BLOCKED = ["/practice/", "/cbt/", "/tests/", "/pricing/", "/billing/", "/p
 
 export type UpgradeContext = "dashboard" | "results" | "progress";
 
-/**
- * Only benefits the API enforces AND this build shows. Full papers / CBT are named only when papers are switched on;
- * otherwise Plus is the longer study plans, the full diagnostic report and every problem version.
- */
+/** One benefit that fits the page it is on. Only what the API enforces; papers are named only when this build has them. */
 const COPY: Record<UpgradeContext, string> = PAPERS_ENABLED
   ? {
-      dashboard: "Plus adds unlimited papers (timed or in CBT), longer study plans and the full diagnostic report. Practice stays free either way.",
-      results: "Want to retry papers in the CBT as often as you like? Plus removes the monthly paper limit.",
-      progress: "Full papers are the best check of exam readiness. Plus makes them unlimited.",
+      dashboard: "Not sure what to study next? Plus turns your diagnostic into a daily plan, and makes full papers unlimited. Practice stays free either way.",
+      results: "Plus turns results like these into a day-by-day study plan, with unlimited full papers to check yourself.",
+      progress: "Plus rates every chapter from your diagnostic and builds a day-by-day plan around the weak ones.",
     }
   : {
-      dashboard: "Plus adds study plans up to 14 days, the full chapter-by-chapter diagnostic report and every version of each library problem. Practice stays free either way.",
-      results: "Plus shows your diagnostic chapter by chapter and builds longer study plans around your weak spots.",
-      progress: "Plus turns a diagnostic into a full chapter breakdown and a study plan of up to 14 days.",
+      dashboard: "Not sure what to study next? Plus turns your diagnostic into a daily plan of up to a month. Practice stays free either way.",
+      results: "Plus turns results like these into a day-by-day study plan.",
+      progress: "Plus rates every chapter from your diagnostic and builds a day-by-day plan around the weak ones.",
     };
 
 function lastShown(): number {
@@ -88,7 +85,7 @@ export function PremiumUpgradePrompt({ context }: { context: UpgradeContext }) {
       </p>
       <div className="flex shrink-0 gap-2">
         <ButtonLink href={pricingHref(here)} size="sm" variant="plus" onClick={() => track("upgrade_prompt_clicked", { context })}>
-          See Plus
+          See what Plus adds
         </ButtonLink>
         <button type="button" className="h-9 px-3 text-sm text-fg-muted hover:text-fg" onClick={() => setShow(false)}>
           Not now

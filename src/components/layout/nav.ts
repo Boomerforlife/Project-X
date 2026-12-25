@@ -10,8 +10,9 @@ import { DATA_SOURCE } from "@/lib/site";
  * Visitors: Entrance exams ▾ · Practice · Study plans · Pricing. The exams menu lists every exam section that has
  *           published questions (JEE, NEET) plus CUET UG, and ends with the all-exams page (/exams/); Practice is the
  *           cross-exam practice hub (/questions/). Neither favours one exam.
- * Signed in: Home · Practice · PYQs · Notebook · Progress, scoped to the student's own exam (Study plan and Account &
- *           billing sit in the avatar menu; the exam switcher changes the exam).
+ * Signed in: Home · Practice · PYQs · Notebook · Progress · Leaderboard, scoped to the student's own exam (Study plan and
+ *           Account & billing sit in the avatar menu; the exam switcher changes the exam). The phone tab bar keeps the
+ *           first five; there the leaderboard is reached from the header's level mark, the menu and Progress.
  */
 /** `guest`: shown while the session loads and to visitors, so crawlers and visitors get the same exam-neutral links. */
 export type Audience = "guest" | "signedOut" | "signedIn";
@@ -27,6 +28,8 @@ export type NavItem = {
   trackScoped?: boolean;
   /** Renders as the exam-sections menu (`examSections`) instead of a single link. */
   examsMenu?: boolean;
+  /** Header only: not one of the phone's five bottom tabs. */
+  desktopOnly?: boolean;
   icon: IconName;
 };
 
@@ -37,7 +40,8 @@ export const NAV: readonly NavItem[] = [
   { id: "practice", href: "/jee/", label: COPY.practice, match: ["/jee", "/practice"], audience: "signedIn", trackScoped: true, icon: "target" },
   { id: "pyqs", href: "/jee/pyq/", label: COPY.pyqs, match: ["/jee/pyq", "/neet/pyq", "/tests", "/cbt"], audience: "signedIn", trackScoped: true, icon: "layers" },
   { id: "notebook", href: "/mistakes/", label: COPY.notebook, match: ["/mistakes", "/bookmarks", "/review"], audience: "signedIn", icon: "book" },
-  { id: "progress", href: "/progress/", label: COPY.progress, match: ["/progress", "/leaderboard", "/results"], audience: "signedIn", icon: "chart" },
+  { id: "progress", href: "/progress/", label: COPY.progress, match: ["/progress", "/results"], audience: "signedIn", icon: "chart" },
+  { id: "leaderboard", href: "/leaderboard/", label: COPY.leaderboard, match: ["/leaderboard"], audience: "signedIn", desktopOnly: true, icon: "trophy" },
   { id: "plans", href: "/study-plans/", label: COPY.studyPlans, match: ["/study-plans"], audience: "signedOut", icon: "list" },
   { id: "pricing", href: "/pricing/", label: COPY.pricing, match: ["/pricing"], audience: "signedOut", icon: "zap" },
 ];
@@ -70,6 +74,13 @@ export function navItems(view: AuthView, opts: { track?: NavTrack } = {}): NavIt
   if (track === "cuet") return items.map((n) => (n.audience === "signedIn" && CUET_TABS[n.id] ? { ...n, ...CUET_TABS[n.id] } : n));
   return items
     .map((n) => (n.trackScoped && track !== "jee" ? { ...n, href: n.href.replace(/^\/jee\//, `/${track}/`), match: n.match.map((m) => m.replace(/^\/jee/, `/${track}`)) } : n));
+}
+
+/** The phone's bottom tabs. The leaderboard has no tab of its own, so it lights Progress, where its link is. */
+export function tabItems(track: NavTrack): NavItem[] {
+  return navItems("signedIn", { track })
+    .filter((n) => !n.desktopOnly)
+    .map((n) => (n.id === "progress" ? { ...n, match: [...n.match, "/leaderboard"] } : n));
 }
 
 /** `id` is the section's URL root (`/jee/` → "jee"). */

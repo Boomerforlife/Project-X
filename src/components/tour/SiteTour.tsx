@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useAuthView } from "@/components/layout/NavLinks";
 import { TabbyMascot } from "@/components/mascot/TabbyMascot";
 import { Button } from "@/components/ui/Button";
+import { isReleaseDue } from "@/lib/release";
 import { TOUR_EVENT, TOUR_STEPS, clearReplayRequest, hasReplayRequest, isDashboardPath, markSeen, placeCard, shouldAutoStart, tourStorage, type Box } from "@/lib/tour/steps";
 import "@/components/promo/art-card.css";
 import "./site-tour.css";
@@ -59,7 +60,9 @@ export function SiteTour() {
 
 function Tour() {
   const pathname = usePathname() ?? "/";
-  const { view } = useAuthView();
+  const { s, view } = useAuthView();
+  // "What's new" introduces the same things to a returning student, and offers this tour itself.
+  const announcing = isReleaseDue(s?.user);
   const [run, setRun] = useState<{ path: string; index: number } | null>(null);
   const [requests, setRequests] = useState(0);
   const returnTo = useRef<Element | null>(null);
@@ -76,7 +79,7 @@ function Tour() {
   useEffect(() => {
     if (view !== "signedIn") return;
     const replay = hasReplayRequest(tourStorage("session"));
-    if (!replay && !(isDashboardPath(pathname) && shouldAutoStart(tourStorage("local")))) return;
+    if (!replay && !(isDashboardPath(pathname) && !announcing && shouldAutoStart(tourStorage("local")))) return;
     // Home's next-step card (JEE/NEET and CUET alike) arrives with the student's data.
     const waitForCard = isDashboardPath(pathname);
     const began = Date.now();
@@ -95,7 +98,7 @@ function Tour() {
     };
     timer = setTimeout(attempt, replay ? 0 : 600);
     return () => clearTimeout(timer);
-  }, [view, pathname, requests]);
+  }, [view, pathname, requests, announcing]);
 
   if (!run || run.path !== pathname || view !== "signedIn") return null;
 

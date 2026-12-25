@@ -92,6 +92,20 @@ export async function emailSignIn(email: string, password: string): Promise<Auth
   return { ok: true };
 }
 
+/** Emails a link that signs the student in on /reset-password/, where they choose a new password. */
+export async function sendPasswordReset(email: string): Promise<AuthResult> {
+  if (AUTH_MODE !== "supabase") return { ok: false, message: "Email accounts are not configured in this build." };
+  const { error } = await supabase().auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/reset-password/` });
+  if (error) return { ok: false, message: error.status === 429 ? "Too many emails were sent. Wait a few minutes and try again." : error.message };
+  return { ok: true };
+}
+
+export async function updatePassword(password: string): Promise<AuthResult> {
+  if (AUTH_MODE !== "supabase") return { ok: false, message: "Email accounts are not configured in this build." };
+  const { error } = await supabase().auth.updateUser({ password });
+  return error ? { ok: false, message: error.message } : { ok: true };
+}
+
 /**
  * Google sign-in through Supabase OAuth. The browser leaves for Google, then comes back to the login page with the
  * session in the URL (detectSessionInUrl), which forwards to `next`. `next` must already be a same-site path.

@@ -30,11 +30,12 @@ import type { Attempt, AttemptSection, DemoState, DemoUser, MistakeCategory, Mis
 import * as api from "@/lib/api/student";
 import { practiceQuestions, publicQuestion } from "@/lib/api/public";
 import { apiFetch } from "@/lib/api/http";
-import { PracticeQuestionSchema } from "@projectx/contracts";
+import { PracticeQuestionSchema, levelForXp } from "@projectx/contracts";
 import type { AttemptResult, MistakeItem, PatchMeInput, PublicSolution, SessionDetail, SessionListItem } from "@/lib/api/schemas";
 import { toQuestion as publicToQuestion, solutionFromApi } from "@/lib/api/adapters/content";
 import { fromAnswerResponse, toAnswerResponse, toPracticeQuestion } from "@/lib/api/adapters/practice";
-import { CUET_SLUG, toDayActivity, toDemoUser, toMistakeRecords } from "@/lib/api/adapters/student";
+import { CUET_SLUG, toDayActivity, toDemoUser, toMistakeRecords, toXpState } from "@/lib/api/adapters/student";
+import { RELEASE } from "@/lib/release";
 import { clearUserDrafts, deleteDraft, newClientId, readDraft, writeDraft, type Draft } from "./drafts";
 import { DEFAULT_PREFS, readPrefs, writePrefs, type Prefs } from "./prefs";
 import { registry } from "./registry";
@@ -141,6 +142,7 @@ export function retryLoad() {
 function signedOut() {
   userId = null;
   prefs = DEFAULT_PREFS;
+  seenReleases.clear();
   registry.clear();
   submits.clear();
   pending.clear();
@@ -182,6 +184,7 @@ async function doRefresh() {
     prefs = readPrefs(me.id);
     for (const stub of Object.values(prefs.reviewStubs)) if (!registry.getQuestion(stub.id)) registry.putQuestion(stub);
     const user = toDemoUser(me, prefs);
+    if (user.lastSeenRelease !== undefined && seenReleases.has(RELEASE.id)) user.lastSeenRelease = RELEASE.id;
     status = "ready";
     statusMessage = "";
     set(sameUser ? { ...state, user, review: prefs.review, attempts: { ...state.attempts, ...loadLocalPapers(me.id) } } : { ...EMPTY, user, review: prefs.review, attempts: loadLocalPapers(me.id) });
@@ -209,6 +212,7 @@ async function loadPrivate(exam: ExamId) {
     api.listBookmarks({ limit: 100 }).then((r) => r.data),
     api.listMistakes({ status: "all", limit: 100 }).then((r) => r.data),
     api.listSessions({ status: ["ACTIVE", "COMPLETED"], limit: 10 }).then((r) => r.data),
+    refreshXp(),
   ]);
   const all = [progress, streak, activity, bookmarks, mistakes];
   for (const r of all) if (r.status === "rejected" && isApiError(r.reason) && r.reason.status === 401) return signedOut();
@@ -262,6 +266,32 @@ async function loadPrivate(exam: ExamId) {
   registry.touch();
 
   if (sessions.status === "fulfilled") void hydrateSessions(sessions.value);
+}
+
+/** The XP total from the server. An API without XP (404) leaves it unset, and the older derived number is shown. */
+export async function refreshXp(): Promise<void> {
+  const uid = userId;
+  if (!uid) return;
+  try {
+    const xp = toXpState(await api.xp());
+    if (userId === uid) patchState((s) => ({ ...s, xp }));
+  } catch {
+    /* keep the last known total */
+  }
+}
+
+/** Show what an answer earned straight away; the next refresh replaces the sum with the server's. */
+export function applyXp(earned: AttemptResult["xp"], key?: string): void {
+  if (!earned) return;
+  const total = state.xp?.total;
+  if (total !== undefined && levelForXp(total + earned.earned).level > levelForXp(total).level) {
+    toast(`Level ${levelForXp(total + earned.earned).level} reached`, { icon: "trophy", tone: "good" });
+  }
+  patchState((s) => ({
+    ...s,
+    ...(s.xp ? { xp: { ...s.xp, total: s.xp.total + earned.earned, today: s.xp.today + earned.earned, week: s.xp.week + earned.earned } } : {}),
+    ...(key ? { earned: { ...s.earned, [key]: { xp: earned.earned, kind: earned.kind, goalDay: earned.goal_day } } } : {}),
+  }));
 }
 
 /** Bookmarks and mistakes of exams this catalog does not serve (CUET UG) belong to their own screens, not the Notebook. */
@@ -424,7 +454,8 @@ export async function loadSession(id: string): Promise<Attempt | null> {
     const d = await api.getSession(id);
     if (d.session.status === "ABANDONED") return null;
     const a = buildAttempt(d.session, d.items);
-    patchState((s) => ({ ...s, attempts: { ...s.attempts, [id]: a } }));
+    const earned = d.xp_earned;
+    patchState((s) => ({ ...s, attempts: { ...s.attempts, [id]: a }, ...(earned !== undefined ? { sessionXp: { ...s.sessionXp, [id]: earned } } : {}) }));
     return a;
   } catch (e) {
     handleError(e, "load");
@@ -531,7 +562,7 @@ export function adoptSession(
 ): string {
   const a = buildAttempt({ ...created.session, completed_at: null }, created.questions.map((question) => ({ question, attempt: null })));
   const attempt: Attempt = { ...a, title, startedAt: created.session.started_at };
-  if (userId) writeDraft(userId, attempt.id, { v: 1, current: 0, elapsedSec: 0, savedAt: new Date().toISOString(), responses: {}, mode: attempt.mode === "cbt" ? "test" : attempt.mode, durationSec: attempt.durationSec, title });
+  if (userId) writeDraft(userId, attempt.id, { v: 1, current: 0, elapsedSec: 0, savedAt: new Date().toISOString(), responses: {}, mode: attempt.mode, durationSec: attempt.durationSec, title });
   patchState((s) => ({ ...s, attempts: { ...s.attempts, [attempt.id]: attempt } }));
   return attempt.id;
 }
@@ -918,7 +949,7 @@ function persistDraft(a: Attempt) {
       clientAttemptId: prev?.responses[qid]?.clientAttemptId,
     };
   }
-  draftSaveFailed = !writeDraft(userId, a.id, { v: 1, current: a.current, elapsedSec: a.elapsedSec, savedAt: nowIso(), responses, mode: a.mode === "cbt" ? "test" : a.mode, durationSec: a.durationSec, title: a.title });
+  draftSaveFailed = !writeDraft(userId, a.id, { v: 1, current: a.current, elapsedSec: a.elapsedSec, savedAt: nowIso(), responses, mode: a.mode, durationSec: a.durationSec, title: a.title });
 }
 
 function patchAttempt(id: string, fn: (a: Attempt) => Attempt) {
@@ -981,6 +1012,7 @@ function applyResult(a: Attempt, qid: string, res: AttemptResult) {
   const q = registry.getQuestion(qid);
   if (q) registry.putSolution(toSolution(q, res.solution));
   registry.putOutcome(`${a.id}:${qid}`, { isCorrect: res.is_correct, score: res.score });
+  applyXp(res.xp, `${a.id}:${qid}`);
   const cur = state.attempts[a.id];
   if (!cur) return;
   const r = cur.responses[qid] ?? blank(qid);
@@ -1032,6 +1064,7 @@ export async function recordStandaloneAttempt(input: { questionId: string; respo
       response: input.response,
       time_spent_ms: Math.max(0, Math.min(10_800_000, Math.round(input.timeSpentSec * 1000))),
     });
+    applyXp(res.xp);
     refreshDerivedSoon();
     return { isCorrect: res.is_correct };
   } catch (e) {
@@ -1127,7 +1160,9 @@ export async function submitAttempt(attemptId: string): Promise<boolean> {
   }
   try {
     if (!isClientSession(attemptId)) {
-      await api.completeSession(attemptId);
+      const finished = await api.completeSession(attemptId);
+      const earned = finished.xp_earned;
+      if (earned !== undefined) patchState((s) => ({ ...s, sessionXp: { ...s.sessionXp, [attemptId]: earned } }));
       track("session_completed");
     }
   } catch (e) {
@@ -1235,9 +1270,7 @@ export async function updateUser(patch: Partial<DemoUser>): Promise<void> {
   if (!state.user) return;
   const prevUser = state.user;
   patchState((s) => (s.user ? { ...s, user: { ...s.user, ...patch } } : s));
-  if (patch.showOnLeaderboard !== undefined || patch.cosmetic !== undefined) {
-    savePrefs({ ...prefs, showOnLeaderboard: patch.showOnLeaderboard ?? prefs.showOnLeaderboard, cosmetic: patch.cosmetic === undefined ? prefs.cosmetic : patch.cosmetic });
-  }
+  if (patch.cosmetic !== undefined) savePrefs({ ...prefs, cosmetic: patch.cosmetic });
   const body: PatchMeInput = {};
   if (patch.name !== undefined) body.display_name = patch.name.trim().slice(0, 60) || null;
   if (patch.dailyGoal !== undefined) body.daily_goal_attempts = Math.max(1, Math.min(500, Math.round(patch.dailyGoal)));
@@ -1250,6 +1283,7 @@ export async function updateUser(patch: Partial<DemoUser>): Promise<void> {
     body.target_exam = cuet ? CUET_SLUG : examToApi(examNow);
   }
   if (patch.classLevel !== undefined) body.class_level = patch.classLevel;
+  if (patch.leaderboardVisibility !== undefined) body.leaderboard_visibility = patch.leaderboardVisibility;
   if (!Object.keys(body).length) return;
   try {
     await api.patchMe(body);
@@ -1261,6 +1295,24 @@ export async function updateUser(patch: Partial<DemoUser>): Promise<void> {
     patchState((s) => ({ ...s, user: prevUser }));
     toast("Couldn't save that change. Try again.", { icon: "alert", tone: "warn" });
     handleError(e, "profile", true);
+  }
+}
+
+/** Releases acknowledged in this visit: a failed save must not bring the announcement back until the next one. */
+const seenReleases = new Set<string>();
+
+/** Saves on the account that this student has seen a release's "What's new". */
+export async function acknowledgeRelease(id: string): Promise<void> {
+  seenReleases.add(id);
+  patchState((s) => (s.user ? { ...s, user: { ...s.user, lastSeenRelease: id } } : s));
+  for (let tries = 0; tries < 2; tries++) {
+    try {
+      await api.patchMe({ last_seen_release: id });
+      return;
+    } catch (e) {
+      if (!isApiError(e) || e.code !== "NETWORK") return;
+      await sleep(3000);
+    }
   }
 }
 
@@ -1284,6 +1336,8 @@ export async function completeOnboarding(patch: Partial<DemoUser>): Promise<void
     ...(patch.classLevel !== undefined ? { class_level: patch.classLevel } : {}),
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata",
     onboarding_completed: true,
+    // A new student gets onboarding, not a list of what changed before they arrived.
+    ...(firstTime && state.user.lastSeenRelease !== undefined ? { last_seen_release: RELEASE.id } : {}),
   };
   try {
     await api.patchMe(body);
@@ -1292,7 +1346,7 @@ export async function completeOnboarding(patch: Partial<DemoUser>): Promise<void
     handleError(e, "onboarding");
     throw e;
   }
-  patchState((s) => ({ ...s, user: { ...user, onboarded: true } }));
+  patchState((s) => ({ ...s, user: { ...user, onboarded: true, ...(body.last_seen_release ? { lastSeenRelease: body.last_seen_release } : {}) } }));
   // Onboarding completes once per account, whether it was made with email or Google: count the new account's channel here.
   const channel = firstTime && visitChannel();
   if (channel) track("signup_source", { context: channel });
@@ -1349,4 +1403,3 @@ export function pickQuestions(): string[] {
 }
 
 export { dayKey };
-export const XP = { correct: 10, partial: 5, incorrect: 2, paperBonus: 0, mistakeCleared: 0 } as const;

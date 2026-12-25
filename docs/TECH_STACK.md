@@ -735,7 +735,7 @@ Budget controls on AI: $1/day default cap, 200 calls per run, cache by input has
 **Demo-only in API mode:**
 - **Papers / full-length CBT tests** are fixture-backed in every mode. In API mode they are hidden unless
   `NEXT_PUBLIC_FEATURE_PAPERS=demo`; attempts there are local-only and flagged.
-- **Leaderboard** is demo data; hidden in API mode unless `NEXT_PUBLIC_FEATURE_LEADERBOARD=demo` (`LEADERBOARD_ENABLED`).
+- **XP, levels and the leaderboard** come from the API (migration 0038, `apps/api/src/xp`). Demo builds use a fixture (`src/lib/demo/leaderboard.ts`).
 - Some student state stays in the browser even in API mode: test-mode drafts, the review list and mistake categories.
 - A small admin web UI exists at `/admin/questions/` (difficulty classification); other admin work is the admin API (including admin billing).
 - The web app's product name "Tabby" is a working name.

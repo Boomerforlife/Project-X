@@ -4,7 +4,7 @@ import type { DemoState } from "./types";
 
 const state = (server: NonNullable<DemoState["server"]>): DemoState => ({
   v: 2,
-  user: { name: "A", exam: "jee-main", classLevel: "12", dailyGoal: 20, onboarded: true, joinedAt: "2026-01-01T00:00:00Z", showOnLeaderboard: false, cosmetic: null },
+  user: { name: "A", exam: "jee-main", classLevel: "12", dailyGoal: 20, onboarded: true, joinedAt: "2026-01-01T00:00:00Z", cosmetic: null },
   attempts: {},
   bookmarks: {},
   review: {},
