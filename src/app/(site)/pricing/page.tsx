@@ -63,7 +63,7 @@ export default async function PricingPage() {
         ]}
         eyebrow="Pricing"
         title="Practise for free. Get a plan with Plus."
-        lede={`Questions, answers and your notebook stay free, with no daily cap. Plus tells you what to work on each day${FULL_PAPERS ? ", lets you sit every paper and shows where the marks went" : " and rates every chapter"}. One payment, never renewed.`}
+        lede={`Questions, solutions and your notebook stay free, with no daily cap. Plus tells you what to work on each day${FULL_PAPERS ? ", lets you sit every paper and shows where the marks went" : " and rates every chapter"}. One payment, never renewed.`}
       />
       <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
         {data ? (

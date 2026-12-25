@@ -2,6 +2,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { LeaderboardSchema, XP_RULES, XpSummarySchema, levelForXp, levelStart } from '@projectx/contracts';
 import { createTestDb, createTestUser, type TestDb } from '@projectx/db/testing';
+import { ACTIVITY_TABLES } from '../src/lib/response-cache';
 import { createSqlStore } from '../src/repositories/sql/store';
 import { aliasFor, publicName, shortName } from '../src/xp/alias';
 import { istDates } from '../src/xp/service';
@@ -29,6 +30,14 @@ async function student(name: string, xp: number, visibility = 'ALIAS') {
   return { id: u.id, email, t: await token(u.id, { email }) };
 }
 const board = async (t: string, q = '') => j(await h.req(`/leaderboard${q}`, { token: t }));
+
+describe('egress', () => {
+  it('answers never change the public content fingerprint, so the 24 h response cache survives practice', async () => {
+    // A student-owned table left out of ACTIVITY_TABLES empties every public cache whenever somebody answers.
+    const owned = await sql<{ t: string }>(`select table_name as t from information_schema.columns where table_schema='public' and column_name='user_id'`);
+    expect(owned.map((r) => r.t).filter((t) => !(ACTIVITY_TABLES as readonly string[]).includes(t))).toEqual([]);
+  });
+});
 
 describe('names', () => {
   it('shows a first name and initial, and refuses anything that is not a name', () => {

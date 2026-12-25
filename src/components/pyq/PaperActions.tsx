@@ -105,7 +105,7 @@ export function PaperActions({ paper }: { paper: PaperRef }) {
       )}
       <Dialog open={discarding && Boolean(open)} onClose={() => setDiscarding(false)} title="Discard this attempt?">
         <p className="text-sm text-fg-soft">
-          Its answers will be deleted and it will not be scored, so you can start the paper again. It still counts towards this month&rsquo;s papers on a Free account.
+          It will be closed without a score, so you can start the paper again. Answers you have not submitted are lost. It still counts towards this month&rsquo;s papers on a Free account.
         </p>
         <div className="mt-6 flex flex-wrap justify-end gap-2">
           <Button variant="secondary" onClick={() => setDiscarding(false)}>
