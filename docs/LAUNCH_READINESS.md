@@ -14,6 +14,10 @@ billing / ads / classification `docs/MONETIZATION_HANDOVER.md`, SEO `docs/SEO_LA
 | Web | `projectx-web-00113-beq` (`web-w1-20261226-overhaul`, build settings copied from `web-ownerb-20261218-oaiprefetch2`) | `projectx-web-00111-dam` |
 | Database | migration 0038 (XP, leaderboard, `profiles.last_seen_release`) | leave it in place: the older API works with it |
 
+**Custom leaderboard nicknames (live 2026-12-26, PR #128, migration 0039)** went out on top of this. Now serving: API
+`projectx-api-00079-yaw` (roll back to 00077-gub), web `projectx-web-00115-gax` (roll back to 00113-beq). Any text up to 30
+characters is allowed, without word filtering or uniqueness (owner decision).
+
 Roll back the web before the API (`gcloud run services update-traffic`), then release Firebase Hosting again to clear the CDN.
 New tables that students' activity writes to must be added to `ACTIVITY_TABLES` (`apps/api/src/lib/response-cache.ts`), or every
 answer empties the 24 h caches; `apps/api/test/xp.sql.test.ts` checks this.
