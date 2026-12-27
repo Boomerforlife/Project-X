@@ -9,7 +9,7 @@ import type { AdminActivity, AdminAds, AdminInsights, AdminLimits, AdminMetrics,
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Primitives";
 import { ago, alertsFor, bucket, bytes, daysToLimit, fmt, inr, istTime, pct, share, sumBuckets, usageLevel, type Alert } from "@/lib/admin/overview";
-import { adminActivity, type ApiHealth } from "@/lib/api/admin";
+import { adminActivity, resolveReport, type ApiHealth } from "@/lib/api/admin";
 import { isApiError } from "@/lib/api/errors";
 import { cn } from "@/lib/cn";
 import { BarList, CohortTable, Funnel, Kpi, KpiGrid, QuotaMeter, TimeSeries, Unavailable, fmtCompact } from "./Charts";
@@ -27,6 +27,7 @@ export type Data = {
   excludeStaff: boolean;
   loadedAt: string | null;
   go: (tab: string) => void;
+  refresh: () => void;
 };
 
 const C = { primary: "var(--fg)", blue: "var(--info)", green: "var(--ok)", orange: "var(--review)", red: "var(--bad)", pink: "var(--plus)" };
@@ -825,27 +826,7 @@ export function ContentTab({ d }: { d: Data }) {
             <Kpi label="Open question reports" value={fmt(m.support.reports_open)} tone={m.support.reports_open ? "warn" : undefined} />
             <Kpi label="Open doubts" value={fmt(m.support.doubts_open)} />
           </KpiGrid>
-          <h3 className="mt-6 text-base font-medium">Latest reports</h3>
-          {m.support.recent_reports.length === 0 ? (
-            <p className="mt-2 text-sm text-fg-muted">No reports yet.</p>
-          ) : (
-            <ul className="mt-2 divide-y divide-line text-sm">
-              {m.support.recent_reports.map((r) => (
-                <li key={`${r.created_at}-${r.question_slug}`} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2.5">
-                  <span className="text-fg-muted">{istTime(r.created_at)}</span>
-                  <span className="rounded bg-surface-3 px-1.5 text-xs">{r.reason}</span>
-                  {r.question_slug ? (
-                    <Link className="underline" href={`/jee/questions/${r.question_slug}/`}>
-                      {r.question_slug}
-                    </Link>
-                  ) : (
-                    <span className="text-fg-muted">question removed</span>
-                  )}
-                  {r.excerpt && <span className="basis-full text-fg-muted">{r.excerpt}</span>}
-                </li>
-              ))}
-            </ul>
-          )}
+          <OpenReports reports={m.support.recent_reports} onResolved={d.refresh} />
         </Panel>
       )}
 
@@ -860,6 +841,70 @@ export function ContentTab({ d }: { d: Data }) {
         </Panel>
       )}
     </Stack>
+  );
+}
+
+/** Where a reported question lives. CUET questions have no public question page. */
+function reportHref(exam: string | null, slug: string) {
+  if (exam === "NEET_UG") return `/neet/questions/${slug}/`;
+  return exam?.startsWith("JEE") ? `/jee/questions/${slug}/` : null;
+}
+
+function OpenReports({ reports, onResolved }: { reports: AdminMetrics["support"]["recent_reports"]; onResolved: () => void }) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const [done, setDone] = useState<ReadonlySet<string>>(new Set());
+  const [error, setError] = useState<string | null>(null);
+  const open = reports.filter((r) => !done.has(r.id));
+
+  async function resolve(id: string) {
+    setBusy(id);
+    setError(null);
+    try {
+      await resolveReport(id);
+      setDone((s) => new Set(s).add(id));
+      onResolved();
+    } catch (e) {
+      setError(isApiError(e) ? `Could not resolve the report: ${e.message}` : "Could not resolve the report. Try again.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <>
+      <h3 className="mt-6 text-base font-medium">Open reports</h3>
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-bad">
+          {error}
+        </p>
+      )}
+      {open.length === 0 ? (
+        <p className="mt-2 text-sm text-fg-muted">No open reports.</p>
+      ) : (
+        <ul className="mt-2 divide-y divide-line text-sm">
+          {open.map((r) => {
+            const href = r.question_slug ? reportHref(r.exam, r.question_slug) : null;
+            return (
+              <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
+                <span className="text-fg-muted">{istTime(r.created_at)}</span>
+                <span className="rounded bg-surface-3 px-1.5 text-xs">{r.reason}</span>
+                {href ? (
+                  <Link className="min-w-0 break-all underline" href={href}>
+                    {r.question_slug}
+                  </Link>
+                ) : (
+                  <span className="min-w-0 break-all text-fg-muted">{r.question_slug ?? "question removed"}</span>
+                )}
+                <Button variant="secondary" size="sm" className="ml-auto" disabled={busy !== null} aria-busy={busy === r.id} onClick={() => void resolve(r.id)}>
+                  {busy === r.id ? "Resolving…" : "Mark resolved"}
+                </Button>
+                {r.excerpt && <span className="basis-full text-fg-muted">{r.excerpt}</span>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
   );
 }
 

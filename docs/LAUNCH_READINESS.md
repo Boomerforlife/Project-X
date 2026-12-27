@@ -14,6 +14,13 @@ Deploy in this order: migration 0040 (`supabase db push`), API, content load (dr
 `docs/DATA_REQUESTS.md` after the API is live. Never put the web out first: the sign-up
 declaration, the new pages and the privacy text all need the new API.
 
+## Live 2026-12-27: resolve question reports from `/admin/` (PR #131)
+
+API `projectx-api-00081-gik` (roll back to 00079-yaw), web `projectx-web-00117-yen` (roll back to 00115-gax). Built from
+98a78fe plus this change only, so the unreleased work on `main` (mobile polish PR #130, Accelerated Learning) is still
+**not** live. Admin > Content & support lists open reports with **Mark resolved** (`POST /admin/reports/{id}/resolve`,
+audit-logged). No migration.
+
 ## Latest release: product overhaul (live 2026-12-26, PR #126, `main` 8480433)
 
 | Piece | Live | Roll back to |

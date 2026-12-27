@@ -190,7 +190,7 @@ function Dashboard() {
   }, [range, excludeStaff, tick]);
 
   const refresh = useCallback(() => setTick((t) => t + 1), []);
-  const data: Data = { metrics, insights, limits, traffic, search, ads, health, range, excludeStaff, loadedAt, go: (t: string) => setParam("tab", t === "overview" ? null : t) };
+  const data: Data = { metrics, insights, limits, traffic, search, ads, health, range, excludeStaff, loadedAt, refresh, go: (t: string) => setParam("tab", t === "overview" ? null : t) };
   const rangeMatters = tab !== "content" && tab !== "system" && tab !== "activity";
 
   return (

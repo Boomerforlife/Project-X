@@ -69,7 +69,10 @@ export const AdminMetricsSchema = z.object({
   support: z.object({
     reports_open: Count,
     doubts_open: Count,
-    recent_reports: z.array(z.object({ created_at: z.string(), question_slug: z.string().nullable(), reason: z.string(), excerpt: z.string() })),
+    /** Open reports only, newest first. */
+    recent_reports: z.array(
+      z.object({ id: z.string(), created_at: z.string(), question_slug: z.string().nullable(), exam: z.string().nullable(), reason: z.string(), excerpt: z.string() }),
+    ),
   }),
   pipeline: z.object({
     jobs_by_status: z.array(Bucket),
