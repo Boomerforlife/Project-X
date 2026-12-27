@@ -26,6 +26,72 @@
       "allowed_hosts": ["ntaexampapers.com"]
     },
     {
+      "exam": "jee-main", "year": 2023, "format": "nta_final", "source": "NTA",
+      "label": "JEE Main 2023 Session 1 Paper 1 final answer keys (24 Jan-1 Feb, 12 shifts)",
+      "url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2023/02/2023020697.pdf",
+      "allowed_hosts": ["cdnbbsr.s3waas.gov.in"]
+    },
+    {
+      "exam": "jee-main", "year": 2023, "format": "nta_final", "source": "NTA_MIRROR",
+      "label": "JEE Main 2023 Session 2 Paper 1, NTA 'Final key on which result compiled', 6 Apr Shift 1",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2023-paper-1-answer-key-pdf-apr-06-2023-shift-1-1760416207.pdf",
+      "allowed_hosts": ["cdn-images.prepp.in"]
+    },
+    {
+      "exam": "jee-main", "year": 2023, "format": "nta_final", "source": "NTA_MIRROR",
+      "label": "JEE Main 2023 Session 2 Paper 1, NTA 'Final key on which result compiled', 6 Apr Shift 2",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2023-paper-1-answer-key-pdf-apr-06-2023-shift-2-1760416207.pdf",
+      "allowed_hosts": ["cdn-images.prepp.in"]
+    },
+    {
+      "exam": "jee-main", "year": 2023, "format": "nta_final", "source": "NTA_MIRROR",
+      "label": "JEE Main 2023 Session 2 Paper 1, NTA 'Final key on which result compiled', 8 Apr Shift 1",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2023-paper-1-answer-key-pdf-apr-08-2023-shift-1-1760416207.pdf",
+      "allowed_hosts": ["cdn-images.prepp.in"]
+    },
+    {
+      "exam": "jee-main", "year": 2023, "format": "nta_final", "source": "NTA_MIRROR",
+      "label": "JEE Main 2023 Session 2 Paper 1, NTA 'Final key on which result compiled', 8 Apr Shift 2",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2023-paper-1-answer-key-pdf-apr-08-2023-shift-2-1760416207.pdf",
+      "allowed_hosts": ["cdn-images.prepp.in"]
+    },
+    {
+      "exam": "jee-main", "year": 2023, "format": "nta_final", "source": "NTA_MIRROR",
+      "label": "JEE Main 2023 Session 2 Paper 1, NTA 'Final key on which result compiled', 10 Apr Shift 1",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2023-paper-1-answer-key-pdf-apr-10-2023-shift-1-1760416207.pdf",
+      "allowed_hosts": ["cdn-images.prepp.in"]
+    },
+    {
+      "exam": "jee-main", "year": 2023, "format": "nta_final", "source": "NTA_MIRROR",
+      "label": "JEE Main 2023 Session 2 Paper 1, NTA 'Final key on which result compiled', 10 Apr Shift 2",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2023-paper-1-answer-key-pdf-apr-10-2023-shift-2-1760416208.pdf",
+      "allowed_hosts": ["cdn-images.prepp.in"]
+    },
+    {
+      "exam": "jee-main", "year": 2023, "format": "nta_final", "source": "NTA_MIRROR",
+      "label": "JEE Main 2023 Session 2 Paper 1, NTA 'Final key on which result compiled', 11 Apr Shift 1",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2023-paper-1-answer-key-pdf-apr-11-2023-shift-1-1760416207.pdf",
+      "allowed_hosts": ["cdn-images.prepp.in"]
+    },
+    {
+      "exam": "jee-main", "year": 2023, "format": "nta_final", "source": "NTA_MIRROR",
+      "label": "JEE Main 2023 Session 2 Paper 1, NTA 'Final key on which result compiled', 11 Apr Shift 2",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2023-paper-1-answer-key-pdf-apr-11-2023-shift-2-1760416208.pdf",
+      "allowed_hosts": ["cdn-images.prepp.in"]
+    },
+    {
+      "exam": "jee-main", "year": 2023, "format": "nta_final", "source": "NTA_MIRROR",
+      "label": "JEE Main 2023 Session 2 Paper 1, NTA 'Final key on which result compiled', 12 Apr Shift 1",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2023-paper-1-answer-key-pdf-apr-12-2023-shift-1-1760416207.pdf",
+      "allowed_hosts": ["cdn-images.prepp.in"]
+    },
+    {
+      "exam": "jee-main", "year": 2023, "format": "nta_final", "source": "NTA_MIRROR",
+      "label": "JEE Main 2023 Session 2 Paper 1, NTA 'Final key on which result compiled', 15 Apr Shift 1",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2023-paper-1-answer-key-pdf-apr-15-2023-shift-1-1760416208.pdf",
+      "allowed_hosts": ["cdn-images.prepp.in"]
+    },
+    {
       "exam": "jee-main", "year": 2025, "format": "nta_final", "source": "NTA",
       "label": "JEE Main 2025 Session 2 Paper 1 final answer keys as on 18.04.2025 (2-8 Apr, 9 shifts)",
       "url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2025/04/2025041892.pdf",
@@ -50,8 +116,8 @@
       "allowed_hosts": ["cdnbbsr.s3waas.gov.in"]
     }
   ],
-  "missing": [
-    "JEE Main January 2019 Paper 1 final key: jeemain.nic.in FileHandler ii=23 was never archived",
-    "JEE Main January 2020 Paper 1 final key (17.01.2020): not found on NTA hosts or the Internet Archive"
+  "stored_by_hand": [
+    "JEE Main January 2019 (9-12 Jan): id table read from the public view of an unchanged copy (scribd.com/document/406285384); linked 2026-12-27",
+    "JEE Main January 2020 (final keys of 17.01.2020): unchanged copies on cdn1.byjus.com; matched by question order (the papers print no ids); linked 2026-12-27"
   ]
 }

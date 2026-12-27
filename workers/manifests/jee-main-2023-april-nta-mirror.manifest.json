@@ -1,0 +1,150 @@
+{
+  "_comment": "JEE Main 2023 Session 2 (April), NTA's own CBT papers from the approved mirror. NTA's header prints only a set number and creation date, so each paper's shift is identified by its question ids: all 90 are in NTA's final key for that date and shift, and every correct option id is printed on the paper (checked 2026-12-27). Left out: 13 April (both shifts) and most January papers on the mirror are re-typed; the other January papers are candidates' own response sheets with personal details.",
+  "allowed_hosts": {
+    "NTA_MIRROR": [
+      "cdn-images.prepp.in"
+    ]
+  },
+  "entries": [
+    {
+      "source": "NTA_MIRROR",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2023-paper-1-question-paper-pdf-apr-06-2023-shift-1-1760416014.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "jee-main-2023-04-06-shift-1",
+      "paper_title": "JEE Main 2023 (6 Apr 2023, Shift 1)",
+      "year": 2023,
+      "exam": "jee-main",
+      "session": "April",
+      "shift": 1,
+      "exam_date": "2023-04-06",
+      "layout": "nta_cbt_mirror",
+      "expected_questions": 90
+    },
+    {
+      "source": "NTA_MIRROR",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2023-paper-1-question-paper-pdf-apr-06-2023-shift-2-1760416019.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "jee-main-2023-04-06-shift-2",
+      "paper_title": "JEE Main 2023 (6 Apr 2023, Shift 2)",
+      "year": 2023,
+      "exam": "jee-main",
+      "session": "April",
+      "shift": 2,
+      "exam_date": "2023-04-06",
+      "layout": "nta_cbt_mirror",
+      "expected_questions": 90
+    },
+    {
+      "source": "NTA_MIRROR",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2023-paper-1-question-paper-pdf-apr-08-2023-shift-1-1760416017.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "jee-main-2023-04-08-shift-1",
+      "paper_title": "JEE Main 2023 (8 Apr 2023, Shift 1)",
+      "year": 2023,
+      "exam": "jee-main",
+      "session": "April",
+      "shift": 1,
+      "exam_date": "2023-04-08",
+      "layout": "nta_cbt_mirror",
+      "expected_questions": 90
+    },
+    {
+      "source": "NTA_MIRROR",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2023-paper-1-question-paper-pdf-apr-08-2023-shift-2-1760416018.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "jee-main-2023-04-08-shift-2",
+      "paper_title": "JEE Main 2023 (8 Apr 2023, Shift 2)",
+      "year": 2023,
+      "exam": "jee-main",
+      "session": "April",
+      "shift": 2,
+      "exam_date": "2023-04-08",
+      "layout": "nta_cbt_mirror",
+      "expected_questions": 90
+    },
+    {
+      "source": "NTA_MIRROR",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2023-paper-1-question-paper-pdf-apr-10-2023-shift-1-1760416017.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "jee-main-2023-04-10-shift-1",
+      "paper_title": "JEE Main 2023 (10 Apr 2023, Shift 1)",
+      "year": 2023,
+      "exam": "jee-main",
+      "session": "April",
+      "shift": 1,
+      "exam_date": "2023-04-10",
+      "layout": "nta_cbt_mirror",
+      "expected_questions": 90
+    },
+    {
+      "source": "NTA_MIRROR",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2023-paper-1-question-paper-pdf-apr-10-2023-shift-2-1760416016.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "jee-main-2023-04-10-shift-2",
+      "paper_title": "JEE Main 2023 (10 Apr 2023, Shift 2)",
+      "year": 2023,
+      "exam": "jee-main",
+      "session": "April",
+      "shift": 2,
+      "exam_date": "2023-04-10",
+      "layout": "nta_cbt_mirror",
+      "expected_questions": 90
+    },
+    {
+      "source": "NTA_MIRROR",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2023-paper-1-question-paper-pdf-apr-11-2023-shift-1-1760416016.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "jee-main-2023-04-11-shift-1",
+      "paper_title": "JEE Main 2023 (11 Apr 2023, Shift 1)",
+      "year": 2023,
+      "exam": "jee-main",
+      "session": "April",
+      "shift": 1,
+      "exam_date": "2023-04-11",
+      "layout": "nta_cbt_mirror",
+      "expected_questions": 90
+    },
+    {
+      "source": "NTA_MIRROR",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2023-paper-1-question-paper-pdf-apr-11-2023-shift-2-1760416018.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "jee-main-2023-04-11-shift-2",
+      "paper_title": "JEE Main 2023 (11 Apr 2023, Shift 2)",
+      "year": 2023,
+      "exam": "jee-main",
+      "session": "April",
+      "shift": 2,
+      "exam_date": "2023-04-11",
+      "layout": "nta_cbt_mirror",
+      "expected_questions": 90
+    },
+    {
+      "source": "NTA_MIRROR",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2023-paper-1-question-paper-pdf-apr-12-2023-shift-1-1760416016.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "jee-main-2023-04-12-shift-1",
+      "paper_title": "JEE Main 2023 (12 Apr 2023, Shift 1)",
+      "year": 2023,
+      "exam": "jee-main",
+      "session": "April",
+      "shift": 1,
+      "exam_date": "2023-04-12",
+      "layout": "nta_cbt_mirror",
+      "expected_questions": 90
+    },
+    {
+      "source": "NTA_MIRROR",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2023-paper-1-question-paper-pdf-apr-15-2023-shift-1-1760416019.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "jee-main-2023-04-15-shift-1",
+      "paper_title": "JEE Main 2023 (15 Apr 2023, Shift 1)",
+      "year": 2023,
+      "exam": "jee-main",
+      "session": "April",
+      "shift": 1,
+      "exam_date": "2023-04-15",
+      "layout": "nta_cbt_mirror",
+      "expected_questions": 90
+    }
+  ]
+}
