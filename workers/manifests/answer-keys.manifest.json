@@ -14,6 +14,18 @@
       "allowed_hosts": ["web.archive.org"]
     },
     {
+      "exam": "jee-main", "year": 2022, "format": "nta_labels", "source": "NTA",
+      "label": "JEE Main 2022 Session 1 Paper 1 answer keys (24-30 June, 13 shifts); NTA titles the document 'Provisional Final Key', the last key it published for the session",
+      "url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2022/07/2022070665.pdf",
+      "allowed_hosts": ["cdnbbsr.s3waas.gov.in"]
+    },
+    {
+      "exam": "jee-main", "year": 2022, "format": "nta_labels", "source": "NTA_MIRROR",
+      "label": "JEE Main 2022 Session 2 Paper 1 answer keys (25-30 July, 11 shifts), NTA's document unchanged on a mirror; same 'Provisional Final Key' title",
+      "url": "https://ntaexampapers.com/wp-content/uploads/JEE-Main-2022-Answer-Key-Session-2.pdf",
+      "allowed_hosts": ["ntaexampapers.com"]
+    },
+    {
       "exam": "jee-main", "year": 2025, "format": "nta_final", "source": "NTA",
       "label": "JEE Main 2025 Session 2 Paper 1 final answer keys as on 18.04.2025 (2-8 Apr, 9 shifts)",
       "url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2025/04/2025041892.pdf",

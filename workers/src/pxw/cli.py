@@ -252,11 +252,12 @@ def cmd_keys_sync(args: argparse.Namespace, settings: Settings) -> int:
             except Exception as ex:  # noqa: BLE001 - one bad entry must not stop the others
                 results.append({"label": e.get("label"), "status": f"failed: {type(ex).__name__}: {ex}"})
             continue
-        if e.get("format") != "nta_final":
+        if e.get("format") not in {"nta_final", "nta_labels"}:
             results.append({"label": e.get("label"), "status": f"format {e.get('format')} not supported yet"})
             continue
         try:
-            r = _link_nta_final(rt, settings, fetcher, e["url"], e["allowed_hosts"], e["source"], e["exam"], e["year"])
+            r = _link_nta_final(rt, settings, fetcher, e["url"], e["allowed_hosts"], e["source"], e["exam"], e["year"],
+                                labels=e["format"] == "nta_labels")
             results.append({"label": e.get("label"), **r})
         except Exception as ex:  # noqa: BLE001 - one bad entry must not stop the others
             results.append({"label": e.get("label"), "status": f"failed: {type(ex).__name__}: {ex}"})
@@ -312,9 +313,18 @@ def _link_cuet_final(
 
 
 def _link_nta_final(
-    rt: Runtime, settings: Settings, fetcher: Any, url: str, hosts: list[str], source_code: str, exam: str, year: int
+    rt: Runtime, settings: Settings, fetcher: Any, url: str, hosts: list[str], source_code: str, exam: str, year: int,
+    *, labels: bool = False,
 ) -> dict[str, Any]:
-    from pxw.answer_keys.nta_final import normalize_answer, paper_slug, parse_nta_final_key
+    """labels=True: the 2022 keys, which name the correct option by letter or position instead of by option id."""
+    from pxw.answer_keys.nta_final import (
+        ITEM_CODE,
+        QID,
+        normalize_answer,
+        normalize_label_answer,
+        paper_slug,
+        parse_nta_final_key,
+    )
     from pxw.common.models import OfficialKeyIn
     from pxw.fetch.fetcher import save_download
 
@@ -337,7 +347,7 @@ def _link_nta_final(
             page_count=None,
         )
     )
-    rows = parse_nta_final_key(pdf)
+    rows = parse_nta_final_key(pdf, ITEM_CODE if labels else QID)
     by_slug: dict[str, list] = {}
     for r in rows:
         by_slug.setdefault(paper_slug(exam, r.exam_date, r.shift), []).append(r)
@@ -348,12 +358,14 @@ def _link_nta_final(
             summary["papers"][slug] = {"status": "paper not ingested"}
             continue
         paper_id, qmap = m
+        multiple_choice = rt.repo.multiple_choice_ids(paper_id) if labels else set()
         ins = []
         for r in krows:
             if r.external_question_id not in qmap:
                 continue  # the key covers both paper versions of a shift; keep only questions we have
             opts = set(qmap[r.external_question_id]) or None
-            norm = normalize_answer(r.raw_answer, opts)
+            norm = (normalize_label_answer(r.raw_answer, r.external_question_id in multiple_choice) if labels
+                    else normalize_answer(r.raw_answer, opts))
             ins.append(
                 OfficialKeyIn(
                     paper_id=paper_id,

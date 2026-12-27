@@ -1,0 +1,41 @@
+{
+  "_comment": "Missing shifts found 2026-12-27. 29 Jan 2024 S1: NTA's paper on a mirror, all 90 questions and option ids match NTA's final key. 4 Apr 2025 S1: NTA's own upload (the prepp.in copy has no pictures at all); its pictures stop after page 23, so only the questions with complete pictures are usable and expected_questions keeps it from being listed as a full paper. Not listed because the files themselves are damaged (random bytes flipped, the same bytes on every download, NTA's copies included): 22 Jan 2025 S2, 23 Jan 2025 S2, 28 Jan 2025 S1 and S2.",
+  "allowed_hosts": {
+    "NTA": [
+      "cdnbbsr.s3waas.gov.in"
+    ],
+    "NTA_MIRROR": [
+      "ntaexampapers.com"
+    ]
+  },
+  "entries": [
+    {
+      "source": "NTA_MIRROR",
+      "url": "https://ntaexampapers.com/wp-content/uploads/JEE-Main-2024-Question-Paper-B.Tech-29-Jan-Shift-1.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "jee-main-2024-01-29-shift-1",
+      "paper_title": "JEE Main 2024 (29 Jan 2024, Shift 1)",
+      "year": 2024,
+      "exam": "jee-main",
+      "session": "January",
+      "shift": 1,
+      "exam_date": "2024-01-29",
+      "layout": "nta_cbt_mirror",
+      "expected_questions": 90
+    },
+    {
+      "source": "NTA",
+      "url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/11/2026112022376238.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "jee-main-2025-04-04-shift-1",
+      "paper_title": "JEE Main 2025 (4 Apr 2025, Shift 1)",
+      "year": 2025,
+      "exam": "jee-main",
+      "session": "April",
+      "shift": 1,
+      "exam_date": "2025-04-04",
+      "layout": "nta_cbt_mirror",
+      "expected_questions": 75
+    }
+  ]
+}

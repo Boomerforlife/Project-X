@@ -26,6 +26,8 @@ from pxw.extraction.nta_cbt_image import extract_nta_cbt_image
 from pxw.extraction.nta_cbt_image import looks_like as looks_like_nta_image
 from pxw.extraction.nta_cbt_scan import LAYOUT_NAME as NTA_SCAN_LAYOUT
 from pxw.extraction.nta_cbt_scan import extract_nta_cbt_scan
+from pxw.extraction.nta_item_image import LAYOUT_NAME as NTA_ITEM_LAYOUT
+from pxw.extraction.nta_item_image import extract_nta_item_image
 from pxw.extraction.pdf import OCR_DPI, extract_pages, open_pdf, order_lines, render_page_png
 from pxw.extraction.segment import segment_lines, strip_headers_footers
 from pxw.jobs.runner import JobContext
@@ -204,6 +206,12 @@ def run_document(
                               extractor=lambda: extract_nta_cbt_scan(pdf_path, doc.document_id, doc_dir / "crops",
                                                                      ocr_page=_ocr_lines(ctx.ocr), ocr=_ocr_text(ctx.ocr),
                                                                      section_hint=subject_code))
+    # JEE Main 2022: English item lists, every question and option one embedded picture, keyed by NTA item code.
+    if layout == NTA_ITEM_LAYOUT:
+        return _run_nta_image(doc, ctx, pdf_path, doc_dir, fetch, extract_h, reports, after, kw,
+                              exam_id=exam_id, auto_promote=auto_promote, stage="nta_item",
+                              extractor=lambda: extract_nta_item_image(pdf_path, doc.document_id, doc_dir / "crops",
+                                                                       ocr=_ocr_text(ctx.ocr)))
     # JEE Advanced archive booklets (text-layer or scanned): crop each question with its options as printed.
     if layout == JEE_ADV_LAYOUT:
         return _run_nta_image(doc, ctx, pdf_path, doc_dir, fetch, extract_h, reports, after, kw,
@@ -351,7 +359,8 @@ def _run_nta_image(
     normalized: list[dict[str, Any]] = nta["questions"]
     t0 = time.monotonic()
     decisions = run_dedupe(normalized, ctx.repo, doc.document_id if ctx.repo else None,
-                           check_batch=stage not in ("jee_adv", "nta_mirror", "neet_booklet", "nta_image", "nta_scan"))
+                           check_batch=stage not in ("jee_adv", "nta_mirror", "neet_booklet", "nta_image", "nta_scan",
+                                                "nta_item"))
     finals = [apply_decision(q, d) for q, d in zip(normalized, decisions, strict=True)]
     after(StageReport("dedupe", False, int((time.monotonic() - t0) * 1000), {
         "duplicates": sum(d["status"] == "DUPLICATE" for d in decisions),
