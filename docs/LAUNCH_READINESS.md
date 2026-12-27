@@ -14,10 +14,13 @@ billing / ads / classification `docs/MONETIZATION_HANDOVER.md`, SEO `docs/SEO_LA
 | API | `projectx-api-00085-yag` (`api:w1-20261227-accelerated`, environment unchanged) | `projectx-api-00083-ruj` |
 | Database | migration 0040 and the content load: 3 predicted papers (225 questions), 460 question types over 7,115 past questions | leave the migration; see below |
 
+**Later the same day (`main` 8f46a52):** web `projectx-web-00123-lej` (`web-w1-20261227-fire`; roll back to 00121-dib): the fire updates banner for every
+student, and predicted papers 04 to 06 loaded (six papers, 450 questions). API unchanged.
+
 Also live with it: mobile polish (PR #130), the mistake notebook as a Plus feature, the updates card on Home, rewritten legal pages.
 
 Roll back the web first, then release Firebase Hosting again to clear the CDN. The older API does not know `paper_only` and would list
-the predicted papers among past papers, so **before rolling back the API, unpublish those 225 questions** (`questions.paper_only`).
+the predicted papers among past papers, so **before rolling back the API, unpublish all predicted-paper questions** (`questions.paper_only`).
 
 Still to do by an owner: check that hello@tabbyprep.in receives mail, and run the stored-webhook clean-up in `docs/DATA_REQUESTS.md` §6.
 
