@@ -28,6 +28,9 @@ from pxw.storage import keys
 
 # 2019/early-2020 papers have no "Question Id"; their options are labelled "1." .. "4." instead of by option id.
 HEADER = re.compile(r"Question Number\s*:\s*(\d+)\s*(?:Question Id\s*:\s*(\d+)\s*)?Question Type\s*:\s*([A-Z]+)")
+# Some July 2021 copies were saved without the numbers and ids: "Question Type : MCQ Is Question Mandatory : No". Only
+# used when no page of the paper prints a "Question Number" header; questions are then numbered in the order printed.
+HEADER_BARE = re.compile(r"^\s*Question Type\s*:\s*(MCQ|SA)\b", re.IGNORECASE)
 SECTION = re.compile(r"^\s*(Mathematics|Physics|Chemistry)\s+Section\s+([A-Z])\s*$", re.IGNORECASE)
 OPTION_ID = re.compile(r"^\s*(\d{6,})\.\s*(.*)$")
 OPTION_NUM = re.compile(r"^\s*([1-4])\.\s*$")
@@ -85,6 +88,10 @@ class _Line:
     text: str
 
 
+LineReader = Callable[[Any, int], list[_Line]]
+OcrPage = Callable[[bytes], list[tuple[str, tuple[float, float, float, float]]]]
+
+
 @dataclass
 class _Opt:
     external_id: str | None
@@ -134,6 +141,62 @@ def _lines(page: Any, pno: int) -> list[_Line]:
     return out
 
 
+# The metadata lines the structure walk needs, as they read once all spaces are removed (OCR spacing is unreliable and
+# ":" may come out as ";" or vanish). Everything else OCR sees on a page (logos, page numbers) is dropped.
+_OCR_HEAD = re.compile(r"QuestionNumber[:;.]?(\d{1,3})QuestionId[:;.]?(\d{6,15})QuestionType[:;.]?([A-Za-z]*)", re.IGNORECASE)
+_OCR_SECTION = re.compile(r"^(Mathematics|Physics|Chemistry)Section([A-Z])$", re.IGNORECASE)
+_OCR_SECTION_NO = re.compile(r"^SectionNumber[:;.]?(\d+)$", re.IGNORECASE)
+_OCR_OPTIONS = re.compile(r"^Options[:;.]?$", re.IGNORECASE)
+_OCR_OPTION_ID = re.compile(r"^(\d{6,15})[.,:]?$")
+_OCR_META = tuple(
+    (re.compile(k.replace(" ", ""), re.IGNORECASE), k)
+    for k in ("Response Type", "Possible Answers", "Evaluation Required", "Show Word Count", "Answers Type", "Text Areas",
+              "Section Id", "Section type", "Section Marks", "Sub-Section", "Question Shuffling Allowed",
+              "Number of Questions", "Mandatory or Optional", "Mark As Answered", "Display Number Panel",
+              "Group All Questions", "Correct Marks", "Wrong Marks", "Question Mandatory", "Question Number",
+              "Single Line Question Option", "Option Orientation", "Calculator", "Think Time", "Instruction Time",
+              "Orientation")
+)
+
+
+def ocr_metadata_line(text: str) -> str | None:
+    """One OCR'd line rewritten the way NTA's text layer prints it, or None when it is not metadata we use."""
+    t = re.sub(r"\s+", "", text)
+    m = _OCR_HEAD.search(t)
+    if m:
+        kind = {"M": "MCQ", "S": "SA"}.get(m.group(3)[:1].upper(), "UNREAD")
+        return f"Question Number : {m.group(1)} Question Id : {m.group(2)} Question Type : {kind}"
+    if m := _OCR_SECTION.match(t):
+        return f"{m.group(1).title()} Section {m.group(2).upper()}"
+    if m := _OCR_SECTION_NO.match(t):
+        return f"Section Number : {m.group(1)}"
+    if _OCR_OPTIONS.match(t):
+        return "Options :"
+    if m := _OCR_OPTION_ID.match(t):
+        return f"{m.group(1)}."
+    for pattern, name in _OCR_META:
+        if pattern.search(t):
+            if name == "Response Type":
+                return "Response Type : Numeric" if "numeric" in t.lower() else "Response Type :"
+            return "Option Orientation :" if name == "Orientation" else f"{name} :"
+    return None
+
+
+def _ocr_lines_of(skip: frozenset[int], ocr_page: OcrPage) -> LineReader:
+    """Read a page whose metadata is drawn as shapes (no text layer): OCR it with the question images painted out."""
+    from pxw.extraction.nta_cbt_scan import _content_rects, _page_lines
+
+    def read(page: Any, pno: int) -> list[_Line]:
+        out = []
+        for y0, y1, text in _page_lines(page, _content_rects(page, skip), ocr_page, 1.0):
+            t = ocr_metadata_line(text)
+            if t:
+                out.append(_Line(pno, y0, y1, 0.0, 0.0, t))
+        return out
+
+    return read
+
+
 def _images(page: Any, skip_xrefs: frozenset[int] = frozenset()) -> list[tuple[float, float, float, float]]:
     rects = []
     for info in page.get_image_info(xrefs=True):
@@ -160,7 +223,9 @@ def _png_size(png: bytes) -> tuple[int, int]:
     return int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")
 
 
-def parse_structure(doc: Any, skip_xrefs: frozenset[int] = frozenset()) -> list[_Q]:
+def parse_structure(
+    doc: Any, skip_xrefs: frozenset[int] = frozenset(), read_lines: LineReader | None = None
+) -> list[_Q]:
     """Walk every page once and attribute lines and images to questions, stems and options."""
     questions: list[_Q] = []
     section: str | None = None
@@ -168,15 +233,16 @@ def parse_structure(doc: Any, skip_xrefs: frozenset[int] = frozenset()) -> list[
     cur: _Q | None = None
     in_options = False
     in_section_meta = False
+    bare = read_lines is None and not any(HEADER.search(page.get_text("text")) for page in doc)
 
     for pno, page in enumerate(doc):
-        lines = _lines(page, pno)
+        lines = (read_lines or _lines)(page, pno)
         images = _images(page, skip_xrefs)
         # Events on this page in reading order: lines, plus images placed by their top edge.
         meta_bottom_by_q: dict[int, float] = {}
         for ln in lines:
             m_sec = SECTION.match(ln.text)
-            m_head = HEADER.search(ln.text)
+            m_head = HEADER_BARE.match(ln.text) if bare else HEADER.search(ln.text)
             if m_sec:
                 section = m_sec.group(1).upper()
                 if cur:
@@ -200,7 +266,8 @@ def parse_structure(doc: Any, skip_xrefs: frozenset[int] = frozenset()) -> list[
                 in_section_meta = False
                 if cur:
                     cur.end = cur.end or (pno, ln.y0)
-                cur = _Q(int(m_head.group(1)), m_head.group(2), m_head.group(3).upper(), section, pno, ln.y1)
+                number, qid, kind = (len(questions) + 1, None, m_head.group(1)) if bare else m_head.groups()
+                cur = _Q(int(number), qid, kind.upper(), section, pno, ln.y1)
                 cur.section_no = section_no
                 questions.append(cur)
                 in_options = False
@@ -406,10 +473,12 @@ def extract_nta_cbt_image(
     *,
     ocr: Callable[[bytes], tuple[str, float | None, str | None]] | None = None,
     strip_marks: bool = False,
+    ocr_page: OcrPage | None = None,
 ) -> dict[str, Any]:
     """Return {"layout", "questions": [NormalizedQuestion dict], "stats"}; crops are written to crops_dir.
     English only: bilingual papers keep the English version of each question. strip_marks=True first removes a
-    mirror's watermark (for NTA papers fetched from a mirror after NTA took them down)."""
+    mirror's watermark (for NTA papers fetched from a mirror after NTA took them down). ocr_page reads the headers and ids
+    of a paper that has no text layer; the question and option pictures are cropped the same way."""
     import pymupdf
 
     crops_dir.mkdir(parents=True, exist_ok=True)
@@ -422,7 +491,8 @@ def extract_nta_cbt_image(
             marks = strip_mirror_marks(doc)
             skip = frozenset(marks.pop("xrefs"))
             stats.update(marks)
-        structure, unchecked, dropped = _pick_english(doc, parse_structure(doc, skip), ocr)
+        structure, unchecked, dropped = _pick_english(
+            doc, parse_structure(doc, skip, _ocr_lines_of(skip, ocr_page) if ocr_page else None), ocr)
         stats["other_language_blocks_dropped"] = dropped
         for q in structure:
             numerical = q.qtype in {"SA", "NAT"} or (q.numeric_marker and not q.options)

@@ -199,6 +199,13 @@ def run_document(
                               exam_id=exam_id, auto_promote=auto_promote, stage="nta_mirror",
                               extractor=lambda: extract_nta_cbt_image(pdf_path, doc.document_id, doc_dir / "crops",
                                                                       ocr=_ocr_text(ctx.ocr), strip_marks=True))
+    # The same, from a copy whose headers and ids are drawn as shapes (no text layer): they are read by OCR.
+    if layout == "nta_cbt_mirror_ocr":
+        return _run_nta_image(doc, ctx, pdf_path, doc_dir, fetch, extract_h, reports, after, kw,
+                              exam_id=exam_id, auto_promote=auto_promote, stage="nta_mirror_ocr",
+                              extractor=lambda: extract_nta_cbt_image(pdf_path, doc.document_id, doc_dir / "crops",
+                                                                      ocr=_ocr_text(ctx.ocr), strip_marks=True,
+                                                                      ocr_page=_ocr_lines(ctx.ocr)))
     # NTA CBT papers saved as page pictures (CUET UG via a mirror): metadata read by OCR, question images cropped.
     if layout == NTA_SCAN_LAYOUT:
         return _run_nta_image(doc, ctx, pdf_path, doc_dir, fetch, extract_h, reports, after, kw,
@@ -359,8 +366,8 @@ def _run_nta_image(
     normalized: list[dict[str, Any]] = nta["questions"]
     t0 = time.monotonic()
     decisions = run_dedupe(normalized, ctx.repo, doc.document_id if ctx.repo else None,
-                           check_batch=stage not in ("jee_adv", "nta_mirror", "neet_booklet", "nta_image", "nta_scan",
-                                                "nta_item"))
+                           check_batch=stage not in ("jee_adv", "nta_mirror", "nta_mirror_ocr", "neet_booklet", "nta_image",
+                                                "nta_scan", "nta_item"))
     finals = [apply_decision(q, d) for q, d in zip(normalized, decisions, strict=True)]
     after(StageReport("dedupe", False, int((time.monotonic() - t0) * 1000), {
         "duplicates": sum(d["status"] == "DUPLICATE" for d in decisions),

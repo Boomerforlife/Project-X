@@ -93,8 +93,11 @@ def looks_like(pdf_path: str | Path) -> bool:
     return text < 200 * len(pages) and images >= len(pages)
 
 
-def _page_lines(page: Any, rects: list[Rect], ocr_page: OcrPage) -> list[tuple[float, float, str]]:
-    """OCR the page with its content images painted white; returns printed lines as (y0, y1, text) in page points."""
+def _page_lines(
+    page: Any, rects: list[Rect], ocr_page: OcrPage, width: float = OCR_WIDTH
+) -> list[tuple[float, float, str]]:
+    """OCR the left `width` of the page with its content images painted white; returns printed lines as (y0, y1, text) in
+    page points."""
     import io
 
     import numpy as np
@@ -105,7 +108,7 @@ def _page_lines(page: Any, rects: list[Rect], ocr_page: OcrPage) -> list[tuple[f
     a = np.array(Image.frombytes("RGB", (pix.width, pix.height), pix.samples))
     for x0, y0, x1, y1 in rects:
         a[max(0, int(y0 * scale) - 2): int(y1 * scale) + 2, max(0, int(x0 * scale) - 2): int(x1 * scale) + 2] = 255
-    a = a[:, : int(a.shape[1] * OCR_WIDTH)]  # every line we read starts in the left part of the page
+    a = a[:, : int(a.shape[1] * width)]  # every line we read starts in the left part of the page
     buf = io.BytesIO()
     Image.fromarray(a).save(buf, format="PNG")
     boxes = sorted(

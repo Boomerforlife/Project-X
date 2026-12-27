@@ -9,7 +9,7 @@ from pathlib import Path
 import pymupdf
 from PIL import Image, ImageDraw
 
-from pxw.extraction.nta_cbt_image import extract_nta_cbt_image, looks_like
+from pxw.extraction.nta_cbt_image import extract_nta_cbt_image, looks_like, ocr_metadata_line
 
 
 def _png(text: str, w: int = 420, h: int = 60) -> bytes:
@@ -188,3 +188,67 @@ def test_bilingual_without_ocr_keeps_first_and_flags(tmp_path: Path) -> None:
     _mirrored_bilingual_pdf(pdf, pages=2)
     r = extract_nta_cbt_image(pdf, "00000000-0000-4000-8000-0000000000ac", tmp_path / "crops", strip_marks=True)
     assert all("LANGUAGE_NOT_CONFIRMED" in q["extraction"]["warnings"] for q in r["questions"])
+
+
+def test_metadata_without_a_text_layer_is_read_by_ocr(tmp_path: Path) -> None:
+    pdf = tmp_path / "paper.pdf"
+    _synthetic_nta_pdf(pdf)
+
+    def ocr_page(_png_bytes: bytes) -> list[tuple[str, tuple[float, float, float, float]]]:
+        s = 110 / 72
+        with pymupdf.open(str(pdf)) as d:  # stand-in: the printed lines, with the spaces OCR tends to lose
+            return [
+                ("".join(sp["text"] for sp in ln["spans"]).replace(" ", ""), tuple(v * s for v in ln["bbox"]))
+                for b in d[0].get_text("dict")["blocks"] for ln in b.get("lines", [])
+            ]
+
+    plain = extract_nta_cbt_image(pdf, "doc-1", tmp_path / "a")
+    read = extract_nta_cbt_image(pdf, "doc-1", tmp_path / "b", ocr_page=ocr_page)
+
+    def shape(out: dict) -> list[tuple]:
+        return [
+            (q["question_number"], q["external_question_id"], q["section_hint"], q["question_type_guess"], len(q["content"]),
+             [(o["external_option_id"], len(o["content"])) for o in q["options"]], q["extraction"]["warnings"])
+            for q in out["questions"]
+        ]
+
+    assert shape(read) == shape(plain)
+    assert len(read["questions"]) == 2
+
+
+def test_ocr_metadata_line() -> None:
+    f = ocr_metadata_line
+    assert f("Question Number : 3 Question Id : 40503611458 Question Type : M") == (
+        "Question Number : 3 Question Id : 40503611458 Question Type : MCQ")
+    assert f("QuestionNumber;86QuestionId:864351176Question Type:SA") == (
+        "Question Number : 86 Question Id : 864351176 Question Type : SA")
+    assert f("864351279") == "864351279."
+    assert f("Correct Marks : 4 WrongMarks : 1") == "Correct Marks :"
+    assert f("Response Type:Numeric") == "Response Type : Numeric"
+    assert f("PhysicsSection A") == "Physics Section A"
+    assert f("100") is None and f("Prepp") is None
+
+
+def test_headers_without_numbers_are_numbered_in_print_order(tmp_path: Path) -> None:
+    pdf = tmp_path / "paper.pdf"
+    doc = pymupdf.open()
+    page = doc.new_page(width=595, height=842)
+    y = 40.0
+    page.insert_text((40, y), "Physics Section A", fontsize=8)
+    for k in range(2):
+        y += 20
+        page.insert_text((40, y), "Question Type : MCQ Is Question Mandatory : No", fontsize=8)
+        page.insert_text((40, y + 13), "Correct Marks : 4 Wrong Marks : 1", fontsize=8)
+        page.insert_image(pymupdf.Rect(42, y + 20, 330, y + 60), stream=_png(f"SYNTHETIC stem {k}"))
+        y += 75
+        page.insert_text((40, y), "Options :", fontsize=8)
+        for i in range(4):
+            page.insert_text((40, y + 22), f"{i + 1}.", fontsize=8)
+            page.insert_image(pymupdf.Rect(95, y + 8, 160, y + 26), stream=_png(f"{k}{i}", 80, 30))
+            y += 26
+    doc.save(str(pdf))
+    doc.close()
+    qs = extract_nta_cbt_image(pdf, "doc-1", tmp_path / "crops")["questions"]
+    assert [(q["question_number"], q["external_question_id"], q["section_hint"]) for q in qs] == [
+        ("1", None, "PHYSICS"), ("2", None, "PHYSICS")]
+    assert all([o["label"] for o in q["options"]] == list("ABCD") and not q["extraction"]["warnings"] for q in qs)

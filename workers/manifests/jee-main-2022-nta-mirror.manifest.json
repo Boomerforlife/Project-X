@@ -125,19 +125,6 @@
     },
     {
       "source": "NTA_MIRROR",
-      "url": "https://ntaexampapers.com/wp-content/uploads/JEE-Main-2022-Question-Paper-B-Tech-28-Jun-Shift-2.pdf",
-      "kind": "QUESTION_PAPER",
-      "paper_slug": "jee-main-2022-06-28-shift-2",
-      "paper_title": "JEE Main 2022 (28 June 2022, Shift 2)",
-      "year": 2022,
-      "exam": "jee-main",
-      "session": "June",
-      "shift": 2,
-      "exam_date": "2022-06-28",
-      "layout": "nta_item_image"
-    },
-    {
-      "source": "NTA_MIRROR",
       "url": "https://ntaexampapers.com/wp-content/uploads/JEE-Main-2022-Question-Paper-B-Tech-29-Jun-Shift-1.pdf",
       "kind": "QUESTION_PAPER",
       "paper_slug": "jee-main-2022-06-29-shift-1",
