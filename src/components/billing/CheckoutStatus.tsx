@@ -67,7 +67,15 @@ export function CheckoutSuccess() {
     };
   }, [orderId, refresh]);
 
-  if (!orderId) return <Shell title="No order to show" body="Open this page from checkout, or see your payments in Account & billing." />;
+  if (!orderId)
+    return (
+      <Shell title="No order to show" body="Open this page from checkout, or see your payments in Account & billing.">
+        <ButtonLink href={routes.account}>Account & billing</ButtonLink>
+        <ButtonLink href={routes.home} variant="secondary">
+          Home
+        </ButtonLink>
+      </Shell>
+    );
   if (order?.status === "PAID") {
     return (
       <Shell title="Plus is active" body={until ? `Your Plus access runs until ${fmt(until)}. A receipt is in Account & billing.` : "Your payment is confirmed. A receipt is in Account & billing."}>
@@ -155,7 +163,7 @@ function Shell({ title, body, children, live }: { title: string; body: string; c
         <p className="mt-3 text-fg-muted" role={live ? "status" : undefined} aria-live={live ? "polite" : undefined}>
           {body}
         </p>
-        {children ? <div className="mt-6">{children}</div> : null}
+        {children ? <div className="mt-6 flex flex-wrap gap-2">{children}</div> : null}
       </Card>
     </div>
   );

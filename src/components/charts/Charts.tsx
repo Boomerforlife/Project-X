@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { dayKey, daysAgo } from "@/lib/demo/dates";
 import type { DayActivity } from "@/lib/demo/types";
@@ -15,6 +15,11 @@ export function Heatmap({ activity, weeks = 18, goal }: { activity: Record<strin
   // Roving tabindex: one tab stop for the whole grid, arrow keys move between days.
   const [stop, setStop] = useState<string | null>(null);
   const grid = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  // Where the weeks do not all fit (phones), start at this week, not half a year ago.
+  useEffect(() => {
+    if (scroller.current) scroller.current.scrollLeft = scroller.current.scrollWidth;
+  }, []);
   const today = new Date();
   const dow = (today.getDay() + 6) % 7; // Monday = 0
   const total = weeks * 7;
@@ -51,7 +56,7 @@ export function Heatmap({ activity, weeks = 18, goal }: { activity: Record<strin
 
   return (
     <div>
-      <div className="overflow-x-auto pb-1">
+      <div ref={scroller} className="overflow-x-auto pb-1">
         <div className="inline-block">
           <div className="relative mb-1 ml-7 h-4 text-[0.65rem] text-fg-muted">
             {months.map((m) => (

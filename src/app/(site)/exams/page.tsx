@@ -119,7 +119,7 @@ export default async function ExamsPage() {
           <ul className="flex flex-wrap gap-2">
             {groups.map((g) => (
               <li key={g.id}>
-                <a href={`#${g.id}`} className="inline-flex min-h-11 items-center rounded-md border border-line px-3 text-sm text-fg-soft hover:border-fg hover:text-fg">
+                <a href={`#${g.id}`} className="inline-flex min-h-11 items-center rounded-md border border-line px-3 py-2 text-sm leading-snug text-fg-soft hover:border-fg hover:text-fg">
                   {g.title}
                 </a>
               </li>

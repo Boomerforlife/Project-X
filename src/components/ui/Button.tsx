@@ -15,7 +15,7 @@ const VARIANT: Record<Variant, string> = {
 };
 
 const SIZE: Record<Size, string> = {
-  sm: "h-9 px-3 text-sm gap-1.5",
+  sm: "h-9 max-sm:h-10 px-3 text-sm gap-1.5",
   md: "h-11 px-4 text-[0.95rem] gap-2",
   lg: "h-12 px-6 text-base gap-2",
 };
@@ -26,8 +26,11 @@ export function buttonClass({
   pixel = false,
   className,
 }: { variant?: Variant; size?: Size; pixel?: boolean; className?: string } = {}) {
+  // A caller's own display class must win: with `inline-flex` in the base class too, `hidden sm:inline-flex` never hid.
+  const ownDisplay = /(^|\s)(hidden|flex|grid|block)(\s|$)/.test(className ?? "");
   return cn(
-    "inline-flex select-none items-center justify-center font-medium whitespace-nowrap transition-colors",
+    !ownDisplay && "inline-flex",
+    "select-none items-center justify-center font-medium whitespace-nowrap transition-colors",
     "disabled:pointer-events-none disabled:opacity-40",
     pixel ? "pixel-corners" : "rounded-md",
     VARIANT[variant],

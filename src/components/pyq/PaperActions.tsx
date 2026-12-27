@@ -179,9 +179,9 @@ export function PaperTileStatus({ slug }: { slug: string }) {
   const atts = attemptsFor(s, slug);
   const open = atts.find((a) => a.status === "in_progress");
   const done = atts.filter((a) => a.status === "submitted");
-  if (!s?.user) return <p className="mt-3 min-h-5 text-xs text-fg-muted">Official NTA answer key</p>;
+  if (!s?.user) return <p className="mt-3 min-h-5 text-xs text-fg-muted max-sm:hidden">Official NTA answer key</p>;
   return (
-    <div className="mt-3 flex min-h-5 flex-wrap items-center justify-between gap-2 text-xs text-fg-muted">
+    <div className="mt-3 flex min-h-5 flex-wrap items-center justify-between gap-2 text-xs text-fg-muted max-sm:mt-1.5">
       <span>{open ? "Attempt in progress" : done.length ? `${done.length} attempt${done.length === 1 ? "" : "s"} submitted` : "Not attempted yet"}</span>
       {open && (
         <Link href={resumeHref(open)} className="relative z-10 inline-flex min-h-9 items-center rounded-md border border-line-strong px-2.5 text-xs text-fg hover:border-fg">

@@ -213,9 +213,9 @@ export function ChapterQuestions({
 function ChipSelect({ label, value, onChange, options }: { label: string; value: string | null; onChange: (v: string | null) => void; options: { id: string; label: string }[] }) {
   if (options.length === 0) return null;
   return (
-    <label className={cn("relative inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border pl-3 pr-8 text-sm focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 sm:min-h-9", value ? "border-fg bg-surface-2 text-fg" : "border-line text-fg-soft hover:border-line-strong")}>
+    <label className={cn("relative inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border pl-3 text-sm focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 sm:min-h-9", value ? "border-fg bg-surface-2 text-fg" : "border-line text-fg-soft hover:border-line-strong")}>
       <span className="text-fg-muted">{label}</span>
-      <select value={value ?? ""} onChange={(e) => onChange(e.target.value || null)} className="appearance-none bg-transparent font-medium outline-none [&>option]:bg-surface">
+      <select value={value ?? ""} onChange={(e) => onChange(e.target.value || null)} className="cursor-pointer appearance-none self-stretch bg-transparent pr-8 font-medium outline-none [&>option]:bg-surface">
         <option value="">All</option>
         {options.map((o) => (
           <option key={o.id} value={o.id}>

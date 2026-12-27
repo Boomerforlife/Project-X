@@ -94,24 +94,28 @@ function Home({ s, user }: { s: DemoState; user: DemoUser }) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6">
-      <section aria-labelledby="today-h" className="relative pb-10 pt-10 sm:pt-14">
+      <section aria-labelledby="today-h" className="relative pb-10 pt-6 sm:pt-14">
         <div aria-hidden className="dot-grid pointer-events-none absolute inset-x-0 top-0 h-80 [mask-image:radial-gradient(ellipse_at_20%_0%,black,transparent_70%)]" />
         <div className="relative grid gap-10 lg:grid-cols-[1.45fr_1fr] lg:gap-14">
           <div className="min-w-0">
-            <p className="eyebrow flex flex-wrap items-center gap-2">
-              {dateLabel} <span aria-hidden>·</span> Preparing for {exam.name}{" "}
-              <Link href={routes.account} className="normal-case underline underline-offset-4 hover:text-fg">
-                change
-              </Link>
+            <p className="eyebrow flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span>{dateLabel}</span>
+              <span aria-hidden className="max-sm:hidden">·</span>
+              <span className="inline-flex items-center gap-2">
+                Preparing for {exam.name}
+                <Link href={routes.account} className="normal-case underline underline-offset-4 hover:text-fg max-sm:inline-flex max-sm:min-h-11 max-sm:items-center max-sm:px-1">
+                  change
+                </Link>
+              </span>
               <DemoBadge />
             </p>
-            <h1 id="today-h" className="mt-3 text-4xl font-semibold leading-[1.05] sm:text-5xl">
+            <h1 id="today-h" className="mt-3 text-4xl font-semibold leading-[1.05] max-sm:mt-1 max-sm:text-3xl sm:text-5xl">
               {greeting()}, {user.name}.
             </h1>
-            <p className="mt-4 text-xl font-medium tabular-nums">
-              {td.answered} of {goal} questions today <span aria-hidden>·</span> <span className="whitespace-nowrap">{st.current > 0 ? `${st.current}-day streak` : "no streak yet"}</span>
+            <p className="mt-4 text-xl font-medium tabular-nums max-sm:mt-3 max-sm:text-lg">
+              {td.answered} of {goal} questions today <span className="whitespace-nowrap max-sm:block max-sm:text-base max-sm:font-normal max-sm:text-fg-soft"><span aria-hidden className="max-sm:hidden">· </span>{st.current > 0 ? `${st.current}-day streak` : "no streak yet"}</span>
             </p>
-            <p className="mt-2 max-w-xl text-lg leading-relaxed text-fg-muted">{summary}</p>
+            <p className="mt-2 max-w-xl text-lg leading-relaxed text-fg-muted max-sm:mt-1 max-sm:text-base">{summary}</p>
 
             <NextActionCard action={action} track={track} starting={starting} onStart={start} planLink={!showDiagnostic && !firstRun} />
           </div>

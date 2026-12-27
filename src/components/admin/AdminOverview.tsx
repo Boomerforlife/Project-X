@@ -61,7 +61,8 @@ export function AdminOverview() {
   if (access === "denied")
     return (
       <Notice title="No access">
-        This page is for admins. The server enforces this too. <SignOutButton className="mx-auto mt-4" />
+        This page is for admins. The server enforces this too.
+        <SignOutButton className="mx-auto mt-4" />
       </Notice>
     );
   return <Dashboard />;

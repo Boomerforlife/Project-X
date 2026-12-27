@@ -53,7 +53,7 @@ export function SubjectPicker({ subjects }: { subjects: PickerSubject[] }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Name or code, e.g. Economics or 309"
+            placeholder="Subject name or NTA code"
             aria-describedby={statusId}
             autoComplete="off"
             spellCheck={false}

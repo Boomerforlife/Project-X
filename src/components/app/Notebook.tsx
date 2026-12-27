@@ -150,12 +150,12 @@ function Notebook({ kind, s }: { kind: Kind; s: DemoState & { user: NonNullable<
       {DATA_SOURCE === "api" && kind === "review" && <p className="mt-2 text-sm text-fg-muted">Saved on this device only for now, so it won&rsquo;t appear on your other devices.</p>}
       {DATA_SOURCE === "api" && kind === "mistakes" && <p className="mt-2 text-sm text-fg-muted">The reasons you tag are saved on this device only for now.</p>}
 
-      <nav aria-label="Notebook" className="mt-8 flex gap-1 border-b border-line">
+      <nav aria-label="Notebook" className="no-scrollbar mt-8 flex gap-1 overflow-x-auto max-sm:mt-6 max-sm:gap-0 border-b border-line">
         {TABS.map((t) => (
-          <Link key={t.id} href={t.href} aria-current={t.id === kind ? "page" : undefined} className={cn("relative flex h-11 items-center gap-2 px-3 text-sm", t.id === kind ? "text-fg" : "text-fg-muted hover:text-fg")}>
+          <Link key={t.id} href={t.href} aria-current={t.id === kind ? "page" : undefined} className={cn("relative flex h-11 shrink-0 items-center gap-2 whitespace-nowrap px-3 text-sm max-sm:gap-1.5 max-sm:px-2", t.id === kind ? "text-fg" : "text-fg-muted hover:text-fg")}>
             {t.label}
-            {!(serverLoading && t.id !== "review") && <span className="rounded-sm bg-surface-2 px-1.5 text-xs tabular-nums">{counts[t.id]}</span>}
-            {t.id === kind && <span aria-hidden className="absolute inset-x-2 -bottom-px h-0.5 bg-fg" />}
+            {!(serverLoading && t.id !== "review") && <span className="rounded-sm bg-surface-2 px-1.5 text-xs tabular-nums max-sm:px-1">{counts[t.id]}</span>}
+            {t.id === kind && <span aria-hidden className="absolute inset-x-2 bottom-0 h-0.5 bg-fg" />}
           </Link>
         ))}
       </nav>
@@ -221,7 +221,7 @@ function Notebook({ kind, s }: { kind: Kind; s: DemoState & { user: NonNullable<
                   )}
                   {kind === "mistakes" && m && m.reattempts > 0 && m.status === "open" && <span className="text-review">Missed {m.reattempts + 1}×</span>}
                 </div>
-                <p className="mt-3 line-clamp-3 leading-relaxed text-fg-soft">
+                <p className="mt-3 line-clamp-3 break-words leading-relaxed text-fg-soft">
                   {q!.stem.trim() ? <RichText value={q!.stem} inline /> : <span className="text-fg-muted">{sourceLabel(q!.source)} · question shown as an image</span>}
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -229,13 +229,13 @@ function Notebook({ kind, s }: { kind: Kind; s: DemoState & { user: NonNullable<
                     <Icon name="rotate" className="size-4" /> {kind === "mistakes" ? "Reattempt" : "Practise"}
                   </Button>
                   {kind === "mistakes" && m && (
-                    <label className="flex items-center gap-2 text-sm text-fg-muted">
+                    <label className="flex items-center gap-2 text-sm text-fg-muted max-sm:order-last max-sm:w-full">
                       <span className="sr-only">Why did you get this wrong?</span>
-                      {DATA_SOURCE === "api" && <span className="text-xs text-fg-subtle">Saved on this device</span>}
+                      {DATA_SOURCE === "api" && <span className="text-xs text-fg-subtle max-sm:hidden">Saved on this device</span>}
                       <select
                         value={m.category ?? ""}
                         onChange={(e) => setMistakeCategory(qid, (e.target.value || null) as MistakeCategory | null)}
-                        className="h-9 rounded-md border border-line-strong bg-bg px-2 text-sm text-fg"
+                        className="h-9 rounded-md border border-line-strong bg-bg px-2 text-sm text-fg max-sm:h-11 max-sm:w-full"
                       >
                         <option value="">Tag the reason…</option>
                         {MISTAKE_CATEGORIES.map((c) => (

@@ -192,7 +192,7 @@ function CuetBlock({ o }: { o: CuetOverview }) {
         </Link>
       </div>
       {live.length > 0 ? (
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {live.map((s) => (
             <li key={s.segment}>
               <Link href={CUET_ROUTES.subject(s.segment)} className="flex min-h-14 items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3 hover:border-line-strong">

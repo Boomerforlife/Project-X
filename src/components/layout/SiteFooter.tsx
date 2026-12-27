@@ -68,8 +68,8 @@ export async function SiteFooter() {
 
   return (
     <footer data-chrome className="mt-24 border-t border-line">
-      <div className={`mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 ${cols.length >= 4 ? "md:grid-cols-[1.4fr_repeat(4,1fr)]" : "md:grid-cols-[1.4fr_repeat(3,1fr)]"}`}>
-        <div className="space-y-3">
+      <div className={`mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-12 md:gap-10 sm:px-6 ${cols.length >= 4 ? "md:grid-cols-[1.4fr_repeat(4,1fr)]" : "md:grid-cols-[1.4fr_repeat(3,1fr)]"}`}>
+        <div className="space-y-3 max-md:col-span-2">
           <Wordmark />
           <p className="max-w-xs text-sm text-fg-muted">{SITE.tagline}.</p>
           {SOCIAL_PROFILES.length > 0 && (
@@ -94,10 +94,10 @@ export async function SiteFooter() {
         {cols.map((col) => (
           <nav key={col.title} aria-label={col.title}>
             <h2 className="mb-3 font-pixel text-[0.7rem] uppercase tracking-widest text-fg-subtle">{col.title}</h2>
-            <ul className="space-y-2 text-sm">
+            <ul className="space-y-2 text-sm max-md:space-y-0">
               {col.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="text-fg-muted hover:text-fg">
+                  <Link href={l.href} className="text-fg-muted hover:text-fg max-md:flex max-md:min-h-10 max-md:items-center">
                     {l.label}
                   </Link>
                 </li>

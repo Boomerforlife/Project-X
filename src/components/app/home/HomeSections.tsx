@@ -164,15 +164,15 @@ export function NextActionCard({ action, track, starting, onStart, planLink = tr
   }
 
   return (
-    <div className="mt-8" data-tour="next-action">
-      <div className="surface flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
+    <div className="mt-8 max-sm:mt-5" data-tour="next-action">
+      <div className="surface flex flex-wrap items-center gap-4 p-5 sm:flex-nowrap sm:gap-5 sm:p-6">
         <span className={cn("shrink-0", !plain && "grid size-14 place-items-center rounded-full bg-fg text-bg")}>{icon}</span>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-40">
           <p className="text-sm text-fg-muted">{kicker}</p>
           <p className="mt-0.5 truncate text-lg font-semibold">{title}</p>
           <p className="text-sm text-fg-muted">{detail}</p>
         </div>
-        <div className="flex gap-2">{cta}</div>
+        <div className="flex gap-2 max-sm:w-full">{cta}</div>
       </div>
       {planLink && action.kind !== "plan" && (
         <div className="mt-3">

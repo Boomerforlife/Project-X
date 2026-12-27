@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/Primitives";
 import { cn } from "@/lib/cn";
 import { getPyqPaperQuestions, getPyqPapers } from "@/lib/data";
 import { sittingLabel } from "@/lib/data/pyq";
+import { paperHeading } from "@/lib/source";
 import { EXAMS, TRACKS, TRACK_INFO, isTrack } from "@/lib/exams";
 import { routes } from "@/lib/routes";
 import { pageMetadata, safeMetadata, NOT_FOUND_METADATA } from "@/lib/seo";
@@ -73,7 +74,8 @@ export default async function PyqPaperPage({ params }: PageProps<"/[track]/pyq/[
           { name: sitting || p.title, path: routes.pyqPaper(track, p.year, p.slug) },
         ]}
         eyebrow={`${exam.name} · Previous-year paper`}
-        title={p.title}
+        title={paperHeading(p.title)}
+        titleClass="max-sm:text-3xl"
         lede={`${p.questionCount} questions · ${p.durationMin} minutes · ${p.sections.length} section${p.sections.length === 1 ? "" : "s"}. ${p.isDemo ? "Demo paper." : `Scored against ${keyBody(p.exam).key}.`}`}
       >
         <div className="mt-8">
