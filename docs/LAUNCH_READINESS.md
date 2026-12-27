@@ -6,25 +6,31 @@ Details live elsewhere: deploy and operations `docs/DEPLOYMENT_GCP.md`, per-serv
 billing / ads / classification `docs/MONETIZATION_HANDOVER.md`, SEO `docs/SEO_LAUNCH_CHECKLIST.md`, content policy
 `docs/CONTENT_SOURCES.md`.
 
-## On `main`, not deployed: Accelerated Learning (2026-12-27)
+## Latest release: Accelerated Learning and Plus colours (live 2026-12-27, `main` 7405d53)
 
-Predicted papers, Most Repeated Question Notebook, upgrade window, the Accelerated Learning card on Home, rewritten legal pages.
-Deploy in this order: migration 0040 (`supabase db push`), API, content load (dry run first), web. Details and commands:
-`docs/accelerated-learning/README.md`. Before the web goes out, confirm hello@tabbyprep.in receives mail, and run the stored-webhook clean-up in
-`docs/DATA_REQUESTS.md` after the API is live. Never put the web out first: the sign-up
-declaration, the new pages and the privacy text all need the new API.
+| Piece | Live | Roll back to |
+|---|---|---|
+| Web | `projectx-web-00121-dib` (`web-w1-20261227-accelerated`, same build settings as before) | `projectx-web-00119-ril` |
+| API | `projectx-api-00085-yag` (`api:w1-20261227-accelerated`, environment unchanged) | `projectx-api-00083-ruj` |
+| Database | migration 0040 and the content load: 3 predicted papers (225 questions), 460 question types over 7,115 past questions | leave the migration; see below |
+
+Also live with it: mobile polish (PR #130), the mistake notebook as a Plus feature, the updates card on Home, rewritten legal pages.
+
+Roll back the web first, then release Firebase Hosting again to clear the CDN. The older API does not know `paper_only` and would list
+the predicted papers among past papers, so **before rolling back the API, unpublish those 225 questions** (`questions.paper_only`).
+
+Still to do by an owner: check that hello@tabbyprep.in receives mail, and run the stored-webhook clean-up in `docs/DATA_REQUESTS.md` §6.
 
 ## Live 2026-12-27: resolve question reports from `/admin/` (PR #131, #132)
 
 API `projectx-api-00083-ruj` (roll back to 00081-gik, or 00079-yaw for before both), web `projectx-web-00119-ril` (roll
-back to 00117-yen / 00115-gax). Built from 98a78fe plus these two changes only, so the unreleased work on `main` (mobile
-polish PR #130, Accelerated Learning) is still **not** live. No migration.
+back to 00117-yen / 00115-gax). Built from 98a78fe plus these two changes only, without the then-unreleased work on `main`. No migration.
 
 Admin > Content & support lists open reports first, each with the sender's email, **Reply by email** and **Mark
 resolved**; Overview has a **Question reports** button. `GET /admin/reports` is the only admin response with a student's
 email; `/admin/metrics` stays free of personal data.
 
-## Latest release: product overhaul (live 2026-12-26, PR #126, `main` 8480433)
+## Product overhaul (live 2026-12-26, PR #126, `main` 8480433)
 
 | Piece | Live | Roll back to |
 |---|---|---|
