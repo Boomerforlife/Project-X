@@ -36,6 +36,9 @@
 [data-state="curious"] .tm-head { transform: rotate(-6deg); }
 [data-state="curious"] .tm-eyes { transform: translateX(10px); }
 
+[data-state="reading"] .tm-head { transform: rotate(-2deg); }
+[data-state="reading"] .tm-eyes { transform: translate(6px, 9px); }
+
 [data-state="confused"] .tm-head { transform: rotate(-7deg); }
 [data-state="confused"] .tm-eyes { transform: translateX(-10px); }
 [data-state="confused"] .tm-question { opacity: 0.6; }
@@ -84,7 +87,7 @@
 
 [data-motion="on"]:not([data-state="sleeping"]) .tm-eye { animation: tm-blink 6.2s infinite; }
 [data-motion="on"] .tm-eye:last-child { animation-delay: 0.03s; } /* eyes never close in perfect sync */
-[data-motion="on"]:is([data-state="idle"], [data-state="loading"], [data-state="curious"], [data-state="happy"], [data-state="surprised"], [data-state="success"]) .tm-ear-r {
+[data-motion="on"]:is([data-state="idle"], [data-state="loading"], [data-state="reading"], [data-state="curious"], [data-state="happy"], [data-state="surprised"], [data-state="success"]) .tm-ear-r {
   animation: tm-ear-twitch-r 9s ease-out infinite 2s;
 }
 [data-motion="on"]:is([data-state="idle"], [data-state="loading"], [data-state="happy"]) .tm-ear-l {
@@ -129,6 +132,23 @@
 }
 [data-motion="on"][data-state="curious"] .tm-head { animation: tm-curious-head 5s ease-in-out infinite; }
 [data-motion="on"][data-state="curious"] .tm-eyes { animation: tm-curious-eyes 7s ease-in-out infinite; }
+
+/* ───────── reading: looks down at what it sits on, nods twice now and then ───────── */
+
+@keyframes tm-reading-head {
+  0%, 46%, 66%, 100% { transform: rotate(-2deg); }
+  50% { transform: translateY(7px) rotate(1.5deg); }
+  55% { transform: translateY(1px) rotate(-1.5deg); }
+  60% { transform: translateY(5px) rotate(1deg); }
+}
+@keyframes tm-reading-eyes {
+  0%, 24% { transform: translate(-6px, 9px); }
+  32%, 64% { transform: translate(9px, 9px); }
+  72%, 86% { transform: translate(2px, 0); }
+  94%, 100% { transform: translate(-6px, 9px); }
+}
+[data-motion="on"][data-state="reading"] .tm-head { animation: tm-reading-head 7.5s ease-in-out infinite; }
+[data-motion="on"][data-state="reading"] .tm-eyes { animation: tm-reading-eyes 7.5s ease-in-out infinite; }
 
 /* ───────── confused: tilts side to side, a "?" comes and goes ───────── */
 

@@ -13,7 +13,7 @@ import { catalog } from "@/lib/data/catalog";
 import { dayKey, daysAgo, formatDuration } from "@/lib/demo/dates";
 import { STREAK_MIN_QUESTIONS, chapterStats, streaks, subjectStats, today, weeklyTrend } from "@/lib/demo/progress";
 import type { DemoState, DemoUser } from "@/lib/demo/types";
-import { EXAMS, type Track } from "@/lib/exams";
+import type { Track } from "@/lib/exams";
 import type { NextAction } from "@/lib/home/next-action";
 import { routes } from "@/lib/routes";
 import { SUBJECT_STYLE } from "@/lib/subjects";
@@ -180,150 +180,39 @@ export function NextActionCard({ action, track, starting, onStart }: { action: N
   );
 }
 
-/* ───────── First run ───────── */
+/* ───────── 3 · Practice, beside 4 · Notebook ───────── */
 
-export function FirstSteps({ track, starting, onStart }: { track: Track; starting: boolean; onStart: () => void }) {
-  const steps = [
-    { n: 1, title: "Try 10 questions", sub: "A quick Learning session with instant feedback.", icon: "zap" as const, href: null },
-    { n: 2, title: "Build a study plan", sub: "A free diagnostic, then a Plus plan built from your own results.", icon: "target" as const, href: routes.studyPlan },
-    { n: 3, title: "Attempt a PYQ paper", sub: "A real previous-year paper, in the exam interface.", icon: "monitor" as const, href: routes.pyq(track) },
-  ];
+const rowCls = "flex min-h-11 items-center gap-4 p-4 transition-colors hover:bg-surface-2 sm:px-5";
+const sideLink = "inline-flex min-h-11 items-center gap-1 text-sm text-fg-muted hover:text-fg";
+
+function Row({ href, lead, title, sub, locked = false }: { locked?: boolean; href: string; lead: React.ReactNode; title: React.ReactNode; sub: React.ReactNode; }) {
   return (
-    <section aria-labelledby="first-h" className="border-t border-line py-12">
-      <div className="flex items-center gap-4">
-        <TabbyMascot state="idle" animated={false} className="h-12 text-fg-subtle" />
-        <h2 id="first-h" className="text-2xl font-semibold">
-          Three ways to begin
-        </h2>
-      </div>
-      <ol className="mt-6 grid gap-3 md:grid-cols-3">
-        {steps.map((x) => {
-          const inner = (
-            <>
-              <span className="grid size-10 place-items-center rounded-lg bg-surface-2 text-fg-muted">
-                <Icon name={x.icon} className="size-4" />
-              </span>
-              <span className="mt-4 block font-semibold">
-                <span className="text-fg-muted">{x.n}. </span>
-                {x.title}
-              </span>
-              <span className="mt-1 block text-sm text-fg-muted">{x.sub}</span>
-            </>
-          );
-          const cls = "surface block h-full w-full p-5 text-left transition-colors hover:border-line-strong";
-          return (
-            <li key={x.n}>
-              {x.href ? (
-                <Link href={x.href} className={cls}>
-                  {inner}
-                </Link>
-              ) : (
-                <button type="button" disabled={starting} onClick={onStart} className={cn(cls, "disabled:opacity-60")}>
-                  {inner}
-                </button>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-    </section>
+    <li>
+      <Link href={href} className={cn(rowCls, locked && "plus-tint")}>
+        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-md bg-surface-2 text-fg-muted">
+          {lead}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-medium">{title}</span>
+          <span className="block text-sm text-fg-muted">{sub}</span>
+        </span>
+        {locked ? <PlusBadge /> : <Icon name="chevronRight" className="size-4 shrink-0 text-fg-subtle" />}
+      </Link>
+    </li>
   );
 }
 
-/* ───────── 3 · Notebook ───────── */
-
-export function NotebookLinks({ open, due, review, bookmarks }: { open: number; due: number; review: number; bookmarks: number }) {
-  const card = "surface flex min-h-11 items-center justify-between gap-3 p-4 transition-colors hover:border-line-strong";
-  // Free students keep the count, but the notebook itself is Plus; /mistakes/ shows what unlocks it.
-  const locked = useEntitlements().tier === "FREE";
-  return (
-    <section aria-labelledby="nb-h" className="border-t border-line py-10">
-      <h2 id="nb-h" className="text-2xl font-semibold">
-        Notebook
-      </h2>
-      <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <li>
-          <Link href={routes.mistakes} className={cn(card, locked && "plus-tint h-full")}>
-            <span>
-              <span className="block font-medium">{open > 0 ? `Reattempt ${open} mistake${open === 1 ? "" : "s"}` : "Mistake notebook"}</span>
-              <span className="block text-sm text-fg-muted">
-                {locked ? "Part of Tabby Plus" : open === 0 ? "No open mistakes" : due > 0 ? `${due} due for a retry` : "None due for a retry yet"}
-              </span>
-            </span>
-            {locked ? <PlusBadge /> : <Icon name="chevronRight" className="size-4 text-fg-subtle" />}
-          </Link>
-        </li>
-        <li>
-          <Link href={routes.review} className={card}>
-            <span>
-              <span className="block font-medium">Review list ({review})</span>
-              <span className="block text-sm text-fg-muted">Questions you marked for later</span>
-            </span>
-            <Icon name="chevronRight" className="size-4 text-fg-subtle" />
-          </Link>
-        </li>
-        <li>
-          <Link href={routes.bookmarks} className={card}>
-            <span>
-              <span className="block font-medium">Bookmarks ({bookmarks})</span>
-              <span className="block text-sm text-fg-muted">Questions you saved</span>
-            </span>
-            <Icon name="chevronRight" className="size-4 text-fg-subtle" />
-          </Link>
-        </li>
-      </ul>
-    </section>
-  );
-}
-
-/* ───────── 4 · This week ───────── */
-
-export function ThisWeek({ s, user }: { s: DemoState; user: DemoUser }) {
-  const trend = weeklyTrend(s, 2);
-  const prev = trend[0]!;
-  const cur = trend[1]!;
-  const pct = (a: number | null) => (a === null ? "—" : `${Math.round(a * 100)}%`);
-  const practised = chapterStats(s).filter((c) => c.answered > 0).length;
-  const total = catalog.chapters({ exam: user.exam }).length;
-  const stats = [
-    { label: "Questions answered", value: cur.answered.toLocaleString("en-IN"), sub: prev.answered ? `${prev.answered.toLocaleString("en-IN")} last week` : "Last week: —" },
-    { label: "Accuracy", value: pct(cur.accuracy), sub: `Last week: ${pct(prev.accuracy)}` },
-    { label: "Chapters practised", value: String(practised), sub: total > 0 ? `of ${total} in ${EXAMS[user.exam].name}` : "All time" },
-  ];
-  return (
-    <section aria-labelledby="wk-h" className="border-t border-line py-10">
-      <h2 id="wk-h" className="text-2xl font-semibold">
-        This week
-      </h2>
-      <dl className="surface mt-5 grid grid-cols-3">
-        {stats.map((x, i) => (
-          <div key={x.label} className={cn("p-4 sm:p-6", i > 0 && "border-l border-line")}>
-            <dt className="text-sm text-fg-muted">{x.label}</dt>
-            <dd className="numeral mt-2 text-2xl sm:text-3xl">{x.value}</dd>
-            <dd className="mt-1 text-xs text-fg-muted sm:text-sm">{x.sub}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
-}
-
-/* ───────── 5 · Subjects ───────── */
-
-export function SubjectsSection({ s, user, track }: { s: DemoState; user: DemoUser; track: Track }) {
+/** Every way to practise: the student's subjects with their accuracy, full papers, and (JEE) the problem library. */
+export function PracticeSection({ s, user, track }: { s: DemoState; user: DemoUser; track: Track }) {
   const stats = subjectStats(s);
   const chapters = chapterStats(s);
+  const locked = useEntitlements().tier === "FREE";
   return (
-    <section aria-labelledby="sub-h" className="border-t border-line py-10">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="sub-h" className="text-2xl font-semibold">
-          Subjects
-        </h2>
-        <Link href={routes.progress} className="inline-flex min-h-11 items-center gap-1 text-sm text-fg-muted hover:text-fg">
-          Full progress <Icon name="arrowRight" className="size-3.5" />
-        </Link>
-      </div>
-      <ul className="surface mt-5 divide-y divide-line">
+    <section aria-labelledby="practice-h" className="flex min-w-0 flex-col">
+      <h2 id="practice-h" className="flex min-h-11 items-center text-2xl font-semibold">
+        Practice
+      </h2>
+      <ul className="surface mt-3 flex flex-1 flex-col divide-y divide-line overflow-hidden *:grid *:flex-1">
         {stats.map((x) => {
           const sub = catalog.subject(x.subject);
           if (!sub) return null;
@@ -332,32 +221,84 @@ export function SubjectsSection({ s, user, track }: { s: DemoState; user: DemoUs
           const total = catalog.chapters({ exam: user.exam, subject: x.subject }).length;
           return (
             <li key={x.subject}>
-              <Link href={routes.subject(track, x.subject)} className="grid min-h-11 grid-cols-[auto_1fr_auto] items-center gap-4 p-4 transition-colors hover:bg-surface-2 sm:px-6">
-                <span aria-hidden className={cn("grid size-9 place-items-center rounded-lg bg-surface-2 font-display", style.text)}>
+              <Link href={routes.subject(track, x.subject)} className={rowCls}>
+                <span aria-hidden className={cn("grid size-9 shrink-0 place-items-center rounded-md bg-surface-2 font-display", style.text)}>
                   {style.glyph}
                 </span>
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                     <span className="font-medium">{sub.name}</span>
                     <span className="text-sm tabular-nums text-fg-muted">
                       {x.accuracy === null ? (
-                        "Not practised yet"
+                        total > 0 ? `${total} chapters` : "Not practised yet"
                       ) : (
                         <>
-                          <span className="font-medium text-fg">{Math.round(x.accuracy * 100)}%</span> accuracy · {done}
+                          <span className="font-medium text-fg">{Math.round(x.accuracy * 100)}%</span> accuracy, {done}
                           {total > 0 ? ` of ${total}` : ""} chapters
                         </>
                       )}
                     </span>
-                  </div>
+                  </span>
                   {x.accuracy !== null && <Bar value={x.accuracy} className="mt-2" colorClass={style.bg} label={`${sub.name} accuracy`} />}
-                </div>
-                <Icon name="chevronRight" className="size-4 text-fg-subtle" />
+                </span>
+                <Icon name="chevronRight" className="size-4 shrink-0 text-fg-subtle" />
               </Link>
             </li>
           );
         })}
+        <Row href={routes.pyq(track)} lead={<Icon name="layers" className="size-4" />} title="Previous year papers" sub="Real papers, timed, on an exam-style screen" />
+        {track === "jee" && <Row href={routes.allQuestions} lead={<Icon name="grid" className="size-4" />} title="Problem library" sub="Extra problems by chapter" locked={locked} />}
       </ul>
+    </section>
+  );
+}
+
+/** The three lists, then this week in one line of numbers. */
+export function NotebookSection({ s, open, due }: { s: DemoState; open: number; due: number }) {
+  // Free students keep the count, but the notebook itself is Plus; /mistakes/ shows what unlocks it.
+  const locked = useEntitlements().tier === "FREE";
+  const review = Object.keys(s.review).length;
+  const bookmarks = Object.keys(s.bookmarks).length;
+  const [prev, cur] = weeklyTrend(s, 2);
+  const pct = (a: number | null) => (a === null ? "—" : `${Math.round(a * 100)}%`);
+  return (
+    <section aria-labelledby="nb-h" className="flex min-w-0 flex-col">
+      <h2 id="nb-h" className="flex min-h-11 items-center text-2xl font-semibold">
+        Notebook
+      </h2>
+      <ul className="surface mt-3 divide-y divide-line overflow-hidden">
+        <Row
+          href={routes.mistakes}
+          lead={<Icon name="rotate" className="size-4" />}
+          title="Mistakes"
+          sub={open === 0 ? "Wrong answers collect here" : due > 0 && !locked ? `${open} to fix, ${due} due today` : `${open} to fix`}
+          locked={locked}
+        />
+        <Row href={routes.review} lead={<Icon name="flag" className="size-4" />} title="Review list" sub={review === 0 ? "Questions you mark for later" : `${review} marked for later`} />
+        <Row href={routes.bookmarks} lead={<Icon name="bookmark" className="size-4" />} title="Bookmarks" sub={bookmarks === 0 ? "Questions you save" : `${bookmarks} saved`} />
+      </ul>
+      <div className="surface mt-4 flex flex-1 flex-col justify-center px-4 py-3 sm:px-5">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="font-sans text-sm font-medium tracking-normal">This week</h3>
+          <Link href={routes.progress} className={sideLink}>
+            Full progress <Icon name="arrowRight" className="size-3.5" />
+          </Link>
+        </div>
+        <dl className="mb-2 grid grid-cols-2 gap-4">
+          {[
+            { label: "answered", value: cur!.answered.toLocaleString("en-IN"), before: prev!.answered ? prev!.answered.toLocaleString("en-IN") : null },
+            { label: "accuracy", value: pct(cur!.accuracy), before: prev!.accuracy === null ? null : pct(prev!.accuracy) },
+          ].map((x) => (
+            <div key={x.label} className="flex flex-col-reverse justify-end">
+              <dt className="text-sm text-fg-muted">
+                {x.label}
+                {x.before && `, ${x.before} last week`}
+              </dt>
+              <dd className="numeral text-2xl">{x.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </section>
   );
 }

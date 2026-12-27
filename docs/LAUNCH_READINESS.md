@@ -8,7 +8,7 @@ billing / ads / classification `docs/MONETIZATION_HANDOVER.md`, SEO `docs/SEO_LA
 
 ## On `main`, not deployed: Accelerated Learning (2026-12-27)
 
-Predicted papers, Most Repeated Question Notebook, upgrade window, Home announcements, sign-up age declaration, rewritten legal pages.
+Predicted papers, Most Repeated Question Notebook, upgrade window, the Accelerated Learning card on Home, rewritten legal pages.
 Deploy in this order: migration 0040 (`supabase db push`), API, content load (dry run first), web. Details and commands:
 `docs/accelerated-learning/README.md`. Before the web goes out, confirm hello@tabbyprep.in receives mail, and run the stored-webhook clean-up in
 `docs/DATA_REQUESTS.md` after the API is live. Never put the web out first: the sign-up

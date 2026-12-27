@@ -119,7 +119,7 @@ export function AdsProvider({ children }: { children: React.ReactNode }) {
     });
   }, [status]);
 
-  // Lets plain CSS drop the purple "this is Plus" surfaces (.plus-tint) for students who already have Plus.
+  // Lets plain CSS drop the burgundy "this is Plus" surfaces (.plus-tint) for students who already have Plus.
   useEffect(() => {
     const root = document.documentElement;
     if (ent?.tier) root.dataset.tier = ent.tier;

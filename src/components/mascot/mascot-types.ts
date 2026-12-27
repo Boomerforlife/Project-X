@@ -7,6 +7,7 @@ export const MASCOT_STATES = [
   "idle", // natural blinking, an occasional ear twitch, slow tail
   "blink", // blinking only — the quietest animated state
   "loading", // looks around, blinks, gently bobs
+  "reading", // looks down along a line of text, nods now and then
   "curious", // head tilted, glancing sideways
   "confused", // tilts side to side, a small pixel "?" appears
   "happy", // gentle nod and an occasional small hop

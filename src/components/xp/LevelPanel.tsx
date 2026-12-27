@@ -119,12 +119,12 @@ export function HowXpWorks({ className }: { className?: string }) {
 }
 
 /** Home's one-line level strip. */
-export function LevelStrip({ s }: { s: DemoState }) {
+export function LevelStrip({ s, className }: { s: DemoState; className?: string }) {
   const xp = xpState(s);
   const lv = level(xp.total);
   const left = xp.goalDay.needed - xp.goalDay.answers;
   return (
-    <section aria-label="Level and XP" className="surface flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:gap-6">
+    <section aria-label="Level and XP" className={cn("surface flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:gap-5", className)}>
       <div className="flex shrink-0 items-center gap-3">
         <span className="pixel-corners grid size-12 place-items-center bg-mathematics font-pixel text-sm tabular-nums text-bg" aria-hidden>
           {lv.level}

@@ -90,6 +90,8 @@ describe("header items", () => {
     expect(navItems("signedOut").find((n) => n.id === "all-practice")?.href).toBe("/questions/");
     expect(ids("signedIn")).toEqual(["home", "practice", "pyqs", "accelerated", "notebook", "progress", "leaderboard"]);
     expect(navItems("signedIn", { track: "neet" }).find((n) => n.id === "pyqs")?.href).toBe("/neet/pyq/");
+    // The leaderboard stays in the phone menu and the tour, but is kept out of the desktop bar.
+    expect(navItems("signedIn").find((n) => n.id === "leaderboard")?.menuOnly).toBe(true);
   });
   it("keeps five tabs on phones, with Progress lit on the leaderboard", () => {
     const tabs = tabItems("jee");

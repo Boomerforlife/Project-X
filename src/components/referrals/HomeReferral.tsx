@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { ReferralMe } from "@projectx/contracts";
 import { useEntitlements } from "@/components/ads/AdsProvider";
@@ -8,7 +7,6 @@ import { Icon } from "@/components/ui/Icon";
 import { Bar } from "@/components/ui/Primitives";
 import { referralMe } from "@/lib/api/referrals";
 import { onDays } from "@/lib/referrals/pending";
-import { routes } from "@/lib/routes";
 import { useAuthStatus } from "@/lib/session/store";
 
 const DAY_MS = 86_400_000;
@@ -106,20 +104,5 @@ export function FriendInviteProgress() {
       </p>
       <Bar value={value} className="mt-3" colorClass="bg-plus" label="Progress to the invite reward" />
     </section>
-  );
-}
-
-/** Home, bottom: one quiet line pointing to Invite friends. Nothing while the feature is off. */
-export function InviteFriendsNudge() {
-  const { me } = useReferralMe();
-  if (!me?.enabled || !me.code) return null;
-  return (
-    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-muted">
-      <Icon name="user" className="size-4" />
-      Studying with friends? When a friend you invite starts practising, you both get {me.rules.reward_days} days of Tabby Plus.
-      <Link href={routes.invite} className="inline-flex items-center gap-1 text-fg underline-offset-4 hover:underline">
-        Invite friends <Icon name="arrowRight" className="size-3.5" />
-      </Link>
-    </p>
   );
 }

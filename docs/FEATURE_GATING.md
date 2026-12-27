@@ -32,7 +32,7 @@ Always free: chapter practice, answers and written solutions, bookmarks, review 
 - `UpgradeDialog` opens only after a student presses something locked. It has a plain close, "Continue with Free", live prices, and
   says that passes are one payment without renewal. It never starts checkout itself.
 - `PremiumUpgradePrompt` is the only unprompted one: at most once a week.
-- Home announcements (`Announcements`) close for good in that browser.
+- Home has one Plus surface: the Accelerated Learning card (`AcceleratedPanel`). It leads with what is free (Paper 01, the diagnostic).
 - None of these appear in the CBT, or during a question.
 
 ## Adding a Plus feature

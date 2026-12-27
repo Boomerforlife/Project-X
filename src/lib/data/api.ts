@@ -324,9 +324,18 @@ export async function apiPredictedPapers(): Promise<PredictedPaper[]> {
 export async function apiPatternIndex() {
   "use cache";
   cacheLife(CONTENT);
-  const r = await patternIndex("jee-main");
-  tagAll(r.tags);
-  return r.data;
+  try {
+    const r = await patternIndex("jee-main");
+    tagAll(r.tags);
+    return r.data;
+  } catch (e) {
+    // An API without the route yet. Caught here because an error leaving a cached read fails the whole prerender.
+    if (isApiError(e) && e.status === 404) {
+      cacheLife(SHORT);
+      return null;
+    }
+    throw e;
+  }
 }
 
 /** The free view of a chapter's patterns (what a signed-out visitor may read). Null when the chapter has none. */

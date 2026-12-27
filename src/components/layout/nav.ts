@@ -10,10 +10,11 @@ import { DATA_SOURCE } from "@/lib/site";
  * Visitors: Entrance exams ▾ · Practice · Accelerated Learning · Pricing. The exams menu lists every exam section that has
  *           published questions (JEE, NEET) plus CUET UG, and ends with the all-exams page (/exams/); Practice is the
  *           cross-exam practice hub (/questions/). Neither favours one exam.
- * Signed in: Home · Practice · PYQs · Accelerated Learning · Notebook · Progress · Leaderboard, scoped to the student's
- *           own exam (Account & billing sits in the avatar menu; the exam switcher changes the exam). The phone tab bar
- *           keeps five: Accelerated Learning is reached there from the menu and Home, the leaderboard from the header's
- *           level mark, the menu and Progress.
+ * Signed in: Home · Practice · PYQs · Accelerated Learning · Notebook · Progress, scoped to the student's own exam
+ *           (Account & billing sits in the avatar menu; the exam switcher changes the exam). The desktop bar stops there:
+ *           the leaderboard is reached from the level mark, the avatar menu and Progress. The phone tab bar keeps five:
+ *           Accelerated Learning is reached there from the menu and Home, the leaderboard from the header's level mark,
+ *           the menu and Progress.
  *
  * The study plan is part of Accelerated Learning: /plan/ and /study-plans/ keep their URLs and light up that item.
  * Accelerated Learning's papers and notebook are JEE Main, so CUET UG students do not get the item; their plan stays in
@@ -37,6 +38,8 @@ export type NavItem = {
   examsMenu?: boolean;
   /** Header only: not one of the phone's five bottom tabs. */
   desktopOnly?: boolean;
+  /** Never in the desktop bar: reached from the level mark, the account menus and Progress. */
+  menuOnly?: boolean;
   icon: IconName;
 };
 
@@ -52,7 +55,7 @@ export const NAV: readonly NavItem[] = [
   { id: "accelerated", href: "/accelerated-learning/", label: COPY.accelerated, short: "Accelerated", match: ACCELERATED_MATCH, audience: "signedIn", desktopOnly: true, icon: "zap" },
   { id: "notebook", href: "/mistakes/", label: COPY.notebook, match: ["/mistakes", "/bookmarks", "/review"], audience: "signedIn", icon: "book" },
   { id: "progress", href: "/progress/", label: COPY.progress, match: ["/progress", "/results"], audience: "signedIn", icon: "chart" },
-  { id: "leaderboard", href: "/leaderboard/", label: COPY.leaderboard, match: ["/leaderboard"], audience: "signedIn", desktopOnly: true, icon: "trophy" },
+  { id: "leaderboard", href: "/leaderboard/", label: COPY.leaderboard, match: ["/leaderboard"], audience: "signedIn", desktopOnly: true, menuOnly: true, icon: "trophy" },
   { id: "accelerated", href: "/accelerated-learning/", label: COPY.accelerated, match: ACCELERATED_MATCH, audience: "signedOut", icon: "zap" },
   { id: "pricing", href: "/pricing/", label: COPY.pricing, match: ["/pricing"], audience: "signedOut", icon: "zap" },
 ];

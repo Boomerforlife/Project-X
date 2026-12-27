@@ -9,8 +9,10 @@ const ROWS = [
   { name: "Chemistry", color: "bg-chemistry", text: "text-chemistry", fill: 0.66, band: "Getting there", tone: "border-review/50 text-review" },
   { name: "Mathematics", color: "bg-mathematics", text: "text-mathematics", fill: 0.84, band: "Strong", tone: "border-ok/50 text-ok" },
 ] as const;
+const BIOLOGY = { ...ROWS[2], name: "Biology", color: "bg-biology", text: "text-biology" } as const;
 
-export function ReportPreview({ className, blurred = false }: { className?: string; blurred?: boolean }) {
+export function ReportPreview({ className, blurred = false, neet = false }: { className?: string; blurred?: boolean; neet?: boolean }) {
+  const rows = neet ? [ROWS[0], ROWS[1], BIOLOGY] : ROWS;
   return (
     <div aria-hidden className={cn("rounded-xl border border-line bg-bg/60 p-4 sm:p-5", className)}>
       <div className="flex items-center justify-between">
@@ -18,7 +20,7 @@ export function ReportPreview({ className, blurred = false }: { className?: stri
         <span className="font-pixel text-[0.6rem] uppercase tracking-[0.2em] text-fg-subtle">By chapter</span>
       </div>
       <ul className={cn("mt-4 space-y-4", blurred && "select-none blur-[3px]")}>
-        {ROWS.map((r, i) => (
+        {rows.map((r, i) => (
           <li key={r.name}>
             <div className="flex items-center justify-between gap-3 text-sm">
               <span className={cn("font-medium", r.text)}>{r.name}</span>

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import { Inter, Silkscreen, Space_Grotesk } from "next/font/google";
+import { Inter, Silkscreen, Space_Grotesk, VT323 } from "next/font/google";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 import { AdsProvider } from "@/components/ads/AdsProvider";
@@ -15,6 +15,8 @@ import { DATA_SOURCE, INDEXABLE, SITE } from "@/lib/site";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const grotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grotesk", display: "swap" });
 // Decorative only — never for stems, solutions or long text (CLAUDE.md §10).
+/** The Accelerated Learning card only, so it is not preloaded on every page. */
+const game = VT323({ subsets: ["latin"], weight: "400", variable: "--font-vt323", display: "swap", preload: false });
 const pixel = Silkscreen({ subsets: ["latin"], weight: "400", variable: "--font-silkscreen", display: "swap" });
 
 export const metadata: Metadata = {
@@ -42,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en-IN"
       data-theme="dark"
       suppressHydrationWarning
-      className={`${inter.variable} ${grotesk.variable} ${pixel.variable} antialiased`}
+      className={`${inter.variable} ${grotesk.variable} ${pixel.variable} ${game.variable} antialiased`}
     >
       <head>
         {/* Applies the saved theme before first paint (no flash). */}

@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { PlusBadge } from "@/components/billing/PlusBadge";
+import { AcceleratedCard } from "@/components/accelerated/AcceleratedCard";
 import { PredictedPaperCard } from "@/components/accelerated/PredictedPaperCard";
 import { PREDICTED_DISCLAIMER } from "@/components/accelerated/Methodology";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
+import { getAcceleratedHighlights } from "@/lib/accelerated-highlights";
 import { subjectFromApi } from "@/lib/api/adapters/ids";
 import { cn } from "@/lib/cn";
 import { getPatternIndex, getPredictedPapers } from "@/lib/data";
@@ -19,13 +21,6 @@ export const metadata = pageMetadata({
   path: routes.accelerated,
 });
 
-/** The three parts, shown side by side with the same weight. */
-const PARTS = [
-  { href: "#papers-h", icon: "monitor", name: "Predicted papers", line: "Three full-length practice papers. Paper 01 is free.", plus: false },
-  { href: "#repeat-h", icon: "rotate", name: "Most Repeated Question Notebook", line: "The question types that keep coming back, chapter by chapter.", plus: true },
-  { href: "#plan-h", icon: "list", name: "Study plan", line: "Daily tasks built from your own results.", plus: true },
-] as const;
-
 const PLANS = [
   { days: "1 week", use: "The final push", body: "Your weakest chapters and a checkpoint on day 7." },
   { days: "2 weeks", use: "A focused revision", body: "Weak chapters come back several times, with two checkpoints." },
@@ -33,7 +28,7 @@ const PLANS = [
 ] as const;
 
 export default async function AcceleratedLearningPage() {
-  const [papers, index] = await Promise.all([getPredictedPapers().catch(() => []), getPatternIndex().catch(() => null)]);
+  const [highlights, papers, index] = await Promise.all([getAcceleratedHighlights(), getPredictedPapers().catch(() => []), getPatternIndex().catch(() => null)]);
   const patterns = index?.chapters.reduce((n, c) => n + c.pattern_count, 0) ?? 0;
   // The chapter with the most past questions in each subject: a way straight into the notebook.
   const starters = [...new Set(index?.chapters.map((c) => c.subject.segment))].map((seg) =>
@@ -41,40 +36,33 @@ export default async function AcceleratedLearningPage() {
   );
   return (
     <>
-      <PageHeader
-        crumbs={[
-          { name: "Home", path: "/" },
-          { name: "Accelerated Learning", path: routes.accelerated },
-        ]}
-        eyebrow="JEE Main"
-        title="Accelerated Learning"
-        lede="Know what comes up, practise it at full length, and follow a plan built from your own results."
-      />
+      <div className="mx-auto max-w-6xl px-4 pt-3 sm:px-6 sm:pt-10">
+        <Breadcrumbs
+          items={[
+            { name: "Home", path: "/" },
+            { name: "Accelerated Learning", path: routes.accelerated },
+          ]}
+        />
+        <section aria-labelledby="acc-h" className="mt-4 sm:mt-6">
+          <AcceleratedCard
+            as="h1"
+            titleId="acc-h"
+            highlights={highlights}
+            cta={highlights.freePaperSlug ? { href: routes.predictedPaper(highlights.freePaperSlug), action: "Try Paper 01 free" } : { href: "#papers-h", action: "See the papers" }}
+            papers={{ href: "#papers-h", action: "See the papers" }}
+            repeated={{ href: "#repeat-h", action: "See what repeats" }}
+            plan={{ href: "#plan-h", action: "See how plans work" }}
+          />
+        </section>
+        <p className="mt-3 text-sm text-fg-muted">Preparing for NEET? The study plan works for NEET. The papers and the notebook are JEE Main only for now.</p>
+      </div>
       <div className="mx-auto max-w-6xl space-y-16 px-4 py-10 sm:px-6 sm:py-14">
-        <div>
-          <p className="text-sm text-fg-muted">Preparing for NEET? The study plan works for NEET. The papers and the notebook are JEE Main only for now.</p>
-          <ul className="mt-4 grid gap-4 md:grid-cols-3">
-            {PARTS.map((p) => (
-              <li key={p.name}>
-                <a href={p.href} className={cn("surface-flat flex h-full flex-col p-5 transition-colors hover:border-line-strong", p.plus && "plus-tint")}>
-                  <span className="flex items-center justify-between gap-2">
-                    <Icon name={p.icon} className="size-5 text-fg-muted" />
-                    {p.plus && <PlusBadge />}
-                  </span>
-                  <span className="mt-3 font-semibold">{p.name}</span>
-                  <span className="mt-1 text-sm text-fg-muted">{p.line}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
         <section aria-labelledby="papers-h">
           <h2 id="papers-h" className="scroll-mt-20 text-2xl font-semibold sm:text-3xl">
             Predicted practice papers
           </h2>
           <p className="mt-2 max-w-2xl text-fg-muted">
-            75 original questions each, in the JEE Main 2027 pattern, with chapters weighted by recent papers. Paper 01 is free.
+            75 original questions each, in the JEE Main 2027 pattern, with chapters weighted by recent papers.
           </p>
           {papers.length ? (
             <ul className="mt-6 grid gap-4 md:grid-cols-3">

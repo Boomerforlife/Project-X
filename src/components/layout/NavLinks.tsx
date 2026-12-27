@@ -48,8 +48,11 @@ export function DesktopNav({ hidden = [] }: { hidden?: readonly string[] }) {
   const nav = navItems(view, { track });
   return (
     <ul className="hidden items-center lg:flex xl:gap-0.5">
-      {nav.map((item) => {
-        const active = isActive(pathname, item.match, nav);
+      {nav.filter((item) => !item.menuOnly).map((item) => {
+        // Progress also lights up on the leaderboard, which is reached from its level mark (as on the phone tab bar).
+        const match = item.id === "progress" ? [...item.match, "/leaderboard"] : item.match;
+        const active = isActive(pathname, match, nav);
+        const accent = item.id === "accelerated";
         if (item.examsMenu) return <li key={item.id}><ExamsMenu label={item.label} sections={examSections(hidden)} active={active} pathname={pathname} /></li>;
         return (
           <li key={item.id}>
@@ -59,7 +62,10 @@ export function DesktopNav({ hidden = [] }: { hidden?: readonly string[] }) {
               aria-current={active ? "page" : undefined}
               aria-label={item.short ? item.label : undefined}
               title={item.short ? item.label : undefined}
-              className={cn("relative block whitespace-nowrap rounded-md px-1 py-2 text-sm transition-colors min-[1100px]:px-1.5 xl:px-2", active ? "text-fg" : "text-fg-muted hover:text-fg")}
+              className={cn(
+                "relative block whitespace-nowrap rounded-md px-1 py-2 text-sm transition-colors min-[1100px]:px-1.5 xl:px-2",
+                accent ? "font-medium text-plus hover:opacity-80" : active ? "text-fg" : "text-fg-muted hover:text-fg",
+              )}
             >
               {item.short ? (
                 <>
@@ -69,7 +75,7 @@ export function DesktopNav({ hidden = [] }: { hidden?: readonly string[] }) {
               ) : (
                 item.label
               )}
-              {active && <span aria-hidden className="absolute inset-x-1.5 -bottom-[10px] h-0.5 bg-fg xl:inset-x-2" />}
+              {active && <span aria-hidden className={cn("absolute inset-x-1.5 -bottom-[10px] h-0.5 xl:inset-x-2", accent ? "bg-plus" : "bg-fg")} />}
             </Link>
           </li>
         );
@@ -308,7 +314,9 @@ function AccountMenu() {
     <div ref={ref} className="relative">
       <button ref={btn} data-tour="account" type="button" aria-expanded={open} aria-controls={id} aria-label={`Account menu, level ${lv}`} onClick={() => setOpen((o) => !o)} className="flex h-9 items-center gap-2 rounded-md pl-0.5 pr-1.5 hover:bg-surface-2">
         <Avatar name={s.user.name} />
-        <LevelMark level={lv} />
+        <span data-tour="nav-leaderboard">
+          <LevelMark level={lv} />
+        </span>
       </button>
       {open && (
         <div id={id} className="rise absolute right-0 top-11 z-50 w-72 rounded-xl border border-line-strong bg-surface p-1.5 shadow-[var(--shadow-pop)]">
@@ -323,6 +331,10 @@ function AccountMenu() {
             <LevelIdentity s={s} onNavigate={() => setOpen(false)} />
           </div>
           <div className="py-1">
+            <Link href={routes.leaderboard} onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-fg-soft hover:bg-surface-2 hover:text-fg">
+              <Icon name="trophy" className="size-4 text-fg-muted" />
+              {COPY.leaderboard}
+            </Link>
             {accountLinks.map((l) => (
               <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-fg-soft hover:bg-surface-2 hover:text-fg">
                 <Icon name={l.icon} className="size-4 text-fg-muted" />
