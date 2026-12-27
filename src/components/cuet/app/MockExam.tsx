@@ -941,11 +941,22 @@ function Exam({ data, slug, test }: { data: { session: SessionSummary; questions
             <div className="mx-auto grid max-w-6xl grid-cols-2 gap-2 px-4 py-3 sm:flex sm:flex-wrap sm:px-6 lg:px-0">
               <Button variant="secondary" onClick={markNext} aria-pressed={marked.has(q.id)} className={cn(marked.has(q.id) && "border-review text-review")}>
                 <Icon name="flag" className="size-4" />
-                {marked.has(q.id) ? "Unmark" : "Mark for review & next"}
+                {marked.has(q.id) ? (
+                  "Unmark"
+                ) : (
+                  <>
+                    <span className="max-sm:sr-only">Mark for review & next</span>
+                    <span aria-hidden className="sm:hidden">
+                      Mark & next
+                    </span>
+                  </>
+                )}
               </Button>
               <Button variant="secondary" onClick={clear} disabled={!answers[q.id]}>
                 <Icon name="eraser" className="size-4" />
-                Clear response
+                <span>
+                  Clear<span className="max-sm:sr-only"> response</span>
+                </span>
               </Button>
               <div className="hidden flex-1 sm:block" />
               <Button variant="secondary" onClick={() => go(current - 1)} disabled={current === 0}>

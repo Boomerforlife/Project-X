@@ -7,11 +7,12 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
   return (
     <>
       <nav aria-label="Breadcrumb" className="text-sm text-fg-muted">
-        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 max-sm:gap-y-0">
+        {/* Phones: one line that scrolls sideways (faded at the edge), so a deep page does not open with two rows of links. */}
+        <ol className="flex items-center gap-x-2 gap-y-1 no-scrollbar max-sm:overflow-x-auto max-sm:whitespace-nowrap max-sm:pr-6 max-sm:[mask-image:linear-gradient(to_right,black_calc(100%-1.5rem),transparent)] sm:flex-wrap">
           {items.map((c, i) => {
             const last = i === items.length - 1;
             return (
-              <li key={c.path} className="flex items-center gap-2">
+              <li key={c.path} className="flex shrink-0 items-center gap-2 sm:shrink">
                 {last ? (
                   <span aria-current="page" className="text-fg-soft">{c.name}</span>
                 ) : (

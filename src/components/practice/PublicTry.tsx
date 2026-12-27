@@ -250,7 +250,7 @@ export function PublicTry({
       </p>
 
       {(prevHref || nextHref || position) && (
-        <nav aria-label="Questions in this chapter" className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-sm">
+        <nav aria-label="Questions in this chapter" className="mt-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line pt-4 text-sm">
           {prevHref ? (
             <ButtonLink href={prevHref} variant="ghost" size="sm" className="max-sm:min-h-11">
               ← Previous
@@ -258,7 +258,7 @@ export function PublicTry({
           ) : (
             <span />
           )}
-          {position && <span className="text-xs text-fg-muted">{position}</span>}
+          {position && <span className="text-xs text-fg-muted max-sm:order-first max-sm:w-full max-sm:text-center">{position}</span>}
           {nextHref ? (
             <ButtonLink href={nextHref} variant="ghost" size="sm" className="max-sm:min-h-11">
               Next →

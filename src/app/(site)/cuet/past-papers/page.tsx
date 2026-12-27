@@ -70,6 +70,20 @@ export default async function CuetPastPapersPage() {
           </EmptyState>
         ) : (
           <div className="space-y-12">
+            {groups.length > 3 && (
+              <nav aria-label="Jump to a subject">
+                <ul className="flex gap-2 no-scrollbar max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 sm:flex-wrap">
+                  {groups.map(([segment, list]) => (
+                    <li key={segment} className="shrink-0">
+                      <a href={`#p-${segment}`} className="inline-flex min-h-11 items-center gap-2 rounded-md border border-line px-3 text-sm text-fg-soft hover:border-fg hover:text-fg sm:min-h-9">
+                        {codes.get(segment)?.name ?? nameOf(list[0]!)}
+                        <span className="text-xs tabular-nums text-fg-muted">{list.length}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
             {groups.map(([segment, list]) => {
               const s = codes.get(segment);
               const years = [...new Set(list.map((p) => p.year))];
@@ -77,7 +91,7 @@ export default async function CuetPastPapersPage() {
                 <section key={segment} aria-labelledby={`p-${segment}`}>
                   <div className="flex items-center gap-3 border-b border-line pb-3">
                     {s && <CodeChip code={s.official_code} category={s.category} />}
-                    <h2 id={`p-${segment}`} className="text-2xl font-semibold">
+                    <h2 id={`p-${segment}`} className="scroll-mt-20 text-2xl font-semibold max-sm:text-xl">
                       {s ? (
                         <Link href={CUET_ROUTES.subject(segment)} className="underline-offset-8 hover:underline">
                           {s.name}
@@ -86,7 +100,7 @@ export default async function CuetPastPapersPage() {
                         nameOf(list[0]!)
                       )}
                     </h2>
-                    <span className="ml-auto text-sm tabular-nums text-fg-muted">{plural(list.length, "paper")}</span>
+                    <span className="ml-auto shrink-0 text-sm tabular-nums text-fg-muted">{plural(list.length, "paper")}</span>
                   </div>
                   {years.map((y) => (
                     <div key={y} className="mt-5">

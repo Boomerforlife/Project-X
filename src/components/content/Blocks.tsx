@@ -1,7 +1,6 @@
-import type { ReactNode } from "react";
 import type { PublicContentBlock } from "@/contracts";
 import { cn } from "@/lib/cn";
-import { RichText, parseRichText, renderTex } from "./RichText";
+import { RichText, emphasis, parseRichText, renderTex } from "./RichText";
 import { ZoomImage } from "./ZoomImage";
 import { visibleBlocks } from "./originals";
 
@@ -20,16 +19,7 @@ function Inline({ text }: { text: string }) {
           // Inline context: display math inside a paragraph is rendered inline.
           return <span key={i} dangerouslySetInnerHTML={{ __html: renderTex(seg.value, false) }} />;
         }
-        const parts: ReactNode[] = [];
-        const re = /\*\*([^*]+)\*\*|\*([^*]+)\*/g;
-        let last = 0;
-        for (const m of seg.value.matchAll(re)) {
-          if (m.index > last) parts.push(seg.value.slice(last, m.index));
-          parts.push(m[1] !== undefined ? <strong key={m.index}>{m[1]}</strong> : <em key={m.index}>{m[2]}</em>);
-          last = m.index + m[0].length;
-        }
-        if (last < seg.value.length) parts.push(seg.value.slice(last));
-        return <span key={i}>{parts}</span>;
+        return <span key={i}>{emphasis(seg.value)}</span>;
       })}
     </>
   );

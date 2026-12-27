@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import katex from "katex";
 import { cn } from "@/lib/cn";
 
@@ -30,13 +31,28 @@ export function renderTex(tex: string, displayMode: boolean) {
   });
 }
 
+const EMPHASIS = /\*\*([^*]+)\*\*|\*([^*]+)\*/g;
+
+/** Markdown-lite in question text: `**bold**` and `*italic*`. */
+export function emphasis(text: string): ReactNode[] {
+  const parts: ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(EMPHASIS)) {
+    if (m.index > last) parts.push(text.slice(last, m.index));
+    parts.push(m[1] !== undefined ? <strong key={m.index}>{m[1]}</strong> : <em key={m.index}>{m[2]}</em>);
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) parts.push(text.slice(last));
+  return parts;
+}
+
 /** `inline` renders display math inline — for compact previews and list rows. */
 export function RichText({ value, className, inline = false }: { value: string; className?: string; inline?: boolean }) {
   return (
     <span className={cn("rich-text", className)}>
       {parseRichText(value).map((seg, i) =>
         seg.kind === "text" ? (
-          <span key={i}>{seg.value}</span>
+          <span key={i}>{emphasis(seg.value)}</span>
         ) : (
           <span
             key={i}
@@ -73,7 +89,7 @@ export function texToPlain(tex: string) {
 
 export function richTextToPlain(value: string) {
   return parseRichText(value)
-    .map((s) => (s.kind === "text" ? s.value : texToPlain(s.value)))
+    .map((s) => (s.kind === "text" ? s.value.replace(EMPHASIS, "$1$2") : texToPlain(s.value)))
     .join("")
     .replace(/\s+/g, " ")
     .replace(/\s+([.,])/g, "$1")

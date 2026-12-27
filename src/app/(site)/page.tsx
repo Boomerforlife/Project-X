@@ -119,7 +119,7 @@ function Hero({ exams, tryHref, nums }: { exams: string[]; tryHref: string; nums
       <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 pt-8 pb-14 sm:px-6 md:grid-cols-[1.15fr_1fr] md:gap-12 md:pt-24 md:pb-28">
         <div>
           <p className="pixel-corners inline-flex items-center gap-2 bg-surface-2 px-3 py-1.5 font-pixel text-[0.7rem] uppercase tracking-widest text-fg-soft">
-            <span aria-hidden className="size-1.5 bg-ok" /> Entrance exams{exams.length ? ` · ${exams.join(" · ")}` : ""}
+            <span aria-hidden className="size-1.5 bg-ok" /> Entrance exams{exams.length ? <span className="max-sm:hidden">· {exams.join(" · ")}</span> : null}
           </p>
           {/* One H1 that says what the site is (read by search engines and screen readers); the display line stays the visual. */}
           <h1 className="mt-4 sm:mt-6">
@@ -140,18 +140,18 @@ function Hero({ exams, tryHref, nums }: { exams: string[]; tryHref: string; nums
           </p>
           {entrances.length > 0 && (
             <nav aria-label="Choose your entrance exam" className="mt-6 sm:mt-8">
-              <ul className={cn("grid gap-2", entrances.length > 1 && "sm:grid-cols-3")}>
+              <ul className={cn("grid gap-2", entrances.length > 1 && "grid-cols-3")}>
                 {entrances.map((e) => (
                   <li key={e.href}>
                     <Link
                       href={e.href}
-                      className="group flex min-h-14 items-center justify-between gap-3 rounded-md border border-line-strong bg-bg/80 px-4 py-2.5 transition-colors hover:border-fg focus-visible:border-fg motion-reduce:transition-none"
+                      className="group flex min-h-14 items-center justify-between gap-3 rounded-md border border-line-strong bg-bg/80 px-4 py-2.5 transition-colors hover:border-fg focus-visible:border-fg motion-reduce:transition-none max-sm:justify-center max-sm:px-1.5 max-sm:text-center"
                     >
                       <span>
-                        <span className="block font-semibold leading-tight">{e.name}</span>
-                        <span className="block text-xs text-fg-muted">{e.note}</span>
+                        <span className="block font-semibold leading-tight max-sm:text-sm">{e.name}</span>
+                        <span className="block text-xs text-fg-muted max-sm:sr-only">{e.note}</span>
                       </span>
-                      <span aria-hidden className="text-fg-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-fg motion-reduce:transition-none">
+                      <span aria-hidden className="text-fg-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-fg motion-reduce:transition-none max-sm:hidden">
                         →
                       </span>
                     </Link>

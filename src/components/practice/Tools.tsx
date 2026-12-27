@@ -90,6 +90,9 @@ const KEYS = [
   ["0", ".", "=", "+", "Ans"],
 ];
 
+/** Spoken names for keys whose symbol reads badly. */
+const KEY_NAMES: Record<string, string> = { "⌫": "Backspace", C: "Clear", "^": "Power", "÷": "Divide", "×": "Multiply", "-": "Minus", "+": "Plus", "=": "Equals", "(": "Open bracket", ")": "Close bracket", Ans: "Last answer", "π": "Pi" };
+
 export function Calculator({ onClose }: { onClose: () => void }) {
   const [expr, setExpr] = useState("");
   const [result, setResult] = useState<string>("0");
@@ -121,13 +124,16 @@ export function Calculator({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <ToolPanel title="Calculator" onClose={onClose} className="w-[19rem]">
-      <div className="mb-2 flex items-center justify-between text-xs text-fg-muted">
-        <span>Scientific</span>
-        <button type="button" onClick={() => setDeg((d) => !d)} className="rounded border border-line px-1.5 py-0.5 hover:text-fg" aria-label={`Angle mode: ${deg ? "degrees" : "radians"}. Switch`}>
+    <ToolPanel
+      title="Calculator"
+      onClose={onClose}
+      className="w-[19rem]"
+      extra={
+        <button type="button" onClick={() => setDeg((d) => !d)} className="rounded border border-line px-1.5 py-0.5 text-xs text-fg-muted hover:text-fg max-sm:min-h-9 max-sm:px-3" aria-label={`Angle mode: ${deg ? "degrees" : "radians"}. Switch`}>
           {deg ? "DEG" : "RAD"}
         </button>
-      </div>
+      }
+    >
       <input
         ref={inputRef}
         value={expr}
@@ -139,6 +145,8 @@ export function Calculator({ onClose }: { onClose: () => void }) {
           }
         }}
         aria-label="Expression"
+        // The keys below do the typing: do not raise the phone's own keyboard over them.
+        inputMode="none"
         className="h-10 w-full rounded-md border border-line-strong bg-bg px-3 text-right font-mono text-sm outline-none focus:border-fg"
         placeholder="0"
       />
@@ -151,12 +159,13 @@ export function Calculator({ onClose }: { onClose: () => void }) {
             key={k}
             type="button"
             onClick={() => press(k)}
+            aria-label={KEY_NAMES[k]}
             className={cn(
-              "h-9 rounded-md text-sm transition-colors max-sm:h-11",
+              "h-9 rounded-md text-sm transition-colors max-sm:h-10 max-sm:text-base",
               k === "=" ? "bg-fg text-bg hover:bg-fg-soft" : /^[\d.]$/.test(k) ? "bg-surface-3 hover:bg-line-strong" : "bg-surface-2 text-fg-soft hover:bg-surface-3",
             )}
           >
-            {k.replace("(", "")}
+            {k === "(" ? k : k.replace("(", "")}
           </button>
         ))}
       </div>
@@ -253,7 +262,7 @@ export function Scratchpad({ padKey, onClose }: { padKey: string; onClose: () =>
   );
 }
 
-function ToolPanel({ title, onClose, className, children }: { title: string; onClose: () => void; className?: string; children: React.ReactNode }) {
+function ToolPanel({ title, onClose, className, extra, children }: { title: string; onClose: () => void; className?: string; extra?: React.ReactNode; children: React.ReactNode }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -268,11 +277,12 @@ function ToolPanel({ title, onClose, className, children }: { title: string; onC
       className={cn(
         "rise fixed bottom-24 right-4 z-40 rounded-xl border border-line-strong bg-surface p-3 shadow-[var(--shadow-pop)] sm:right-6",
         className,
-        "max-sm:inset-x-0 max-sm:bottom-[4.5rem] max-sm:max-h-[60vh] max-sm:w-auto max-sm:overflow-y-auto max-sm:rounded-b-none max-sm:rounded-t-2xl max-sm:border-x-0 max-sm:px-4 max-sm:pb-4",
+        "max-sm:inset-x-0 max-sm:bottom-[4.5rem] max-sm:max-h-[calc(100dvh-8rem)] max-sm:w-auto max-sm:overflow-y-auto max-sm:rounded-b-none max-sm:rounded-t-2xl max-sm:border-x-0 max-sm:px-4 max-sm:pb-4",
       )}
     >
-      <div className="mb-2 flex items-center justify-between">
-        <h2 className="text-sm font-medium">{title}</h2>
+      <div className="mb-2 flex items-center gap-2">
+        <h2 className="mr-auto text-sm font-medium">{title}</h2>
+        {extra}
         <IconButton icon="x" label={`Close ${title.toLowerCase()}`} onClick={onClose} className="size-8" />
       </div>
       {children}

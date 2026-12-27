@@ -13,7 +13,7 @@ export function RowBody({ q }: { q: RowCard }) {
   return (
     <>
       {/* The question leads; generous leading and padding keep inline maths from being clipped by the clamp. */}
-      <p className="line-clamp-4 break-words py-1 text-base leading-[1.75] text-fg-soft group-hover:text-fg sm:text-[1.0625rem]">
+      <p className="line-clamp-4 break-words pt-1 text-base leading-[1.75] text-fg-soft group-hover:text-fg sm:text-[1.0625rem]">
         <RichText value={q.stem} inline />
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-line pt-3 text-xs text-fg-muted">

@@ -20,7 +20,7 @@ export function ViewOriginal({
   if (parts.length === 0) return null;
   return (
     <details className={cn("group", className)}>
-      <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded text-xs text-fg-muted select-none hover:text-fg [&::-webkit-details-marker]:hidden">
+      <summary className="inline-flex cursor-pointer max-sm:min-h-11 list-none items-center gap-1.5 rounded text-xs text-fg-muted select-none hover:text-fg [&::-webkit-details-marker]:hidden">
         <span aria-hidden className="font-pixel text-[0.6rem] transition-transform group-open:rotate-90">
           ▶
         </span>

@@ -174,7 +174,7 @@ function SubjectTable({ block, years, track, exam }: { block: SubjectBlock; year
         <h2 id={`${subject.id}-h`} className={cn("text-2xl font-semibold", style.text)}>
           {exam} {subject.name} chapter-wise weightage
         </h2>
-        <Link href={`/${track}/${subject.id}/`} className="text-sm text-fg-soft underline-offset-4 hover:text-fg hover:underline">
+        <Link href={`/${track}/${subject.id}/`} className="inline-flex min-h-11 items-center gap-1 text-sm text-fg-soft underline-offset-4 hover:text-fg hover:underline">
           {subject.name} chapters <span aria-hidden>→</span>
         </Link>
       </div>
@@ -185,7 +185,8 @@ function SubjectTable({ block, years, track, exam }: { block: SubjectBlock; year
           </caption>
           <thead className="text-xs text-fg-muted">
             <tr className="border-b border-line">
-              <th scope="col" className="py-2 pr-4 font-medium">Chapter</th>
+              {/* Phones: the chapter stays in view while the years scroll sideways. */}
+              <th scope="col" className="py-2 pr-4 font-medium max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:bg-bg">Chapter</th>
               <th scope="col" className="py-2 pr-4 font-medium">Questions</th>
               <th scope="col" className="py-2 pr-4 font-medium">Share</th>
               {years.map((y) => (
@@ -198,10 +199,10 @@ function SubjectTable({ block, years, track, exam }: { block: SubjectBlock; year
           <tbody>
             {rows.map((r) => (
               <tr key={r.chapter.slug} className="border-b border-line/60">
-                <th scope="row" className="py-2 pr-4 font-normal">
+                <th scope="row" className="py-2 pr-4 font-normal max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:w-40 max-sm:min-w-40 max-sm:bg-bg max-sm:py-0">
                   <Link
                     href={routes.chapter(track, subject.id, r.chapter.slug)}
-                    className={cn("underline-offset-4 hover:text-fg hover:underline", r.stats.pyq > 0 ? "text-fg-soft" : "text-fg-subtle")}
+                    className={cn("underline-offset-4 hover:text-fg hover:underline max-sm:flex max-sm:min-h-11 max-sm:items-center", r.stats.pyq > 0 ? "text-fg-soft" : "text-fg-subtle")}
                   >
                     {r.chapter.name}
                   </Link>
@@ -218,7 +219,7 @@ function SubjectTable({ block, years, track, exam }: { block: SubjectBlock; year
           </tbody>
           <tfoot>
             <tr className="text-fg-soft">
-              <th scope="row" className="py-2 pr-4 font-medium">All {subject.name}</th>
+              <th scope="row" className="py-2 pr-4 font-medium max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:bg-bg">All {subject.name}</th>
               <td className="py-2 pr-4 font-medium">{total.toLocaleString("en-IN")}</td>
               <td className="py-2 pr-4 text-fg-muted">100%</td>
               {years.map((y) => (

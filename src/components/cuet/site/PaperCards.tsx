@@ -27,21 +27,21 @@ export function PaperCards({ papers, headingLevel = 3, className }: { papers: Pa
       {papers.map((p) => {
         const sitting = paperSitting(p);
         return (
-          <li key={p.slug} className="surface flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <li key={p.slug} className="surface flex items-center justify-between gap-4 p-4 max-sm:gap-3 max-sm:py-3">
             <div className="min-w-0">
               <H className="text-base font-semibold leading-snug">{sitting || p.title}</H>
-              <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs tabular-nums text-fg-muted">
+              <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono max-sm:mt-1 max-sm:gap-x-2 text-xs tabular-nums text-fg-muted">
                 <span>{p.question_count} Qs</span>
                 <span aria-hidden>·</span>
                 <span>{p.duration_min} min</span>
-                <span aria-hidden>·</span>
-                <span>NTA final key</span>
+                <span aria-hidden className="max-sm:hidden">·</span>
+                <span className="max-sm:hidden">NTA final key</span>
               </p>
             </div>
             <AuthLink
-              className={buttonClass({ size: "sm", variant: "secondary", className: "shrink-0" })}
+              className={buttonClass({ size: "sm", variant: "secondary", className: "shrink-0 max-sm:min-h-11" })}
               signedIn={{ href: CUET_ROUTES.paper(p.slug), label: <>Attempt<span className="sr-only"> {p.title}</span></> }}
-              signedOut={{ href: routes.signup(CUET_ROUTES.paper(p.slug)), label: <>Sign up to attempt<span className="sr-only"> {p.title}</span></> }}
+              signedOut={{ href: routes.signup(CUET_ROUTES.paper(p.slug)), label: <>Sign up<span className="max-sm:sr-only"> to attempt</span><span className="sr-only"> {p.title}</span></> }}
             />
           </li>
         );

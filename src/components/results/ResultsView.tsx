@@ -21,14 +21,14 @@ import { DemoBadge } from "@/components/app/ModeBadge";
 import { cn } from "@/lib/cn";
 import { catalog } from "@/lib/data/catalog";
 import { formatDuration, relativeDay } from "@/lib/demo/dates";
-import { keyLabel, responseLabel, scoreAttempt, type Outcome } from "@/lib/demo/scoring";
+import { isAnswered, keyLabel, responseLabel, scoreAttempt, type Outcome } from "@/lib/demo/scoring";
 import { ensureAttempt, startPaper, startPractice, toggleBookmark, useDemo } from "@/lib/demo/store";
 import { toast } from "@/components/ui/Toast";
 import { DATA_SOURCE } from "@/lib/site";
 import type { Attempt } from "@/lib/demo/types";
 import { EXAMS } from "@/lib/exams";
 import { routes } from "@/lib/routes";
-import { sourceLabel } from "@/lib/source";
+import { paperHeading, sourceLabel } from "@/lib/source";
 import { chapterSummary, chaptersToWorkOn } from "@/lib/results/chapters";
 import { isDiagnosticAttempt } from "@/lib/plans";
 import { DiagnosticResultCta } from "@/components/app/diagnostic/DiagnosticResultCta";
@@ -200,7 +200,7 @@ function Results({ attempt: a, bookmarks, allAttempts, sessionXp }: { attempt: A
           <Eyebrow>
             {EXAMS[a.exam].name} · {a.mode === "cbt" ? "CBT" : a.mode === "test" ? "Timed test" : "Learning mode"} · {relativeDay(a.submittedAt!)}
           </Eyebrow>
-          <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">{a.title}</h1>
+          <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">{paperHeading(a.title)}</h1>
           {a.retryOf && <p className="mt-1 text-sm text-fg-muted">Retry attempt — your earlier attempt is kept unchanged.</p>}
         </div>
         <div className="flex items-end gap-5">
@@ -284,7 +284,7 @@ function Results({ attempt: a, bookmarks, allAttempts, sessionXp }: { attempt: A
             <p className="mt-1 text-xs text-fg-muted">Based on this attempt only: wrong and unanswered questions per chapter.</p>
             <ul className="mt-4 divide-y divide-line">
               {weak.map((w) => (
-                <li key={`${w.subject}/${w.chapter}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
+                <li key={`${w.subject}/${w.chapter}`} className="flex items-center justify-between gap-x-4 py-2">
                   <div className="min-w-0">
                     <p className={cn("text-sm font-medium", SUBJECT_STYLE[w.subject as keyof typeof SUBJECT_STYLE]?.text)}>{chapterName(w.subject, w.chapter)}</p>
                     <p className="text-xs tabular-nums text-fg-muted">{chapterSummary(w)}</p>
@@ -370,6 +370,8 @@ function Results({ attempt: a, bookmarks, allAttempts, sessionXp }: { attempt: A
               const sol = catalog.solution(qid);
               const meta = OUTCOME_META[res.outcome];
               const isOpen = open === qid;
+              // Phones: a skipped question is one line; "Not answered · 0 marks · 00:00" only repeats it.
+              const skipped = !isAnswered(a.responses[qid]?.answer);
               return (
                 <li key={qid} id={`rq-${qid}`} className="scroll-mt-20">
                   <button
@@ -394,14 +396,14 @@ function Results({ attempt: a, bookmarks, allAttempts, sessionXp }: { attempt: A
                         <span className={cn("inline-flex items-center gap-1 font-medium", meta.cls)}>
                           <Icon name={meta.icon} className="size-3.5" /> {meta.label}
                         </span>
-                        <span className="text-fg-muted">
+                        <span className={cn("text-fg-muted", skipped && "max-sm:hidden")}>
                           You: <span className="font-mono text-fg-soft">{responseLabel(q, a.responses[qid]?.answer)}</span>
                         </span>
                         <span className="text-fg-muted">
                           Key: <span className="font-mono text-fg-soft">{keyLabel(sol)}</span>
                         </span>
-                        <span className="tabular-nums text-fg-muted">{res.marks > 0 ? `+${res.marks}` : res.marks} marks</span>
-                        <span className="tabular-nums text-fg-muted">{formatClock(res.timeSec)}</span>
+                        <span className={cn("tabular-nums text-fg-muted", skipped && "max-sm:hidden")}>{res.marks > 0 ? `+${res.marks}` : res.marks} marks</span>
+                        <span className={cn("tabular-nums text-fg-muted", skipped && res.timeSec === 0 && "max-sm:hidden")}>{formatClock(res.timeSec)}</span>
                       </span>
                     </span>
                     <Icon name="chevronDown" className={cn("mt-1 size-4 shrink-0 text-fg-muted transition-transform", isOpen && "rotate-180")} />

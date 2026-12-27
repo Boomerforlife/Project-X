@@ -23,7 +23,7 @@ import { demoSaveFailed, ensureAttempt, setCurrent, setResponse, submitAttempt, 
 import type { Attempt } from "@/lib/demo/types";
 import { EXAMS } from "@/lib/exams";
 import { routes } from "@/lib/routes";
-import { sourceLabel } from "@/lib/source";
+import { paperHeading, sourceLabel } from "@/lib/source";
 import { QUESTION_TYPE_LABEL } from "@/lib/subjects";
 
 type Status = "not-visited" | "not-answered" | "answered" | "marked" | "answered-marked";
@@ -130,7 +130,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 function markingLine(m: MarkingScheme, type: Question["type"]) {
   const r = m[type];
   if (!r) return "";
-  const neg = r.incorrect ? `${r.incorrect}` : "no negative";
+  const neg = r.incorrect ? `${String(r.incorrect).replace("-", "−")} wrong` : "no negative marks";
   return `+${r.correct} correct · ${neg}${r.partial ? " · partial marks" : ""}`;
 }
 
@@ -148,7 +148,7 @@ function Instructions({ attempt: a, onStart }: { attempt: Attempt; onStart: () =
       </header>
       <main id="main" className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
         <p className="text-sm text-fg-muted">{EXAMS[a.exam].name}</p>
-        <h1 className="mt-1 text-3xl font-semibold">{a.title}</h1>
+        <h1 className="mt-1 text-3xl font-semibold max-sm:text-2xl">{paperHeading(a.title)}</h1>
         <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_20rem]">
           <section aria-labelledby="ins-h">
             <h2 id="ins-h" className="text-lg font-semibold">
@@ -157,7 +157,7 @@ function Instructions({ attempt: a, onStart }: { attempt: Attempt; onStart: () =
             <ol className="mt-4 list-decimal space-y-2.5 pl-5 text-sm leading-relaxed text-fg-soft">
               <li>The timer starts when you press Start and counts down in the top bar. The test submits automatically when it reaches zero.</li>
               <li>Your answers are saved automatically on this device as soon as you choose them, and sent to your account when you submit, so finish the paper on this device and browser. The top bar always shows the save status.</li>
-              <li>Use the question palette to jump to any question. Its shapes show each question&rsquo;s status; a legend is always visible.</li>
+              <li>Use the question palette to jump to any question. Its shapes show each question&rsquo;s status; a legend is shown with them.</li>
               <li>&ldquo;Mark for review&rdquo; flags a question to revisit. An answered question that is marked for review is still evaluated.</li>
               <li>There are no hints or solutions during the test. Full solutions open after you submit.</li>
               {a.sections.find((s) => s.countBest) && (
@@ -375,11 +375,12 @@ function Exam({ attempt: a, candidate }: { attempt: Attempt; candidate: string }
   return (
     <div className="flex h-dvh flex-col bg-bg text-fg">
       {/* Top bar */}
-      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-surface px-3 sm:px-4">
+      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-surface px-3 max-sm:gap-2 max-sm:pr-1 sm:px-4">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{a.title}</p>
           <p className="truncate text-xs text-fg-muted">
-            Candidate: {candidate}
+            <span className="max-sm:sr-only">Candidate: </span>
+            {candidate}
             {demo && (
               <>
                 {" "}
@@ -394,13 +395,13 @@ function Exam({ attempt: a, candidate }: { attempt: Attempt; candidate: string }
           className={cn("flex shrink-0 items-center gap-1.5 text-xs", !online || saveFailed ? "text-review" : "text-fg-muted")}
         >
           <Icon name={saveFailed ? "alert" : online ? "check" : "wifiOff"} className="size-4" />
-          <span className="sm:hidden">{saveFailed ? "Not saved" : online ? "Saved locally" : "Offline"}</span>
+          <span className="sm:hidden">{saveFailed ? "Not saved" : online ? "Saved" : "Offline"}</span>
           <span className="hidden sm:inline">{saveFailed ? "Couldn't save — keep this tab open" : online ? "Saved on this device" : "Offline — saved on this device"}</span>
         </p>
         <div
           role="timer"
           aria-label={`Time left ${formatClock(remaining)}`}
-          className={cn("rounded-md border px-3 py-1.5 font-mono text-base font-semibold tabular-nums", remaining < 300 ? "border-bad text-bad" : "border-line-strong")}
+          className={cn("rounded-md border px-3 py-1.5 font-mono text-base font-semibold tabular-nums max-sm:px-2 max-sm:text-sm", remaining < 300 ? "border-bad text-bad" : "border-line-strong")}
         >
           <span className="mr-2 hidden font-sans text-xs font-normal text-fg-muted sm:inline">Time left</span>
           {formatClock(remaining)}
@@ -434,10 +435,10 @@ function Exam({ attempt: a, candidate }: { attempt: Attempt; candidate: string }
               type="button"
               onClick={() => go(a.questionIds.indexOf(s.questionIds[0]))}
               aria-current={active ? "true" : undefined}
-              className={cn("relative flex h-11 shrink-0 items-center gap-2 px-3 text-sm", active ? "text-fg" : "text-fg-muted hover:text-fg")}
+              className={cn("relative flex h-11 shrink-0 items-center gap-2 px-3 text-sm max-sm:h-13 max-sm:flex-1 max-sm:flex-col max-sm:justify-center max-sm:gap-0.5 max-sm:px-2", active ? "text-fg" : "text-fg-muted hover:text-fg")}
             >
               {s.name}
-              <span className="rounded-sm bg-surface-3 px-1.5 text-[0.65rem] tabular-nums text-fg-soft">
+              <span className="rounded-sm bg-surface-3 px-1.5 text-[0.65rem] tabular-nums text-fg-soft max-sm:bg-transparent max-sm:leading-tight">
                 {c.answered + c["answered-marked"]}/{s.questionIds.length}
               </span>
               {active && <span aria-hidden className="absolute inset-x-2 bottom-0 h-0.5 bg-fg" />}
@@ -458,7 +459,7 @@ function Exam({ attempt: a, candidate }: { attempt: Attempt; candidate: string }
           <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6" key={qid}>
             <QuestionBody question={q} answer={resp?.answer ?? null} onChange={answer} variant="cbt" numberLabel={`Question ${idxInSection + 1}`} />
             {q.type === "numerical" && <Keypad value={resp?.answer?.value ?? ""} onChange={(v) => answer(v ? { value: v } : null)} />}
-            <button type="button" onClick={() => setReport(true)} className="mt-8 inline-flex items-center gap-1.5 text-xs text-fg-muted hover:text-fg">
+            <button type="button" onClick={() => setReport(true)} className="mt-8 inline-flex items-center gap-1.5 text-xs text-fg-muted hover:text-fg max-sm:min-h-11">
               <Icon name="alert" className="size-3.5" /> Report an issue with this question
             </button>
           </div>
@@ -532,14 +533,14 @@ function Exam({ attempt: a, candidate }: { attempt: Attempt; candidate: string }
 
       <Dialog open={confirm} onClose={() => setConfirm(false)} title="Submit this paper?" wide>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[28rem] text-left text-sm">
-            <thead className="text-xs text-fg-muted">
+          <table className="w-full text-left text-sm sm:min-w-[28rem]">
+            <thead className="align-bottom text-xs text-fg-muted max-sm:text-[0.68rem] max-sm:leading-tight">
               <tr>
                 <th className="pb-2 font-normal">Section</th>
-                <th className="pb-2 text-right font-normal">Answered</th>
-                <th className="pb-2 text-right font-normal">Not answered</th>
-                <th className="pb-2 text-right font-normal">Marked</th>
-                <th className="pb-2 text-right font-normal">Not visited</th>
+                <th className="pb-2 pl-2 text-right font-normal">Answered</th>
+                <th className="pb-2 pl-2 text-right font-normal">Not answered</th>
+                <th className="pb-2 pl-2 text-right font-normal">Marked</th>
+                <th className="pb-2 pl-2 text-right font-normal">Not visited</th>
               </tr>
             </thead>
             <tbody>

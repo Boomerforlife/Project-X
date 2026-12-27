@@ -181,7 +181,7 @@ export function ProblemLibrary({ s }: { s: DemoState & { user: NonNullable<DemoS
           />
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <div role="group" aria-label="Difficulty" className="flex flex-wrap gap-2">
+          <div role="group" aria-label="Difficulty" className="flex flex-wrap gap-2 max-sm:grid max-sm:w-full max-sm:grid-cols-3">
             {DIFFS.map((d) => {
               const on = f.difficulty.includes(d);
               const n = summary?.problems[d];
@@ -195,7 +195,7 @@ export function ProblemLibrary({ s }: { s: DemoState & { user: NonNullable<DemoS
                   title={empty ? `${DIFF_LABEL[d]} problems are being added` : undefined}
                   onClick={() => f.set({ difficulty: (on ? f.difficulty.filter((x) => x !== d) : [...f.difficulty, d]).join(",") || null })}
                   className={cn(
-                    "inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors",
+                    "inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors max-sm:h-11 max-sm:justify-center max-sm:gap-1.5 max-sm:px-1.5",
                     on ? "border-fg bg-surface-2 text-fg" : "border-line text-fg-muted hover:border-line-strong hover:text-fg",
                     empty && "cursor-not-allowed opacity-50 hover:border-line hover:text-fg-muted",
                   )}
@@ -214,14 +214,14 @@ export function ProblemLibrary({ s }: { s: DemoState & { user: NonNullable<DemoS
             id="lib-status"
             value={f.status}
             onChange={(e) => f.set({ status: e.target.value })}
-            className="h-9 rounded-lg border border-line bg-surface px-3 text-sm text-fg outline-none focus:border-fg"
+            className="h-9 rounded-lg border border-line bg-surface px-3 text-sm text-fg outline-none focus:border-fg max-sm:h-11 max-sm:w-0 max-sm:flex-1"
           >
             <option value="any">Any status</option>
             <option value="todo">Not started</option>
             <option value="attempted">Tried, not solved</option>
             <option value="solved">Solved</option>
           </select>
-          <label className="relative min-w-0 flex-1 basis-56">
+          <label className="relative min-w-0 flex-1 basis-56 max-sm:order-last max-sm:basis-full">
             <span className="sr-only">Search problems</span>
             <svg aria-hidden viewBox="0 0 24 24" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-fg-subtle" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
               <circle cx="11" cy="11" r="7" />
@@ -232,10 +232,10 @@ export function ProblemLibrary({ s }: { s: DemoState & { user: NonNullable<DemoS
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search problem text"
-              className="h-9 w-full rounded-lg border border-line bg-surface pl-9 pr-3 text-sm outline-none placeholder:text-fg-subtle focus:border-fg"
+              className="h-9 w-full rounded-lg border border-line bg-surface pl-9 max-sm:h-11 pr-3 text-sm outline-none placeholder:text-fg-subtle focus:border-fg"
             />
           </label>
-          <Button variant="secondary" size="sm" onClick={pickOne} className="h-9">
+          <Button variant="secondary" size="sm" onClick={pickOne} className="h-9 max-sm:h-11">
             <Icon name="shuffle" className="size-4" /> Pick one for me
           </Button>
         </div>
@@ -282,12 +282,12 @@ function TodayCard({ daily, busy, onOpen }: { daily: { date: string; problem: Li
   return (
     <div className="surface-flat relative mt-6 flex flex-wrap items-center gap-4 overflow-hidden p-4 sm:flex-nowrap">
       <span aria-hidden className={cn("absolute inset-y-0 left-0 w-[3px]", style.bg)} />
-      <div className="grid size-11 shrink-0 place-items-center rounded-lg bg-surface-2 text-fg-soft">
+      <div className="grid size-11 shrink-0 place-items-center rounded-lg bg-surface-2 text-fg-soft max-sm:hidden">
         <PixelIcon name="star" className="size-5" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-medium uppercase tracking-wider text-fg-muted">Today&rsquo;s problem · same for everyone</p>
-        <p className="mt-0.5 truncate">
+        <p className="text-xs font-medium uppercase tracking-wider text-fg-muted">Today&rsquo;s problem<span className="max-sm:hidden"> · same for everyone</span></p>
+        <p className="mt-0.5 truncate max-sm:line-clamp-2 max-sm:whitespace-normal">
           <span className="font-mono text-sm text-fg-muted">{formatNumber(p.number)}</span> <span className={cn("text-sm", style.text)}>{p.chapterName}</span>
           {p.title ? (
             <>

@@ -65,13 +65,13 @@ function TabNav({ tab }: { tab: Tab }) {
     { id: "leaderboard", label: "Leaderboard", href: routes.leaderboard },
   ];
   return (
-    <nav aria-label="Progress sections" className="mt-6 flex gap-1 overflow-x-auto border-b border-line">
+    <nav aria-label="Progress sections" className="no-scrollbar mt-6 flex gap-1 overflow-x-auto border-b border-line">
       {items.map((x) => (
         <Link
           key={x.id}
           href={x.href}
           aria-current={x.id === tab ? "page" : undefined}
-          className={cn("inline-flex min-h-11 shrink-0 items-center border-b-2 px-4 text-sm font-medium transition-colors", x.id === tab ? "border-fg text-fg" : "border-transparent text-fg-muted hover:text-fg")}
+          className={cn("inline-flex min-h-11 shrink-0 items-center border-b-2 px-4 text-sm font-medium transition-colors max-sm:px-3", x.id === tab ? "border-fg text-fg" : "border-transparent text-fg-muted hover:text-fg")}
         >
           {x.label}
         </Link>
@@ -122,7 +122,7 @@ function Progress({ s, tab }: { s: S; tab: Tab }) {
       )}
       {tab === "overview" && !empty && (
         <>
-      <div className="mt-8 grid gap-4 md:grid-cols-[1.3fr_1fr]">
+      <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-[1.3fr_1fr]">
         <LevelPanel s={s} />
         <Card className="p-6">
           <h2 className="font-medium">Practice so far</h2>
@@ -145,7 +145,7 @@ function Progress({ s, tab }: { s: S; tab: Tab }) {
         </Card>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1.3fr_1fr]">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[1.3fr_1fr]">
         <Card className="p-6">
           <h2 className="font-medium">Activity</h2>
           <div className="mt-4">
@@ -158,7 +158,7 @@ function Progress({ s, tab }: { s: S; tab: Tab }) {
         </Card>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card className="p-6">
           <h2 className="font-medium">By subject</h2>
           <ul className="mt-5 space-y-5">

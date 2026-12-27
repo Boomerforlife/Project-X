@@ -107,7 +107,7 @@ function Enabled({ me, onChange }: { me: ReferralMe & { code: string }; onChange
       <Card className="p-6">
         <h2 className="font-medium">Your invite link</h2>
         <div className="mt-4 flex flex-wrap gap-2">
-          <label className="min-w-0 flex-1">
+          <label className="min-w-0 flex-1 max-sm:basis-full">
             <span className="sr-only">Invite link</span>
             <input readOnly value={url} onFocus={(e) => e.currentTarget.select()} className="h-11 w-full rounded-lg border border-line-strong bg-bg px-3 font-mono text-sm outline-none focus:border-fg" />
           </label>

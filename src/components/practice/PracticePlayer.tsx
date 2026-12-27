@@ -311,7 +311,7 @@ function Player({ attempt: a, state: s, backHref }: { attempt: Attempt; state: D
             <Icon name="clock" className="size-3.5" />
             {formatClock(remaining ?? elapsed)}
           </div>
-          <Button size="sm" variant={done || (!learning && last) ? "primary" : "secondary"} className={cn("fb-press", done && "fb-finish")} onClick={() => (learning ? void finish() : setConfirm(true))}>
+          <Button size="sm" variant={done || (!learning && last) ? "primary" : "secondary"} className={cn("fb-press", done && "fb-finish")} onClick={() => (learning && done ? void finish() : setConfirm(true))}>
             {learning ? "Finish" : "Submit"}
           </Button>
         </div>
@@ -387,14 +387,16 @@ function Player({ attempt: a, state: s, backHref }: { attempt: Attempt; state: D
           )}
           {learning && resp?.checked && !q.hasSolution && <p className="mt-6 text-sm text-fg-muted">A worked solution for this question isn&rsquo;t available yet.</p>}
 
-          <div className="mt-6 flex flex-wrap items-center gap-1.5 border-t border-line pt-4">
+          <div className="mt-6 flex flex-wrap items-center gap-1.5 border-t border-line pt-4 max-sm:grid max-sm:grid-cols-3">
             <ToolButton icon="bookmark" label={bookmarked ? "Bookmarked" : "Bookmark"} active={bookmarked} onClick={() => toggleBookmark(qid)} shortcut="B" />
             <ToolButton icon="flag" label={inReview ? "In review list" : "Review later"} active={inReview} onClick={() => toggleReview(qid)} />
             {learning && hint && !resp?.checked && <ToolButton icon="bulb" label="Hint" active={hintOpen[qid]} onClick={() => setHintOpen((h) => ({ ...h, [qid]: !h[qid] }))} shortcut="H" />}
             <ToolButton icon="calculator" label="Calculator" active={panel === "calc"} onClick={() => setPanel((p) => (p === "calc" ? null : "calc"))} />
             <ToolButton icon="pencil" label="Scratchpad" active={panel === "pad"} onClick={() => setPanel((p) => (p === "pad" ? null : "pad"))} />
             <ToolButton icon="alert" label="Report" onClick={() => setReport(true)} />
-            <ToolButton icon="keyboard" label="Shortcuts" onClick={() => setShortcuts(true)} shortcut="?" className="ml-auto hidden sm:inline-flex" />
+            {/* Phones: here, not in the action bar, where a fifth button squeezed "Save & next" until it was cut off. */}
+            {(!learning || !resp?.checked) && <ToolButton icon="eraser" label="Clear answer" disabled={!isAnswered(resp?.answer)} onClick={() => setResponse(a.id, qid, { answer: null })} className="sm:hidden" />}
+            <ToolButton icon="keyboard" label="Shortcuts" onClick={() => setShortcuts(true)} shortcut="?" className="ml-auto max-sm:hidden" />
           </div>
 
           {/* Free plan: one quiet unit below the tools, untimed Learning mode only (never in Test mode: that is a test).
@@ -455,9 +457,8 @@ function Player({ attempt: a, state: s, backHref }: { attempt: Attempt; state: D
           </Button>
           <MobileNavigator attempt={a} onGo={go} />
           {(!learning || !resp?.checked) && isAnswered(resp?.answer) && (
-            <Button variant="ghost" onClick={() => setResponse(a.id, qid, { answer: null })} aria-label="Clear answer" className="px-3 max-sm:w-11 max-sm:px-0">
-              <Icon name="eraser" className="size-4 sm:hidden" />
-              <span className="hidden sm:inline">Clear</span>
+            <Button variant="ghost" onClick={() => setResponse(a.id, qid, { answer: null })} aria-label="Clear answer" className="px-3 max-sm:hidden">
+              Clear
             </Button>
           )}
           {!learning && (
@@ -491,8 +492,14 @@ function Player({ attempt: a, state: s, backHref }: { attempt: Attempt; state: D
       {panel === "calc" && <Calculator onClose={() => setPanel(null)} />}
       {panel === "pad" && <Scratchpad padKey={`${a.id}:${qid}`} onClose={() => setPanel(null)} />}
 
-      <Dialog open={confirm} onClose={() => setConfirm(false)} title="Submit this test?">
-        <SubmitSummary attempt={a} />
+      <Dialog open={confirm} onClose={() => setConfirm(false)} title={learning ? "Finish this session?" : "Submit this test?"}>
+        {learning ? (
+          <p className="text-sm text-fg-soft">
+            You have checked {checkedCount} of {a.questionIds.length} questions. The rest will show as skipped in your results.
+          </p>
+        ) : (
+          <SubmitSummary attempt={a} />
+        )}
         <div className="mt-6 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setConfirm(false)}>
             Keep working
@@ -503,7 +510,7 @@ function Player({ attempt: a, state: s, backHref }: { attempt: Attempt; state: D
               void finish();
             }}
           >
-            Submit
+            {learning ? "Finish" : "Submit"}
           </Button>
         </div>
       </Dialog>
@@ -581,7 +588,7 @@ function ItemLoading({ attempt: a, backHref, onGo }: { attempt: Attempt; backHre
   );
 }
 
-function ToolButton({ icon, label, active, onClick, shortcut, className }: { icon: IconName; label: string; active?: boolean; onClick: () => void; shortcut?: string; className?: string }) {
+function ToolButton({ icon, label, active, disabled, onClick, shortcut, className }: { icon: IconName; label: string; active?: boolean; disabled?: boolean; onClick: () => void; shortcut?: string; className?: string }) {
   const [pop, setPop] = useState(false);
   const toggles = icon === "bookmark" || icon === "flag";
   return (
@@ -592,8 +599,9 @@ function ToolButton({ icon, label, active, onClick, shortcut, className }: { ico
         onClick();
       }}
       aria-pressed={active}
+      disabled={disabled}
       title={shortcut ? `${label} (${shortcut})` : label}
-      className={cn("inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-sm transition-colors max-sm:h-11", active ? "bg-surface-2 text-fg" : "text-fg-muted hover:bg-surface-2 hover:text-fg", className)}
+      className={cn("inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-sm transition-colors disabled:pointer-events-none disabled:opacity-40 max-sm:h-14 max-sm:flex-col max-sm:justify-center max-sm:gap-1 max-sm:px-1 max-sm:text-xs", active ? "bg-surface-2 text-fg" : "text-fg-muted hover:bg-surface-2 hover:text-fg", className)}
     >
       <span className={cn("inline-grid", pop && "fb-icon-pop")} onAnimationEnd={() => setPop(false)}>
         <Icon name={icon} className={cn("size-4", active && icon === "bookmark" && "fill-current")} />

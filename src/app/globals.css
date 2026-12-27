@@ -435,3 +435,9 @@ main:has([data-error-screen]) { padding-bottom: 0; min-height: 0; }
   .edge-sheen::before, .step-pulse::after { animation: none; display: none; }
   .cta-arrow { transition: none; }
 }
+
+/* iPhone Safari zooms the whole page in when a field with text under 16px gets focus. Unlayered on purpose, so it wins
+   over text-sm on a field; larger fields (numerical answers) keep their size. */
+@media (max-width: 639.98px) {
+  input:not([type="checkbox"], [type="radio"], .text-lg, .text-xl), select, textarea { font-size: 16px; }
+}

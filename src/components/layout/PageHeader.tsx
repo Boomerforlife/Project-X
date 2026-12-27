@@ -19,10 +19,10 @@ export function PageHeader({
 }) {
   return (
     <header className="border-b border-line">
-      <div className="mx-auto max-w-6xl px-4 pt-8 pb-10 sm:px-6 sm:pt-10 sm:pb-12">
+      <div className="mx-auto max-w-6xl px-4 pt-3 pb-8 sm:px-6 sm:pt-10 sm:pb-12">
         <Breadcrumbs items={crumbs} />
-        {eyebrow && <div className="mt-8 font-pixel text-xs uppercase tracking-[0.2em] text-fg-muted">{eyebrow}</div>}
-        <h1 className={cn("mt-3 text-4xl font-semibold sm:text-5xl", !eyebrow && "mt-8", titleClass)}>{title}</h1>
+        {eyebrow && <div className="mt-4 font-pixel text-xs sm:mt-8 uppercase tracking-[0.2em] text-fg-muted">{eyebrow}</div>}
+        <h1 className={cn("mt-3 text-4xl font-semibold sm:text-5xl", !eyebrow && "mt-4 sm:mt-8", titleClass)}>{title}</h1>
         {lede && <p className="mt-4 max-w-2xl text-lg leading-relaxed text-fg-muted">{lede}</p>}
         {children}
       </div>

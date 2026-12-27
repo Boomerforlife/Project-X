@@ -46,10 +46,10 @@ export function PaperQuestionIndex({
         {bySubject.map((s) => (
           <div key={s.subject}>
             <h3 className={cn("font-pixel text-xs uppercase tracking-[0.2em]", SUBJECT_STYLE[s.subject].text)}>{s.name}</h3>
-            <ul className="mt-3 space-y-1.5 text-sm">
+            <ul className="mt-3 space-y-1.5 text-sm max-sm:space-y-0">
               {chapterMix(s.questions).map((c) => (
-                <li key={c.slug} className="flex items-baseline justify-between gap-3">
-                  <Link href={routes.chapter(track, s.subject, c.slug)} className="min-w-0 text-fg-soft underline-offset-4 hover:text-fg hover:underline">
+                <li key={c.slug} className="flex items-baseline justify-between gap-3 max-sm:items-center">
+                  <Link href={routes.chapter(track, s.subject, c.slug)} className="min-w-0 text-fg-soft underline-offset-4 hover:text-fg hover:underline max-sm:flex max-sm:min-h-11 max-sm:flex-1 max-sm:items-center">
                     {c.name}
                   </Link>
                   <span className="shrink-0 tabular-nums text-fg-muted">{c.count}</span>
