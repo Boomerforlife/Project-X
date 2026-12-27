@@ -17,6 +17,16 @@ export const UPGRADE_COPY: Record<PlusFeature, UpgradeCopy> = {
     ],
     free: "Paper 01 is free and stays free.",
   },
+  mistake_notebook: {
+    title: "Fix the questions you got wrong",
+    body: "The mistake notebook is part of Tabby Plus.",
+    benefits: [
+      "Every question you answered wrong, collected automatically",
+      "Tag why it went wrong and reattempt until it is cleared",
+      "Start a practice session from your mistakes",
+    ],
+    free: "Your wrong answers are saved either way. Bookmarks and the review list are free.",
+  },
   pattern_notebook: {
     title: "See every question type that keeps coming back",
     body: "The full Most Repeated Question Notebook is part of Tabby Plus.",
@@ -25,7 +35,7 @@ export const UPGRADE_COPY: Record<PlusFeature, UpgradeCopy> = {
       "How to approach it, the formulas and the usual traps",
       "Practise a pattern using only its real past questions",
     ],
-    free: "The top pattern of every chapter, and three chapters in full, are free.",
+    free: "Pattern names and counts are free.",
   },
   study_plan: {
     title: "Turn your results into a daily plan",

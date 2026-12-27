@@ -142,7 +142,7 @@ export const guide: Guide = {
         },
         {
           type: "p",
-          text: "Our guide to keeping a mistake notebook covers a simple format for this. On TabbyPrep, questions you answer incorrectly are captured automatically in a mistake notebook so you can reattempt them later.",
+          text: "Our guide to keeping a mistake notebook covers a simple format for this. On TabbyPrep, questions you answer incorrectly are saved automatically, and the Plus mistake notebook lets you reattempt them later.",
         },
       ],
     },

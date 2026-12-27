@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useMemo, useState, type ReactNode } from "react";
 import type { Difficulty, ExamId, QuestionType, SubjectId } from "@/contracts";
+import { UpgradeDialog } from "@/components/billing/UpgradeDialog";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { toast } from "@/components/ui/Toast";
@@ -77,6 +78,8 @@ export function ChapterQuestions({
   const shown = limit.key === key ? limit.n : PAGE;
   const cuts = useInfeedPositions(Math.min(shown, filtered.length), "content-infeed");
   const [busy, setBusy] = useState(false);
+  const [upgrade, setUpgrade] = useState(false);
+  const mistakesLocked = s?.mistakesLocked !== undefined;
   const any = Boolean(year || type || difficulty || topic || mine);
 
   const here = () => `${window.location.pathname}${window.location.search}`;
@@ -108,6 +111,7 @@ export function ChapterQuestions({
   return (
     <div>
       {/* One horizontally scrolling row of filter chips on phones (audit section I). */}
+      <UpgradeDialog feature={upgrade ? "mistake_notebook" : null} onClose={() => setUpgrade(false)} />
       <div role="group" aria-label="Filter questions" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:thin] sm:mx-0 sm:flex-wrap sm:px-0">
         <ChipSelect label="Year" value={year} onChange={(v) => setQ({ year: v })} options={opts.years.map((y) => ({ id: String(y), label: String(y) }))} />
         {opts.types.length > 1 && <ChipSelect label="Type" value={type} onChange={(v) => setQ({ type: v })} options={opts.types.map((t) => ({ id: t, label: QUESTION_TYPE_LABEL[t] }))} />}
@@ -117,9 +121,9 @@ export function ChapterQuestions({
           <ChipSelect
             label="Mine"
             value={mine}
-            onChange={(v) => setQ({ mine: v })}
+            onChange={(v) => (v === "mistakes" && mistakesLocked ? setUpgrade(true) : setQ({ mine: v }))}
             options={[
-              { id: "mistakes", label: "My mistakes" },
+              { id: "mistakes", label: mistakesLocked ? "My mistakes (Plus)" : "My mistakes" },
               { id: "bookmarks", label: "Bookmarked" },
             ]}
           />

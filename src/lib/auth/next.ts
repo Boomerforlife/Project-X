@@ -19,7 +19,7 @@ export function signInReason(next: string): string | null {
   const p = next.split("?")[0] ?? "";
   if (p.startsWith("/cbt/")) return "Sign in to open your exam.";
   if (/^\/(jee|neet)\/pyq\//.test(p)) return "Sign in to attempt this paper and keep your score.";
-  if (/^\/(jee|neet)\/questions\//.test(p)) return "Sign in to save your answers to your progress and mistake notebook.";
+  if (/^\/(jee|neet)\/questions\//.test(p)) return "Sign in to save your answers to your progress.";
   if (/^\/(jee|neet)\/[^/]+\/[^/]+\//.test(p)) return "Sign in to start a session in this chapter.";
   if (p.startsWith("/pricing/") || p.startsWith("/billing/") || p.startsWith("/pay/")) return "Sign in to get Tabby Plus on your account.";
   if (p.startsWith("/accelerated-learning/predicted-papers/")) return "Sign in to attempt this paper and keep your score.";

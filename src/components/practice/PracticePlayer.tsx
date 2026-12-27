@@ -356,7 +356,7 @@ function Player({ attempt: a, state: s, backHref }: { attempt: Attempt; state: D
                 {feedbackMsg && <p className="text-fg-soft">{feedbackMsg}</p>}
                 {outcome !== "correct" && (
                   <p className="text-fg-muted">
-                    {outcome === "partial" ? "Some correct options are missing." : "Added to your mistake notebook. Read the solution, then try a similar one."}
+                    {outcome === "partial" ? "Some correct options are missing." : "Saved to your mistakes. Read the solution, then try a similar one."}
                   </p>
                 )}
               </div>
@@ -741,7 +741,7 @@ function SubmitSummary({ attempt: a }: { attempt: Attempt }) {
           </div>
         ))}
       </dl>
-      <p className="mt-4 text-fg-muted">After submitting you&rsquo;ll see your score, every solution, and any wrong answers will be added to your mistake notebook.</p>
+      <p className="mt-4 text-fg-muted">After submitting you&rsquo;ll see your score, every solution, and any wrong answers will be saved to your mistakes.</p>
     </div>
   );
 }

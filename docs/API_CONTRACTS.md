@@ -164,7 +164,7 @@ Unknown slug → 404.
 | Method Path | Auth | Cache | Request | → |
 |---|---|---|---|---|
 | GET `/practice/questions` | public | PUBLIC_LIST (tag `qlist`) | query `exam` (slug, req), `subject?`, `chapter?`, `topic?`, `difficulty?` (csv), `type?` (csv QuestionType), `year_from?`, `year_to?`, `origin?`, `cursor`, `limit` ≤ 50 | `PracticeQuestion[]` (published only; order `published_at desc, id`) |
-| POST `/practice/sessions` | user, RL_WRITE | PRIVATE | `{ client_request_id: uuid, mode: PracticeMode, exam: slug, subject?: slug, chapter?: slug, topic?: slug, paper?: slug, filters?: { difficulty?: Difficulty[], types?: QuestionType[], year_from?: int, year_to?: int, exclude_correct?: boolean (default true) }, size?: int 1..50 (default 10) }` | 201 `{ session: SessionProgress & { mode, started_at }, questions: PracticeQuestion[] }`. Mode requirements: SUBJECT→subject, CHAPTER→chapter, TOPIC→topic, PYQ_PAPER→paper (ordered by question_number), MISTAKES→user's open mistakes, BOOKMARKS→user's bookmarks, MIXED→random across exam. Selection random among eligible published. Same `client_request_id` → 200 same session (`meta.replayed=true`). No eligible questions → 422 `VALIDATION_ERROR` details `{reason:'NO_QUESTIONS'}` |
+| POST `/practice/sessions` | user, RL_WRITE | PRIVATE | `{ client_request_id: uuid, mode: PracticeMode, exam: slug, subject?: slug, chapter?: slug, topic?: slug, paper?: slug, filters?: { difficulty?: Difficulty[], types?: QuestionType[], year_from?: int, year_to?: int, exclude_correct?: boolean (default true) }, size?: int 1..50 (default 10) }` | 201 `{ session: SessionProgress & { mode, started_at }, questions: PracticeQuestion[] }`. Mode requirements: SUBJECT→subject, CHAPTER→chapter, TOPIC→topic, PYQ_PAPER→paper (ordered by question_number), MISTAKES→user's open mistakes (Plus only, else 403 `PREMIUM_REQUIRED`, feature `mistake_notebook`), BOOKMARKS→user's bookmarks, MIXED→random across exam. Selection random among eligible published. Same `client_request_id` → 200 same session (`meta.replayed=true`). No eligible questions → 422 `VALIDATION_ERROR` details `{reason:'NO_QUESTIONS'}` |
 | GET `/practice/sessions/:id` | user (owner, else 404) | PRIVATE | — | `{ session: SessionProgress & { mode, started_at, completed_at: ts|null }, items: { question: PracticeQuestion, attempt: AttemptResult|null }[] }` (solution included only for attempted items) |
 | POST `/practice/sessions/:id/abandon` | user | PRIVATE | — | `SessionProgress` (ACTIVE→ABANDONED; else 409 INVALID_STATE_TRANSITION) |
 | POST `/practice/attempts` | user, RL_ATTEMPTS | PRIVATE | headers `Idempotency-Key` optional (if present must equal `client_attempt_id`); body `{ client_attempt_id: uuid, question_id: uuid, session_id?: uuid, response: AnswerResponse, time_spent_ms?: int 0..10800000 }` | 201 `AttemptResult` |
@@ -192,8 +192,8 @@ Unknown slug → 404.
 | GET `/users/me/bookmarks` | `cursor`, `limit` | `{ question: QuestionSummary, note: string|null, created_at }[]` (order created_at desc) |
 | POST `/users/me/bookmarks` | `{ question_id: uuid, note?: string ≤500 }`, RL_WRITE | 201 created / 200 if existed (note updated); unpublished → 404 |
 | DELETE `/users/me/bookmarks/:questionId` | — | 204 (idempotent; also 204 if absent) |
-| GET `/users/me/mistakes` | `status` = `open`(default)\|`resolved`\|`all`, `subject?`, `chapter?` slugs, `cursor`, `limit` | `{ question: QuestionSummary, wrong_count, first_wrong_at, last_wrong_at, resolved_at: ts|null }[]` (order last_wrong_at desc) |
-| DELETE `/users/me/mistakes/:questionId` | — | 204 (dismiss) |
+| GET `/users/me/mistakes` (Plus; 403 `{reason:'PREMIUM_REQUIRED', feature:'mistake_notebook', count}`) | `status` = `open`(default)\|`resolved`\|`all`, `subject?`, `chapter?` slugs, `cursor`, `limit` | `{ question: QuestionSummary, wrong_count, first_wrong_at, last_wrong_at, resolved_at: ts|null }[]` (order last_wrong_at desc) |
+| DELETE `/users/me/mistakes/:questionId` (Plus, same 403) | — | 204 (dismiss) |
 | GET `/users/me/doubts` | `cursor`, `limit` | `{ id, question: QuestionSummary|null, body, status, created_at, attachment_url: string|null }[]` (signed URL ≤15 min) |
 
 ### 3.5a XP and leaderboard (`user`, PRIVATE; migration 0038; contracts `dto/xp.ts`, rules `domain/xp.ts`; code `apps/api/src/xp`)
@@ -324,10 +324,10 @@ Not in §3.1–3.9 above. Paths and purposes are from `packages/contracts/openap
 | Method | Path | Notes |
 |---|---|---|
 | GET | `/public/papers?exam=&kind=PREDICTED` | Predicted papers with `kind`, `access_tier`, `summary`. Without `kind` only previous-year papers are listed |
-| GET | `/patterns?exam=` | Chapters with recurring patterns: counts, free count, top pattern title, and what the counts cover. Public |
-| GET | `/patterns/{chapter}` | Optional auth. FREE patterns in full; others `locked: true` with title and counts only, unless the viewer has Plus |
+| GET | `/patterns?exam=` | Chapters with recurring patterns: counts, free count (always 0), top pattern title, and what the counts cover. Public |
+| GET | `/patterns/{chapter}` | Optional auth. Every pattern is Plus: `locked: true` with title and counts only, unless the viewer has Plus |
 | POST | `/practice/sessions` | `paper` accepts a predicted paper; `pattern` (a pattern slug) limits practice to its past questions. 403 `PREMIUM_REQUIRED` names `details.feature` |
-| PATCH | `/users/me` | `consent: { basis: "ADULT" \| "GUARDIAN", terms_version }` records the sign-up declaration with a server timestamp |
+| PATCH | `/users/me` | `consent: { terms_version, basis? }` records acceptance of the Terms with a server timestamp; `basis` is optional and legacy (the app no longer sends it, so `consent_basis` stays null) |
 
 Who gets what: `docs/FEATURE_GATING.md`.
 

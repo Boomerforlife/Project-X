@@ -218,10 +218,9 @@ export default function PrivacyPage() {
 
         <LegalSection title="Children and students under 18">
           <p>
-            Many JEE, NEET and CUET UG students are under 18. When setting up an account, each new student states either
-            that they are 18 or over, or that they are under 18 and their parent or guardian has agreed to the{" "}
-            <Link href="/terms/">Terms</Link> and this policy. This is a declaration. We do not check anyone&apos;s age and it
-            is not verified parental consent.
+            Many JEE, NEET and CUET UG students are under 18. We do not ask for age. When someone creates an account or
+            signs in, we record which version of the <Link href="/terms/">Terms</Link> they accepted and when. We do not
+            verify parental consent.
           </p>
           <p>Students under 18 should buy Plus only with a parent&apos;s or guardian&apos;s permission.</p>
           <p>

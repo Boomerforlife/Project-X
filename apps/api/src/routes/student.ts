@@ -70,6 +70,8 @@ export function registerPractice(app: App, g: Guards): void {
     const body = valid(c, 'json', CreateSessionBody);
     const fullPaper = body.mode === 'PYQ_PAPER';
     const plus = await viewerPlus(c, requireUser(c).id);
+    // Revising from the notebook (JEE, NEET and CUET alike) is Plus.
+    if (body.mode === 'MISTAKES') await student.requireMistakeNotebook(store(c), requireUser(c), plus);
     // A predicted paper is open to everyone or part of Plus; either way it never uses up the monthly allowance below.
     const predicted = fullPaper && body.paper ? await practice.predictedPaperTier(store(c), body.paper) : null;
     if (predicted === 'PREMIUM' && !plus) throw premiumRequired('This predicted paper is part of Tabby Plus', { feature: 'predicted_papers' });
@@ -236,6 +238,7 @@ export function registerStudent(app: App, g: Guards): void {
   })(g);
   app.openapi(mistakes, async (c: Ctx) => {
     const q = valid(c, 'query', MistakesQuery);
+    await student.requireMistakeNotebook(store(c), requireUser(c), await viewerPlus(c, requireUser(c).id));
     const r = await student.listMistakes(store(c), requireUser(c), { status: q.status, subject: q.subject, chapter: q.chapter, cursor: parseCursor(q.cursor), limit: q.limit });
     return send(c, 200, r.data, r.meta ? { meta: r.meta } : {});
   });
@@ -245,6 +248,7 @@ export function registerStudent(app: App, g: Guards): void {
     request: { params: QuestionIdParam }, data: null,
   })(g);
   app.openapi(delMistake, async (c: Ctx) => {
+    await student.requireMistakeNotebook(store(c), requireUser(c), await viewerPlus(c, requireUser(c).id));
     await student.dismissMistake(store(c), requireUser(c), valid(c, 'param', QuestionIdParam).questionId);
     return sendEmpty(c);
   });

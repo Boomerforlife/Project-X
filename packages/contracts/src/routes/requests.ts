@@ -133,8 +133,8 @@ export const PatchMeBody = z
     /** Null or blank goes back to the generated nickname. Any text; kept to `NICKNAME_MAX` characters. */
     leaderboard_alias: z.string().max(200).nullable().optional(),
     last_seen_release: z.string().regex(/^[a-z0-9.-]{1,40}$/).optional(),
-    /** Accepting the Terms and Privacy Policy: who is accepting (an adult, or a minor with a guardian's agreement). */
-    consent: z.object({ basis: z.enum(['ADULT', 'GUARDIAN']), terms_version: z.string().regex(/^[0-9-]{1,20}$/) }).optional(),
+    /** Accepting the Terms and Privacy Policy (recorded with a timestamp). `basis` is legacy and optional; the app no longer asks it. */
+    consent: z.object({ basis: z.enum(['ADULT', 'GUARDIAN']).optional(), terms_version: z.string().regex(/^[0-9-]{1,20}$/) }).optional(),
   })
   .refine((v) => Object.values(v).some((x) => x !== undefined), { message: 'at least one field required' })
   .openapi('PatchMeBody');

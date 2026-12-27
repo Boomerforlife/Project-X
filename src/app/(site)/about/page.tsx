@@ -80,7 +80,7 @@ export default async function AboutPage() {
           <ul className="list-disc space-y-1.5 pl-5">
             <li>Pick a subject and chapter, then practise its previous-year questions in learning mode (answer shown after each question) or timed test mode.</li>
             {PAPERS_VISIBLE && <li>Sit a complete previous-year paper in an exam-style computer-based test (CBT), with a timer, question palette and mark-for-review.</li>}
-            <li>Wrong answers go to a mistake notebook automatically, so you can reattempt them later.</li>
+            <li>Wrong answers are saved automatically. With Plus, the mistake notebook lets you reattempt them.</li>
             <li>
               Browse by year on the <Link href="/jee/pyq/">JEE previous-year papers</Link> page, or by chapter from{" "}
               <Link href="/jee/">JEE Physics, Chemistry and Mathematics</Link>.
@@ -97,7 +97,7 @@ export default async function AboutPage() {
           </p>
           <p>
             Accelerated Learning, for JEE Main, brings together predicted practice papers and a Most Repeated Question
-            Notebook; part of it is free and the rest is in Plus.
+            Notebook; predicted paper 01 is free, and the rest, with the notebook, is in Plus.
           </p>
         </section>
 

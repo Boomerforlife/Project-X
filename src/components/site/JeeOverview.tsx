@@ -17,7 +17,7 @@ export function JeeOverview({ questions, papers, years, free }: { questions: num
       ? ([["Full mock tests", `${papers} complete previous-year papers${span ? ` (${span})` : ""}, timed in an exam-style CBT, or untimed.`]] as [string, string][])
       : []),
     ["Answers you can check", "PYQ answers are matched to the National Testing Agency’s final answer key, and each question shows how its answer was checked."],
-    ["Learning from mistakes", "A mistake notebook, bookmarks, a review list and progress by subject."],
+    ["Learning from mistakes", "Bookmarks, a review list and progress by subject. Plus adds a mistake notebook."],
     ["A clear price", `Practising questions is free with no daily limit${papers > 0 ? "; full papers have a monthly limit on the free plan" : ""}.`],
   ];
   const missing = years.length
@@ -70,12 +70,12 @@ export function JeeOverview({ questions, papers, years, free }: { questions: num
           <div className="space-y-3 text-fg-muted">
             <h2 className="text-2xl font-semibold text-fg">What is free</h2>
             <p>
-              Practising questions and checking answers is free, with no daily limit, and you can try one without an account. A free account keeps your mistake
-              notebook and progress{papers > 0 ? (free ? ` and includes ${free} full papers a month` : " and includes a monthly number of full papers") : ""}. Free
+              Practising questions and checking answers is free, with no daily limit, and you can try one without an account. A free account keeps your bookmarks
+              and progress{papers > 0 ? (free ? ` and includes ${free} full papers a month` : " and includes a monthly number of full papers") : ""}. Free
               accounts may see ads, never inside questions or tests.
             </p>
             <p>
-              Plus is a one-time pass with no auto-renewal. It adds study plans, the full diagnostic report, unlimited full papers and deeper paper analysis, and
+              Plus is a one-time pass with no auto-renewal. It adds study plans, the mistake notebook, the full diagnostic report, unlimited full papers and deeper paper analysis, and
               removes ads. <Link href="/pricing/">Compare Free and Plus</Link>.
             </p>
           </div>
@@ -85,7 +85,7 @@ export function JeeOverview({ questions, papers, years, free }: { questions: num
           <h2 className="text-2xl font-semibold text-fg">How to start</h2>
           <ol className="list-decimal space-y-2 pl-5">
             <li>Pick a chapter above and answer its first question. No sign-up needed.</li>
-            <li>Create a free account when you want your mistakes and progress saved.</li>
+            <li>Create a free account when you want your progress saved.</li>
             {papers > 0 && (
               <li>
                 Once you have covered a fair part of the syllabus, <Link href="/jee/mock-tests/">sit a previous-year paper as a mock test</Link>.

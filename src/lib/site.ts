@@ -12,7 +12,7 @@ export const SITE = {
   spacedName: "Tabby Prep",
   tagline: "Free entrance exam practice: JEE, NEET and CUET UG previous-year questions",
   description:
-    "TabbyPrep is an entrance exam preparation site for JEE Main, NEET (UG) and CUET UG, with thousands of previous-year questions (PYQs) sorted by chapter or subject, official NTA answer keys, timed practice, full papers in an exam-style CBT, and a mistake notebook.",
+    "TabbyPrep is an entrance exam preparation site for JEE Main, NEET (UG) and CUET UG, with thousands of previous-year questions (PYQs) sorted by chapter or subject, official NTA answer keys, timed practice, full papers in an exam-style CBT, and progress tracking.",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
   locale: "en_IN",
 } as const;

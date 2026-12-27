@@ -25,7 +25,7 @@ import { useWhenLoaded } from "@/lib/useWhenLoaded";
 const EXAMPLES = 3;
 
 /**
- * One chapter's recurring patterns, most frequent first. The server renders the free view; a signed-in student's own view
+ * One chapter's recurring patterns, most frequent first. The server renders titles and counts; a signed-in student's own view
  * (everything with Plus) is fetched after load, so locked content is never in the page for someone who may not see it.
  */
 export function PatternList({ initial, subject, chapter }: { initial: ChapterPatterns; subject: SubjectId; chapter: string }) {
@@ -41,12 +41,13 @@ export function PatternList({ initial, subject, chapter }: { initial: ChapterPat
       if (!token) return;
       const r = await chapterPatterns(slug, token);
       if (live) setMine(r.data);
-    })().catch(() => undefined); // the free view stays on screen
+    })().catch(() => undefined); // the locked view stays on screen
     return () => {
       live = false;
     };
   }, [status, slug]);
   const data = status === "ready" && mine ? mine : initial;
+
   const most = data.patterns[0]?.count ?? 1;
   const lockedCount = data.patterns.filter((p) => p.locked).length;
 
@@ -54,12 +55,12 @@ export function PatternList({ initial, subject, chapter }: { initial: ChapterPat
     <div>
       <UpgradeDialog feature={upgrade} onClose={() => setUpgrade(null)} />
       {lockedCount > 0 && (
-        <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-plus/40 bg-plus/5 p-4">
+        <div className="plus-tint mb-5 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-line bg-surface p-4">
           <p className="min-w-0 flex-1 basis-64 text-sm">
             <PlusBadge className="mr-2 align-middle" />
-            {lockedCount} of {data.patterns.length} patterns here open with Plus. You can still see how often each one came up.
+            The {data.patterns.length} patterns here open with Plus. You can still see their names and how often each one came up.
           </p>
-          <Button size="sm" variant="secondary" onClick={() => setUpgrade("pattern_notebook")}>
+          <Button size="sm" variant="plus" onClick={() => setUpgrade("pattern_notebook")}>
             What Plus adds
           </Button>
         </div>
@@ -79,7 +80,7 @@ function PatternCard({ p, rank, most, papersTotal, subject, chapter, defaultOpen
   const id = `pattern-${p.slug}`;
   const years = p.years.map((y) => (y.count > 1 ? `${y.year} ×${y.count}` : String(y.year))).join(", ");
   return (
-    <li className={cn("surface-flat overflow-hidden", p.locked && "border-dashed")}>
+    <li className={cn("surface-flat overflow-hidden", p.locked && "plus-tint")}>
       <h3>
         <button
           type="button"

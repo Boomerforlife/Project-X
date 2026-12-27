@@ -16,7 +16,7 @@ Everything below is built and live on https://tabbyprep.in (web and API on Googl
 - **Referrals (2026-12-12):** "Invite friends" (`/invite/`, links `/r/CODE/`): a new friend who practises gives both students 7 days of Plus. Live behind the API flag `REFERRALS_ENABLED`; rules and rollback in `docs/REFERRALS.md`.
 - **Tour and prompts (2026-12-13):** skippable site tour for signed-in students (`src/components/tour/`, replay from the profile menu), a sign-up card for visitors and a dismissible invite card on Home (`src/components/promo/`, `ReferFriendsCard`).
 - **XP, leaderboard, What's new (live 2026-12-26, PR #126):** server-awarded XP and levels, weekly and all-time leaderboard with nicknames by default, a once-per-release announcement, reworked pricing and Practice pages.
-- **Accelerated Learning (on `main` 2026-12-27, not deployed yet):** `/accelerated-learning/` with three predicted JEE Main 2027 practice papers, the Most Repeated Question Notebook and the study plan; one upgrade window for every Plus feature. See `docs/accelerated-learning/README.md` and `docs/FEATURE_GATING.md`. The repository is public: never commit the paid content in `.local/`.
+- **Accelerated Learning (on `main` 2026-12-27, not deployed yet):** `/accelerated-learning/` with three predicted JEE Main 2027 practice papers, the Most Repeated Question Notebook (Plus) and the study plan; the student mistake notebook is Plus too (bookmarks and review list stay free); one upgrade window for every Plus feature. See `docs/accelerated-learning/README.md` and `docs/FEATURE_GATING.md`. The repository is public: never commit the paid content in `.local/`.
 - **Navigation:** the five-item signed-in layout from the 2026-11-28 UX audit (§9).
 
 ## 1. Product in one sentence
@@ -238,7 +238,7 @@ Navigation direction chosen:
 - Desktop: compact horizontal navbar.
 - Mobile: logo, compact kitty treatment, and hamburger navigation for visitors (with Sign up always visible).
 - Signed-in phones and tablets: a five-item bottom tab bar (Home, Practice, PYQs, Notebook, Progress), hidden in the practice player and the CBT; the hamburger holds account items (owner decision 2026-11-28, UX audit section E).
-- One auth-aware header on every route with chrome (`src/components/layout/nav.ts`). Signed out: Entrance exams, Practice, Accelerated Learning, Study plans, Pricing. Signed in: Home, Practice, PYQs, Notebook, Progress, plus Leaderboard on desktop (phones reach it from the level badge in the header and the menu); the avatar menu holds Accelerated Learning, Study plan, Account & billing and Sign out.
+- One auth-aware header on every route with chrome (`src/components/layout/nav.ts`). Signed out: Entrance exams, Practice, Accelerated Learning, Pricing. Signed in: Home, Practice, PYQs, Notebook, Progress, plus Accelerated Learning (which contains the study plan) and Leaderboard on desktop (phones reach them from the menu and Home); the avatar menu holds Account & billing and Sign out.
 - Initial navigation concepts were Practice, PYQs, Plans, Profile; Plans moved into Home as its "what next" answer and Notebook was added for the three lists in §8.
 - Practice screen should minimize distractions.
 - CBT uses its own exam-focused shell.

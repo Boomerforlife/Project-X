@@ -18,7 +18,7 @@ export function MockCards({ mocks, headingLevel = 3, className }: { mocks: CuetM
       {mocks.map((m) => {
         const plus = m.access_tier === "PREMIUM";
         return (
-          <li key={m.slug} className="surface flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <li key={m.slug} className={cn("surface flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between", plus && "plus-tint")}>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <H className="text-base font-semibold leading-snug">{m.title}</H>

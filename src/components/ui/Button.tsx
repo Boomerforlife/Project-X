@@ -10,8 +10,8 @@ const VARIANT: Record<Variant, string> = {
   primary: "bg-fg text-bg hover:bg-fg-soft active:translate-y-px",
   secondary: "border border-line-strong text-fg hover:border-fg hover:bg-surface-2",
   ghost: "text-fg-soft hover:text-fg hover:bg-surface-2",
-  // Tabby Plus purchase actions only (pricing, upgrade prompts). --bg text on --plus is >= 5.5:1 in both themes.
-  plus: "bg-plus text-bg hover:bg-plus/85 active:translate-y-px",
+  // Tabby Plus purchase actions only (pricing, upgrade prompts). Gradient in globals.css (.plus-fill).
+  plus: "plus-fill bg-plus text-bg active:translate-y-px",
 };
 
 const SIZE: Record<Size, string> = {

@@ -15,7 +15,6 @@ import { EXAMS } from "@/lib/exams";
 import { availableExams } from "@/lib/session/exams";
 import { STREAK_MIN_QUESTIONS } from "@/lib/demo/progress";
 import { DATA_SOURCE } from "@/lib/site";
-import { AgeDeclaration, type ConsentBasis } from "@/components/legal/AgeDeclaration";
 import { LoadError } from "./DemoGate";
 import { SUBJECT_STYLE } from "@/lib/subjects";
 
@@ -43,8 +42,6 @@ export function Onboarding() {
   const [cuet, setCuet] = useState(false);
   const [cls, setCls] = useState<ClassLevel>("12");
   const [goal, setGoal] = useState(20);
-  const [age, setAge] = useState<ConsentBasis | null>(null);
-  const [ageMissing, setAgeMissing] = useState(false);
 
   // Arriving here without a demo session (e.g. a bookmark) starts one.
   const signedOut = API && auth.status === "signedOut";
@@ -67,15 +64,10 @@ export function Onboarding() {
   const askExam = examList.length > 1 || API;
 
   const finish = async (patch: Partial<{ exam: ExamId; cuet: boolean; classLevel: ClassLevel; dailyGoal: number }>) => {
-    // Needed for Skip too: it is the one thing on this screen that is not a preference.
-    if (API && !age) {
-      setAgeMissing(true);
-      return;
-    }
     setBusy(true);
     setFailed(false);
     try {
-      await completeOnboarding(patch, age ?? undefined);
+      await completeOnboarding(patch);
       router.push(next);
     } catch {
       setBusy(false);
@@ -183,12 +175,6 @@ export function Onboarding() {
             </div>
           )}
         </div>
-
-        {API && (step === last || ageMissing) && (
-          <div className="mt-10">
-            <AgeDeclaration value={age} onChange={(v) => (setAge(v), setAgeMissing(false))} missing={ageMissing} />
-          </div>
-        )}
 
         <div className="mt-10 flex flex-wrap items-center gap-3">
           {step > 0 && (

@@ -16,7 +16,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   { id: "next-action", target: "next-action", title: "Your next step", body: "Your next step is always here on Home. Start with it when you are not sure what to do." },
   { id: "nav-practice", target: "nav-practice", title: "Practice", body: "Browse subjects and chapters, then answer questions at your own pace." },
   { id: "nav-pyqs", target: "nav-pyqs", title: "PYQs", body: "Previous years' papers. Attempt a full one when you want exam practice." },
-  { id: "nav-notebook", target: "nav-notebook", title: "Notebook", body: "Your bookmarks, review list and mistakes. Come back here to reattempt what you got wrong." },
+  { id: "nav-notebook", target: "nav-notebook", title: "Notebook", body: "Your bookmarks and review list, plus the questions you got wrong. Reattempting mistakes is part of Plus." },
   { id: "nav-progress", target: "nav-progress", title: "Progress", body: "Your level, accuracy and which chapters need more work." },
   { id: "nav-leaderboard", target: "nav-leaderboard", title: "Leaderboard", body: "New questions and fixed mistakes earn XP. See where your week of practice puts you." },
   { id: "account", target: "account", title: "Your account", body: "Your level, study plan and account settings are in this menu. Choose Site tour there to replay this." },

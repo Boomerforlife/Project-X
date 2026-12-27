@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PlusBadge } from "@/components/billing/PlusBadge";
 import { EmptyState, PageHeader } from "@/components/layout/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -13,7 +14,7 @@ export async function generateMetadata() {
   return safeMetadata(async () =>
     pageMetadata({
       title: "Most repeated JEE Main questions, chapter by chapter",
-      description: "The question types that keep coming back in JEE Main, counted from past papers with official answer keys: how often, in which years, how to approach them and the usual traps.",
+      description: "The question types that keep coming back in JEE Main, counted from past papers with official answer keys: how often and in which years. Approach notes and traps are in Tabby Plus.",
       path: routes.mostRepeated,
       noindex: !(await getPatternIndex())?.chapters.length,
     }),
@@ -45,7 +46,7 @@ export default async function MostRepeatedPage() {
         ]}
         eyebrow="JEE Main"
         title="Most Repeated Question Notebook"
-        lede="Past papers ask the same kinds of question again and again. Open a chapter to see which kinds, how often, and how to solve them."
+        lede="Past papers ask the same kinds of question again and again. Open a chapter to see which kinds and how often. How to solve them is part of Plus."
       >
         {index && index.chapters.length > 0 && (
           <p className="mt-4 max-w-2xl text-sm text-fg-muted">
@@ -66,7 +67,7 @@ export default async function MostRepeatedPage() {
                 </h2>
                 <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {chapters.map((c) => (
-                    <li key={c.chapter.slug} className="surface-flat relative flex flex-col p-4 transition-colors hover:border-line-strong">
+                    <li key={c.chapter.slug} className="plus-tint relative flex flex-col rounded-2xl border border-line bg-surface p-4 transition-colors">
                       <h3 className="font-medium leading-snug">
                         <Link href={routes.mostRepeatedChapter(`${seg}-${c.chapter.segment}`)} className="after:absolute after:inset-0">
                           {c.chapter.name}
@@ -77,7 +78,7 @@ export default async function MostRepeatedPage() {
                         <span>
                           {c.pattern_count} patterns · {c.question_count} questions
                         </span>
-                        <span className={cn(c.free_count === c.pattern_count && "text-ok")}>{c.free_count === c.pattern_count ? "All free" : `${c.free_count} free`}</span>
+                        <PlusBadge />
                       </p>
                     </li>
                   ))}

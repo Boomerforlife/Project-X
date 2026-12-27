@@ -31,7 +31,7 @@ export function PlanCompare({ groups }: { groups: CompareGroup[] }) {
               <th scope="col" className="px-3 py-3 font-display font-semibold sm:px-5">
                 Free
               </th>
-              <th scope="col" className="px-3 py-3 sm:px-5">
+              <th scope="col" className="plus-tint px-3 py-3 sm:px-5">
                 <span className="inline-flex items-center gap-2 font-display font-semibold">
                   Plus <PlusBadge className="hidden sm:inline-flex" />
                 </span>

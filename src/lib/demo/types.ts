@@ -111,6 +111,8 @@ export type DemoState = {
   bookmarks: Record<string, string>;
   review: Record<string, string>;
   mistakes: Record<string, MistakeRecord>;
+  /** API mode, no Plus: the notebook is locked and this is how many open mistakes it holds (`mistakes` stays empty). */
+  mistakesLocked?: number;
   /** Keyed by local date YYYY-MM-DD. */
   activity: Record<string, DayActivity>;
   /** Missing until loaded, and on an API without XP: read it through `xpState` (progress.ts). */

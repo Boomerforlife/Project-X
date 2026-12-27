@@ -109,7 +109,7 @@ export const guide: Guide = {
         },
         {
           type: "p",
-          text: "TabbyPrep includes a mistake notebook that captures questions you answered incorrectly automatically, so you can reattempt them later; keep your cause labels alongside it. If you prefer your own system, the same format described above works in any tool.",
+          text: "TabbyPrep Plus includes a mistake notebook with the questions you answered incorrectly, saved automatically, so you can reattempt them later; keep your cause labels alongside it. If you prefer your own system, the same format described above works in any tool.",
         },
         {
           type: "note",

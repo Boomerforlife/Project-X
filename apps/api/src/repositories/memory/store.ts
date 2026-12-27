@@ -478,6 +478,7 @@ function userRepo(s: MemoryState): UserRepo {
         after,
         limit,
       ),
+    countOpenMistakes: async (id) => s.mistakes.filter((m) => m.user_id === id && m.resolved_at === null).length,
     deleteMistake: async (id, qid) => {
       s.mistakes = s.mistakes.filter((m) => !(m.user_id === id && m.question_id === qid));
     },

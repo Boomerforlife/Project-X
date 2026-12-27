@@ -15,7 +15,7 @@ site: acknowledge within 48 hours, resolve within 15 days (grievances); delete a
 | Table | Link | On deleting the auth user |
 |---|---|---|
 | auth.users (email, sign-in metadata: name, photo link) | `id` | deleted |
-| profiles (name, timezone, goals, leaderboard alias, age declaration) | `id` | cascade |
+| profiles (name, timezone, goals, leaderboard alias, accepted Terms version and time) | `id` | cascade |
 | user_roles, user_exam_preferences, user_exam_subjects | `user_id` | cascade |
 | practice_sessions, attempts, bookmarks, mistakes | `user_id` | cascade |
 | daily_activity, streaks, user_chapter_stats, goals, user_family_status | `user_id` | cascade |

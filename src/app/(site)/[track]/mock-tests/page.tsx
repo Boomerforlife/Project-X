@@ -148,7 +148,7 @@ export default async function MockTestsPage({ params }: PageProps<"/[track]/mock
               <li>Read the instructions, then start. The clock runs for the duration of that paper, and it submits when time is up.</li>
               <li>Move between subjects with the section tabs, mark questions for review, and clear or change answers at any time before you submit.</li>
               <li>After submitting, see your score under that paper&rsquo;s marking scheme and review every question.</li>
-              <li>Wrong answers go to your mistake notebook. A retry is a new attempt and never replaces the earlier score.</li>
+              <li>Wrong answers are saved for your mistake notebook (Plus). A retry is a new attempt and never replaces the earlier score.</li>
             </ol>
             {optionalNumericals && (
               <p>Some older papers let candidates answer only a set number of the numerical questions in each subject. Those papers are scored the same way here.</p>

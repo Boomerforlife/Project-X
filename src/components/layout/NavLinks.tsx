@@ -47,7 +47,7 @@ export function DesktopNav({ hidden = [] }: { hidden?: readonly string[] }) {
   const { view, track } = useAuthView();
   const nav = navItems(view, { track });
   return (
-    <ul className="hidden items-center gap-0.5 lg:flex">
+    <ul className="hidden items-center lg:flex xl:gap-0.5">
       {nav.map((item) => {
         const active = isActive(pathname, item.match, nav);
         if (item.examsMenu) return <li key={item.id}><ExamsMenu label={item.label} sections={examSections(hidden)} active={active} pathname={pathname} /></li>;
@@ -57,10 +57,19 @@ export function DesktopNav({ hidden = [] }: { hidden?: readonly string[] }) {
               href={item.href}
               data-tour={`nav-${item.id}`}
               aria-current={active ? "page" : undefined}
-              className={cn("relative block whitespace-nowrap rounded-md px-2 py-2 text-sm transition-colors xl:px-3", active ? "text-fg" : "text-fg-muted hover:text-fg")}
+              aria-label={item.short ? item.label : undefined}
+              title={item.short ? item.label : undefined}
+              className={cn("relative block whitespace-nowrap rounded-md px-1 py-2 text-sm transition-colors min-[1100px]:px-1.5 xl:px-2", active ? "text-fg" : "text-fg-muted hover:text-fg")}
             >
-              {item.label}
-              {active && <span aria-hidden className="absolute inset-x-2 -bottom-[10px] h-0.5 bg-fg xl:inset-x-3" />}
+              {item.short ? (
+                <>
+                  <span className="xl:hidden">{item.short}</span>
+                  <span className="hidden xl:inline">{item.label}</span>
+                </>
+              ) : (
+                item.label
+              )}
+              {active && <span aria-hidden className="absolute inset-x-1.5 -bottom-[10px] h-0.5 bg-fg xl:inset-x-2" />}
             </Link>
           </li>
         );
@@ -231,8 +240,6 @@ function Avatar({ name }: { name: string }) {
 
 /** Account links shared by the desktop avatar menu and the phone menu. */
 const ACCOUNT_LINKS: { href: string; label: string; icon: IconName }[] = [
-  { href: routes.accelerated, label: COPY.accelerated, icon: "zap" },
-  { href: routes.studyPlan, label: COPY.studyPlan, icon: "list" },
   { href: routes.account, label: COPY.account, icon: "settings" },
 ];
 
@@ -252,11 +259,15 @@ function LevelIdentity({ s, onNavigate }: { s: DemoState; onNavigate?: () => voi
   );
 }
 
+/** CUET UG has no Accelerated Learning item, so its study plan stays in the account menus. */
+const CUET_PLAN_LINK = { href: `${routes.studyPlan}?exam=cuet`, label: COPY.studyPlan, icon: "list" as const };
+
 const INVITE_LINK = { href: routes.invite, label: "Invite friends", icon: "user" as const };
 
 /** ACCOUNT_LINKS plus "Invite friends" while the API says referrals are on (cached per tab, see lib/api/referrals). */
 function useAccountLinks() {
   const { status } = useAuthStatus();
+  const { track } = useAuthView();
   const [invite, setInvite] = useState(false);
   useEffect(() => {
     if (status !== "ready") return;
@@ -266,10 +277,10 @@ function useAccountLinks() {
       live = false;
     };
   }, [status]);
-  if (!invite) return ACCOUNT_LINKS;
-  const at = ACCOUNT_LINKS.findIndex((l) => l.href === routes.account);
-  if (at < 0) return [...ACCOUNT_LINKS, INVITE_LINK];
-  return [...ACCOUNT_LINKS.slice(0, at), INVITE_LINK, ...ACCOUNT_LINKS.slice(at)];
+  const links = [...(track === "cuet" ? [CUET_PLAN_LINK] : []), ...ACCOUNT_LINKS];
+  if (!invite) return links;
+  const at = links.findIndex((l) => l.href === routes.account);
+  return [...links.slice(0, at), INVITE_LINK, ...links.slice(at)];
 }
 
 /** "Site tour" in the account menus. The tour runs on Home, so from any other page it goes there first. */
@@ -398,7 +409,7 @@ export function MobileNav({ hidden = [] }: { hidden?: readonly string[] }) {
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const nav = navItems(view, { track });
   // Signed in, the main destinations live in the tab bar; the menu lists only what is not there.
-  const menuNav = view === "signedIn" ? [] : nav;
+  const menuNav = view === "signedIn" ? nav.filter((n) => n.desktopOnly) : nav;
 
   const [lastPath, setLastPath] = useState(pathname);
   if (pathname !== lastPath) {
@@ -484,8 +495,7 @@ export function MobileNav({ hidden = [] }: { hidden?: readonly string[] }) {
                     <MenuRow key={item.id} href={item.href} label={item.label} active={isActive(pathname, item.match, nav)} />
                   ),
                 )}
-                {view === "signedIn" && <MenuRow href={routes.leaderboard} label={COPY.leaderboard} active={pathname.startsWith(routes.leaderboard)} />}
-                {view === "signedIn" && accountLinks.map((l) => <MenuRow key={l.href} href={l.href} label={l.label} active={pathname.startsWith(l.href)} />)}
+                {view === "signedIn" && accountLinks.map((l) => <MenuRow key={l.href} href={l.href} label={l.label} active={pathname.startsWith(l.href.split("?")[0]!)} />)}
                 {view === "signedIn" && (
                   <li>
                     <button

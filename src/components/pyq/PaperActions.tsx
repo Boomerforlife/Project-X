@@ -140,7 +140,7 @@ export function PaperActions({ paper }: { paper: PaperRef }) {
       </Dialog>
       <UpgradeDialog feature={upgrade} onClose={closeUpgrade} />
       {locked && (
-        <p className="mb-3 flex flex-wrap items-center gap-2 text-sm text-fg-soft">
+        <p className="plus-tint mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface p-4 text-sm text-fg-soft">
           <PlusBadge /> This paper is part of Tabby Plus.
         </p>
       )}
@@ -188,7 +188,7 @@ function PaperAllowance() {
   if (!e || limit == null) return null;
   const left = Math.max(0, limit - e.limits.full_papers_used);
   return (
-    <p className="mt-3 flex flex-wrap items-center gap-x-3 text-sm">
+    <p className={cn("mt-3 flex flex-wrap items-center gap-x-3 text-sm", left === 0 && "plus-tint rounded-xl border border-line bg-surface px-4")}>
       <span className={left === 0 ? "text-review" : "text-fg-soft"}>
         {left === 0 ? `You have used all ${limit} free papers this month.` : `${left} of ${limit} free papers left this month.`}
       </span>

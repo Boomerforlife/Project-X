@@ -247,7 +247,9 @@ export function achievements(s: DemoState): Achievement[] {
     A("allround", "All-rounder", "Practise every subject in your exam.", "atom", subjectsDone, nSub),
     A("cbt3", "Exam-ready", "Finish 3 attempts in the CBT interface.", "monitor", cbts, 3),
   ];
-  return PAPERS_ENABLED ? list : list.filter((a) => a.id !== "paper" && a.id !== "cbt3");
+  // A goal about the notebook is not offered while the notebook is locked (Plus).
+  const open = s.mistakesLocked === undefined ? list : list.filter((a) => a.id !== "comeback");
+  return PAPERS_ENABLED ? open : open.filter((a) => a.id !== "paper" && a.id !== "cbt3");
 }
 
 export function scoredAttempts(s: DemoState) {
@@ -267,12 +269,13 @@ export function challenges(s: DemoState) {
   const exam = s.user?.exam ?? "jee-main";
   const nSub = EXAMS[exam].subjects.length;
   const goal = (s.user?.dailyGoal ?? 20) * 5;
-  const list = [
+  const all = [
     { id: "volume", name: `Answer ${goal} questions`, have: w.answered, need: goal },
     { id: "paper", name: "Finish a full paper or mock", have: papers, need: 1 },
     { id: "mistakes", name: "Clear 5 mistakes", have: cleared, need: 5 },
     { id: "spread", name: `Practise all ${nSub} subjects`, have: [...w.subjects].filter((x) => EXAMS[exam].subjects.includes(x as SubjectId)).length, need: nSub },
   ];
+  const list = s.mistakesLocked === undefined ? all : all.filter((c) => c.id !== "mistakes");
   // API mode: the per-day subject split is not available from the server.
   return API ? list.filter((c) => c.id !== "spread" && (PAPERS_ENABLED || c.id !== "paper")) : list;
 }

@@ -136,7 +136,7 @@ export const guide: Guide = {
         },
         {
           type: "p",
-          text: "Practising chapter-wise helps spread effort evenly. On TabbyPrep you can practise Chemistry by chapter and revisit the questions you got wrong. Pair it with our guides on chapter-wise practice and the mistake notebook for a complete routine.",
+          text: "Practising chapter-wise helps spread effort evenly. On TabbyPrep you can practise Chemistry by chapter and, with Plus, revisit the questions you got wrong. Pair it with our guides on chapter-wise practice and the mistake notebook for a complete routine.",
         },
       ],
     },

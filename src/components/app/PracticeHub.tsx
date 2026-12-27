@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import type { ExamId, SubjectId } from "@/contracts";
 import { TabbyMascot } from "@/components/mascot/TabbyMascot";
+import { UpgradeDialog } from "@/components/billing/UpgradeDialog";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { PixelIcon } from "@/components/ui/PixelIcon";
@@ -73,6 +74,8 @@ function Hub({ s }: { s: S }) {
   const resumable = inProgress(s);
   const openMistakes = Object.values(s.mistakes).filter((m) => m.status === "open").map((m) => m.questionId);
   const bookmarks = Object.keys(s.bookmarks);
+  const lockedMistakes = s.mistakesLocked ?? 0;
+  const [upgrade, setUpgrade] = useState(false);
 
   const go = async (pending: Promise<string | null> | string | null) => {
     setBusy(true);
@@ -187,7 +190,7 @@ function Hub({ s }: { s: S }) {
       </section>
 
       {/* Shortcuts that only appear when they're useful */}
-      {(resumable.length > 0 || openMistakes.length > 0 || bookmarks.length > 0) && (
+      {(resumable.length > 0 || openMistakes.length > 0 || lockedMistakes > 0 || bookmarks.length > 0) && (
         <div className="mt-4 grid gap-3 md:grid-cols-3">
           {resumable.slice(0, 1).map((a) => {
             const done = a.questionIds.filter((x) => (a.mode === "learning" ? a.responses[x]?.checked : isAnswered(a.responses[x]?.answer))).length;
@@ -220,6 +223,10 @@ function Hub({ s }: { s: S }) {
           {openMistakes.length > 0 && (
             <ShortcutTile icon="target" title={`Revise ${openMistakes.length} mistake${openMistakes.length === 1 ? "" : "s"}`} sub="Get one right to clear it" onClick={() => fromList(openMistakes, "Mistake revision", "mistakes")} accent="text-review" />
           )}
+          {lockedMistakes > 0 && (
+            <ShortcutTile icon="target" title={`Revise ${lockedMistakes} mistake${lockedMistakes === 1 ? "" : "s"}`} sub="Part of Tabby Plus" onClick={() => setUpgrade(true)} accent="text-plus" className="plus-tint" />
+          )}
+          <UpgradeDialog feature={upgrade ? "mistake_notebook" : null} onClose={() => setUpgrade(false)} />
           {bookmarks.length > 0 && <ShortcutTile icon="bookmark" title={`Practise ${bookmarks.length} bookmark${bookmarks.length === 1 ? "" : "s"}`} sub="Questions you saved" onClick={() => fromList(bookmarks, "Bookmarked questions", "bookmarks")} />}
         </div>
       )}
@@ -273,9 +280,9 @@ function Hub({ s }: { s: S }) {
   );
 }
 
-function ShortcutTile({ icon, title, sub, onClick, accent }: { icon: IconName; title: string; sub: string; onClick: () => void; accent?: string }) {
+function ShortcutTile({ icon, title, sub, onClick, accent, className }: { icon: IconName; title: string; sub: string; onClick: () => void; accent?: string; className?: string }) {
   return (
-    <button type="button" onClick={onClick} className="surface-flat group flex items-center gap-3 p-4 text-left transition-colors hover:border-line-strong">
+    <button type="button" onClick={onClick} className={cn("surface-flat group flex items-center gap-3 p-4 text-left transition-colors hover:border-line-strong", className)}>
       <span className={cn("grid size-10 shrink-0 place-items-center rounded-full bg-surface-2", accent)}>
         <Icon name={icon} className="size-4" />
       </span>

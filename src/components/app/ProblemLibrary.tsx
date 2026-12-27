@@ -563,7 +563,7 @@ function StatusMark({ status }: { status: LibProblem["status"] }) {
 function ProblemRow({ p, showChapter, opening, onOpen }: { p: LibProblem; showChapter?: boolean; opening: boolean; onOpen: () => void }) {
   const style = SUBJECT_STYLE[p.subject];
   return (
-    <li className="group relative grid grid-cols-[1.5rem_1fr_auto] items-start gap-x-3 gap-y-2 px-4 py-3 transition-colors hover:bg-surface-2 sm:grid-cols-[1.5rem_3.75rem_1fr_auto] sm:items-center sm:px-5">
+    <li className={cn("group relative grid grid-cols-[1.5rem_1fr_auto] items-start gap-x-3 gap-y-2 px-4 py-3 transition-colors hover:bg-surface-2 sm:grid-cols-[1.5rem_3.75rem_1fr_auto] sm:items-center sm:px-5", p.locked && "plus-tint")}>
       <StatusMark status={p.status} />
       <span className="hidden font-mono text-sm text-fg-muted sm:block">{formatNumber(p.number)}</span>
       <div className="min-w-0">

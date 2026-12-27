@@ -78,7 +78,7 @@ export function PremiumUpgradePrompt({ context }: { context: UpgradeContext }) {
 
   if (!show || !eligible) return null;
   return (
-    <aside aria-label="Tabby Plus" className="flex flex-col gap-3 rounded-lg border border-plus/30 bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+    <aside aria-label="Tabby Plus" className="plus-tint flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
       <p className="flex items-start gap-2.5 text-sm text-fg-soft">
         <PlusBadge className="mt-0.5" />
         <span>{COPY[context]}</span>

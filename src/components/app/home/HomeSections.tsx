@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useEntitlements } from "@/components/ads/AdsProvider";
+import { PlusBadge } from "@/components/billing/PlusBadge";
 import { TabbyMascot } from "@/components/mascot/TabbyMascot";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -83,7 +85,7 @@ export function TodayPanel({ s, user }: { s: DemoState; user: DemoUser }) {
 
 /* ───────── 2 · Next action ───────── */
 
-export function NextActionCard({ action, track, starting, onStart, planLink = true }: { action: NextAction; track: Track; starting: boolean; onStart: () => void; planLink?: boolean }) {
+export function NextActionCard({ action, track, starting, onStart }: { action: NextAction; track: Track; starting: boolean; onStart: () => void }) {
   let icon: React.ReactNode = <Icon name="zap" className="size-5" />;
   let plain = false;
   let kicker = "";
@@ -174,13 +176,6 @@ export function NextActionCard({ action, track, starting, onStart, planLink = tr
         </div>
         <div className="flex gap-2 max-sm:w-full">{cta}</div>
       </div>
-      {planLink && action.kind !== "plan" && (
-        <div className="mt-3">
-          <ButtonLink href={routes.studyPlan} variant="secondary" size="lg" className="w-full sm:w-auto">
-            <Icon name="target" className="size-4" /> Study plan <Icon name="arrowRight" className="size-4" />
-          </ButtonLink>
-        </div>
-      )}
     </div>
   );
 }
@@ -239,6 +234,8 @@ export function FirstSteps({ track, starting, onStart }: { track: Track; startin
 
 export function NotebookLinks({ open, due, review, bookmarks }: { open: number; due: number; review: number; bookmarks: number }) {
   const card = "surface flex min-h-11 items-center justify-between gap-3 p-4 transition-colors hover:border-line-strong";
+  // Free students keep the count, but the notebook itself is Plus; /mistakes/ shows what unlocks it.
+  const locked = useEntitlements().tier === "FREE";
   return (
     <section aria-labelledby="nb-h" className="border-t border-line py-10">
       <h2 id="nb-h" className="text-2xl font-semibold">
@@ -246,12 +243,14 @@ export function NotebookLinks({ open, due, review, bookmarks }: { open: number; 
       </h2>
       <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <li>
-          <Link href={routes.mistakes} className={card}>
+          <Link href={routes.mistakes} className={cn(card, locked && "plus-tint h-full")}>
             <span>
               <span className="block font-medium">{open > 0 ? `Reattempt ${open} mistake${open === 1 ? "" : "s"}` : "Mistake notebook"}</span>
-              <span className="block text-sm text-fg-muted">{open === 0 ? "No open mistakes" : due > 0 ? `${due} due for a retry` : "None due for a retry yet"}</span>
+              <span className="block text-sm text-fg-muted">
+                {locked ? "Part of Tabby Plus" : open === 0 ? "No open mistakes" : due > 0 ? `${due} due for a retry` : "None due for a retry yet"}
+              </span>
             </span>
-            <Icon name="chevronRight" className="size-4 text-fg-subtle" />
+            {locked ? <PlusBadge /> : <Icon name="chevronRight" className="size-4 text-fg-subtle" />}
           </Link>
         </li>
         <li>

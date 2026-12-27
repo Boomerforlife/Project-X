@@ -68,9 +68,10 @@ export default function StudyPlansPage() {
       <PageHeader
         crumbs={[
           { name: "Home", path: "/" },
-          { name: COPY.studyPlans, path: "/study-plans/" },
+          { name: COPY.accelerated, path: routes.accelerated },
+          { name: COPY.studyPlan, path: routes.studyPlansInfo },
         ]}
-        eyebrow={COPY.studyPlans}
+        eyebrow={COPY.accelerated}
         title="Study plans for JEE, NEET and CUET UG"
         lede="A day-by-day plan built only from your own results: 1 week, 2 weeks or 1 month, starting with your weakest chapters (or units, for CUET UG)."
       />

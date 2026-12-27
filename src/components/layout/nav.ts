@@ -7,12 +7,17 @@ import { DATA_SOURCE } from "@/lib/site";
  * One navigation for the whole site (UX audit 2026-11-28, section E). The header picks items by auth state, not by
  * route: signing in changes what is personalised, never where things live or what they are called.
  *
- * Visitors: Entrance exams ▾ · Practice · Study plans · Pricing. The exams menu lists every exam section that has
+ * Visitors: Entrance exams ▾ · Practice · Accelerated Learning · Pricing. The exams menu lists every exam section that has
  *           published questions (JEE, NEET) plus CUET UG, and ends with the all-exams page (/exams/); Practice is the
  *           cross-exam practice hub (/questions/). Neither favours one exam.
- * Signed in: Home · Practice · PYQs · Notebook · Progress · Leaderboard, scoped to the student's own exam (Study plan and
- *           Account & billing sit in the avatar menu; the exam switcher changes the exam). The phone tab bar keeps the
- *           first five; there the leaderboard is reached from the header's level mark, the menu and Progress.
+ * Signed in: Home · Practice · PYQs · Accelerated Learning · Notebook · Progress · Leaderboard, scoped to the student's
+ *           own exam (Account & billing sits in the avatar menu; the exam switcher changes the exam). The phone tab bar
+ *           keeps five: Accelerated Learning is reached there from the menu and Home, the leaderboard from the header's
+ *           level mark, the menu and Progress.
+ *
+ * The study plan is part of Accelerated Learning: /plan/ and /study-plans/ keep their URLs and light up that item.
+ * Accelerated Learning's papers and notebook are JEE Main, so CUET UG students do not get the item; their plan stays in
+ * the avatar menu and on their dashboard.
  */
 /** `guest`: shown while the session loads and to visitors, so crawlers and visitors get the same exam-neutral links. */
 export type Audience = "guest" | "signedOut" | "signedIn";
@@ -21,6 +26,8 @@ export type NavItem = {
   id: string;
   href: string;
   label: string;
+  /** Shorter label for the crowded signed-in desktop header; `label` stays the accessible name. */
+  short?: string;
   /** Path prefixes that light this item up; the most specific match across the nav wins. */
   match: readonly string[];
   audience: Audience;
@@ -33,17 +40,20 @@ export type NavItem = {
   icon: IconName;
 };
 
+/** Accelerated Learning and the study plan that is part of it. */
+const ACCELERATED_MATCH = ["/accelerated-learning", "/plan", "/study-plans"] as const;
+
 export const NAV: readonly NavItem[] = [
-  { id: "home", href: "/dashboard/", label: COPY.home, match: ["/dashboard", "/plan"], audience: "signedIn", icon: "home" },
+  { id: "home", href: "/dashboard/", label: COPY.home, match: ["/dashboard"], audience: "signedIn", icon: "home" },
   { id: "exams", href: "/exams/", label: "Entrance exams", match: [...TRACKS.map((t) => `/${t}`), "/cuet", "/exams", "/practice", "/tests", "/cbt"], audience: "guest", examsMenu: true, icon: "target" },
   { id: "all-practice", href: "/questions/", label: COPY.practice, match: ["/questions"], audience: "guest", icon: "grid" },
   { id: "practice", href: "/jee/", label: COPY.practice, match: ["/jee", "/practice"], audience: "signedIn", trackScoped: true, icon: "target" },
   { id: "pyqs", href: "/jee/pyq/", label: COPY.pyqs, match: ["/jee/pyq", "/neet/pyq", "/tests", "/cbt"], audience: "signedIn", trackScoped: true, icon: "layers" },
+  { id: "accelerated", href: "/accelerated-learning/", label: COPY.accelerated, short: "Accelerated", match: ACCELERATED_MATCH, audience: "signedIn", desktopOnly: true, icon: "zap" },
   { id: "notebook", href: "/mistakes/", label: COPY.notebook, match: ["/mistakes", "/bookmarks", "/review"], audience: "signedIn", icon: "book" },
   { id: "progress", href: "/progress/", label: COPY.progress, match: ["/progress", "/results"], audience: "signedIn", icon: "chart" },
   { id: "leaderboard", href: "/leaderboard/", label: COPY.leaderboard, match: ["/leaderboard"], audience: "signedIn", desktopOnly: true, icon: "trophy" },
-  { id: "accelerated", href: "/accelerated-learning/", label: COPY.accelerated, match: ["/accelerated-learning"], audience: "signedOut", icon: "zap" },
-  { id: "plans", href: "/study-plans/", label: COPY.studyPlans, match: ["/study-plans"], audience: "signedOut", icon: "list" },
+  { id: "accelerated", href: "/accelerated-learning/", label: COPY.accelerated, match: ACCELERATED_MATCH, audience: "signedOut", icon: "zap" },
   { id: "pricing", href: "/pricing/", label: COPY.pricing, match: ["/pricing"], audience: "signedOut", icon: "zap" },
 ];
 
@@ -56,7 +66,7 @@ export type NavTrack = Track | "cuet";
  * progress.
  */
 const CUET_TABS: Record<string, Pick<NavItem, "href" | "match">> = {
-  home: { href: "/dashboard/cuet/", match: ["/dashboard/cuet", "/plan"] },
+  home: { href: "/dashboard/cuet/", match: ["/dashboard/cuet", "/plan", "/study-plans"] },
   practice: { href: "/cuet/", match: ["/cuet", "/practice/session/cuet"] },
   pyqs: { href: "/cuet/past-papers/", match: ["/cuet/past-papers", "/cuet/mock-tests", "/cbt/cuet", "/results/cuet"] },
   notebook: { href: "/dashboard/cuet/#review", match: [] },
@@ -72,16 +82,20 @@ export type AuthView = "loading" | "signedOut" | "signedIn";
 export function navItems(view: AuthView, opts: { track?: NavTrack } = {}): NavItem[] {
   const track = opts.track ?? "jee";
   const items = NAV.filter((n) => (n.audience === "guest" ? view !== "signedIn" : n.audience === view));
-  if (track === "cuet") return items.map((n) => (n.audience === "signedIn" && CUET_TABS[n.id] ? { ...n, ...CUET_TABS[n.id] } : n));
+  if (track === "cuet") return items.filter((n) => !(n.id === "accelerated" && n.audience === "signedIn")).map((n) => (n.audience === "signedIn" && CUET_TABS[n.id] ? { ...n, ...CUET_TABS[n.id] } : n));
   return items
     .map((n) => (n.trackScoped && track !== "jee" ? { ...n, href: n.href.replace(/^\/jee\//, `/${track}/`), match: n.match.map((m) => m.replace(/^\/jee/, `/${track}`)) } : n));
 }
 
-/** The phone's bottom tabs. The leaderboard has no tab of its own, so it lights Progress, where its link is. */
+/**
+ * The phone's bottom tabs. Pages without a tab of their own light the tab that links to them: the leaderboard lights
+ * Progress, Accelerated Learning and the study plan light Home.
+ */
 export function tabItems(track: NavTrack): NavItem[] {
+  const extra: Record<string, readonly string[]> = { progress: ["/leaderboard"], home: track === "cuet" ? [] : ACCELERATED_MATCH };
   return navItems("signedIn", { track })
     .filter((n) => !n.desktopOnly)
-    .map((n) => (n.id === "progress" ? { ...n, match: [...n.match, "/leaderboard"] } : n));
+    .map((n) => (extra[n.id] ? { ...n, match: [...n.match, ...extra[n.id]!] } : n));
 }
 
 /** `id` is the section's URL root (`/jee/` → "jee"). */

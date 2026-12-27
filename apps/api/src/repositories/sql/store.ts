@@ -372,6 +372,8 @@ export function userRepo(tx: Tx): UserRepo {
       const r = await rows<Record<string, unknown>>(tx, `select m.question_id, m.subject_id, m.chapter_id, m.wrong_count, m.first_wrong_at, m.last_wrong_at, m.resolved_at, m.last_wrong_at::text as _k0 from public.mistakes m where ${c.join(' and ')} order by m.last_wrong_at desc, m.question_id desc limit ${p.add(limit)}`, p.values);
       return keyed(r, 1, 'question_id') as never;
     },
+    countOpenMistakes: async (id) =>
+      Number((await rows<{ n: number }>(tx, 'select count(*)::int as n from public.mistakes where user_id=$1 and resolved_at is null', [id]))[0]?.n ?? 0),
     deleteMistake: async (id, qid) => void (await tx.query(`delete from public.mistakes where user_id=$1 and question_id=$2`, [id, qid])),
     chapterStats: async (id, examId) =>
       (await rows<{ chapter_id: string; subject_id: string; exam_id: string; attempts_count: number; correct_count: number; total_time_ms: number; last_attempt_at: Date }>(

@@ -48,6 +48,7 @@ export const PatternFile = z.object({
       formulas: z.array(z.object({ name: z.string(), latex: z.string() })),
       approach: z.array(z.string()).min(1),
       traps: z.array(z.string()),
+      /** Accepted for old files and ignored: every pattern is stored as PREMIUM. */
       access_tier: z.enum(['FREE', 'PREMIUM']),
       /** Ids of official past questions in the bank. */
       questions: z.array(z.uuid()),
@@ -167,11 +168,11 @@ export async function loadPatterns(tx: SqlTx, input: unknown): Promise<{ chapter
     const slug = `${file.chapter.replace(/^jee-main-/, '')}-${slugify(p.title)}`;
     const id = (await tx.query<{ id: string }>(
       `insert into public.question_patterns (chapter_id, slug, title, asks, concepts, formulas, approach, traps, access_tier)
-       values ($1, $2, $3, $4, $5::jsonb, $6::jsonb, $7::jsonb, $8::jsonb, $9::public.access_tier)
+       values ($1, $2, $3, $4, $5::jsonb, $6::jsonb, $7::jsonb, $8::jsonb, 'PREMIUM')
        on conflict (slug) do update set title = excluded.title, asks = excluded.asks, concepts = excluded.concepts, formulas = excluded.formulas,
          approach = excluded.approach, traps = excluded.traps, access_tier = excluded.access_tier
        returning id`,
-      [chapter.id, slug, p.title, p.asks, JSON.stringify(p.concepts), JSON.stringify(p.formulas), JSON.stringify(p.approach), JSON.stringify(p.traps), p.access_tier],
+      [chapter.id, slug, p.title, p.asks, JSON.stringify(p.concepts), JSON.stringify(p.formulas), JSON.stringify(p.approach), JSON.stringify(p.traps)],
     )).rows[0]!.id;
     keep.push(id);
     const examples = p.representative.filter((x) => ids.includes(x));

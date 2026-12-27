@@ -58,7 +58,7 @@ export function PaperAnalysis({ sessionId }: { sessionId: string }) {
       {s.status === "loading" && <p className="mt-4 text-sm text-fg-muted">Loading analysis…</p>}
       {s.status === "error" && <p className="mt-4 text-sm text-fg-muted">The analysis couldn&rsquo;t load. Reload the page to try again.</p>}
       {s.status === "locked" && (
-        <Card className="mt-4 grid items-center gap-6 border-plus/30 p-5 sm:p-6 md:grid-cols-[1.2fr_1fr]">
+        <Card className="plus-tint mt-4 grid items-center gap-6 p-5 sm:p-6 md:grid-cols-[1.2fr_1fr]">
           <AnalysisPreview className="md:order-last" />
           <div>
             <p className="font-medium">See where the marks went</p>

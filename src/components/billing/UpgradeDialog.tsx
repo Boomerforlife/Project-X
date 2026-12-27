@@ -29,7 +29,7 @@ const PREVIEW: Partial<Record<PlusFeature, (p: { className?: string }) => React.
  */
 export function UpgradeDialog({ feature, onClose }: { feature: PlusFeature | null; onClose: () => void }) {
   return (
-    <Dialog open={feature !== null} onClose={onClose} title={feature ? UPGRADE_COPY[feature].title : ""} className="border-plus/50">
+    <Dialog open={feature !== null} onClose={onClose} title={feature ? UPGRADE_COPY[feature].title : ""} className="plus-tint text-left">
       {feature && <Body feature={feature} onClose={onClose} />}
     </Dialog>
   );

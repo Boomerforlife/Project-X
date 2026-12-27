@@ -19,8 +19,8 @@ export function SiteHeader({ hidden = STATIC_HIDDEN, chrome = true, tabs = true 
         >
           Skip to content
         </a>
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
-          <div className="flex items-center gap-7">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 xl:gap-6">
+          <div className="flex items-center gap-4 xl:gap-7">
             <HomeWordmark />
             <nav aria-label="Primary" className="hidden lg:block">
               <DesktopNav hidden={hidden} />

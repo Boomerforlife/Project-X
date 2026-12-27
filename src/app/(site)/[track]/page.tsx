@@ -35,10 +35,10 @@ const COPY = {
     mainOnly: {
       title: (mocks: boolean) => `Best Online JEE Preparation Platform | Free PYQs${mocks ? " & Mock Tests" : ""} – TabbyPrep`,
       description: (n: string, mocks: boolean) =>
-        `Free to start: chapter-wise JEE Main PYQs, ${mocks ? "previous-year mock tests, " : ""}PYQ answers matched to NTA keys and a mistake notebook. ${n} questions.`,
+        `Free to start: chapter-wise JEE Main PYQs, ${mocks ? "previous-year mock tests, " : ""}PYQ answers matched to NTA keys and progress tracking. ${n} questions.`,
       heading: (mocks: boolean) => `Best online JEE Main preparation with real PYQs${mocks ? " and mock tests" : ""}`,
       lede: (mocks: boolean) =>
-        `TabbyPrep is a free-to-start online JEE preparation platform for JEE Main: practise previous-year questions chapter by chapter, ${mocks ? "sit real papers as mock tests, " : ""}and keep a notebook of what you got wrong.`,
+        `TabbyPrep is a free-to-start online JEE preparation platform for JEE Main: practise previous-year questions chapter by chapter, ${mocks ? "sit real papers as mock tests, " : ""}and see your progress by subject.`,
     },
     lede: "One syllabus, two exams. Practise chapter by chapter, then sit full JEE Main or JEE Advanced papers in the exam-style interface.",
     ledeNoPapers: "One syllabus, two exams. Practise chapter by chapter and check every answer.",

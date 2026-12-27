@@ -19,15 +19,15 @@ export async function patternIndex(db: Db, store: Store, examSlug: string): Prom
   if (!exam?.is_active) throw notFound('Exam');
   const { chapters, cover } = await db.withService(async (tx) => ({
     chapters: (
-      await tx.query<{ chapter_id: string; patterns: number; free: number; questions: number; top: string }>(
+      await tx.query<{ chapter_id: string; patterns: number; questions: number; top: string }>(
         `with p as (
-           select p.id, p.chapter_id, p.title, p.access_tier, count(q.id)::int as n
+           select p.id, p.chapter_id, p.title, count(q.id)::int as n
              from public.question_patterns p
              join public.question_pattern_questions pq on pq.pattern_id = p.id
              join public.questions q on q.id = pq.question_id and ${COUNTED}
             where q.exam_id = $1
             group by p.id)
-         select chapter_id, count(*)::int as patterns, (count(*) filter (where access_tier = 'FREE'))::int as free,
+         select chapter_id, count(*)::int as patterns,
                 sum(n)::int as questions, (array_agg(title order by n desc, title))[1] as top
            from p group by chapter_id`,
         [exam.id],
@@ -55,7 +55,7 @@ export async function patternIndex(db: Db, store: Store, examSlug: string): Prom
       subject: tax.subjectRef(subject),
       chapter: tax.chapterRef(chapter),
       pattern_count: Number(c.patterns),
-      free_count: Number(c.free),
+      free_count: 0, // the notebook is wholly Plus (owner decision 2026-12-27); the field stays for the contract
       question_count: Number(c.questions),
       top_pattern: c.top,
     })),
@@ -63,7 +63,7 @@ export async function patternIndex(db: Db, store: Store, examSlug: string): Prom
 }
 
 type PatternRow = {
-  id: string; slug: string; title: string; asks: string; access_tier: 'FREE' | 'PREMIUM';
+  id: string; slug: string; title: string; asks: string;
   concepts: string[]; formulas: { name: string; latex: string }[]; approach: string[]; traps: string[];
 };
 type LinkRow = QuestionSummaryRow & { pattern_id: string; is_representative: boolean; paper_slug: string; paper_title: string; paper_year: number };
@@ -84,7 +84,7 @@ async function links(tx: SqlTx, patternIds: string[]): Promise<LinkRow[]> {
   return rows;
 }
 
-/** One chapter's patterns, most frequent first. What a Free viewer may not see is left out here, never sent and hidden. */
+/** One chapter's patterns, most frequent first. What a Free viewer may not see (all but titles and counts) is left out here, never sent and hidden. */
 export async function chapterPatterns(db: Db, store: Store, chapterSlug: string, plus: boolean): Promise<ChapterPatterns> {
   const tax = await loadTax(store);
   const chapter = tax.chapterBySlug.get(chapterSlug);
@@ -93,7 +93,7 @@ export async function chapterPatterns(db: Db, store: Store, chapterSlug: string,
   const { patterns, rows, totals } = await db.withService(async (tx) => {
     const patterns = (
       await tx.query<PatternRow>(
-        `select id, slug, title, asks, access_tier::text as access_tier, concepts, formulas, approach, traps from public.question_patterns where chapter_id = $1`,
+        `select id, slug, title, asks, concepts, formulas, approach, traps from public.question_patterns where chapter_id = $1`,
         [chapter.id],
       )
     ).rows;
@@ -122,7 +122,8 @@ export async function chapterPatterns(db: Db, store: Store, chapterSlug: string,
       s.count += 1;
       sittings.set(q.paper_slug, s);
     }
-    const locked = p.access_tier === 'PREMIUM' && !plus;
+    // Every pattern is Plus, whatever its stored access_tier says.
+    const locked = !plus;
     const base = {
       slug: p.slug, title: p.title, locked, count: qs.length, papers: sittings.size,
       years: [...years].map(([year, count]) => ({ year, count })).sort((a, b) => a.year - b.year),
@@ -150,13 +151,13 @@ export async function chapterPatterns(db: Db, store: Store, chapterSlug: string,
   };
 }
 
-/** The pattern a practice session is for. Refuses a Plus pattern to a Free account. */
+/** The pattern a practice session is for. Patterns are Plus only. */
 export async function patternForPractice(db: Db, slug: string, plus: boolean): Promise<{ id: string; chapterId: string }> {
   const row = await db.withService(
     async (tx) =>
-      (await tx.query<{ id: string; chapter_id: string; access_tier: string }>(`select id, chapter_id, access_tier::text as access_tier from public.question_patterns where slug = $1`, [slug])).rows[0],
+      (await tx.query<{ id: string; chapter_id: string }>(`select id, chapter_id from public.question_patterns where slug = $1`, [slug])).rows[0],
   );
   if (!row) throw notFound('Pattern');
-  if (row.access_tier === 'PREMIUM' && !plus) throw premiumRequired('This question pattern is part of Tabby Plus', { feature: 'pattern_notebook' });
+  if (!plus) throw premiumRequired('This question pattern is part of Tabby Plus', { feature: 'pattern_notebook' });
   return { id: row.id, chapterId: row.chapter_id };
 }

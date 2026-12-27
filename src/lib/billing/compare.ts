@@ -29,7 +29,7 @@ export type CompareInput = {
   /** Predicted practice papers that are published (0 total = row hidden). */
   predicted?: { free: number; total: number };
   /** Recurring question patterns that are published (0 total = row hidden). */
-  patterns?: { free: number; total: number };
+  patterns?: { total: number };
   /** Published solutions carry alternatives / shortcuts / common mistakes (Plus-only extras). Off until content has them. */
   solutionExtras?: boolean;
 };
@@ -115,18 +115,25 @@ export function compareGroups(i: CompareInput): CompareGroup[] {
     });
   }
   if (i.patterns?.total) {
-    const { free, total } = i.patterns;
+    // Wholly Plus: the Free column says what stays visible.
     practice.push({
       feature: "Most Repeated Question Notebook",
       detail: "JEE Main question types that keep coming back, chapter by chapter",
-      free: limited(`${free} of ${total} patterns`),
+      free: limited("Pattern names and counts"),
       plus: yes("Every pattern"),
       highlight: "Every pattern in the Most Repeated Question Notebook",
     });
   }
 
   const tracking: CompareRow[] = [
-    { feature: "Bookmarks, review list, mistake notebook", free: yes(), plus: yes() },
+    { feature: "Bookmarks and review list", free: yes(), plus: yes() },
+    {
+      feature: "Mistake notebook",
+      detail: "Wrong answers are saved for everyone; opening and reattempting them needs Plus",
+      free: no(),
+      plus: yes(),
+      highlight: "Mistake notebook: reattempt every question you got wrong",
+    },
     { feature: "Progress, streaks and history", free: yes(), plus: yes() },
   ];
   if (i.adsLive || i.adsPlanned) {
@@ -142,7 +149,7 @@ export function compareGroups(i: CompareInput): CompareGroup[] {
 }
 
 /** Strongest reason to upgrade first; rows not named here follow in table order. */
-const HIGHLIGHT_ORDER = ["Study plan", "Full previous-year papers", "Predicted practice papers", "Most Repeated Question Notebook", "Paper analysis", "Diagnostic report"];
+const HIGHLIGHT_ORDER = ["Study plan", "Full previous-year papers", "Predicted practice papers", "Most Repeated Question Notebook", "Mistake notebook", "Paper analysis", "Diagnostic report"];
 
 /** The "what Plus adds" list for the Plus card. */
 export function plusHighlights(groups: CompareGroup[]): string[] {

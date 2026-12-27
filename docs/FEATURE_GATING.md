@@ -9,14 +9,15 @@ window (`UpgradeDialog`), with words from `src/lib/billing/upgrade-copy.ts`.
 | Feature | Key | Free | Plus | Enforced in |
 |---|---|---|---|---|
 | Predicted papers | `predicted_papers` | Paper 01 | All | `services/practice.ts` (start), `problems/access.ts` (reads, attempts); question pages and lists never serve `paper_only` |
-| Most Repeated Question Notebook | `pattern_notebook` | Top pattern per chapter, three chapters in full; counts for the rest | All, and practice by pattern | `patterns/service.ts`, `services/practice.ts` |
+| Most Repeated Question Notebook | `pattern_notebook` | Pattern names and counts | Everything, and practice by pattern | `patterns/service.ts`, `services/practice.ts` |
+| Mistake notebook | `mistake_notebook` | Wrong answers are recorded; only a count is shown (403 `details.count`) | List, dismiss, practise from mistakes (JEE, NEET, CUET) | `routes/student.ts` (`requireMistakeNotebook`) |
 | Study plan | `study_plan` | Diagnostic and summary | 7, 14 or 30 days, full report | `plans/service.ts` |
 | Paper analysis | `paper_analysis` | Score, subject totals, solutions | Chapters, time, comparison | paper analysis endpoint |
 | Full previous-year papers | `full_papers` | Monthly limit, answered as `429 QUOTA_EXCEEDED` | Unlimited | billing quota |
 | Problem library | `premium_problems` | Free problems, limited versions | All | `problems/access.ts` |
 | Ads | none | Shown on allowed pages | None | `GET /entitlements` |
 
-Always free: chapter practice, answers and written solutions, bookmarks, review list, mistakes, progress, XP and leaderboard.
+Always free: chapter practice, answers and written solutions, bookmarks, review list, progress, XP and leaderboard.
 
 ## States
 

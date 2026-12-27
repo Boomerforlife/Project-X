@@ -153,7 +153,7 @@ export function PractiseSheet({
           <div className="space-y-4 text-sm">
             <p className="text-fg-soft">
               {firstPublicHref ? "You can start right now without an account: questions open one by one, with answers and solutions. " : ""}
-              A free account saves your answers, builds your mistake notebook and unlocks timed tests.
+              A free account saves your answers and progress and unlocks timed tests.
             </p>
             <div className="flex flex-wrap gap-2">
               {firstPublicHref && (

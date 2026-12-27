@@ -6,6 +6,8 @@
  */
 import { PlusBadge } from "@/components/billing/PlusBadge";
 import Link from "next/link";
+import { COPY } from "@/lib/copy";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TabbyMascot } from "@/components/mascot/TabbyMascot";
@@ -183,7 +185,15 @@ function PlanRoot({ s }: { s: S }) {
   const phase: Phase = state.key === runKey ? state.phase : pendingPhase(s);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
+    <div className="mx-auto max-w-5xl px-4 pb-16 pt-3 sm:px-6 sm:pt-10">
+      <Breadcrumbs
+        items={[
+          { name: "Home", path: "/" },
+          { name: COPY.accelerated, path: routes.accelerated },
+          { name: COPY.studyPlan, path: routes.studyPlan },
+        ]}
+      />
+      <div className="mt-4 sm:mt-8" />
       {phase.kind === "loading" && <PageSkeleton />}
       {phase.kind === "error" && (
         <div role="alert" className="mx-auto max-w-md py-16 text-center">
@@ -808,7 +818,7 @@ function formatDate(d: string, short = false) {
   return new Date(`${d}T00:00:00`).toLocaleDateString("en-IN", short ? { day: "numeric", month: "short" } : { weekday: "short", day: "numeric", month: "short" });
 }
 
-/** What a lapsed-Plus student can still do for a task. Chapter practice, the problem library, their mistakes and their own results are free. */
+/** What a lapsed-Plus student can still do for a task. Chapter practice, the problem library and their own results are free; the mistake notebook is Plus. */
 function freeAlternative(it: ItemView, plan: PlanView): { href: string; label: string } | null {
   const track = trackOf(plan.exam);
   switch (it.kind) {
@@ -816,8 +826,6 @@ function freeAlternative(it: ItemView, plan: PlanView): { href: string; label: s
       return it.subject && it.chapter ? { href: routes.chapterPractise(track, it.subject, it.chapter), label: "Practise this chapter" } : null;
     case "TIMED":
       return it.subject && it.chapter ? { href: routes.chapterPractise(track, it.subject, it.chapter, { timed: true }), label: "Timed practice for this chapter" } : null;
-    case "MISTAKES":
-      return { href: routes.mistakes, label: "Open your mistakes" };
     case "PROBLEMS":
       return { href: `${routes.allQuestions}#library`, label: "Open the problem library" };
     case "REVIEW_DIAGNOSTIC":

@@ -20,6 +20,7 @@ import { iso, isoOrNull, paginate } from '../lib/http';
 import { aliasFor } from '../xp/alias';
 import { toQuestionSummary } from '../mappers/question';
 import { TaxIndex } from '../mappers/taxonomy';
+import { premiumRequired } from '../problems/access';
 import type { PageCursor, ProfileRow, QuestionRow, ServiceRepos, Store } from '../repositories/types';
 import type { Out } from './catalog';
 
@@ -86,7 +87,7 @@ export async function patchMe(store: Store, user: AuthUser, body: PatchMeBody): 
   if (body.leaderboard_alias !== undefined) patch.leaderboard_alias = body.leaderboard_alias === null ? null : cleanNickname(body.leaderboard_alias);
   if (body.last_seen_release !== undefined) patch.last_seen_release = body.last_seen_release;
   if (body.consent) {
-    patch.consent_basis = body.consent.basis;
+    if (body.consent.basis) patch.consent_basis = body.consent.basis;
     patch.terms_version = body.consent.terms_version;
     patch.terms_accepted_at = new Date();
   }
@@ -285,6 +286,13 @@ export async function addBookmark(store: Store, user: AuthUser, questionId: stri
 
 export async function removeBookmark(store: Store, user: AuthUser, questionId: string): Promise<void> {
   await store.user({ id: user.id, claims: user.claims }, (u) => u.user.deleteBookmark(user.id, questionId));
+}
+
+/** The mistake notebook is Plus (owner decision 2026-12-27). Wrong answers are still recorded for everyone. */
+export async function requireMistakeNotebook(store: Store, user: AuthUser, plus: boolean): Promise<void> {
+  if (plus) return;
+  const count = await store.user({ id: user.id, claims: user.claims }, (u) => u.user.countOpenMistakes(user.id));
+  throw premiumRequired('The mistake notebook is part of Tabby Plus', { feature: 'mistake_notebook', count });
 }
 
 export async function listMistakes(

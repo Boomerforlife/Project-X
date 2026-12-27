@@ -12,8 +12,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CuetCategory, CuetDashboard, CuetMockSummary, CuetOverview, CuetSubjectDetail, CuetSubjectStats, CuetSubjectSummary } from "@projectx/contracts";
 import { CATEGORY, CATEGORY_ORDER, CONTENT_STATUS, CUET_NAME, CUET_ROUTES, SELECTION_DISCLAIMER, provisionalNote, subjectAccent } from "@/components/cuet/meta";
+import { useEntitlements } from "@/components/ads/AdsProvider";
+import { PlusBadge } from "@/components/billing/PlusBadge";
+import { UpgradeDialog } from "@/components/billing/UpgradeDialog";
+import { plusFeatureOf } from "@/lib/billing/plus-feature";
 import { Button, ButtonLink, inputClass } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
+import { PixelIcon } from "@/components/ui/PixelIcon";
 import { DashboardSkeleton, Segmented, Skeleton } from "@/components/ui/Primitives";
 import { cuetDashboard, cuetMocksForViewer, cuetOverview, cuetSubjectForViewer, setCuetSubjects, startCuetReview } from "@/lib/api/cuet";
 import { isApiError } from "@/lib/api/errors";
@@ -664,13 +669,20 @@ function ReviewSection() {
   const router = useRouter();
   const [busy, setBusy] = useState<"MISTAKES" | "BOOKMARKS" | null>(null);
   const [msg, setMsg] = useState<{ kind: "MISTAKES" | "BOOKMARKS"; text: string; error: boolean } | null>(null);
+  const [upgrade, setUpgrade] = useState(false);
+  const locked = useEntitlements().tier === "FREE";
   const start = async (kind: "MISTAKES" | "BOOKMARKS") => {
+    if (kind === "MISTAKES" && locked) return setUpgrade(true); // the API refuses it either way
     setBusy(kind);
     setMsg(null);
     try {
       const s = await startCuetReview(kind, newUuid());
       router.push(`${CUET_ROUTES.practice}?session=${s.session.id}`);
     } catch (e) {
+      if (plusFeatureOf(e) === "mistake_notebook") {
+        setBusy(null);
+        return setUpgrade(true);
+      }
       const empty = errorReason(e) === "NO_QUESTIONS" || (isApiError(e) && e.status === 422);
       setMsg({
         kind,
@@ -690,9 +702,16 @@ function ReviewSection() {
         Review
       </h2>
       <p className="mt-1 text-fg-muted">Re-practise CUET questions you got wrong or saved. Your JEE/NEET notebook is kept separate.</p>
+      {locked && (
+        <div className="plus-tint mt-4 rounded-xl border border-line bg-surface p-4 text-sm">
+          <PlusBadge className="mr-2 align-middle" />
+          Questions you got wrong are saved. Practising them again is part of Plus. Bookmarks stay free.
+        </div>
+      )}
+      <UpgradeDialog feature={upgrade ? "mistake_notebook" : null} onClose={() => setUpgrade(false)} />
       <div className="mt-4 flex flex-wrap gap-3">
         <Button variant="secondary" onClick={() => void start("MISTAKES")} disabled={busy !== null}>
-          <Icon name="rotate" className="size-4" />
+          {locked ? <PixelIcon name="lock" className="size-4 text-plus" /> : <Icon name="rotate" className="size-4" />}
           {busy === "MISTAKES" ? "Starting…" : "Practise my mistakes"}
         </Button>
         <Button variant="secondary" onClick={() => void start("BOOKMARKS")} disabled={busy !== null}>

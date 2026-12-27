@@ -86,7 +86,7 @@ export function PayLink({ token }: { token: string }) {
         </p>
       ) : null}
       <p className="mt-5 text-xs text-fg-muted">
-        By paying you confirm you are an adult or have a guardian&apos;s consent. Link expires {new Date(link.expires_at).toLocaleDateString("en-IN")}. See the{" "}
+        Under 18? Ask a parent or guardian before you pay. Link expires {new Date(link.expires_at).toLocaleDateString("en-IN")}. See the{" "}
         <Link className="underline" href="/refund-policy/">
           refund policy
         </Link>

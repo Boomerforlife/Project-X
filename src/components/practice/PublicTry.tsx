@@ -245,7 +245,7 @@ export function PublicTry({
             {msg && <span className="ml-1 font-normal text-fg-soft">{msg}</span>}
           </span>
         )}
-        {saved === "saved" && <span className="ml-2 text-fg-muted">{result === "wrong" ? "Saved to your progress and your mistake notebook." : "Saved to your progress."}</span>}
+        {saved === "saved" && <span className="ml-2 text-fg-muted">{result === "wrong" ? "Saved to your progress and your mistakes." : "Saved to your progress."}</span>}
         {saved === "failed" && <span className="ml-2 text-fg-muted">Couldn&rsquo;t save this one to your account.</span>}
       </p>
 
@@ -299,7 +299,7 @@ function SignupPrompt({ count, onClose }: { count: number; onClose: () => void }
           You&rsquo;ve practised {count} questions
         </h2>
         <p className="mt-2 text-fg-soft">
-          Create a free account to save your answers, collect the ones you got wrong in a mistake notebook, and pick up where
+          Create a free account to save your answers, bookmark the ones to revisit, and pick up where
           you left off on any device.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">

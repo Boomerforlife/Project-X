@@ -599,6 +599,8 @@ export interface UserRepo {
     after: PageCursor | null,
     limit: number,
   ): Promise<Keyed<MistakeRow>[]>;
+  /** Open (unresolved) mistakes: all a Free student is told about their notebook. */
+  countOpenMistakes(userId: string): Promise<number>;
   deleteMistake(userId: string, questionId: string): Promise<void>;
   chapterStats(userId: string, examId: string): Promise<ChapterStatRow[]>;
   listAttempts(

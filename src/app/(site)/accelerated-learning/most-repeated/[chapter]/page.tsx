@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props) {
     const top = d.patterns[0]!;
     return pageMetadata({
       title: `${d.chapter.name}: most repeated JEE Main question types`,
-      description: `${d.patterns.length} question types that recur in JEE Main ${d.chapter.name}. The most asked, "${top.title}", came up ${top.count} times in ${top.papers} papers. With approach, formulas and traps.`,
+      description: `${d.patterns.length} question types that recur in JEE Main ${d.chapter.name}. The most asked, "${top.title}", came up ${top.count} times in ${top.papers} papers. Approach, formulas and traps are in Tabby Plus.`,
       path: routes.mostRepeatedChapter(keyOf(d)),
     });
   });

@@ -50,7 +50,7 @@ export async function SiteFooter() {
         { href: "/exams/", label: "Entrance exams" },
         { href: "/cuet/", label: "CUET UG" },
         { href: "/accelerated-learning/", label: "Accelerated Learning" },
-        { href: "/study-plans/", label: "Study plans" },
+        { href: "/study-plans/", label: "Study plan", sub: true },
         { href: "/resources/", label: "Resources" },
         { href: "/pricing/", label: "Pricing" },
       ],
@@ -97,7 +97,7 @@ export async function SiteFooter() {
             <h2 className="mb-3 font-pixel text-[0.7rem] uppercase tracking-widest text-fg-subtle">{col.title}</h2>
             <ul className="space-y-2 text-sm max-md:space-y-0">
               {col.links.map((l) => (
-                <li key={l.href}>
+                <li key={l.href} className={"sub" in l ? "pl-3" : undefined}>
                   <Link href={l.href} className="text-fg-muted hover:text-fg max-md:flex max-md:min-h-10 max-md:items-center">
                     {l.label}
                   </Link>

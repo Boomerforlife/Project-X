@@ -24,7 +24,7 @@ export function DiagnosticResultCta({ correct, total }: { correct: number; total
     { text: "A 1-week, 2-week or 1-month plan from your results", plus: true },
   ];
   return (
-    <section aria-labelledby="diag-cta-h" className="surface edge-sheen rise mt-4 grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
+    <section aria-labelledby="diag-cta-h" className={cn("surface edge-sheen rise mt-4 grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center", !full && "plus-tint")}>
       <div className="min-w-0">
         <p className="eyebrow flex items-center gap-2">
           <PixelIcon name="check" className="size-3.5 text-ok" /> Diagnostic complete · {correct} of {total} correct

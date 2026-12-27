@@ -59,8 +59,8 @@ function Card() {
       >
         <ul className="mt-3 hidden space-y-1.5 text-sm text-fg-muted sm:block">
           <li>Your answers and progress, saved</li>
-          <li>A mistake notebook that fills itself</li>
           <li>Bookmarks and a review list</li>
+          <li>Full papers every month</li>
         </ul>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <ButtonLink href={routes.signup(back)} size="sm" pixel>

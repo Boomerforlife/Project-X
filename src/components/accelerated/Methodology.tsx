@@ -23,8 +23,8 @@ export function Methodology({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
         <div>
           <dt className="font-medium">Evidence</dt>
           <dd className="mt-1 text-fg-muted">
-            Chapter weights come from the JEE Main papers of 2024, 2025 and 2026 in our library, with the two latest years counting double. From 2025 and 2026 we
-            hold only April-session papers, and 2022 and 2023 are missing.
+            We counted the chapter of about 8,000 questions from every JEE Main session between June 2022 and April 2026. The 2025 and 2026 sessions count most, 2024
+            half as much, and 2022 and 2023 least, because the syllabus changed after them.
           </dd>
         </div>
         <div>
@@ -62,7 +62,7 @@ export function Methodology({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
             {s.label}
           </a>
         ))}
-        {" and the "}
+        {", MathonGo’s chapter-wise question lists for each session, and the "}
         <Link href={routes.pyq("jee")} className="text-fg underline underline-offset-4">
           past papers on this site
         </Link>

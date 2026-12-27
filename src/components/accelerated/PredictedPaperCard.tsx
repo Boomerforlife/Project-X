@@ -11,7 +11,7 @@ export const paperNumber = (slug: string) => slug.slice(-2);
 
 export function PredictedPaperCard({ paper: p }: { paper: PredictedPaper }) {
   return (
-    <li className={cn("relative flex h-full flex-col rounded-xl border bg-surface p-5 transition-colors", p.plus ? "border-plus/40 hover:border-plus" : "border-line-strong hover:border-fg")}>
+    <li className={cn("relative flex h-full flex-col rounded-xl border bg-surface p-5 transition-colors", p.plus ? "plus-tint border-line hover:border-plus" : "border-line-strong hover:border-fg")}>
       <div className="flex items-center justify-between gap-3">
         <span className="font-pixel text-xs uppercase tracking-widest text-fg-muted">Paper {paperNumber(p.slug)}</span>
         {p.plus ? <PlusBadge /> : <span className="pixel-corners inline-flex h-5 items-center bg-surface-3 px-1.5 font-pixel text-[9px] uppercase tracking-wider">Free</span>}

@@ -48,6 +48,11 @@ describe("pricing comparison (only what the server enforces and this build shows
     expect(h.at(-1)).toMatch(/^No ads/);
   });
 
+  it("sells the mistake notebook as Plus and keeps bookmarks free", () => {
+    expect(feature(base, "Mistake notebook")?.free.kind).toBe("no");
+    expect(feature(base, "Bookmarks and review list")?.free.kind).toBe("yes");
+  });
+
   it("highlights only rows where Plus adds something", () => {
     const h = plusHighlights(compareGroups(base));
     expect(h).toContain("Every version of each library problem");
@@ -56,9 +61,9 @@ describe("pricing comparison (only what the server enforces and this build shows
   });
 
   it("lists predicted papers and the pattern notebook only with published counts", () => {
-    expect(feature({ ...base, papersVisible: true, predicted: { free: 0, total: 0 }, patterns: { free: 0, total: 0 } }, "Predicted practice papers")).toBeUndefined();
-    const i = { ...base, papersVisible: true, predicted: { free: 1, total: 3 }, patterns: { free: 79, total: 457 } };
+    expect(feature({ ...base, papersVisible: true, predicted: { free: 0, total: 0 }, patterns: { total: 0 } }, "Predicted practice papers")).toBeUndefined();
+    const i = { ...base, papersVisible: true, predicted: { free: 1, total: 3 }, patterns: { total: 457 } };
     expect(feature(i, "Predicted practice papers")?.free.text).toBe("1 of 3");
-    expect(feature(i, "Most Repeated Question Notebook")?.free.text).toBe("79 of 457 patterns");
+    expect(feature(i, "Most Repeated Question Notebook")?.free.text).toBe("Pattern names and counts");
   });
 });

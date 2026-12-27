@@ -161,7 +161,7 @@ export default async function PracticeIndexPage() {
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface p-6">
             <div>
               <h2 className="text-lg font-semibold">Keep your progress</h2>
-              <p className="mt-1 text-sm text-fg-muted">A free account saves your answers, collects your mistakes and unlocks timed tests.</p>
+              <p className="mt-1 text-sm text-fg-muted">A free account saves your answers and progress and unlocks timed tests.</p>
             </div>
             <ButtonLink href={routes.signup(routes.practiceAll())}>Create a free account</ButtonLink>
           </div>

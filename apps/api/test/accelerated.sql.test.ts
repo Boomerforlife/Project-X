@@ -152,15 +152,13 @@ describe('predicted papers', () => {
 });
 
 describe('question patterns', () => {
-  it('a visitor and an expired account see a locked pattern without its content', async () => {
-    const expired = await user('expired');
-    for (const t of [undefined, expired.t]) {
+  it('a visitor, a Free and an expired account see titles and counts only, even for a row stored as FREE', async () => {
+    await sql(`update question_patterns set access_tier = 'FREE' where title = 'Open one'`);
+    for (const t of [undefined, (await user()).t, (await user('expired')).t]) {
       const d = (await j(await h.req(`/patterns/${CHAPTER}`, t ? { token: t } : {}))).data;
-      const [open, locked] = ['Open one', 'Locked one'].map((x) => d.patterns.find((p: { title: string }) => p.title === x));
-      expect(open).toMatchObject({ locked: false, count: 3, papers: 1, asks: 'asks Open one' });
-      expect(open.questions).toHaveLength(3);
-      expect(locked).toMatchObject({ locked: true, count: 3, asks: null, approach: [], questions: [], sittings: [] });
-      expect(JSON.stringify(d)).not.toContain('asks Locked one');
+      expect(d.patterns).toHaveLength(2);
+      for (const p of d.patterns) expect(p).toMatchObject({ locked: true, count: 3, asks: null, approach: [], questions: [], sittings: [] });
+      expect(JSON.stringify(d)).not.toContain('asks ');
     }
   });
   it('Plus sees everything, and the locked version is not cached for everyone', async () => {
@@ -169,25 +167,29 @@ describe('question patterns', () => {
     expect(r.headers.get('cache-control') ?? '').not.toContain('public');
     expect((await j(r)).data.patterns.every((p: { locked: boolean }) => !p.locked)).toBe(true);
   });
-  it('practising a pattern uses only its questions, and a locked one needs Plus', async () => {
-    const free = await user();
-    const slugs = await sql<{ slug: string; access_tier: string }>(`select slug, access_tier from question_patterns`);
-    const go = (t: string, pattern: string) =>
-      h.req('/practice/sessions', { method: 'POST', token: t, json: { client_request_id: crypto.randomUUID(), mode: 'CHAPTER', exam: 'jee-main', chapter: CHAPTER, pattern, size: 20 } });
-    const open = await go(free.t, slugs.find((s) => s.access_tier === 'FREE')!.slug);
-    expect(open.status).toBe(201);
-    expect((await j(open)).data.questions.map((q: { id: string }) => q.id).sort()).toEqual(pyqs.slice(0, 3).sort());
-    const lockedSlug = slugs.find((s) => s.access_tier === 'PREMIUM')!.slug;
-    const no = await go(free.t, lockedSlug);
+  it('practising a pattern needs Plus and uses only its questions', async () => {
+    const [open] = await sql<{ slug: string }>(`select slug from question_patterns where title = 'Open one'`);
+    const go = (t: string) =>
+      h.req('/practice/sessions', { method: 'POST', token: t, json: { client_request_id: crypto.randomUUID(), mode: 'CHAPTER', exam: 'jee-main', chapter: CHAPTER, pattern: open!.slug, size: 20 } });
+    const no = await go((await user()).t);
     expect(no.status).toBe(403);
     expect((await j(no)).error.details.feature).toBe('pattern_notebook');
-    expect((await go((await user('active')).t, lockedSlug)).status).toBe(201);
+    const yes = await go((await user('active')).t);
+    expect(yes.status).toBe(201);
+    expect((await j(yes)).data.questions.map((q: { id: string }) => q.id).sort()).toEqual(pyqs.slice(0, 3).sort());
   });
-  it('the index lists the chapter with its free count', async () => {
+  it('the index lists the chapter with no free patterns', async () => {
     const d = (await j(await h.req('/patterns?exam=jee-main'))).data;
     expect(d.chapters).toHaveLength(1);
-    expect(d.chapters[0]).toMatchObject({ pattern_count: 2, free_count: 1, question_count: 6 });
+    expect(d.chapters[0]).toMatchObject({ pattern_count: 2, free_count: 0, question_count: 6 });
     expect(d.coverage).toMatchObject({ questions: 6, papers: 1, years: [2025] });
+  });
+});
+
+describe('pattern loader', () => {
+  it('stores every pattern as Plus, whatever the file says', async () => {
+    await db.withService((tx) => loadPatterns(tx, { chapter: CHAPTER, patterns: [{ title: 'Open one', asks: 'asks Open one', concepts: [], formulas: [], approach: ['do'], traps: [], access_tier: 'FREE', questions: pyqs.slice(0, 3), representative: [] }] }));
+    expect(await sql(`select access_tier::text as t from question_patterns`)).toEqual([{ t: 'PREMIUM' }]);
   });
 });
 
@@ -200,6 +202,15 @@ describe('sign-up declaration', () => {
     expect(p).toMatchObject({ consent_basis: 'GUARDIAN', terms_version: '2026-12' });
     expect(p!.at).not.toBeNull();
     expect((await h.req('/users/me', { method: 'PATCH', token: u.t, json: { consent: { basis: 'NOPE', terms_version: 'x' } } })).status).toBeGreaterThanOrEqual(400);
+  });
+
+  it('accepts terms without a basis: consent_basis stays null, terms_version and time are saved', async () => {
+    const u = await user();
+    const r = await h.req('/users/me', { method: 'PATCH', token: u.t, json: { consent: { terms_version: '2026-12' } } });
+    expect(r.status).toBe(200);
+    const [p] = await sql<{ consent_basis: string | null; terms_version: string; at: Date | null }>(`select consent_basis, terms_version, terms_accepted_at as at from profiles where id = $1`, [u.id]);
+    expect(p).toMatchObject({ consent_basis: null, terms_version: '2026-12' });
+    expect(p!.at).not.toBeNull();
   });
 });
 

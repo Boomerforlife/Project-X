@@ -136,7 +136,7 @@ function Hero({ exams, tryHref, nums }: { exams: string[]; tryHref: string; nums
           </h1>
           <p className="mt-4 max-w-md text-base leading-relaxed text-fg-muted sm:mt-6 sm:text-lg">
             Practise real previous-year questions for your entrance exam{FULL_PAPERS ? ", sit full papers in an exam-style CBT" : ""}, check every answer against
-            the official key, and keep the mistakes worth revisiting in one place. Free to start, and you can try a question without an account.
+            the official key, and bookmark the questions worth revisiting. Free to start, and you can try a question without an account.
           </p>
           {entrances.length > 0 && (
             <nav aria-label="Choose your entrance exam" className="mt-6 sm:mt-8">
@@ -250,7 +250,7 @@ function HowItWorks() {
             </div>
           </div>
         </LoopStep>
-        <LoopStep n={3} title="Improve" body="Wrong answers land in your mistake notebook automatically. Tag why you slipped, then reattempt them later.">
+        <LoopStep n={3} title="Improve" body="Wrong answers are saved automatically. With Plus, tag why you slipped in the mistake notebook, then reattempt them.">
           <ul className="space-y-2 text-sm">
             {[
               ["Rotational Motion", "Calculation error", "text-physics"],
@@ -558,8 +558,8 @@ function CommonQuestions({ facts }: { facts?: TrackFacts }) {
       a: (
         <>
           {SITE.name} is an independent online entrance exam preparation site for JEE Main, NEET (UG) and CUET UG. It collects previous-year questions (PYQs)
-          chapter by chapter, or subject by subject for CUET, so you can practise one topic at a time, check each answer, and keep a notebook of the questions
-          you got wrong. <Link href="/about/">More about {SITE.name}</Link>.
+          chapter by chapter, or subject by subject for CUET, so you can practise one topic at a time, check each answer, and bookmark the ones
+          you want to revisit. <Link href="/about/">More about {SITE.name}</Link>.
         </>
       ),
     },
@@ -567,8 +567,8 @@ function CommonQuestions({ facts }: { facts?: TrackFacts }) {
       q: "Is it free?",
       a: (
         <>
-          Yes. You can start answering chapter questions right away, without an account. A free account keeps your progress and mistake notebook, with
-          unlimited practice{FULL_PAPERS ? " and a few full papers in the exam-style CBT each month" : ""}. An optional paid plan adds more:{" "}
+          Yes. You can start answering chapter questions right away, without an account. A free account keeps your progress and bookmarks, with
+          unlimited practice{FULL_PAPERS ? " and a few full papers in the exam-style CBT each month" : ""}. An optional paid plan adds more, including the mistake notebook:{" "}
           <Link href="/pricing/">see what each plan includes</Link>.
         </>
       ),

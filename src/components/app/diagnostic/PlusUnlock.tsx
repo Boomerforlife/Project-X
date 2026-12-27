@@ -16,7 +16,7 @@ import { routes } from "@/lib/routes";
 export function PlusUnlock({ title, body, highlights, next = routes.studyPlan }: { title: string; body: string; highlights: string[]; next?: string }) {
   const { paymentsEnabled } = useEntitlements();
   return (
-    <div className="surface edge-sheen rise mt-4 overflow-hidden p-0 [--sheen:var(--plus)]">
+    <div className="surface plus-tint edge-sheen rise mt-4 overflow-hidden p-0 [--sheen:var(--plus)]">
       <div className="grid lg:grid-cols-[1fr_1.1fr]">
         {/* Placeholder rows behind frosted glass: the shape of the full breakdown, none of its content. */}
         <div aria-hidden className="relative hidden border-r border-line lg:block">
@@ -52,7 +52,7 @@ export function PlusUnlock({ title, body, highlights, next = routes.studyPlan }:
           {paymentsEnabled ? (
             <div className="mt-7 flex flex-wrap items-center gap-4">
               <span className="plus-glow inline-flex">
-                <Link href={routes.pricing(next)} className={buttonClass({ size: "lg", pixel: true, className: "group" })}>
+                <Link href={routes.pricing(next)} className={buttonClass({ variant: "plus", size: "lg", pixel: true, className: "group" })}>
                   Unlock with Plus <Icon name="arrowRight" className="cta-arrow size-4" />
                 </Link>
               </span>

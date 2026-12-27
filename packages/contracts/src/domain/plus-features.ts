@@ -9,6 +9,7 @@ export const PlusFeatureSchema = z
   .enum([
     'predicted_papers',
     'pattern_notebook',
+    'mistake_notebook',
     'study_plan',
     'paper_analysis',
     'full_papers',

@@ -29,12 +29,12 @@ async function loadPricing() {
   cacheLife({ stale: 60, revalidate: 300, expire: 3600 });
   cacheTag("web", "billing:plans");
   const [data, free, papers, index] = await Promise.all([plans(), freeTierEntitlements(), getPredictedPapers().catch(() => []), getPatternIndex().catch(() => null)]);
-  const sum = (k: "free_count" | "pattern_count") => (index?.chapters ?? []).reduce((n, c) => n + c[k], 0);
+  const patternTotal = (index?.chapters ?? []).reduce((n, c) => n + c.pattern_count, 0);
   return {
     data,
     free,
     predicted: { free: papers.filter((p) => !p.plus).length, total: papers.length },
-    patterns: { free: sum("free_count"), total: sum("pattern_count") },
+    patterns: { total: patternTotal },
   };
 }
 
@@ -53,7 +53,7 @@ export default async function PricingPage() {
     {
       q: "What stays free?",
       a:
-        "Every practice question with its answer (and step-by-step solution where one is written), bookmarks, the review list, the mistake notebook, progress tracking, and the diagnostic with its summary. Study plans are part of Plus." +
+        "Every practice question with its answer (and step-by-step solution where one is written), bookmarks, the review list, progress tracking, and the diagnostic with its summary. Study plans and the mistake notebook are part of Plus." +
         (FULL_PAPERS && data ? ` Free accounts also get ${data.free.full_papers_per_month} full papers a month.` : ""),
     },
     { q: "Does it renew automatically?", a: "No. Every pass is a single payment. When it ends you go back to Free; your history, bookmarks, plans and results stay." },

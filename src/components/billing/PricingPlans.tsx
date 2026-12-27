@@ -148,7 +148,7 @@ export function PricingPlans({ data, groups, highlights }: { data: BillingPlans;
         </section>
 
         {/* Plus: the featured plan. Elevated, accent border, pass picker, one clear action. */}
-        <section aria-labelledby="plus-h" className="relative flex flex-col rounded-2xl border border-plus/50 bg-surface p-6 shadow-[0_0_0_4px_color-mix(in_srgb,var(--plus)_8%,transparent)] max-sm:shadow-none sm:p-7">
+        <section aria-labelledby="plus-h" className="plus-tint relative flex flex-col rounded-2xl border border-line bg-surface p-6 shadow-[0_0_0_4px_color-mix(in_srgb,var(--plus)_8%,transparent)] max-sm:shadow-none sm:p-7">
           <div className="flex flex-wrap items-center gap-3">
             <PlusBadge size="md" />
             <h2 id="plus-h" className="font-display text-xl font-semibold">
@@ -217,8 +217,7 @@ export function PricingPlans({ data, groups, highlights }: { data: BillingPlans;
                   label={isPlus ? `Add ${passLength(plan.duration_days)} for ${formatInr(plan.price_paise)}` : `Get Plus for ${formatInr(plan.price_paise)}`}
                 />
                 <p className="mt-2 text-center text-xs text-fg-muted">
-                  One payment for {passLength(plan.duration_days)}. No auto-renewal. Secure checkout by Razorpay. Under 18? Your parent or guardian needs to agree to the purchase; they
-                  can also pay from a link you create in Account &amp; billing.
+                  One payment for {passLength(plan.duration_days)}. No auto-renewal. Secure checkout by Razorpay. Under 18? Ask a parent or guardian before you pay.
                 </p>
               </div>
             </>

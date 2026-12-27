@@ -100,7 +100,7 @@ export const guide: Guide = {
         },
         {
           type: "p",
-          text: "Previous year questions show how the exam frames problems. Our guide to practising previous year questions explains how to use them by chapter and as full papers. For structured sets organised by chapter, you can practise on TabbyPrep by subject, then reattempt your mistakes later from the mistake notebook.",
+          text: "Previous year questions show how the exam frames problems. Our guide to practising previous year questions explains how to use them by chapter and as full papers. For structured sets organised by chapter, you can practise on TabbyPrep by subject, then, with Plus, reattempt your mistakes later from the mistake notebook.",
         },
         {
           type: "ul",

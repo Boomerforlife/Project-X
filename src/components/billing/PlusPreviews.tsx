@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
  */
 function Frame({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
   return (
-    <div aria-hidden className={cn("rounded-xl border border-line bg-bg/60 p-4", className)}>
+    <div aria-hidden className={cn("plus-tint rounded-xl border border-line bg-surface p-4", className)}>
       <div className="flex items-center justify-between">
         <span className="text-xs text-fg-muted">{label}</span>
         <span className="font-pixel text-[0.6rem] uppercase tracking-[0.15em] text-fg-subtle">Example</span>

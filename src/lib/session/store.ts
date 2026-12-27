@@ -261,7 +261,14 @@ async function loadPrivate(exam: ExamId) {
         bookmarks.value.filter((b) => ownExam(b.question)).map((b) => (registry.stubFromSummary(b.question), [b.question.id, b.created_at])),
       );
     }
-    if (mistakes.status === "fulfilled") next.mistakes = mistakesFrom(mistakes.value.filter((m) => ownExam(m.question)));
+    if (mistakes.status === "fulfilled") {
+      next.mistakes = mistakesFrom(mistakes.value.filter((m) => ownExam(m.question)));
+      delete next.mistakesLocked;
+    } else if (plusFeatureOf(mistakes.reason) === "mistake_notebook" && isApiError(mistakes.reason)) {
+      // Without Plus the list is refused; only the count comes back. Drop anything kept from a lapsed pass.
+      next.mistakes = {};
+      next.mistakesLocked = (mistakes.reason.details as { count?: number } | undefined)?.count ?? 0;
+    }
     // (mistakesFrom applies the local category overlay and registers list stubs)
     return next;
   });
@@ -1343,7 +1350,7 @@ function examPreferences(cuet: boolean, exam: ExamId) {
   return cuet ? [{ exam: CUET_SLUG, is_primary: true }, { exam: examToApi(exam), is_primary: false }] : [{ exam: examToApi(exam), is_primary: true }];
 }
 
-export async function completeOnboarding(patch: Partial<DemoUser>, consent?: "ADULT" | "GUARDIAN"): Promise<void> {
+export async function completeOnboarding(patch: Partial<DemoUser>): Promise<void> {
   if (!state.user) return;
   const firstTime = !state.user.onboarded;
   const user = { ...state.user, ...patch };
@@ -1355,7 +1362,8 @@ export async function completeOnboarding(patch: Partial<DemoUser>, consent?: "AD
     ...(patch.classLevel !== undefined ? { class_level: patch.classLevel } : {}),
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata",
     onboarding_completed: true,
-    ...(consent ? { consent: { basis: consent, terms_version: TERMS_VERSION } } : {}),
+    // Accepting the Terms is recorded silently: signing up or in is the acceptance (no age choice).
+    consent: { terms_version: TERMS_VERSION },
     // A new student gets onboarding, not a list of what changed before they arrived.
     ...(firstTime && state.user.lastSeenRelease !== undefined ? { last_seen_release: RELEASE.id } : {}),
   };

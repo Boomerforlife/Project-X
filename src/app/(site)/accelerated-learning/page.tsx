@@ -19,6 +19,13 @@ export const metadata = pageMetadata({
   path: routes.accelerated,
 });
 
+/** The three parts, shown side by side with the same weight. */
+const PARTS = [
+  { href: "#papers-h", icon: "monitor", name: "Predicted papers", line: "Three full-length practice papers. Paper 01 is free.", plus: false },
+  { href: "#repeat-h", icon: "rotate", name: "Most Repeated Question Notebook", line: "The question types that keep coming back, chapter by chapter.", plus: true },
+  { href: "#plan-h", icon: "list", name: "Study plan", line: "Daily tasks built from your own results.", plus: true },
+] as const;
+
 const PLANS = [
   { days: "1 week", use: "The final push", body: "Your weakest chapters and a checkpoint on day 7." },
   { days: "2 weeks", use: "A focused revision", body: "Weak chapters come back several times, with two checkpoints." },
@@ -44,8 +51,26 @@ export default async function AcceleratedLearningPage() {
         lede="Know what comes up, practise it at full length, and follow a plan built from your own results."
       />
       <div className="mx-auto max-w-6xl space-y-16 px-4 py-10 sm:px-6 sm:py-14">
+        <div>
+          <p className="text-sm text-fg-muted">Preparing for NEET? The study plan works for NEET. The papers and the notebook are JEE Main only for now.</p>
+          <ul className="mt-4 grid gap-4 md:grid-cols-3">
+            {PARTS.map((p) => (
+              <li key={p.name}>
+                <a href={p.href} className={cn("surface-flat flex h-full flex-col p-5 transition-colors hover:border-line-strong", p.plus && "plus-tint")}>
+                  <span className="flex items-center justify-between gap-2">
+                    <Icon name={p.icon} className="size-5 text-fg-muted" />
+                    {p.plus && <PlusBadge />}
+                  </span>
+                  <span className="mt-3 font-semibold">{p.name}</span>
+                  <span className="mt-1 text-sm text-fg-muted">{p.line}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
         <section aria-labelledby="papers-h">
-          <h2 id="papers-h" className="text-2xl font-semibold sm:text-3xl">
+          <h2 id="papers-h" className="scroll-mt-20 text-2xl font-semibold sm:text-3xl">
             Predicted practice papers
           </h2>
           <p className="mt-2 max-w-2xl text-fg-muted">
@@ -69,7 +94,7 @@ export default async function AcceleratedLearningPage() {
         </section>
 
         <section aria-labelledby="repeat-h">
-          <h2 id="repeat-h" className="text-2xl font-semibold sm:text-3xl">
+          <h2 id="repeat-h" className="scroll-mt-20 text-2xl font-semibold sm:text-3xl">
             Most Repeated Question Notebook
           </h2>
           <p className="mt-2 max-w-2xl text-fg-muted">
@@ -99,7 +124,7 @@ export default async function AcceleratedLearningPage() {
                   All {index.chapters.length} chapters
                 </ButtonLink>
                 <p className="text-sm text-fg-muted">
-                  {patterns} patterns from {index.coverage.papers} past papers. The top one in every chapter is free; <PlusBadge className="align-middle" /> opens the rest.
+                  {patterns} patterns from {index.coverage.papers} past papers. See what each chapter repeats for free; <PlusBadge className="align-middle" /> opens the questions and methods.
                 </p>
               </div>
             </>
@@ -109,13 +134,13 @@ export default async function AcceleratedLearningPage() {
         </section>
 
         <section aria-labelledby="plan-h">
-          <h2 id="plan-h" className="flex flex-wrap items-center gap-3 text-2xl font-semibold sm:text-3xl">
-            Personal study plan <PlusBadge />
+          <h2 id="plan-h" className="scroll-mt-20 flex flex-wrap items-center gap-3 text-2xl font-semibold sm:text-3xl">
+            Study plan <PlusBadge />
           </h2>
           <p className="mt-2 max-w-2xl text-fg-muted">
             Take the free diagnostic, then get daily tasks that start with your weakest chapters and adjust after every session. Already have a plan? It opens where you left off.
           </p>
-          <dl className="mt-6 grid gap-x-8 gap-y-5 border-y border-line py-5 sm:grid-cols-3">
+          <dl className="surface-flat plus-tint mt-6 grid gap-x-8 gap-y-5 p-5 sm:grid-cols-3">
             {PLANS.map((p) => (
               <div key={p.days}>
                 <dt className="font-medium">
@@ -126,7 +151,7 @@ export default async function AcceleratedLearningPage() {
             ))}
           </dl>
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <ButtonLink href={routes.studyPlan}>
+            <ButtonLink href={routes.studyPlan} variant="plus">
               Open my study plan <Icon name="arrowRight" className="size-4" />
             </ButtonLink>
             <Link href="/study-plans/" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">

@@ -1,7 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createMemoryRateLimiter } from '@projectx/edge';
 import { PRACTICE_FORBIDDEN_KEYS } from '@projectx/contracts';
 import { IDS, allKeys, id, memoryHarness, token } from './helpers';
+
+// The memory harness has no billing tables: Plus is whoever is in this set.
+const plus = vi.hoisted(() => new Set<string>());
+vi.mock('../src/billing/service', async (original) => ({ ...(await original<typeof import('../src/billing/service')>()), isPlus: async (_d: unknown, userId: string) => plus.has(userId) }));
 
 type J = { data?: any; meta?: any; error?: any }; // eslint-disable-line @typescript-eslint/no-explicit-any
 const j = async (r: Response): Promise<J> => (await r.json()) as J;
@@ -174,7 +178,13 @@ describe('practice', () => {
     // mode requirements and no-eligible
     const bad = await req('/practice/sessions', { method: 'POST', token: t, json: { client_request_id: id(7002), mode: 'TOPIC', exam: 'jee-main' } });
     expect(bad.status).toBe(400);
-    const none = await req('/practice/sessions', { method: 'POST', token: t, json: { client_request_id: id(7003), mode: 'MISTAKES', exam: 'jee-main' } });
+    const mistakeBody = { client_request_id: id(7003), mode: 'MISTAKES', exam: 'jee-main' };
+    const locked = await req('/practice/sessions', { method: 'POST', token: t, json: mistakeBody });
+    expect(locked.status).toBe(403);
+    expect((await j(locked)).error.details).toEqual({ reason: 'PREMIUM_REQUIRED', feature: 'mistake_notebook', count: 0 });
+    plus.add(IDS.user);
+    const none = await req('/practice/sessions', { method: 'POST', token: t, json: mistakeBody });
+    plus.delete(IDS.user);
     expect(none.status).toBe(422);
     expect((await j(none)).error.details).toEqual({ reason: 'NO_QUESTIONS' });
     // other users get 404
@@ -273,6 +283,12 @@ describe('student endpoints', () => {
     for (let i = 0; i < 5; i++) {
       await req('/practice/attempts', { method: 'POST', token: t, json: { client_attempt_id: id(9000 + i), question_id: IDS.qSingle, response: { type: 'SINGLE_MCQ', option_id: wrong } } });
     }
+    // Recorded on Free, but only Plus may read or change the notebook.
+    for (const r of [await req('/users/me/mistakes', { token: t }), await req(`/users/me/mistakes/${IDS.qSingle}`, { method: 'DELETE', token: t })]) {
+      expect(r.status).toBe(403);
+      expect((await j(r)).error.details).toEqual({ reason: 'PREMIUM_REQUIRED', feature: 'mistake_notebook', count: 1 });
+    }
+    plus.add(IDS.user);
     const mistakes = await j(await req('/users/me/mistakes', { token: t }));
     expect(mistakes.data[0].wrong_count).toBe(5);
     const prog = await j(await req('/users/me/progress?exam=jee-main', { token: t }));
@@ -285,6 +301,7 @@ describe('student endpoints', () => {
     expect(hist.data).toHaveLength(5);
     expect((await req(`/users/me/mistakes/${IDS.qSingle}`, { method: 'DELETE', token: t })).status).toBe(204);
     expect((await j(await req('/users/me/mistakes', { token: t }))).data).toHaveLength(0);
+    plus.delete(IDS.user);
     // another user sees nothing
     const t2 = await token(IDS.user2);
     expect((await j(await req('/users/me/attempts', { token: t2 }))).data).toHaveLength(0);

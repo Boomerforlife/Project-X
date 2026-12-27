@@ -38,15 +38,14 @@ export default function TermsPage() {
 
         <LegalSection title="Accepting these terms">
           <p>
-            By creating an account or using the site, you agree to these terms and to our{" "}
-            <Link href="/privacy/">privacy policy</Link>. A notice at sign-up says so, and when you set up a new account you
-            choose one of these statements:
+            Creating an account or signing in means you accept these terms and our{" "}
+            <Link href="/privacy/">privacy policy</Link>. There is no box to tick.
           </p>
-          <ul>
-            <li>I am 18 or over.</li>
-            <li>I am under 18 and my parent or guardian has agreed to these Terms and the Privacy Policy.</li>
-          </ul>
-          <p>We record your choice, the version of the terms and the time.</p>
+          <p>
+            TabbyPrep is made for students preparing for entrance exams, many of whom are under 18. If you are under 18, use
+            it with your parent&apos;s or guardian&apos;s knowledge and permission, and they accept these terms for you.
+          </p>
+          <p>We record the version of the terms you accepted and when.</p>
         </LegalSection>
 
         <LegalSection title="Your account">
@@ -62,14 +61,15 @@ export default function TermsPage() {
 
         <LegalSection title="Free plan and Plus passes">
           <p>
-            The free plan includes practice, solutions, bookmarks, the review list, the mistake notebook and a monthly
+            The free plan includes practice, solutions, bookmarks, the review list and a monthly
             limit of full past papers. Free users and visitors may see ads, as described in the privacy policy.
           </p>
           <p>Plus currently adds:</p>
           <ul>
             <li>study plans,</li>
             <li>predicted practice papers 02 and 03,</li>
-            <li>the full Most Repeated Question Notebook,</li>
+            <li>the Most Repeated Question Notebook,</li>
+            <li>the mistake notebook (your wrong answers are saved on either plan),</li>
             <li>unlimited full past papers,</li>
             <li>paper analysis and the full diagnostic report,</li>
             <li>no ads.</li>

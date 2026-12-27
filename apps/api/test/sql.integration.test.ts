@@ -153,8 +153,25 @@ describe('SQL repositories: public + practice', () => {
     expect(st.data.today_attempts).toBe(1);
     const prog = await j(await h.req('/users/me/progress?exam=jee-main', { token: ut }));
     expect(prog.data.totals.attempts).toBe(1);
-    const mistakes = await j(await h.req('/users/me/mistakes', { token: ut }));
+    // The wrong answer is recorded on Free; reading the notebook needs a live Plus pass.
+    const read = () => h.req('/users/me/mistakes', { token: ut });
+    const refused = async () => {
+      const r = await read();
+      expect(r.status).toBe(403);
+      expect((await j(r)).error.details).toEqual({ reason: 'PREMIUM_REQUIRED', feature: 'mistake_notebook', count: 1 });
+    };
+    await refused();
+    const grant = (days: number) =>
+      db.withService((tx) =>
+        tx.query(`insert into public.billing_entitlements (user_id, source, starts_at, ends_at, note) values ($1, 'SUPPORT_GRANT', now() - interval '40 days', now() + make_interval(days => $2), 'test')`, [user.id, days]),
+      );
+    await grant(-1); // expired
+    await refused();
+    await grant(30);
+    const mistakes = await j(await read());
     expect(mistakes.data).toHaveLength(1);
+    await db.withService((tx) => tx.query('update public.billing_entitlements set revoked_at = now() where user_id = $1', [user.id]));
+    await refused();
     const detail = await j(await h.req(`/practice/sessions/${sid}`, { token: ut }));
     expect(detail.data.items.filter((i: any) => i.attempt).length).toBe(1);
     const hist = await j(await h.req('/users/me/attempts', { token: ut }));

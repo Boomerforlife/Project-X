@@ -2,11 +2,13 @@
 
 import { DiagnosticFeature, useHasDiagnostic } from "@/components/app/diagnostic/DiagnosticFeature";
 import { AdSlot } from "@/components/ads/AdSlot";
+import { useEntitlements } from "@/components/ads/AdsProvider";
 import { PremiumUpgradePrompt } from "@/components/billing/PremiumUpgradePrompt";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { DemoBadge } from "@/components/app/ModeBadge";
+import { FeatureGrid } from "@/components/app/home/FeatureGrid";
 import { FirstSteps, NextActionCard, NotebookLinks, SubjectsSection, ThisWeek, TodayPanel } from "@/components/app/home/HomeSections";
 import { useQuickStart } from "@/components/app/home/useQuickStart";
 import { useTodaysPlanTask } from "@/components/app/home/useTodaysPlanTask";
@@ -26,8 +28,8 @@ import { Announcements } from "@/components/promo/Announcements";
 import { ReferFriendsCard } from "@/components/referrals/ReferFriendsCard";
 
 /**
- * Home (/dashboard/). Where am I, what next, how am I doing. Five sections: Today, Next action, Notebook, This week,
- * Subjects, with one line for the level. The XP breakdown, goals, achievements, the heatmap and attempt history live on /progress/.
+ * Home (/dashboard/). Where am I, what next, how am I doing. Sections: Today, Next action, Everything you can use,
+ * Notebook, This week, Subjects, with one line for the level. The XP breakdown, goals, achievements, the heatmap and attempt history live on /progress/.
  */
 export function DashboardPage() {
   return <DemoGate fallback={<DashboardSkeleton />}>{(s) => (s.user.cuet ? <ToCuetHome /> : <Home s={s} user={s.user} />)}</DemoGate>;
@@ -70,10 +72,12 @@ function Home({ s, user }: { s: DemoState; user: DemoUser }) {
   const open = openMistakes(s.mistakes);
   const due = mistakesDue(s.mistakes, new Date());
   const rec = recommendation(s);
+  // The mistake notebook is Plus: a Free student is never sent into it as the next step.
+  const mistakesLocked = useEntitlements().tier === "FREE";
   const action = chooseNextAction({
     resume: resume ? { id: resume.id, mode: resume.mode, title: resume.title, done: progressOf(resume), total: resume.questionIds.length } : null,
     plan: planTask ? { label: planTaskLabel(planTask) } : null,
-    mistakesDue: due.length,
+    mistakesDue: mistakesLocked ? 0 : due.length,
     weak: rec?.kind === "weak" ? { subject: rec.subject, chapter: rec.chapter, accuracy: rec.accuracy ?? 0, answered: rec.answered } : null,
     firstRun,
   });
@@ -118,7 +122,7 @@ function Home({ s, user }: { s: DemoState; user: DemoUser }) {
             </p>
             <p className="mt-2 max-w-xl text-lg leading-relaxed text-fg-muted max-sm:mt-1 max-sm:text-base">{summary}</p>
 
-            <NextActionCard action={action} track={track} starting={starting} onStart={start} planLink={!showDiagnostic && !firstRun} />
+            <NextActionCard action={action} track={track} starting={starting} onStart={start} />
           </div>
           <TodayPanel s={s} user={user} />
         </div>
@@ -134,12 +138,16 @@ function Home({ s, user }: { s: DemoState; user: DemoUser }) {
       {showDiagnostic && <DiagnosticFeature />}
 
       {firstRun ? (
-        <FirstSteps track={track} starting={starting} onStart={start} />
+        <>
+          <FirstSteps track={track} starting={starting} onStart={start} />
+          <FeatureGrid track={track} notebook />
+        </>
       ) : (
         <>
           <div className="mb-10">
             <LevelStrip s={s} />
           </div>
+          <FeatureGrid track={track} />
           <NotebookLinks open={open.length} due={due.length} review={Object.keys(s.review).length} bookmarks={Object.keys(s.bookmarks).length} />
           <ThisWeek s={s} user={user} />
           <SubjectsSection s={s} user={user} track={track} />

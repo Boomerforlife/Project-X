@@ -72,7 +72,7 @@ export const guide: Guide = {
         },
         {
           type: "p",
-          text: "On TabbyPrep, practising previous-year questions by chapter and checking answers against the official key is free. A free account saves your mistakes and progress and includes a limited number of full papers each month. Study plans, the full diagnostic report and unlimited papers are in the paid Plus pass. It has no video lessons.",
+          text: "On TabbyPrep, practising previous-year questions by chapter and checking answers against the official key is free. A free account saves your progress and includes a limited number of full papers each month. Study plans, the mistake notebook, the full diagnostic report and unlimited papers are in the paid Plus pass. It has no video lessons.",
         },
         { type: "link", text: "Try a chapter without an account.", href: "/jee/", label: "JEE Main practice" },
       ],

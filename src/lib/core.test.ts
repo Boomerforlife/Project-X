@@ -86,9 +86,9 @@ describe("header items", () => {
   const ids = (v: Parameters<typeof navItems>[0]) => navItems(v).map((n) => n.id);
   it("shows visitors an exam-neutral menu, and signed-in students their own exam's tabs", () => {
     expect(ids("loading")).toEqual(["exams", "all-practice"]);
-    expect(ids("signedOut")).toEqual(["exams", "all-practice", "accelerated", "plans", "pricing"]);
+    expect(ids("signedOut")).toEqual(["exams", "all-practice", "accelerated", "pricing"]);
     expect(navItems("signedOut").find((n) => n.id === "all-practice")?.href).toBe("/questions/");
-    expect(ids("signedIn")).toEqual(["home", "practice", "pyqs", "notebook", "progress", "leaderboard"]);
+    expect(ids("signedIn")).toEqual(["home", "practice", "pyqs", "accelerated", "notebook", "progress", "leaderboard"]);
     expect(navItems("signedIn", { track: "neet" }).find((n) => n.id === "pyqs")?.href).toBe("/neet/pyq/");
   });
   it("keeps five tabs on phones, with Progress lit on the leaderboard", () => {
@@ -104,6 +104,16 @@ describe("header items", () => {
     expect(isActive("/cuet/past-papers/", cuet.find((n) => n.id === "practice")!.match, cuet)).toBe(false);
     // Visitors' menus do not change with a track.
     expect(navItems("signedOut", { track: "cuet" }).map((n) => n.href)).toEqual(navItems("signedOut").map((n) => n.href));
+  });
+  it("lights exactly one item for Accelerated Learning and the study plan", () => {
+    const lit = (path: string, nav: ReturnType<typeof navItems>) => nav.filter((n) => isActive(path, n.match, nav)).map((n) => n.id);
+    for (const path of ["/accelerated-learning/most-repeated/", "/plan/", "/study-plans/"]) {
+      expect(lit(path, navItems("signedIn"))).toEqual(["accelerated"]);
+      expect(lit(path, navItems("signedOut"))).toEqual(["accelerated"]);
+      expect(lit(path, tabItems("neet"))).toEqual(["home"]);
+    }
+    expect(navItems("signedIn", { track: "cuet" }).map((n) => n.id)).not.toContain("accelerated");
+    expect(lit("/plan/", navItems("signedIn", { track: "cuet" }))).toEqual(["home"]);
   });
   it("lists only exam sections the layout has not hidden", () => {
     expect(examSections([], { cuet: false }).map((s) => s.id)).toEqual(["jee", "neet"]);

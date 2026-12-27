@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SubjectId } from "@/contracts";
+import { PlusBadge } from "@/components/billing/PlusBadge";
+import { UpgradeDialog } from "@/components/billing/UpgradeDialog";
 import { TabbyMascot } from "@/components/mascot/TabbyMascot";
 import { RichText } from "@/components/content/RichText";
 import { SubjectTag } from "@/components/ui/Badges";
@@ -95,8 +97,9 @@ function Notebook({ kind, s }: { kind: Kind; s: DemoState & { user: NonNullable<
   // API mode: bookmarks and mistakes arrive a moment after the account. Until then show a skeleton, not an empty notebook.
   const serverLoading = DATA_SOURCE === "api" && !s.server;
   const loading = serverLoading && kind !== "review"; // the review list is kept on this device
+  const locked = kind === "mistakes" && s.mistakesLocked !== undefined;
   const counts = {
-    mistakes: Object.values(s.mistakes).filter((m) => m.status === "open" && !hidden.has(m.questionId)).length,
+    mistakes: s.mistakesLocked ?? Object.values(s.mistakes).filter((m) => m.status === "open" && !hidden.has(m.questionId)).length,
     bookmarks: Object.keys(s.bookmarks).length,
     review: Object.keys(s.review).length,
   };
@@ -148,7 +151,7 @@ function Notebook({ kind, s }: { kind: Kind; s: DemoState & { user: NonNullable<
       <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">{tab.label}</h1>
       <p className="mt-2 max-w-2xl text-fg-muted">{tab.blurb}</p>
       {DATA_SOURCE === "api" && kind === "review" && <p className="mt-2 text-sm text-fg-muted">Saved on this device only for now, so it won&rsquo;t appear on your other devices.</p>}
-      {DATA_SOURCE === "api" && kind === "mistakes" && <p className="mt-2 text-sm text-fg-muted">The reasons you tag are saved on this device only for now.</p>}
+      {DATA_SOURCE === "api" && kind === "mistakes" && !locked && !loading && <p className="mt-2 text-sm text-fg-muted">The reasons you tag are saved on this device only for now.</p>}
 
       <nav aria-label="Notebook" className="no-scrollbar mt-8 flex gap-1 overflow-x-auto max-sm:mt-6 max-sm:gap-0 border-b border-line">
         {TABS.map((t) => (
@@ -160,6 +163,10 @@ function Notebook({ kind, s }: { kind: Kind; s: DemoState & { user: NonNullable<
         ))}
       </nav>
 
+      {locked && !loading ? (
+        <LockedMistakes count={s.mistakesLocked!} />
+      ) : (
+      <>
       <div className="mt-6 flex flex-wrap items-center gap-3">
         {kind === "mistakes" && (
           <Segmented
@@ -259,7 +266,29 @@ function Notebook({ kind, s }: { kind: Kind; s: DemoState & { user: NonNullable<
           })}
         </ul>
       )}
+      </>
+      )}
       <AdSlot placement="notebook-bottom" />
+    </div>
+  );
+}
+
+/** The Mistakes tab without Plus: what is saved, what Plus gives, and one button. Nothing is deleted. */
+function LockedMistakes({ count }: { count: number }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="plus-tint mt-8 flex flex-col items-center rounded-xl border border-line bg-surface px-6 py-12 text-center">
+      <UpgradeDialog feature={open ? "mistake_notebook" : null} onClose={() => setOpen(false)} />
+      <PlusBadge size="md" label="Tabby Plus" />
+      <p className="mt-4 text-lg font-semibold">
+        {count > 0 ? `${count} question${count === 1 ? "" : "s"} you got wrong ${count === 1 ? "is" : "are"} saved here` : "Questions you get wrong are saved here"}
+      </p>
+      <p className="mt-2 max-w-md text-sm text-fg-muted">
+        With Plus you can open them, tag why each one went wrong and reattempt them until they are cleared. Bookmarks and the review list stay free.
+      </p>
+      <Button variant="plus" className="mt-5" onClick={() => setOpen(true)}>
+        Open my mistakes with Plus
+      </Button>
     </div>
   );
 }
