@@ -67,7 +67,7 @@ export default function TermsPage() {
           <p>Plus currently adds:</p>
           <ul>
             <li>study plans,</li>
-            <li>predicted practice papers 02 and 03,</li>
+            <li>every predicted practice paper after Paper 01,</li>
             <li>the Most Repeated Question Notebook,</li>
             <li>the mistake notebook (your wrong answers are saved on either plan),</li>
             <li>unlimited full past papers,</li>

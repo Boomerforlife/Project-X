@@ -9,7 +9,8 @@ gitignored `.local/accelerated-learning/` on the machine that produced them: kee
 
 ## Predicted papers
 
-Three original papers for JEE Main 2027. Paper 01 is Free; 02 and 03 are Plus.
+Six original papers for JEE Main 2027. Paper 01 is Free; the rest are Plus. Papers 04 to 06 (2026-12-27) follow the same steps; their chapter counts
+bring all six together to the weights below.
 
 | Step | What was done |
 |---|---|

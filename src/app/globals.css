@@ -453,7 +453,7 @@ html[data-tier="PLUS"] .plus-tint { border-color: var(--line); }
   background-image: linear-gradient(color-mix(in srgb, var(--tone) 9%, transparent), transparent 70%);
 }
 
-/* The Plus members' update card: always dark, because fire needs the dark. */
+/* The update card on Home: always dark, because fire needs the dark. */
 .fire-card {
   --fg: #ffffff;
   --fg-soft: #e2d2d0;

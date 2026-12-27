@@ -8,8 +8,8 @@ export type UpgradeCopy = { title: string; body: string; benefits: string[]; fre
 
 export const UPGRADE_COPY: Record<PlusFeature, UpgradeCopy> = {
   predicted_papers: {
-    title: "Practise with two more full-length papers",
-    body: "Predicted papers 02 and 03 are part of Tabby Plus.",
+    title: "Practise with every predicted paper",
+    body: "Every predicted paper after Paper 01 is part of Tabby Plus.",
     benefits: [
       "75 original questions each, in the JEE Main 2027 pattern",
       "Chapters weighted by what recent papers asked",

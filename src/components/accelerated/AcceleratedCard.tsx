@@ -117,11 +117,13 @@ function ToolCell({ href, action, tone, title, body, art, plus = false }: Tool &
   );
 }
 
-/** The papers as sheets: 01 is lit because it is free, the others carry a lock. */
+/** The papers as sheets: 01 is lit because it is free, the others carry a lock. Past four, the last sheet counts the rest. */
 function PapersArt({ count, unlocked }: { count: number; unlocked: boolean }) {
+  const total = count || 3;
+  const shown = total > 4 ? 3 : total;
   return (
     <span className="flex gap-2.5">
-      {Array.from({ length: Math.min(count || 3, 4) }, (_, i) => {
+      {Array.from({ length: shown }, (_, i) => {
         const open = unlocked || i === 0;
         return (
           <span key={i} className={cn("pixel-corners flex h-20 w-15 flex-col justify-between p-2", open ? "bg-tone text-black" : "bg-tone/18 text-tone-text")}>
@@ -130,6 +132,7 @@ function PapersArt({ count, unlocked }: { count: number; unlocked: boolean }) {
           </span>
         );
       })}
+      {total > shown && <span className={cn("pixel-corners grid h-20 w-12 place-items-center font-pixel text-sm", unlocked ? "bg-tone text-black" : "bg-tone/18 text-tone-text")}>+{total - shown}</span>}
     </span>
   );
 }

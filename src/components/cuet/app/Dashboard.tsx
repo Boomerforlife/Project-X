@@ -22,6 +22,7 @@ import { PixelIcon } from "@/components/ui/PixelIcon";
 import { DashboardSkeleton, Segmented, Skeleton } from "@/components/ui/Primitives";
 import { cuetDashboard, cuetMocksForViewer, cuetOverview, cuetSubjectForViewer, setCuetSubjects, startCuetReview } from "@/lib/api/cuet";
 import { isApiError } from "@/lib/api/errors";
+import { UpdatesCard } from "@/components/updates/UpdatesCard";
 import { LevelStrip } from "@/components/xp/LevelPanel";
 import { cn } from "@/lib/cn";
 import { useDemo } from "@/lib/demo/store";
@@ -111,9 +112,10 @@ function Dashboard({ data, reload }: { data: Data; reload: () => void }) {
   const myMocks = (mocks ?? []).filter((m) => selectedSegs.has(m.subject.segment));
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
+    <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+      <UpdatesCard track="cuet" newcomer={dash.totals.attempted === 0} />
       {/* Header + summary */}
-      <header className="flex flex-wrap items-end justify-between gap-6">
+      <header className="pt-10 sm:pt-14 flex flex-wrap items-end justify-between gap-6">
         <div className="min-w-0">
           <p className="eyebrow">Your {CUET_NAME} practice</p>
           <h1 className="mt-3 text-4xl font-semibold leading-tight sm:text-5xl">{CUET_NAME}</h1>

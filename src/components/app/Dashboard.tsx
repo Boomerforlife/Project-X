@@ -97,8 +97,7 @@ function Home({ s, user, highlights }: { s: DemoState; user: DemoUser; highlight
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6">
-      {/* New students have nothing to catch up on. */}
-      {!firstRun && <UpdatesCard track={track} highlights={highlights} />}
+      <UpdatesCard track={track} highlights={highlights} newcomer={firstRun} />
 
       <section aria-labelledby="today-h" className="relative pb-10 pt-6 sm:pt-14">
         <div aria-hidden className="dot-grid pointer-events-none absolute inset-x-0 top-0 h-80 [mask-image:radial-gradient(ellipse_at_20%_0%,black,transparent_70%)]" />
