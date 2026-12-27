@@ -62,6 +62,10 @@ NUMERIC_MARKER = re.compile(r"Response Type\s*:\s*Numeric|Possible Answers\s*:",
 # Metadata that only ever follows the stem (a numerical question's answer settings): never header.
 NOT_TRAILING = re.compile(r"Response Type|Evaluation Required|Show Word Count|Answers Type|Text Areas|Possible Answers",
                           re.IGNORECASE)
+# Early 2020 papers print the real answer under "Possible Answers :" ("30 to 30") and a note under dropped questions. They
+# must never be cropped as the question, wherever a page break puts them.
+NOT_CONTENT = re.compile(r"^\s*(-?\d+(\.\d+)?\s+to\s+-?\d+(\.\d+)?|Note\s*:\s*For this question, discrepancy.*|candidates\.)\s*$",
+                         re.IGNORECASE)
 LAYOUT_NAME = "nta_cbt_image"
 DPI = 200
 PAD = 1.5
@@ -291,7 +295,7 @@ def parse_structure(
             if META.search(ln.text):
                 # Header continuation lines push the stem start down; trailing metadata ends the stem.
                 if pno == cur.header_page and (ln.y0 - cur.header_bottom < 14 or (
-                    not cur.stem_rects and not any(cur.header_bottom - 1 <= r[1] < ln.y0 for r in images)
+                    not cur.stem_rects and not any(r[3] > cur.header_bottom + 4 and r[1] < ln.y0 for r in images)
                 )):
                     cur.header_bottom = max(cur.header_bottom, ln.y1)
                     meta_bottom_by_q[id(cur)] = cur.header_bottom
@@ -309,6 +313,8 @@ def parse_structure(
                     # Trailing metadata (e.g. "Response Type : Numeric ... Possible Answers : 1") ends the stem.
                     cur.options_line = cur.options_line or (pno, ln.y0)
                     in_options = True
+                continue
+            if NOT_CONTENT.match(ln.text):
                 continue
             # A real text line inside a question: belongs to the stem or to the nearest option.
             rect = (ln.x0, ln.y0, ln.x1, ln.y1)

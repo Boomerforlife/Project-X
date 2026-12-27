@@ -252,3 +252,24 @@ def test_headers_without_numbers_are_numbered_in_print_order(tmp_path: Path) -> 
     assert [(q["question_number"], q["external_question_id"], q["section_hint"]) for q in qs] == [
         ("1", None, "PHYSICS"), ("2", None, "PHYSICS")]
     assert all([o["label"] for o in q["options"]] == list("ABCD") and not q["extraction"]["warnings"] for q in qs)
+
+
+def test_printed_answer_is_never_the_question(tmp_path: Path) -> None:
+    """January 2020: the question picture starts just above the bottom of the header line, and the paper prints the real
+    answer ("30 to 30") under "Possible Answers :". The crop must be the picture, not the answer."""
+    pdf = tmp_path / "paper.pdf"
+    doc = pymupdf.open()
+    page = doc.new_page(width=595, height=842)
+    page.insert_text((12, 24), "Question Number : 24  Question Type : SA", fontsize=9)
+    page.insert_text((12, 38), "Correct Marks : 4  Wrong Marks : 0", fontsize=9)
+    page.insert_image(pymupdf.Rect(12, 38, 400, 98), stream=_png("SYNTHETIC stem"), keep_proportion=False)
+    for i, t in enumerate(["Response Type: Numeric", "Answers Type: Range", "Possible Answers :"]):
+        page.insert_text((12, 115 + 14 * i), t, fontsize=9)
+    page = doc.new_page(width=595, height=842)
+    page.insert_text((12, 24), "30 to 30", fontsize=9)
+    doc.save(str(pdf))
+    doc.close()
+    [q] = extract_nta_cbt_image(pdf, "doc-1", tmp_path / "crops")["questions"]
+    assert q["question_type_guess"] == "NUMERICAL" and len(q["assets"]) == 1
+    a = q["assets"][0]
+    assert a["page"] == 1 and a["bbox"][3] - a["bbox"][1] > 50

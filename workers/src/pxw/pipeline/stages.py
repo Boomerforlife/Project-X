@@ -21,9 +21,9 @@ STAGE_VERSIONS: dict[str, int] = {
     "extract": 1,
     "ocr": 1,
     "segment": 1,
-    "nta_image": 3,
+    "nta_image": 4,
     "jee_adv": 1,
-    "nta_mirror": 2,
+    "nta_mirror": 3,
     "nta_mirror_ocr": 1,
     "neet_booklet": 1,
     "nta_scan": 2,  # 2: garbled headers reread at HEADER_DPI (2026-12-08)
