@@ -324,6 +324,7 @@ def _link_nta_final(
         normalize_label_answer,
         paper_slug,
         parse_nta_final_key,
+        refuse_stamped_key,
     )
     from pxw.common.models import OfficialKeyIn
     from pxw.fetch.fetcher import save_download
@@ -348,6 +349,7 @@ def _link_nta_final(
         )
     )
     rows = parse_nta_final_key(pdf, ITEM_CODE if labels else QID)
+    refuse_stamped_key(rows)  # before anything is stored: stored rows are replaced, linked or not
     by_slug: dict[str, list] = {}
     for r in rows:
         by_slug.setdefault(paper_slug(exam, r.exam_date, r.shift), []).append(r)

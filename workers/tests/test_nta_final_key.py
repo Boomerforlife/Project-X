@@ -5,8 +5,15 @@ from __future__ import annotations
 from pathlib import Path
 
 import pymupdf
+import pytest
 
-from pxw.answer_keys.nta_final import normalize_answer, paper_slug, parse_nta_final_key
+from pxw.answer_keys.nta_final import (
+    KeyRow,
+    normalize_answer,
+    paper_slug,
+    parse_nta_final_key,
+    refuse_stamped_key,
+)
 
 
 def _key_pdf(path: Path, footer: bool = False, answer_dx: float = 75.0, date: str = "02.04.2026") -> None:
@@ -148,3 +155,13 @@ def test_shipped_answer_key_manifest_is_well_formed() -> None:
         assert {"exam", "year", "format", "source", "url", "allowed_hosts"} <= e.keys()
         host = e["url"].split("/")[2]
         assert host in e["allowed_hosts"], e["url"]
+
+
+def test_a_key_stamped_with_a_site_address_is_refused() -> None:
+    def row(raw: str) -> KeyRow:
+        return KeyRow("2024-01-27", 1, None, "533543428", raw)
+
+    refuse_stamped_key([row(r) for r in ("16", "4.5", "Drop", "2521 (4921 in Hindi)", "5335432831, 5335432832")])
+    for stamped in ("16 example.com", "4 example.c"):
+        with pytest.raises(ValueError, match="stamped"):
+            refuse_stamped_key([row("16"), row(stamped)])

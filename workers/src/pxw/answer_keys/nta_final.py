@@ -128,6 +128,20 @@ def parse_nta_final_key(pdf_path: str | Path, qid_pattern: re.Pattern[str] = QID
     return rows
 
 
+SITE_STAMP = re.compile(r"[a-z]{3,}\.[a-z]", re.IGNORECASE)
+
+
+def refuse_stamped_key(rows: list[KeyRow]) -> None:
+    """Some copies of NTA's keys carry the hosting site's address across the page. It runs into the answer cells ("16
+    example.com") and can also shift neighbouring answers, so no answer in such a file can be relied on."""
+    hit = [r for r in rows if SITE_STAMP.search(r.raw_answer)]
+    if hit:
+        raise ValueError(
+            f"answer key is stamped with a site address in {len(hit)} cells (first: {hit[0].external_question_id} "
+            f"{hit[0].raw_answer!r}); use a clean copy"
+        )
+
+
 def normalize_answer(raw: str, option_ids: set[str] | None) -> dict[str, Any]:
     """Map a raw cell to the OfficialAnswer shape used by link_official_answer_keys."""
     parts = [p for p in re.split(r"[,\s/]+", raw.strip()) if p]
