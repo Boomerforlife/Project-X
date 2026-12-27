@@ -1,11 +1,12 @@
 /**
  * Admin overview: one read-only snapshot of the whole system for the /admin/ dashboard.
- * Aggregates only: no emails, names or user ids leave this route (student reports show the question, never the author).
+ * The overview is aggregates only: no emails, names or user ids leave it. GET /admin/reports is the one place that returns
+ * a student's email (the sender of an open report, so an admin can reply).
  * Every query runs in one service transaction; the overview writes nothing. The one write here is resolving a report.
  */
 import type { OpenAPIHono } from '@hono/zod-openapi';
 import { z } from '@hono/zod-openapi';
-import { AdminMetricsSchema, IdParam, type AdminMetrics } from '@projectx/contracts';
+import { AdminMetricsSchema, AdminReportsSchema, IdParam, type AdminMetrics } from '@projectx/contracts';
 import { notFound } from '../lib/errors';
 import { deps, requireUser, send, valid, type AppEnv, type Ctx } from '../lib/http';
 import { defineRoute, type Guards } from '../routes/define';
@@ -23,6 +24,33 @@ export function parseReport(body: string): { reason: string; text: string } | nu
 }
 
 export function registerAdminMetrics(app: OpenAPIHono<AppEnv>, g: Guards): void {
+  const reports = defineRoute({
+    method: 'get', path: '/admin/reports', summary: 'Open question reports with the sender to reply to',
+    tags: ['admin'], access: 'admin', cache: 'PRIVATE', rl: 'RL_ADMIN', data: AdminReportsSchema,
+  })(g);
+
+  app.openapi(reports, async (c: Ctx) => {
+    const rows = await deps(c).db.withService(async (tx) =>
+      (await tx.query<Row>(
+        `select d.id, d.created_at, q.slug, e.code as exam, d.body, u.email from public.doubts d
+           left join public.questions q on q.id = d.question_id
+           left join public.exams e on e.id = q.exam_id
+           left join auth.users u on u.id = d.user_id
+          where d.body like '[REPORT:%' and d.status = 'OPEN' order by d.created_at desc limit 50`,
+      )).rows,
+    );
+    return send(c, 200, {
+      reports: rows.flatMap((r) => {
+        const p = parseReport(String(r.body ?? ''));
+        if (!p) return [];
+        return [{
+          id: String(r.id), created_at: iso(r.created_at)!, question_slug: r.slug ? String(r.slug) : null,
+          exam: r.exam ? String(r.exam) : null, reason: p.reason, note: p.text, reporter_email: r.email ? String(r.email) : null,
+        }];
+      }),
+    });
+  });
+
   const resolve = defineRoute({
     method: 'post', path: '/admin/reports/{id}/resolve', summary: 'Mark a student question report resolved',
     tags: ['admin'], access: 'admin', cache: 'PRIVATE', rl: 'RL_ADMIN', request: { params: IdParam },

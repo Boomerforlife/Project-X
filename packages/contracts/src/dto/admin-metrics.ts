@@ -369,3 +369,17 @@ export const AdminTrafficSchema = z.object({
   }),
 }).openapi('AdminTraffic');
 export type AdminTraffic = z.infer<typeof AdminTrafficSchema>;
+
+/**
+ * GET /admin/reports: open question reports with the sender's email, so an admin can reply. Kept apart from
+ * /admin/metrics, which carries no personal data. `reporter_email` is null for reports sent while signed out.
+ */
+export const AdminReportsSchema = z.object({
+  reports: z.array(
+    z.object({
+      id: z.string(), created_at: z.string(), question_slug: z.string().nullable(), exam: z.string().nullable(),
+      reason: z.string(), note: z.string(), reporter_email: z.string().nullable(),
+    }),
+  ),
+});
+export type AdminReports = z.infer<typeof AdminReportsSchema>;

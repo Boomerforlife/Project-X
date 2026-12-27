@@ -5,11 +5,11 @@
  */
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import type { AdminActivity, AdminAds, AdminInsights, AdminLimits, AdminMetrics, AdminRange, AdminSearch, AdminTraffic } from "@projectx/contracts";
+import type { AdminActivity, AdminAds, AdminInsights, AdminLimits, AdminMetrics, AdminRange, AdminReports, AdminSearch, AdminTraffic } from "@projectx/contracts";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Primitives";
 import { ago, alertsFor, bucket, bytes, daysToLimit, fmt, inr, istTime, pct, share, sumBuckets, usageLevel, type Alert } from "@/lib/admin/overview";
-import { adminActivity, resolveReport, type ApiHealth } from "@/lib/api/admin";
+import { adminActivity, adminReports, resolveReport, type ApiHealth } from "@/lib/api/admin";
 import { isApiError } from "@/lib/api/errors";
 import { cn } from "@/lib/cn";
 import { BarList, CohortTable, Funnel, Kpi, KpiGrid, QuotaMeter, TimeSeries, Unavailable, fmtCompact } from "./Charts";
@@ -112,7 +112,14 @@ function Alerts({ d }: { d: Data }) {
   const alerts = allAlerts(d);
   if (!d.metrics.value) return null;
   return (
-    <Panel title="Needs attention">
+    <Panel
+      title="Needs attention"
+      action={
+        <Button variant="secondary" size="sm" onClick={() => d.go("content")}>
+          Question reports ({fmt(d.metrics.value.support.reports_open)})
+        </Button>
+      }
+    >
       {alerts.length === 0 ? (
         <p className="text-sm text-fg-muted">Nothing needs attention.</p>
       ) : (
@@ -744,6 +751,16 @@ export function ContentTab({ d }: { d: Data }) {
   return (
     <Stack>
       {m && (
+        <Panel title="Student reports and doubts">
+          <KpiGrid cols={3}>
+            <Kpi label="Open question reports" value={fmt(m.support.reports_open)} tone={m.support.reports_open ? "warn" : undefined} />
+            <Kpi label="Open doubts" value={fmt(m.support.doubts_open)} />
+          </KpiGrid>
+          <OpenReports loadedAt={d.loadedAt} onResolved={d.refresh} />
+        </Panel>
+      )}
+
+      {m && (
         <Panel title="Question bank">
           <KpiGrid cols={5}>
             <Kpi label="Total questions" value={fmt(c?.total ?? m.content.published + m.content.drafts + m.content.archived)} />
@@ -821,16 +838,6 @@ export function ContentTab({ d }: { d: Data }) {
       )}
 
       {m && (
-        <Panel title="Student reports and doubts">
-          <KpiGrid cols={3}>
-            <Kpi label="Open question reports" value={fmt(m.support.reports_open)} tone={m.support.reports_open ? "warn" : undefined} />
-            <Kpi label="Open doubts" value={fmt(m.support.doubts_open)} />
-          </KpiGrid>
-          <OpenReports reports={m.support.recent_reports} onResolved={d.refresh} />
-        </Panel>
-      )}
-
-      {m && (
         <Panel title="Content pipeline and AI">
           <KpiGrid>
             <Kpi label="Ingestion jobs" value={fmt(sumBuckets(m.pipeline.jobs_by_status))} hint={`Last ${ago(m.pipeline.last_job_at)}`} />
@@ -850,11 +857,36 @@ function reportHref(exam: string | null, slug: string) {
   return exam?.startsWith("JEE") ? `/jee/questions/${slug}/` : null;
 }
 
-function OpenReports({ reports, onResolved }: { reports: AdminMetrics["support"]["recent_reports"]; onResolved: () => void }) {
+type OpenReport = AdminReports["reports"][number];
+
+/** A reply in the admin's own mail app, with the question named so the student knows which report it answers. */
+function replyHref(email: string, href: string | null) {
+  const body = `Hi,\n\nThanks for reporting a question on TabbyPrep${href ? `:\nhttps://tabbyprep.in${href}` : "."}\n\n`;
+  return `mailto:${encodeURIComponent(email).replace("%40", "@")}?subject=${encodeURIComponent("Your TabbyPrep question report")}&body=${encodeURIComponent(body)}`;
+}
+
+function OpenReports({ loadedAt, onResolved }: { loadedAt: string | null; onResolved: () => void }) {
+  const [reports, setReports] = useState<OpenReport[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [done, setDone] = useState<ReadonlySet<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
-  const open = reports.filter((r) => !done.has(r.id));
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const open = reports?.filter((r) => !done.has(r.id));
+
+  // Reloads whenever the dashboard does (Refresh, or after a report is resolved).
+  useEffect(() => {
+    let live = true;
+    adminReports()
+      .then((r) => {
+        if (!live) return;
+        setReports(r);
+        setLoadError(null);
+      })
+      .catch((e) => live && setLoadError(isApiError(e) ? `Could not load the reports: ${e.message}` : "Could not load the reports. Press Refresh."));
+    return () => {
+      live = false;
+    };
+  }, [loadedAt]);
 
   async function resolve(id: string) {
     setBusy(id);
@@ -873,12 +905,14 @@ function OpenReports({ reports, onResolved }: { reports: AdminMetrics["support"]
   return (
     <>
       <h3 className="mt-6 text-base font-medium">Open reports</h3>
-      {error && (
+      {(error ?? loadError) && (
         <p role="alert" className="mt-2 text-sm text-bad">
-          {error}
+          {error ?? loadError}
         </p>
       )}
-      {open.length === 0 ? (
+      {!open ? (
+        !loadError && <p className="mt-2 text-sm text-fg-muted">Loading reports…</p>
+      ) : open.length === 0 ? (
         <p className="mt-2 text-sm text-fg-muted">No open reports.</p>
       ) : (
         <ul className="mt-2 divide-y divide-line text-sm">
@@ -898,7 +932,17 @@ function OpenReports({ reports, onResolved }: { reports: AdminMetrics["support"]
                 <Button variant="secondary" size="sm" className="ml-auto" disabled={busy !== null} aria-busy={busy === r.id} onClick={() => void resolve(r.id)}>
                   {busy === r.id ? "Resolving…" : "Mark resolved"}
                 </Button>
-                {r.excerpt && <span className="basis-full text-fg-muted">{r.excerpt}</span>}
+                {r.note && <span className="basis-full break-words text-fg-muted">{r.note}</span>}
+                {r.reporter_email ? (
+                  <span className="basis-full">
+                    From <span className="select-all break-all font-medium">{r.reporter_email}</span> ·{" "}
+                    <a className="underline" href={replyHref(r.reporter_email, href)}>
+                      Reply by email
+                    </a>
+                  </span>
+                ) : (
+                  <span className="basis-full text-fg-muted">Sent while signed out, so there is no email to reply to.</span>
+                )}
               </li>
             );
           })}
