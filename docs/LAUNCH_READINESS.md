@@ -14,12 +14,15 @@ Deploy in this order: migration 0040 (`supabase db push`), API, content load (dr
 `docs/DATA_REQUESTS.md` after the API is live. Never put the web out first: the sign-up
 declaration, the new pages and the privacy text all need the new API.
 
-## Live 2026-12-27: resolve question reports from `/admin/` (PR #131)
+## Live 2026-12-27: resolve question reports from `/admin/` (PR #131, #132)
 
-API `projectx-api-00081-gik` (roll back to 00079-yaw), web `projectx-web-00117-yen` (roll back to 00115-gax). Built from
-98a78fe plus this change only, so the unreleased work on `main` (mobile polish PR #130, Accelerated Learning) is still
-**not** live. Admin > Content & support lists open reports with **Mark resolved** (`POST /admin/reports/{id}/resolve`,
-audit-logged). No migration.
+API `projectx-api-00083-ruj` (roll back to 00081-gik, or 00079-yaw for before both), web `projectx-web-00119-ril` (roll
+back to 00117-yen / 00115-gax). Built from 98a78fe plus these two changes only, so the unreleased work on `main` (mobile
+polish PR #130, Accelerated Learning) is still **not** live. No migration.
+
+Admin > Content & support lists open reports first, each with the sender's email, **Reply by email** and **Mark
+resolved**; Overview has a **Question reports** button. `GET /admin/reports` is the only admin response with a student's
+email; `/admin/metrics` stays free of personal data.
 
 ## Latest release: product overhaul (live 2026-12-26, PR #126, `main` 8480433)
 

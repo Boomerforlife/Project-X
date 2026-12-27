@@ -3,7 +3,7 @@
  * The API enforces the ADMIN role; this module only attaches the signed-in user's token.
  */
 import { z } from "zod";
-import { AdminActivitySchema, AdminInsightsSchema, AdminLimitsSchema, AdminMetricsSchema, AdminSearchSchema, AdminTrafficSchema, AdminAdsSchema, type AdminRange } from "@projectx/contracts";
+import { AdminActivitySchema, AdminInsightsSchema, AdminLimitsSchema, AdminMetricsSchema, AdminSearchSchema, AdminTrafficSchema, AdminAdsSchema, AdminReportsSchema, type AdminRange } from "@projectx/contracts";
 import { getToken } from "./auth";
 import { browserBaseUrl } from "./env";
 import { ApiError } from "./errors";
@@ -13,6 +13,13 @@ export async function adminMetrics() {
   const token = await getToken();
   if (!token) throw new ApiError(401, "UNAUTHENTICATED", "Not signed in");
   return (await apiFetch("/admin/metrics", { schema: AdminMetricsSchema, token, base: "browser", retry: 1 })).data;
+}
+
+/** Open question reports with the sender's email (GET /admin/reports). */
+export async function adminReports() {
+  const token = await getToken();
+  if (!token) throw new ApiError(401, "UNAUTHENTICATED", "Not signed in");
+  return (await apiFetch("/admin/reports", { schema: AdminReportsSchema, token, base: "browser", retry: 1 })).data.reports;
 }
 
 /** Close one student question report (POST /admin/reports/{id}/resolve). Safe to repeat. */

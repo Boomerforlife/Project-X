@@ -70,6 +70,20 @@ describe('GET /admin/metrics', () => {
   });
 });
 
+describe('GET /admin/reports', () => {
+  it('is admin only and gives the sender to reply to, or null when signed out', async () => {
+    expect((await h.req('/admin/reports')).status).toBe(401);
+    expect((await h.req('/admin/reports', { token: studentT })).status).toBe(403);
+    await sql(`insert into public.doubts (body, status, ip_hash) values ('[REPORT:typo] signed out', 'OPEN', 'x')`);
+    const list = ((await (await h.req('/admin/reports', { token: adminT })).json()) as J).data.reports;
+    expect(list.find((r: { reason: string }) => r.reason === 'wrong_answer')).toMatchObject({ note: 'Option 2 is right', reporter_email: studentEmail });
+    expect(list.find((r: { reason: string }) => r.reason === 'typo')).toMatchObject({ reporter_email: null, question_slug: null });
+    // The ordinary doubt is not listed.
+    expect(list).toHaveLength(2);
+    await sql(`delete from public.doubts where ip_hash = 'x'`);
+  });
+});
+
 describe('POST /admin/reports/{id}/resolve', () => {
   const rows = () => sql<{ id: string; status: string; report: boolean }>(`select id, status::text as status, body like '[REPORT:%' as report from public.doubts`);
 

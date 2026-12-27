@@ -201,7 +201,7 @@ function Dashboard() {
           <p className="mt-1 text-sm text-fg-muted">
             {loadedAt ? (
               <>
-                Last refreshed {istTime(loadedAt)} ({ago(loadedAt)}) · India time (IST) · aggregates only, no student names or emails
+                Last refreshed {istTime(loadedAt)} ({ago(loadedAt)}) · India time (IST) · totals only; report senders’ emails appear under Content & support
               </>
             ) : (
               "Loading the dashboard…"
