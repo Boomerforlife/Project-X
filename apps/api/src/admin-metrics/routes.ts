@@ -1,11 +1,13 @@
 /**
  * Admin overview: one read-only snapshot of the whole system for the /admin/ dashboard.
  * Aggregates only: no emails, names or user ids leave this route (student reports show the question, never the author).
- * Every query runs in one service transaction; nothing is written.
+ * Every query runs in one service transaction; the overview writes nothing. The one write here is resolving a report.
  */
 import type { OpenAPIHono } from '@hono/zod-openapi';
-import { AdminMetricsSchema, type AdminMetrics } from '@projectx/contracts';
-import { deps, send, type AppEnv, type Ctx } from '../lib/http';
+import { z } from '@hono/zod-openapi';
+import { AdminMetricsSchema, IdParam, type AdminMetrics } from '@projectx/contracts';
+import { notFound } from '../lib/errors';
+import { deps, requireUser, send, valid, type AppEnv, type Ctx } from '../lib/http';
 import { defineRoute, type Guards } from '../routes/define';
 
 const WINDOW = 30;
@@ -21,6 +23,33 @@ export function parseReport(body: string): { reason: string; text: string } | nu
 }
 
 export function registerAdminMetrics(app: OpenAPIHono<AppEnv>, g: Guards): void {
+  const resolve = defineRoute({
+    method: 'post', path: '/admin/reports/{id}/resolve', summary: 'Mark a student question report resolved',
+    tags: ['admin'], access: 'admin', cache: 'PRIVATE', rl: 'RL_ADMIN', request: { params: IdParam },
+    data: z.object({ ok: z.literal(true) }),
+  })(g);
+
+  app.openapi(resolve, async (c: Ctx) => {
+    const { id } = valid(c, 'param', IdParam);
+    const actorId = requireUser(c).id;
+    await deps(c).db.withService(async (tx) => {
+      // Reports only: an ordinary doubt is never closed from here. Resolving twice succeeds without a second audit row.
+      const found = await tx.query<{ status: string }>(
+        `select status::text as status from public.doubts where id = $1 and body like '[REPORT:%' for update`,
+        [id],
+      );
+      if (!found.rows[0]) throw notFound('Report not found');
+      if (found.rows[0].status !== 'OPEN') return;
+      await tx.query(`update public.doubts set status = 'CLOSED' where id = $1`, [id]);
+      await tx.query(
+        `insert into public.audit_log (actor_id, actor_type, action, entity_type, entity_id, request_id, ip_hash)
+         values ($1, 'ADMIN', 'report.resolve', 'doubt', $2, $3, $4)`,
+        [actorId, id, c.get('requestId') ?? null, c.get('ipHash') ?? null],
+      );
+    });
+    return send(c, 200, { ok: true as const });
+  });
+
   const route = defineRoute({
     method: 'get', path: '/admin/metrics', summary: 'System overview for the admin dashboard (aggregates only)',
     tags: ['admin'], access: 'admin', cache: 'PRIVATE', rl: 'RL_ADMIN', data: AdminMetricsSchema,
@@ -147,8 +176,10 @@ export function registerAdminMetrics(app: OpenAPIHono<AppEnv>, g: Guards): void 
            from public.doubts`,
       );
       const recent = await many(
-        `select d.created_at, q.slug, d.body from public.doubts d left join public.questions q on q.id = d.question_id
-          where d.body like '[REPORT:%' order by d.created_at desc limit 10`,
+        `select d.id, d.created_at, q.slug, e.code as exam, d.body from public.doubts d
+           left join public.questions q on q.id = d.question_id
+           left join public.exams e on e.id = q.exam_id
+          where d.body like '[REPORT:%' and d.status = 'OPEN' order by d.created_at desc limit 50`,
       );
 
       const jobs = await many(`select status::text key, count(*) count from public.pipeline_jobs group by 1 order by 1`);
@@ -214,7 +245,10 @@ export function registerAdminMetrics(app: OpenAPIHono<AppEnv>, g: Guards): void 
           recent_reports: recent.flatMap((r) => {
             const p = parseReport(String(r.body ?? ''));
             if (!p) return [];
-            return [{ created_at: iso(r.created_at) ?? at, question_slug: r.slug ? String(r.slug) : null, reason: p.reason, excerpt: p.text.slice(0, 200) }];
+            return [{
+              id: String(r.id), created_at: iso(r.created_at) ?? at, question_slug: r.slug ? String(r.slug) : null,
+              exam: r.exam ? String(r.exam) : null, reason: p.reason, excerpt: p.text.slice(0, 200),
+            }];
           }),
         },
         pipeline: {

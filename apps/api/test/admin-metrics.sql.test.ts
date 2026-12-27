@@ -70,6 +70,32 @@ describe('GET /admin/metrics', () => {
   });
 });
 
+describe('POST /admin/reports/{id}/resolve', () => {
+  const rows = () => sql<{ id: string; status: string; report: boolean }>(`select id, status::text as status, body like '[REPORT:%' as report from public.doubts`);
+
+  it('is admin only and never closes an ordinary doubt', async () => {
+    const all = await rows();
+    const report = all.find((r) => r.report)!;
+    const doubt = all.find((r) => !r.report)!;
+    expect((await h.req(`/admin/reports/${report.id}/resolve`, { method: 'POST' })).status).toBe(401);
+    expect((await h.req(`/admin/reports/${report.id}/resolve`, { method: 'POST', token: studentT })).status).toBe(403);
+    expect((await h.req(`/admin/reports/${doubt.id}/resolve`, { method: 'POST', token: adminT })).status).toBe(404);
+    expect((await rows()).every((r) => r.status === 'OPEN')).toBe(true);
+  });
+
+  it('closes the report once, records it, and removes it from the open list', async () => {
+    const report = (await rows()).find((r) => r.report)!;
+    for (let i = 0; i < 2; i++) expect((await h.req(`/admin/reports/${report.id}/resolve`, { method: 'POST', token: adminT })).status).toBe(200);
+    expect((await rows()).find((r) => r.id === report.id)!.status).toBe('CLOSED');
+    const log = await sql(`select 1 from public.audit_log where action = 'report.resolve' and entity_id = $1`, [report.id]);
+    expect(log).toHaveLength(1);
+    const m = ((await (await h.req('/admin/metrics', { token: adminT })).json()) as J).data;
+    expect(m.support.reports_open).toBe(0);
+    expect(m.support.recent_reports).toEqual([]);
+    expect(m.support.doubts_open).toBe(1);
+  });
+});
+
 describe('parseReport', () => {
   it('splits a report and ignores ordinary doubts', () => {
     expect(parseReport('[REPORT:typo] Missing minus sign')).toEqual({ reason: 'typo', text: 'Missing minus sign' });

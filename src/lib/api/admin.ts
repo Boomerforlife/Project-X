@@ -15,6 +15,13 @@ export async function adminMetrics() {
   return (await apiFetch("/admin/metrics", { schema: AdminMetricsSchema, token, base: "browser", retry: 1 })).data;
 }
 
+/** Close one student question report (POST /admin/reports/{id}/resolve). Safe to repeat. */
+export async function resolveReport(id: string) {
+  const token = await getToken();
+  if (!token) throw new ApiError(401, "UNAUTHENTICATED", "Not signed in");
+  await apiFetch(`/admin/reports/${encodeURIComponent(id)}/resolve`, { schema: z.object({ ok: z.literal(true) }), token, base: "browser", method: "POST" });
+}
+
 export async function adminLimits() {
   const token = await getToken();
   if (!token) throw new ApiError(401, "UNAUTHENTICATED", "Not signed in");
