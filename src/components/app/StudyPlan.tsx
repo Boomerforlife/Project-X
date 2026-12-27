@@ -18,6 +18,7 @@ import { toast } from "@/components/ui/Toast";
 import { DemoGate } from "@/components/app/DemoGate";
 import { DiagnosticProcessing, type ProcessingStatus } from "@/components/app/diagnostic/DiagnosticProcessing";
 import { PlusUnlock } from "@/components/app/diagnostic/PlusUnlock";
+import { chapterProgress } from "@/lib/plans/chapter-progress";
 import { isApiError } from "@/lib/api/errors";
 import { cn } from "@/lib/cn";
 import { catalog } from "@/lib/data/catalog";
@@ -224,7 +225,7 @@ function PlusNote({ children }: { children: React.ReactNode }) {
 export function planSellingPoints(exam: ExamId): string[] {
   return [
     "Built only from your own results: your diagnostic, then every answer you give after it",
-    "1-week, 2-week or 1-month plans that cover every chapter, weakest first",
+    "1-week, 2-week or 1-month plans that weigh every chapter and start with your weakest",
     exam === "neet"
       ? "Practice from official NEET previous-year questions, with NTA's final answer keys"
       : "Original practice problems made in-house for TabbyPrep and published only here, alongside official JEE Main PYQs",
@@ -263,7 +264,7 @@ function SetupView({ s }: { s: S }) {
       <h1 className="mt-3 text-4xl font-semibold sm:text-5xl">A plan built from your own results</h1>
       <p className="mt-3 max-w-2xl text-lg text-fg-muted">
         Take one timed diagnostic with a question from every chapter, so we see the whole syllabus, not a sample. Your plan is then built from your answers alone:
-        weakest chapters first, every chapter covered, and it adjusts after every session.
+        weakest chapters first, and it adjusts after every session.
       </p>
 
       <ol className="mt-8 grid gap-3 sm:grid-cols-3">
@@ -437,9 +438,9 @@ function PlusTag() {
 }
 
 const PLAN_LENGTH_OPTIONS = [
-  { id: "7", label: "1 week" },
-  { id: "14", label: "2 weeks" },
-  { id: "30", label: "1 month" },
+  { id: "7", label: "1 week", note: "The final push: your weakest chapters, with a checkpoint on day 7." },
+  { id: "14", label: "2 weeks", note: "Focused revision: weak chapters come back several times, with two checkpoints." },
+  { id: "30", label: "1 month", note: "The wider syllabus: room for far more chapters, with a checkpoint every week." },
 ] as const;
 
 function ReportScreen({ s, report, onPlan, onRestart }: { s: S; report: ReportView; onPlan: () => void; onRestart: () => void }) {
@@ -477,7 +478,7 @@ function ReportScreen({ s, report, onPlan, onRestart }: { s: S; report: ReportVi
         </h2>
         {!showPaywall && (
           <p className="mt-2 max-w-2xl text-sm text-fg-muted">
-            Your plan covers every chapter, built from this diagnostic and everything you answer from here on. Choose how long and how much time you have each day.
+            Built from this diagnostic and everything you answer from here on, weakest chapters first. Choose how long and how much time you have each day.
           </p>
         )}
         {noDiagnostic ? (
@@ -504,7 +505,10 @@ function ReportScreen({ s, report, onPlan, onRestart }: { s: S; report: ReportVi
           <Card className="mt-4 flex flex-wrap items-end gap-8 p-6">
             <div>
               <p className="text-sm font-medium">Length</p>
-              <Segmented className="mt-3" label="Plan length" value={days} onChange={setDays} options={[...PLAN_LENGTH_OPTIONS]} />
+              <Segmented className="mt-3" label="Plan length" value={days} onChange={setDays} options={PLAN_LENGTH_OPTIONS.map(({ id, label }) => ({ id, label }))} />
+              <p className="mt-2 max-w-xs text-sm text-fg-muted" aria-live="polite">
+                {PLAN_LENGTH_OPTIONS.find((o) => o.id === days)?.note}
+              </p>
             </div>
             <div>
               <p className="text-sm font-medium">Time each day</p>
@@ -675,6 +679,8 @@ function PlanScreen({ s, plan, report, onChanged, onRestart }: { s: S; plan: Pla
         )
       )}
 
+      <ChapterProgress items={all} />
+
       {upcoming.length > 0 && (
         <section aria-labelledby="next-h" className="mt-12">
           <h2 id="next-h" className="text-xl font-semibold">
@@ -749,6 +755,45 @@ function PlanScreen({ s, plan, report, onChanged, onRestart }: { s: S; plan: Pla
         </button>
       </div>
     </>
+  );
+}
+
+/** How far each chapter in this plan has come, from the plan's own tasks. Chapters under way first. */
+function ChapterProgress({ items }: { items: ItemView[] }) {
+  const [showAll, setShowAll] = useState(false);
+  const rows = chapterProgress(items);
+  if (rows.length === 0) return null;
+  const SHOWN = 6;
+  return (
+    <section aria-labelledby="chapters-h" className="mt-12">
+      <h2 id="chapters-h" className="text-xl font-semibold">
+        Chapters in this plan
+      </h2>
+      <p className="mt-1 text-sm text-fg-muted">
+        {rows.filter((r) => r.done === r.total).length} of {rows.length} finished
+      </p>
+      <ul className="mt-4 grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
+        {(showAll ? rows : rows.slice(0, SHOWN)).map((r) => (
+          <li key={r.key} className="min-w-0">
+            <p className="flex items-baseline justify-between gap-3 text-sm">
+              <span className="min-w-0 truncate">
+                <span aria-hidden className={cn("mr-2 inline-block size-1.5 align-middle", SUBJECT_STYLE[r.subject].bg)} />
+                {r.name}
+              </span>
+              <span className="shrink-0 tabular-nums text-fg-muted">
+                {r.done} of {r.total} tasks
+              </span>
+            </p>
+            <PixelBar value={r.done / r.total} className="mt-1.5" label={`${r.name}: ${r.done} of ${r.total} tasks done`} />
+          </li>
+        ))}
+      </ul>
+      {rows.length > SHOWN && (
+        <button type="button" aria-expanded={showAll} onClick={() => setShowAll((x) => !x)} className="mt-3 inline-flex min-h-11 items-center text-sm text-fg-muted underline-offset-2 hover:text-fg hover:underline">
+          {showAll ? "Show fewer" : `Show all ${rows.length} chapters`}
+        </button>
+      )}
+    </section>
   );
 }
 

@@ -101,6 +101,14 @@ export default async function PyqHubPage({ params }: PageProps<"/[track]/pyq">) 
             <Link href={`/${track}/mock-tests/`} className="text-fg underline underline-offset-4">
               How the mock tests work
             </Link>
+            {track === "jee" && (
+              <>
+                {" · "}
+                <Link href={routes.accelerated} className="text-fg underline underline-offset-4">
+                  Predicted papers and most repeated questions
+                </Link>
+              </>
+            )}
           </p>
         )}
         {years.length > 0 && (

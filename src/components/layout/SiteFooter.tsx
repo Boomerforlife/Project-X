@@ -49,6 +49,7 @@ export async function SiteFooter() {
         { href: "/questions/", label: "All practice" },
         { href: "/exams/", label: "Entrance exams" },
         { href: "/cuet/", label: "CUET UG" },
+        { href: "/accelerated-learning/", label: "Accelerated Learning" },
         { href: "/study-plans/", label: "Study plans" },
         { href: "/resources/", label: "Resources" },
         { href: "/pricing/", label: "Pricing" },

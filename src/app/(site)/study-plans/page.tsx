@@ -29,7 +29,7 @@ const STEPS = [
   {
     n: "3",
     title: "A plan built from your results",
-    body: "Choose 1 week, 2 weeks or 1 month, and 30 to 120 minutes a day. The plan covers every chapter, weakest first, using only your diagnostic and your own practice answers. Each day lists practice sessions, specific problems, mistakes to redo and timed drills, sized to your time. Weak chapters come back on later days.",
+    body: "Choose 1 week, 2 weeks or 1 month, and 30 to 120 minutes a day. The plan starts with your weakest chapters, using only your diagnostic and your own practice answers. Each day lists practice sessions, specific problems, mistakes to redo and timed drills, sized to your time. Weak chapters come back on later days.",
   },
   {
     n: "4",
@@ -46,7 +46,7 @@ const WHY = [
   },
   {
     title: "1 week, 2 weeks or 1 month",
-    body: "Pick the length that fits your exam date. Every plan covers the whole syllabus, putting your weakest chapters first.",
+    body: "Pick the length that fits your exam date. Short plans concentrate on your weakest chapters; the 1-month plan has room for far more of the syllabus.",
   },
   {
     title: "Problems you won't find elsewhere",
@@ -72,7 +72,7 @@ export default function StudyPlansPage() {
         ]}
         eyebrow={COPY.studyPlans}
         title="Study plans for JEE, NEET and CUET UG"
-        lede="A day-by-day plan built only from your own results: 1 week, 2 weeks or 1 month, covering every chapter (every unit of your subjects for CUET UG)."
+        lede="A day-by-day plan built only from your own results: 1 week, 2 weeks or 1 month, starting with your weakest chapters (or units, for CUET UG)."
       />
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <ul className="grid gap-4 md:grid-cols-3">

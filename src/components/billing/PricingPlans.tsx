@@ -83,8 +83,10 @@ export function PricingPlans({ data, groups, highlights }: { data: BillingPlans;
   const showLaunch = !!launch && (!signedIn || !!me?.launch_eligible) && (tier ?? me?.tier) !== "PLUS";
   const isPlus = (tier ?? me?.tier) === "PLUS";
   const plusEnds = plusUntil ?? me?.plus_until ?? null;
-  const [selected, setSelected] = useState<string>(() => (paid.find((p) => p.badge === "RECOMMENDED") ?? paid[0])?.code ?? "");
-  const plan = paid.find((p) => p.code === selected) ?? paid[0];
+  // A pass already chosen in the upgrade window arrives as ?pass=; the student can still change it here.
+  const [selected, setSelected] = useState<string | null>(null);
+  const asked = new URLSearchParams(useCurrentUrl()?.split("?")[1] ?? "").get("pass");
+  const plan = paid.find((p) => p.code === (selected ?? asked)) ?? paid.find((p) => p.badge === "RECOMMENDED") ?? paid[0];
   const groupId = useId();
   const quota = me?.quota.full_papers;
   const usedPapers = !isPlus && quota && quota.limit !== null && quota.used > 0 ? { used: quota.used, limit: quota.limit } : null;
@@ -215,7 +217,8 @@ export function PricingPlans({ data, groups, highlights }: { data: BillingPlans;
                   label={isPlus ? `Add ${passLength(plan.duration_days)} for ${formatInr(plan.price_paise)}` : `Get Plus for ${formatInr(plan.price_paise)}`}
                 />
                 <p className="mt-2 text-center text-xs text-fg-muted">
-                  One payment for {passLength(plan.duration_days)}. No auto-renewal. Secure checkout by Razorpay.
+                  One payment for {passLength(plan.duration_days)}. No auto-renewal. Secure checkout by Razorpay. Under 18? Your parent or guardian needs to agree to the purchase; they
+                  can also pay from a link you create in Account &amp; billing.
                 </p>
               </div>
             </>

@@ -13,6 +13,8 @@
  * (`projectx-prefs-v1:*`), and flagged demo paper attempts.
  */
 import { track } from "@/lib/analytics";
+import { PlusFeatureError, plusFeatureOf } from "@/lib/billing/plus-feature";
+import { TERMS_VERSION } from "@/lib/legal";
 import { QuotaExceededError, type QuotaDetails } from "@/lib/billing/quota";
 import { useSyncExternalStore } from "react";
 import type { ExamId, Question, Response, SubjectId, Solution } from "@/contracts";
@@ -369,9 +371,9 @@ const blank = (questionId: string): Response => ({ questionId, answer: null, che
 
 type SessionLike = SessionDetail["session"] | SessionListItem;
 
-/** Practice results carry no answer-key source, so provenance stays "unknown". */
+/** Practice results carry no answer-key source: our own questions never have an official key, for past ones it stays "unknown". */
 function toSolution(q: Question, s: PublicSolution): Solution {
-  return solutionFromApi(q.id, s, "processed", new Map(q.options.flatMap((o) => (o.ref ? [[o.ref, o.id] as const] : []))), "unknown");
+  return solutionFromApi(q.id, s, "processed", new Map(q.options.flatMap((o) => (o.ref ? [[o.ref, o.id] as const] : []))), q.source.kind === "original" ? "derived" : "unknown");
 }
 
 function buildAttempt(session: SessionLike, allItems: SessionDetail["items"]): Attempt {
@@ -501,6 +503,8 @@ export type StartOpts = {
   /** API mode: previous-year questions from these years only (inclusive). */
   yearFrom?: number;
   yearTo?: number;
+  /** API mode: only the past questions of this recurring pattern (its slug); needs the pattern's own chapter in `scope`. */
+  pattern?: string;
 };
 
 export async function startPractice(opts: StartOpts): Promise<string> {
@@ -520,6 +524,7 @@ export async function startPractice(opts: StartOpts): Promise<string> {
       exclude_correct: src === "bookmarks" || src === "mistakes" ? false : !opts.includeSolved,
     },
     ui_mode: opts.mode,
+    ...(opts.pattern ? { pattern: opts.pattern } : {}),
     ...(opts.durationSec ? { time_limit_sec: Math.max(60, Math.round(opts.durationSec)) } : {}),
   };
   if (opts.scope?.subject) {
@@ -547,6 +552,8 @@ export async function startPractice(opts: StartOpts): Promise<string> {
   } catch (e) {
     if (isApiError(e) && e.status === 422 && (e.details as { reason?: string } | undefined)?.reason === "NO_QUESTIONS") throw new NoQuestionsError();
     if (isApiError(e) && e.code === "QUOTA_EXCEEDED") throw new QuotaExceededError(e.details as QuotaDetails);
+    const locked = plusFeatureOf(e);
+    if (locked) throw new PlusFeatureError(locked);
     handleError(e, "start");
     throw e;
   }
@@ -888,6 +895,8 @@ async function startServerPaper(slug: string, mode: "cbt" | "test" | "learning",
     return attempt.id;
   } catch (e) {
     if (isApiError(e) && e.code === "QUOTA_EXCEEDED") throw new QuotaExceededError(e.details as QuotaDetails);
+    const locked = plusFeatureOf(e);
+    if (locked) throw new PlusFeatureError(locked);
     handleError(e, "start", true); // both callers show their own message; a second toast said the same thing
     throw e;
   }
@@ -1334,7 +1343,7 @@ function examPreferences(cuet: boolean, exam: ExamId) {
   return cuet ? [{ exam: CUET_SLUG, is_primary: true }, { exam: examToApi(exam), is_primary: false }] : [{ exam: examToApi(exam), is_primary: true }];
 }
 
-export async function completeOnboarding(patch: Partial<DemoUser>): Promise<void> {
+export async function completeOnboarding(patch: Partial<DemoUser>, consent?: "ADULT" | "GUARDIAN"): Promise<void> {
   if (!state.user) return;
   const firstTime = !state.user.onboarded;
   const user = { ...state.user, ...patch };
@@ -1346,6 +1355,7 @@ export async function completeOnboarding(patch: Partial<DemoUser>): Promise<void
     ...(patch.classLevel !== undefined ? { class_level: patch.classLevel } : {}),
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata",
     onboarding_completed: true,
+    ...(consent ? { consent: { basis: consent, terms_version: TERMS_VERSION } } : {}),
     // A new student gets onboarding, not a list of what changed before they arrived.
     ...(firstTime && state.user.lastSeenRelease !== undefined ? { last_seen_release: RELEASE.id } : {}),
   };

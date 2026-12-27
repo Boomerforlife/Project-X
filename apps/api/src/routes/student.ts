@@ -41,6 +41,7 @@ import { r2Keys, sniffImageMime } from '@projectx/edge';
 import { sha256Hex } from '@projectx/shared';
 import { ApiError, validation } from '../lib/errors';
 import { deps, parseCursor, requireUser, send, sendEmpty, store, valid, type AppEnv, type Ctx } from '../lib/http';
+import { patternForPractice } from '../patterns/service';
 import * as practice from '../services/practice';
 import * as student from '../services/student';
 import { defineRoute, type Guards } from './define';
@@ -68,11 +69,16 @@ export function registerPractice(app: App, g: Guards): void {
   app.openapi(create, async (c: Ctx) => {
     const body = valid(c, 'json', CreateSessionBody);
     const fullPaper = body.mode === 'PYQ_PAPER';
-    // Free plan: monthly full-paper allowance (billing module; no-op while payments are disabled).
-    if (fullPaper) await billing.assertFullPaperAllowed(billingDeps(c), requireUser(c).id, body.client_request_id);
     const plus = await viewerPlus(c, requireUser(c).id);
-    const r = await practice.createSession(store(c), deps(c), requireUser(c), body, { includePremium: plus });
-    if (fullPaper && r.created) await billing.recordFullPaper(billingDeps(c), requireUser(c).id, body.client_request_id);
+    // A predicted paper is open to everyone or part of Plus; either way it never uses up the monthly allowance below.
+    const predicted = fullPaper && body.paper ? await practice.predictedPaperTier(store(c), body.paper) : null;
+    if (predicted === 'PREMIUM' && !plus) throw premiumRequired('This predicted paper is part of Tabby Plus', { feature: 'predicted_papers' });
+    // Free plan: monthly full-paper allowance (billing module; no-op while payments are disabled).
+    const counted = fullPaper && !predicted;
+    if (counted) await billing.assertFullPaperAllowed(billingDeps(c), requireUser(c).id, body.client_request_id);
+    const pattern = body.pattern ? await patternForPractice(deps(c).db, body.pattern, plus) : undefined;
+    const r = await practice.createSession(store(c), deps(c), requireUser(c), body, { includePremium: plus, pattern });
+    if (counted && r.created) await billing.recordFullPaper(billingDeps(c), requireUser(c).id, body.client_request_id);
     return send(c, r.created ? 201 : 200, r.data, r.created ? {} : { meta: { replayed: true } });
   });
 
@@ -94,7 +100,7 @@ export function registerPractice(app: App, g: Guards): void {
   })(g);
   app.openapi(analysis, async (c: Ctx) => {
     const p = valid(c, 'param', IdParam);
-    if (!(await viewerPlus(c, requireUser(c).id))) throw premiumRequired('Paper analysis is part of Tabby Plus');
+    if (!(await viewerPlus(c, requireUser(c).id))) throw premiumRequired('Paper analysis is part of Tabby Plus', { feature: 'paper_analysis' });
     return send(c, 200, await practice.sessionAnalysis(store(c), requireUser(c).id, p.id));
   });
 

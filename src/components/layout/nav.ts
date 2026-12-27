@@ -42,6 +42,7 @@ export const NAV: readonly NavItem[] = [
   { id: "notebook", href: "/mistakes/", label: COPY.notebook, match: ["/mistakes", "/bookmarks", "/review"], audience: "signedIn", icon: "book" },
   { id: "progress", href: "/progress/", label: COPY.progress, match: ["/progress", "/results"], audience: "signedIn", icon: "chart" },
   { id: "leaderboard", href: "/leaderboard/", label: COPY.leaderboard, match: ["/leaderboard"], audience: "signedIn", desktopOnly: true, icon: "trophy" },
+  { id: "accelerated", href: "/accelerated-learning/", label: COPY.accelerated, match: ["/accelerated-learning"], audience: "signedOut", icon: "zap" },
   { id: "plans", href: "/study-plans/", label: COPY.studyPlans, match: ["/study-plans"], audience: "signedOut", icon: "list" },
   { id: "pricing", href: "/pricing/", label: COPY.pricing, match: ["/pricing"], audience: "signedOut", icon: "zap" },
 ];

@@ -231,6 +231,7 @@ function Avatar({ name }: { name: string }) {
 
 /** Account links shared by the desktop avatar menu and the phone menu. */
 const ACCOUNT_LINKS: { href: string; label: string; icon: IconName }[] = [
+  { href: routes.accelerated, label: COPY.accelerated, icon: "zap" },
   { href: routes.studyPlan, label: COPY.studyPlan, icon: "list" },
   { href: routes.account, label: COPY.account, icon: "settings" },
 ];

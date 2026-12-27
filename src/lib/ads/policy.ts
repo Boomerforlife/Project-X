@@ -63,6 +63,7 @@ export const BLOCKED_PREFIXES = [
   "/practice/new/",
   // Study plan and its diagnostic: a guided, Plus-only flow (CLAUDE.md §11 keeps it calm).
   "/plan/",
+  "/accelerated-learning/",
   "/tests/limit/",
   "/login/",
   "/signup/",

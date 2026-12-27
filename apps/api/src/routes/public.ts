@@ -181,7 +181,8 @@ export function registerPublic(app: App, g: Guards): void {
     request: { query: PaperListQuery }, data: z.array(PaperSummarySchema),
   })(g);
   app.openapi(papers, async (c: Ctx) => {
-    const r = await catalog.listPapers(store(c), valid(c, 'query', PaperListQuery).exam);
+    const q = valid(c, 'query', PaperListQuery);
+    const r = await catalog.listPapers(store(c), q.exam, q.kind);
     return send(c, 200, r.data, { cache: 'PUBLIC_LIST', tags: r.tags });
   });
 

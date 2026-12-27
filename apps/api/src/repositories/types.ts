@@ -204,6 +204,10 @@ export interface PaperRow {
   exam_date: string | null;
   shift: number | null;
   paper_code: string | null;
+  /** Migration 0040 (absent on rows built in memory: a free previous-year paper). */
+  kind?: 'PYQ' | 'PREDICTED';
+  access_tier?: 'FREE' | 'PREMIUM';
+  summary?: string | null;
   /** Migration 0029 (absent on rows built in memory). */
   numerical_negative_marks?: string | null;
   numerical_counted_per_subject?: number | null;
@@ -276,6 +280,10 @@ export interface ProfileRow {
   leaderboard_visibility: 'ALIAS' | 'NAME' | 'HIDDEN';
   leaderboard_alias: string | null;
   last_seen_release: string | null;
+  /** Migration 0040: what the student declared when finishing onboarding (absent on rows built in memory). */
+  consent_basis?: 'ADULT' | 'GUARDIAN' | null;
+  terms_version?: string | null;
+  terms_accepted_at?: Date | null;
   created_at: Date;
 }
 export interface PrefRow {
@@ -514,7 +522,7 @@ export interface ContentRepo {
    * Papers of an exam that can be sat whole: at least one question published and every question with an official
    * answer published. Per-subject published counts included.
    */
-  completePapers(examId: string): Promise<(PaperRow & { question_count: number; sections: { subject_id: string; n: number }[] })[]>;
+  completePapers(examId: string, kind?: 'PYQ' | 'PREDICTED'): Promise<(PaperRow & { question_count: number; sections: { subject_id: string; n: number }[] })[]>;
 }
 
 export interface SelectCriteria {
@@ -529,6 +537,8 @@ export interface SelectCriteria {
   types?: QuestionType[] | undefined;
   yearFrom?: number | undefined;
   yearTo?: number | undefined;
+  /** Only questions of this recurring pattern (question_patterns.id). */
+  patternId?: string | undefined;
   excludeCorrect: boolean;
   size: number;
   /** Include access_tier=PREMIUM questions (Plus users only). Default false. */
@@ -574,7 +584,7 @@ export interface UserRepo {
   getProfile(userId: string): Promise<ProfileRow | null>;
   updateProfile(
     userId: string,
-    patch: Partial<Pick<ProfileRow, 'display_name' | 'timezone' | 'target_exam_id' | 'target_year' | 'daily_goal_attempts' | 'class_level' | 'leaderboard_visibility' | 'leaderboard_alias' | 'last_seen_release'>> & {
+    patch: Partial<Pick<ProfileRow, 'display_name' | 'timezone' | 'target_exam_id' | 'target_year' | 'daily_goal_attempts' | 'class_level' | 'leaderboard_visibility' | 'leaderboard_alias' | 'last_seen_release' | 'consent_basis' | 'terms_version' | 'terms_accepted_at'>> & {
       onboarding_completed?: true;
     },
   ): Promise<ProfileRow | null>;

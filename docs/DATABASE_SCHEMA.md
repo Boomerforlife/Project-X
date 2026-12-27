@@ -432,6 +432,8 @@ Triggers (security definer, `search_path=''`):
 `xp_events` (ledger, one row per award, unique per student + kind + reference), `user_xp` (all-time total) and
 `user_xp_weekly` (IST weeks from Monday). Written only by `app_private.xp_*` trigger functions. Existing practice becomes
 one `OPENING` award per student. `profiles` += `leaderboard_visibility`, `last_seen_release`. Rollback steps are in the file's header.
+0040 (Accelerated Learning) adds `exam_papers.kind/access_tier/summary`, `questions.paper_only/topic_label/estimated_time_sec`, the content tables
+`question_patterns` and `question_pattern_questions`, and `profiles.consent_basis/terms_version/terms_accepted_at`.
 0039 adds `profiles.leaderboard_alias` (a nickname the student chose, any text up to 30 characters; NULL uses the generated one).
 
 ### 0011 doubts & uploads

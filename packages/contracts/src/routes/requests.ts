@@ -78,7 +78,7 @@ export const PracticeListQuery = z.object({
   ...pageQuery(50),
 });
 
-export const PaperListQuery = z.object({ exam: SlugSchema }).openapi('PaperListQuery');
+export const PaperListQuery = z.object({ exam: SlugSchema, kind: z.enum(['PYQ', 'PREDICTED']).default('PYQ') }).openapi('PaperListQuery');
 export type PaperListQuery = z.infer<typeof PaperListQuery>;
 
 export const CreateSessionBody = z
@@ -90,6 +90,8 @@ export const CreateSessionBody = z
     chapter: SlugSchema.optional(),
     topic: SlugSchema.optional(),
     paper: SlugSchema.optional(),
+    /** Practise one recurring pattern of a chapter (mode CHAPTER). A Plus pattern answers 403 PREMIUM_REQUIRED to Free. */
+    pattern: z.string().regex(/^[a-z0-9-]{1,160}$/).optional(),
     filters: z
       .object({
         difficulty: z.array(DifficultySchema).max(3).optional(),
@@ -131,6 +133,8 @@ export const PatchMeBody = z
     /** Null or blank goes back to the generated nickname. Any text; kept to `NICKNAME_MAX` characters. */
     leaderboard_alias: z.string().max(200).nullable().optional(),
     last_seen_release: z.string().regex(/^[a-z0-9.-]{1,40}$/).optional(),
+    /** Accepting the Terms and Privacy Policy: who is accepting (an adult, or a minor with a guardian's agreement). */
+    consent: z.object({ basis: z.enum(['ADULT', 'GUARDIAN']), terms_version: z.string().regex(/^[0-9-]{1,20}$/) }).optional(),
   })
   .refine((v) => Object.values(v).some((x) => x !== undefined), { message: 'at least one field required' })
   .openapi('PatchMeBody');

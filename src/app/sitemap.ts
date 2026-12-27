@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { loadCuetMocks, loadCuetOverview, loadCuetPapers } from "@/components/cuet/site/data";
 import { CUET_ROUTES, cuetSubjectIndexable } from "@/components/cuet/meta";
 import { GUIDES } from "@/content/guides";
-import { FULL_PAPERS, getChapters, getPyqPapers, getQuestionCounts, getSitemapQuestions, getSubjects } from "@/lib/data";
+import { FULL_PAPERS, getChapters, getPatternIndex, getPredictedPapers, getPyqPapers, getQuestionCounts, getSitemapQuestions, getSubjects } from "@/lib/data";
 import { routes } from "@/lib/routes";
 import { TRACKS } from "@/lib/exams";
 import { isChapterIndexable, isSubjectIndexable, isTrackIndexable } from "@/lib/indexing";
@@ -47,6 +47,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     out.push(...[...new Set(real.map((p) => p.year))].map((y) => ({ url: absoluteUrl(`/${track}/pyq/${y}/`), priority: 0.7 })));
     out.push(...real.map((p) => ({ url: absoluteUrl(routes.pyqPaper(track, p.year, p.slug)), priority: 0.6 })));
   }
+  out.push(...(await acceleratedEntries()));
   out.push(...(await cuetEntries()));
   // The two cross-exam hubs are listed once any exam has content (each page sets noindex otherwise).
   if (out.some((e) => /\/(jee|neet|cuet)\//.test(e.url))) {
@@ -62,6 +63,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   );
   return out;
+}
+
+/** Accelerated Learning: the hub, and each part once it has content (mirrors the pages' robots decisions). */
+async function acceleratedEntries(): Promise<MetadataRoute.Sitemap> {
+  const [papers, index] = await Promise.all([getPredictedPapers().catch(() => []), getPatternIndex().catch(() => null)]);
+  const page = (path: string, priority: number) => ({ url: absoluteUrl(path), priority });
+  return [
+    page(routes.accelerated, 0.8),
+    ...(papers.length ? [page(routes.predictedPapers, 0.8), ...papers.map((p) => page(routes.predictedPaper(p.slug), 0.6))] : []),
+    ...(index?.chapters.length
+      ? [page(routes.mostRepeated, 0.8), ...index.chapters.map((c) => page(routes.mostRepeatedChapter(`${c.subject.segment}-${c.chapter.segment}`), 0.6))]
+      : []),
+  ];
 }
 
 /**

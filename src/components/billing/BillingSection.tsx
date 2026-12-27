@@ -1,5 +1,6 @@
 "use client";
 
+import { routes } from "@/lib/routes";
 import { useEffect, useState } from "react";
 import type { BillingMe, Order, PaymentLink } from "@projectx/contracts";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -74,7 +75,7 @@ export function BillingSection() {
             )}
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <ButtonLink href="/pricing/" variant="secondary" size="sm">
+            <ButtonLink href={routes.pricing(routes.account)} variant="secondary" size="sm">
               {me.tier === "PLUS" ? "Add more time" : "See Plus"}
             </ButtonLink>
             {me.payments_enabled ? (

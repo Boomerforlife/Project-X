@@ -1,3 +1,4 @@
+import type { PlusFeature } from '@projectx/contracts';
 import * as billing from '../billing/service';
 import { billingDeps } from '../billing/routes';
 import { ApiError } from '../lib/errors';
@@ -18,7 +19,8 @@ export async function viewerPlus(c: Ctx, userId: string | undefined): Promise<bo
   }
 }
 
-export function premiumRequired(message: string, details: Record<string, unknown> = {}): ApiError {
+/** The one Plus refusal. `feature` tells the web which upgrade message fits (packages/contracts plus-features.ts). */
+export function premiumRequired(message: string, details: { feature: PlusFeature } & Record<string, unknown>): ApiError {
   return new ApiError('FORBIDDEN', message, { details: { reason: 'PREMIUM_REQUIRED', ...details } });
 }
 
@@ -37,7 +39,7 @@ export async function assertQuestionAccessible(c: Ctx, questionId: string, plus:
     if (env === 'staging' || env === 'production') throw err;
     return; // no SQL store (unit tests); the SQL path is covered by integration tests
   }
-  if (tier === 'PREMIUM') throw premiumRequired('This problem is part of Tabby Plus');
+  if (tier === 'PREMIUM') throw premiumRequired('This problem is part of Tabby Plus', { feature: 'premium_problems' });
 }
 
 /** Free users keep the final answer and step-by-step solution; Plus adds alternative methods, shortcuts and common mistakes. */

@@ -86,7 +86,7 @@ describe("header items", () => {
   const ids = (v: Parameters<typeof navItems>[0]) => navItems(v).map((n) => n.id);
   it("shows visitors an exam-neutral menu, and signed-in students their own exam's tabs", () => {
     expect(ids("loading")).toEqual(["exams", "all-practice"]);
-    expect(ids("signedOut")).toEqual(["exams", "all-practice", "plans", "pricing"]);
+    expect(ids("signedOut")).toEqual(["exams", "all-practice", "accelerated", "plans", "pricing"]);
     expect(navItems("signedOut").find((n) => n.id === "all-practice")?.href).toBe("/questions/");
     expect(ids("signedIn")).toEqual(["home", "practice", "pyqs", "notebook", "progress", "leaderboard"]);
     expect(navItems("signedIn", { track: "neet" }).find((n) => n.id === "pyqs")?.href).toBe("/neet/pyq/");

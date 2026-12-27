@@ -608,7 +608,7 @@ function Meta({ p, showChapter }: { p: LibProblem; showChapter?: boolean }) {
 
 function Lock() {
   return (
-    <Link href="/pricing/" className="relative z-10 inline-flex items-center gap-1 text-xs text-fg-muted hover:text-fg" title="Part of Tabby Plus" aria-label="Locked: part of Tabby Plus">
+    <Link href={routes.pricing("/practice/")} className="relative z-10 inline-flex items-center gap-1 text-xs text-fg-muted hover:text-fg" title="Part of Tabby Plus" aria-label="Locked: part of Tabby Plus">
       <PixelIcon name="lock" className="size-3.5" /> <PlusBadge />
     </Link>
   );

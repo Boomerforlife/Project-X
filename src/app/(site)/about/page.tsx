@@ -91,8 +91,13 @@ export default async function AboutPage() {
         <section className="space-y-3">
           <h2>Free and Plus</h2>
           <p>
-            Practising chapter questions and checking answers is free. {SITE.name} Plus adds more full papers and extra
-            features; the current list and prices are on the <Link href="/pricing/">pricing page</Link>.
+            Practising chapter questions and checking answers is free, and free accounts get a monthly allowance of full
+            papers. {SITE.name} Plus gives unlimited full past papers and extra features; the current list and prices are on
+            the <Link href="/pricing/">pricing page</Link>.
+          </p>
+          <p>
+            Accelerated Learning, for JEE Main, brings together predicted practice papers and a Most Repeated Question
+            Notebook; part of it is free and the rest is in Plus.
           </p>
         </section>
 

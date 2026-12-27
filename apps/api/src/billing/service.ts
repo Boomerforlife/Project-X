@@ -579,6 +579,19 @@ interface RzpEvent {
   };
 }
 
+/** The only provider fields we keep. A payment entity also carries the payer's email, phone, card and UPI details: never stored. */
+const KEPT_FIELDS = ['id', 'entity', 'amount', 'currency', 'status', 'order_id', 'payment_id', 'payment_link_id', 'captured', 'amount_refunded', 'refund_status', 'error_code', 'error_reason', 'created_at'] as const;
+export function redactRazorpayEvent(ev: unknown): Record<string, unknown> {
+  const src = (ev ?? {}) as { event?: unknown; created_at?: unknown; payload?: Record<string, { entity?: Record<string, unknown> } | undefined> };
+  const payload: Record<string, unknown> = {};
+  for (const [name, part] of Object.entries(src.payload ?? {})) {
+    const entity = part?.entity;
+    if (!entity || typeof entity !== 'object') continue;
+    payload[name] = { entity: Object.fromEntries(KEPT_FIELDS.filter((k) => entity[k] !== undefined).map((k) => [k, entity[k]])) };
+  }
+  return { event: src.event ?? null, created_at: src.created_at ?? null, payload };
+}
+
 export type WebhookOutcome =
   | 'duplicate'
   | 'granted'
@@ -656,7 +669,7 @@ export async function handleWebhook(
       tx,
       `insert into public.billing_events (id, type, razorpay_order_id, razorpay_payment_id, payload) values ($1,$2,$3,$4,$5::jsonb)
        on conflict (id) do nothing returning id`,
-      [eventId, ev.event ?? 'unknown', rzpOrderId, payment?.id ?? ev.payload?.refund?.entity?.payment_id ?? null, JSON.stringify(ev)],
+      [eventId, ev.event ?? 'unknown', rzpOrderId, payment?.id ?? ev.payload?.refund?.entity?.payment_id ?? null, JSON.stringify(redactRazorpayEvent(ev))],
     );
     if (!inserted) return { outcome: 'duplicate' as const };
 

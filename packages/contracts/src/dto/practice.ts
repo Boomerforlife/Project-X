@@ -150,6 +150,11 @@ export const PaperSummarySchema = z
     duration_min: z.int(),
     numerical_counted_per_subject: z.int().nullable().optional(),
     sections: z.array(z.object({ subject: SubjectRefSchema, question_count: z.int() })),
+    /** PREDICTED: an original practice paper written by TabbyPrep, never an official one. Absent means PYQ. */
+    kind: z.enum(['PYQ', 'PREDICTED']).optional(),
+    /** PREMIUM: starting it needs Tabby Plus (403 PREMIUM_REQUIRED). Absent means FREE. */
+    access_tier: z.enum(['FREE', 'PREMIUM']).optional(),
+    summary: z.string().nullable().optional(),
   })
   .openapi('PaperSummary');
 export type PaperSummary = z.infer<typeof PaperSummarySchema>;

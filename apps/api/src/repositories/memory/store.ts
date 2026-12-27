@@ -248,9 +248,9 @@ function contentRepo(s: MemoryState): ContentRepo {
     assetsByIds: async (ids) => s.assets.filter((a) => ids.includes(a.id)),
     papersByIds: async (ids) => s.papers.filter((p) => ids.includes(p.id)),
     paperBySlug: async (slug) => s.papers.find((p) => p.slug === slug) ?? null,
-    completePapers: async (examId) =>
+    completePapers: async (examId, kind = 'PYQ') =>
       s.papers
-        .filter((p) => p.exam_id === examId)
+        .filter((p) => p.exam_id === examId && (p.kind ?? 'PYQ') === kind)
         .map((p) => {
           const qs = s.questions.filter((q) => q.paper_id === p.id);
           const pub = qs.filter((q) => q.publication_status === 'PUBLISHED');

@@ -319,6 +319,18 @@ Not in §3.1–3.9 above. Paths and purposes are from `packages/contracts/openap
 | POST `/analytics/events` | public | Aggregate daily counters from the web app. Not in openapi.json (plain route in `apps/api/src/analytics/routes.ts`); body ≤ 4 KB, 1–20 events; unknown events are ignored. Channel events `visit_source`, `signup_source`, `practice_source`: `dim` is a code from `src/lib/channel.ts` (`search_google\|bing\|other`, `ai_chatgpt\|perplexity\|gemini\|copilot\|claude`, `social_youtube\|instagram\|reddit\|other`, `referral`, `direct`). `signup_source` is sent once per new account, when it first completes (or skips) onboarding, so email and Google sign-ups both count; accounts that never finish onboarding (including a Google sign-up that goes straight to CUET pages) are not counted. `signup_completed` is unchanged (email sign-up form only). Deploy: no migration, API and web in either order; an API without these events drops them, so counts start once both are live |
 | GET `/admin/analytics/daily` | admin | Daily event counters (aggregate only) |
 
+### 3.10a Accelerated Learning (migration 0040; contracts `dto/patterns.ts`, `domain/plus-features.ts`; code `apps/api/src/patterns`)
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/public/papers?exam=&kind=PREDICTED` | Predicted papers with `kind`, `access_tier`, `summary`. Without `kind` only previous-year papers are listed |
+| GET | `/patterns?exam=` | Chapters with recurring patterns: counts, free count, top pattern title, and what the counts cover. Public |
+| GET | `/patterns/{chapter}` | Optional auth. FREE patterns in full; others `locked: true` with title and counts only, unless the viewer has Plus |
+| POST | `/practice/sessions` | `paper` accepts a predicted paper; `pattern` (a pattern slug) limits practice to its past questions. 403 `PREMIUM_REQUIRED` names `details.feature` |
+| PATCH | `/users/me` | `consent: { basis: "ADULT" \| "GUARDIAN", terms_version }` records the sign-up declaration with a server timestamp |
+
+Who gets what: `docs/FEATURE_GATING.md`.
+
 ### 3.11 CUET UG (migrations 0034-0036; contracts `dto/cuet.ts`; code `apps/api/src/cuet`)
 
 Public: `GET /cuet`, `GET /cuet/subjects/{segment}`, `GET /cuet/mocks`. Student: `GET /me/cuet`, `PUT /me/cuet/subjects`, `POST /cuet/mocks/{slug}/sessions`, `GET /cuet/sessions/{id}/analysis`. Admin: `GET /admin/cuet`, `GET|POST /admin/cuet/mocks`, `POST /admin/cuet/mocks/{slug}/publish|unpublish`, `POST /admin/cuet/subjects`, `PATCH /admin/cuet/subjects/{segment}`, `POST /admin/cuet/subjects/{segment}/syllabus`, `POST /admin/cuet/questions/import`. Practice runs on §3.4 with `exam: "cuet-ug"`. `content_status` is computed (never stored); `SubjectCode` is now a format-checked string (CUET has its own codes). Full description: `docs/CUET_UG.md`.

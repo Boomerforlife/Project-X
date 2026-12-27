@@ -58,7 +58,7 @@ export function registerPlans(app: App, g: Guards): void {
     const user = requireUser(c);
     const body = valid(c, 'json', CreatePlanBody);
     const plus = await viewerPlus(c, user.id);
-    if (!plus) throw premiumRequired('Study plans are part of Tabby Plus');
+    if (!plus) throw premiumRequired('Study plans are part of Tabby Plus', { feature: 'study_plan' });
     const r = await plans.createPlan(deps(c).db, store(c), deps(c), user.id, body, plus);
     return send(c, r.created ? 201 : 200, r.data, r.created ? {} : { meta: { replayed: true } });
   });

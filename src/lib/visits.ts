@@ -26,6 +26,7 @@ const SECTIONS = new Set([
   "pricing",
   "resources",
   "about",
+  "accelerated-learning",
   "dashboard",
   "practice",
   "plan",

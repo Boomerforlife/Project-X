@@ -9,15 +9,16 @@
  */
 import { z } from "zod";
 import { Chapter, Paper, Question, Solution, Subject, type ExamId, type QuestionCard, type SubjectId } from "@/contracts";
+import type { ChapterPatterns, PatternIndex } from "@projectx/contracts";
 import { flags } from "@/lib/api/env";
 import { TRACK_INFO, trackOf, type Track } from "@/lib/exams";
 import { isQuestionIndexable } from "@/lib/indexing";
 import { DATA_SOURCE } from "@/lib/site";
 import * as api from "./api";
 import { catalog } from "./catalog";
-import type { PyqPaper, PyqPaperQuestion } from "./pyq";
+import type { PredictedPaper, PyqPaper, PyqPaperQuestion } from "./pyq";
 
-export type { PyqPaper } from "./pyq";
+export type { PredictedPaper, PyqPaper } from "./pyq";
 
 const API = DATA_SOURCE === "api";
 
@@ -187,6 +188,17 @@ export async function getPyqPapers(track: Track): Promise<PyqPaper[]> {
       sections: p.sections.map((s) => ({ subject: s.subject, name: s.name, questionCount: s.questionIds.length })),
       isDemo: p.isDemo,
     }));
+}
+
+/** Predicted papers, most repeated patterns: API content only (the demo build has none, and pages say so). */
+export async function getPredictedPapers(): Promise<PredictedPaper[]> {
+  return API && flags.papers === "on" ? api.apiPredictedPapers() : [];
+}
+export async function getPatternIndex(): Promise<PatternIndex | null> {
+  return API ? api.apiPatternIndex() : null;
+}
+export async function getChapterPatterns(slug: string): Promise<ChapterPatterns | null> {
+  return API ? api.apiChapterPatterns(slug) : null;
 }
 
 /**

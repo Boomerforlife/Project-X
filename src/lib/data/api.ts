@@ -16,8 +16,10 @@ import { chapters as chapterOverlay, subjects as subjectOverlay } from "@/fixtur
 import { chapterSummary, practiceToCard, toChapters, toCounts, toQuestion, toQuestionCard, toSolution } from "@/lib/api/adapters/content";
 import { examFromApi, examToApi, subjectFromApi } from "@/lib/api/adapters/ids";
 import {
+  chapterPatterns,
   listPapers,
   paperQuestions,
+  patternIndex,
   practiceQuestions,
   publicChapter,
   publicExam,
@@ -29,7 +31,8 @@ import {
   taxonomyTree,
 } from "@/lib/api/public";
 import type { PublicChapter, TaxonomyTree } from "@/lib/api/schemas";
-import type { PyqPaper, PyqPaperQuestion } from "./pyq";
+import { isApiError } from "@/lib/api/errors";
+import type { PredictedPaper, PyqPaper, PyqPaperQuestion } from "./pyq";
 import { EXAMS, TRACKS, TRACK_INFO, trackOf, type Track } from "@/lib/exams";
 
 /** Taxonomy changes rarely; the operator purges `tax` by hand when it does. */
@@ -296,6 +299,51 @@ export async function apiPyqPapers(track: Track): Promise<PyqPaper[]> {
     }
   }
   return out.sort((a, b) => b.year - a.year || (b.examDate ?? "").localeCompare(a.examDate ?? "") || (b.shift ?? 0) - (a.shift ?? 0));
+}
+
+/** TabbyPrep's own predicted practice papers. The kind check also covers an API that does not know the filter yet. */
+export async function apiPredictedPapers(): Promise<PredictedPaper[]> {
+  "use cache";
+  cacheLife(CONTENT);
+  const r = await listPapers("jee-main", "PREDICTED");
+  tagAll(r.tags);
+  return r.data
+    .filter((p) => p.kind === "PREDICTED")
+    .map((p) => ({
+      slug: p.slug,
+      title: p.title,
+      exam: "jee-main" as const,
+      summary: p.summary ?? "",
+      questionCount: p.question_count,
+      durationMin: p.duration_min,
+      plus: p.access_tier === "PREMIUM",
+    }))
+    .sort((a, b) => a.slug.localeCompare(b.slug));
+}
+
+export async function apiPatternIndex() {
+  "use cache";
+  cacheLife(CONTENT);
+  const r = await patternIndex("jee-main");
+  tagAll(r.tags);
+  return r.data;
+}
+
+/** The free view of a chapter's patterns (what a signed-out visitor may read). Null when the chapter has none. */
+export async function apiChapterPatterns(slug: string) {
+  "use cache";
+  cacheLife(CONTENT);
+  try {
+    const r = await chapterPatterns(slug);
+    tagAll(r.tags);
+    return r.data;
+  } catch (e) {
+    if (isApiError(e) && e.status === 404) {
+      cacheLife(SHORT);
+      return null;
+    }
+    throw e;
+  }
 }
 
 /** A paper's questions in paper order (GET /public/papers/{slug}/questions), for the paper page's question list. */

@@ -30,7 +30,8 @@ export default function RefundPolicyPage() {
         <LegalSection title="What you buy">
           <p>
             Plus passes are one-time prepaid passes for 30, 90 or 365 days, plus a 30-day launch pass for new accounts.
-            They do not renew automatically and you are never charged again, so there is no subscription to cancel.
+            They do not renew automatically and you are never charged again, so there is no subscription to cancel. The
+            price shown before you pay is the amount charged.
           </p>
         </LegalSection>
 
@@ -59,9 +60,15 @@ export default function RefundPolicyPage() {
             </li>
           </ul>
           <p>
-            We may refuse a refund where a pass has been abused, for example shared with others or used to copy content
-            in bulk.
+            If we materially reduce what your pass includes, you can ask for a refund of the unused part in proportion to
+            the days left.
           </p>
+          <p>
+            We may refuse a change-of-mind refund where a pass has been abused, for example shared with others or used to
+            copy content in bulk.
+          </p>
+          <p>Nothing in this policy limits your rights as a consumer under Indian law.</p>
+          <p>Plus days earned by inviting friends are free. They have no cash value and cannot be refunded.</p>
         </LegalSection>
 
         <LegalSection title="What happens when we refund">
@@ -75,7 +82,8 @@ export default function RefundPolicyPage() {
         <LegalSection title="How to ask">
           <p>
             Write to <Fact k="supportEmail" label="Support email" /> from your account email and include your receipt
-            number (Account, then Billing). If a parent or guardian paid, they can write to us directly.
+            number (Account, then Billing). If a parent or guardian paid, they can write to us directly. We acknowledge a
+            complaint within {LEGAL.grievanceAckHours} hours and resolve it within {LEGAL.grievanceResponseDays} days.
           </p>
         </LegalSection>
       </LegalBody>

@@ -12,6 +12,11 @@ export function paperYear(slug: string): number | null {
   return m ? Number(m[1]) : null;
 }
 
+/** Predicted papers are TabbyPrep's own practice papers with their own pages, never listed under PYQs. */
+export function isPredictedPaper(slug: string | null | undefined): boolean {
+  return Boolean(slug?.includes("-predicted-paper-"));
+}
+
 /** `?next=` value: only same-site paths are accepted, anything else falls back. */
 export function safeNext(next: string | null | undefined, fallback = "/dashboard/"): string {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;
@@ -48,9 +53,18 @@ export const routes = {
   pyqPaper: (track: Track, year: number, slug: string) => `/${track}/pyq/${year}/${slug}/`,
   /** Paper page from just its slug (the year is part of every API paper slug); the PYQ hub when it isn't. */
   pyqPaperFromSlug: (track: Track, slug: string) => {
+    if (isPredictedPaper(slug)) return routes.predictedPaper(slug);
     const y = paperYear(slug);
     return y ? `/${track}/pyq/${y}/${slug}/` : `/${track}/pyq/`;
   },
+
+  /** Accelerated Learning: predicted papers, most repeated question patterns and the study plan. */
+  accelerated: "/accelerated-learning/",
+  predictedPapers: "/accelerated-learning/predicted-papers/",
+  predictedPaper: (slug: string) => `/accelerated-learning/predicted-papers/${slug}/`,
+  mostRepeated: "/accelerated-learning/most-repeated/",
+  /** `key` is subject-chapter, e.g. "physics-electrostatics". */
+  mostRepeatedChapter: (key: string) => `/accelerated-learning/most-repeated/${key}/`,
 
   mistakes: "/mistakes/",
   bookmarks: "/bookmarks/",

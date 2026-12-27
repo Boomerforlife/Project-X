@@ -3,13 +3,18 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import type { PlusFeature } from "@projectx/contracts";
 import type { ExamId } from "@/contracts";
 import { useEntitlements } from "@/components/ads/AdsProvider";
+import { PlusBadge } from "@/components/billing/PlusBadge";
 import { pricingHref } from "@/components/billing/pricingNext";
+import { UpgradeDialog } from "@/components/billing/UpgradeDialog";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Primitives";
 import { Icon, type IconName } from "@/components/ui/Icon";
+import { PixelIcon } from "@/components/ui/PixelIcon";
 import { toast } from "@/components/ui/Toast";
+import { PlusFeatureError } from "@/lib/billing/plus-feature";
 import { QuotaExceededError } from "@/lib/billing/quota";
 import { cn } from "@/lib/cn";
 import { relativeDay } from "@/lib/demo/dates";
@@ -21,7 +26,7 @@ import { DATA_SOURCE } from "@/lib/site";
 import { useWhenLoaded } from "@/lib/useWhenLoaded";
 
 /** What a client island needs to start a paper (the API store remembers it before creating the session). */
-export type PaperRef = { slug: string; title: string; exam: ExamId; durationMin: number };
+export type PaperRef = { slug: string; title: string; exam: ExamId; durationMin: number; predicted?: { plus: boolean } };
 
 type Mode = "cbt" | "test" | "learning";
 
@@ -46,7 +51,15 @@ function useStartPaper(paper: PaperRef) {
   const pathname = usePathname() ?? routes.pyq();
   const s = useDemo();
   const [busy, setBusy] = useState<Mode | null>(null);
+  const [upgrade, setUpgrade] = useState<PlusFeature | null>(null);
+  const { tier } = useEntitlements();
+  const locked = Boolean(paper.predicted?.plus) && tier !== "PLUS";
   const start = async (mode: Mode, retryOf?: string) => {
+    // Known to be locked: say so before asking a visitor to sign in. The API refuses it either way.
+    if (locked && tier !== null) {
+      setUpgrade("predicted_papers");
+      return;
+    }
     if (!s?.user) {
       if (DATA_SOURCE === "api") router.push(routes.login(pathname));
       else {
@@ -62,6 +75,10 @@ function useStartPaper(paper: PaperRef) {
       router.push(mode === "cbt" ? routes.cbt(id) : routes.session(id));
     } catch (e) {
       setBusy(null);
+      if (e instanceof PlusFeatureError) {
+        setUpgrade(e.feature);
+        return;
+      }
       if (e instanceof QuotaExceededError) {
         const q = new URLSearchParams({ used: String(e.details.used), limit: String(e.details.limit), resets: e.details.resets_on });
         router.push(`/tests/limit/?${q.toString()}`);
@@ -72,13 +89,13 @@ function useStartPaper(paper: PaperRef) {
   };
   // A click while the account is still loading waits for it instead of being sent to sign-in.
   const startWhenLoaded = useWhenLoaded(s !== null, start);
-  return { start: startWhenLoaded, busy, signedIn: Boolean(s?.user), ready: s !== null };
+  return { start: startWhenLoaded, busy, signedIn: Boolean(s?.user), ready: s !== null, locked, upgrade, closeUpgrade: () => setUpgrade(null) };
 }
 
 /** The three ways to attempt a paper, shown on the paper page. */
 export function PaperActions({ paper }: { paper: PaperRef }) {
   const s = useDemo();
-  const { start, busy, signedIn, ready } = useStartPaper(paper);
+  const { start, busy, signedIn, ready, locked, upgrade, closeUpgrade } = useStartPaper(paper);
   const atts = attemptsFor(s, paper.slug);
   const open = atts.find((a) => a.status === "in_progress");
   const latest = atts.find((a) => a.status === "submitted");
@@ -105,7 +122,7 @@ export function PaperActions({ paper }: { paper: PaperRef }) {
       )}
       <Dialog open={discarding && Boolean(open)} onClose={() => setDiscarding(false)} title="Discard this attempt?">
         <p className="text-sm text-fg-soft">
-          It will be closed without a score, so you can start the paper again. Answers you have not submitted are lost. It still counts towards this month&rsquo;s papers on a Free account.
+          It will be closed without a score, so you can start the paper again. Answers you have not submitted are lost.{paper.predicted ? "" : " It still counts towards this month’s papers on a Free account."}
         </p>
         <div className="mt-6 flex flex-wrap justify-end gap-2">
           <Button variant="secondary" onClick={() => setDiscarding(false)}>
@@ -121,6 +138,12 @@ export function PaperActions({ paper }: { paper: PaperRef }) {
           </Button>
         </div>
       </Dialog>
+      <UpgradeDialog feature={upgrade} onClose={closeUpgrade} />
+      {locked && (
+        <p className="mb-3 flex flex-wrap items-center gap-2 text-sm text-fg-soft">
+          <PlusBadge /> This paper is part of Tabby Plus.
+        </p>
+      )}
       <div className="grid gap-3 sm:grid-cols-3">
         {MODES.map((m, i) => (
           <button
@@ -133,7 +156,10 @@ export function PaperActions({ paper }: { paper: PaperRef }) {
               i === 0 ? "border-fg bg-surface-2 hover:bg-surface-3" : "border-line hover:border-fg",
             )}
           >
-            <Icon name={m.icon} className="size-5" />
+            <span className="flex w-full items-center justify-between">
+              <Icon name={m.icon} className="size-5" />
+              {locked && <PixelIcon name="lock" className="size-4 text-plus" />}
+            </span>
             <span className="mt-3 font-medium">
               {busy === m.mode ? "Starting…" : latest && m.mode === "cbt" ? "Retry in CBT" : m.title}
             </span>
@@ -141,11 +167,13 @@ export function PaperActions({ paper }: { paper: PaperRef }) {
           </button>
         ))}
       </div>
-      {signedIn && <PaperAllowance />}
+      {signedIn && !paper.predicted && <PaperAllowance />}
       <p className="mt-3 text-xs text-fg-muted">
         {ready && !signedIn
-          ? "A free account saves your attempt and score. Free accounts have a monthly full-paper limit; Plus is unlimited."
-          : "Retrying never overwrites an earlier attempt or its score."}
+          ? paper.predicted
+            ? "A free account saves your attempt and score."
+            : "A free account saves your attempt and score. Free accounts have a monthly full-paper limit; Plus is unlimited."
+          : `Retrying never overwrites an earlier attempt or its score.${paper.predicted ? " Predicted papers don’t use up your monthly full papers." : ""}`}
         {open ? " Resume or discard your current attempt first." : ""}
       </p>
     </section>
@@ -174,12 +202,12 @@ function PaperAllowance() {
 }
 
 /** Status line + Resume on a paper tile (lists). Server and signed-out render: the neutral line only. */
-export function PaperTileStatus({ slug }: { slug: string }) {
+export function PaperTileStatus({ slug, idle = "Official NTA answer key" }: { slug: string; idle?: string }) {
   const s = useDemo();
   const atts = attemptsFor(s, slug);
   const open = atts.find((a) => a.status === "in_progress");
   const done = atts.filter((a) => a.status === "submitted");
-  if (!s?.user) return <p className="mt-3 min-h-5 text-xs text-fg-muted max-sm:hidden">Official NTA answer key</p>;
+  if (!s?.user) return <p className="mt-3 min-h-5 text-xs text-fg-muted max-sm:hidden">{idle}</p>;
   return (
     <div className="mt-3 flex min-h-5 flex-wrap items-center justify-between gap-2 text-xs text-fg-muted max-sm:mt-1.5">
       <span>{open ? "Attempt in progress" : done.length ? `${done.length} attempt${done.length === 1 ? "" : "s"} submitted` : "Not attempted yet"}</span>

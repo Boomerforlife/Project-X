@@ -1281,6 +1281,26 @@
                 "question_count"
               ]
             }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "PYQ",
+              "PREDICTED"
+            ]
+          },
+          "access_tier": {
+            "type": "string",
+            "enum": [
+              "FREE",
+              "PREMIUM"
+            ]
+          },
+          "summary": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -1827,6 +1847,10 @@
           },
           "paper": {
             "$ref": "#/components/schemas/Slug"
+          },
+          "pattern": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,160}$"
           },
           "filters": {
             "type": "object",
@@ -2581,6 +2605,26 @@
           "last_seen_release": {
             "type": "string",
             "pattern": "^[a-z0-9.-]{1,40}$"
+          },
+          "consent": {
+            "type": "object",
+            "properties": {
+              "basis": {
+                "type": "string",
+                "enum": [
+                  "ADULT",
+                  "GUARDIAN"
+                ]
+              },
+              "terms_version": {
+                "type": "string",
+                "pattern": "^[0-9-]{1,20}$"
+              }
+            },
+            "required": [
+              "basis",
+              "terms_version"
+            ]
           }
         }
       },
@@ -10852,6 +10896,250 @@
           "session"
         ]
       },
+      "PatternIndex": {
+        "type": "object",
+        "properties": {
+          "coverage": {
+            "type": "object",
+            "properties": {
+              "questions": {
+                "type": "integer"
+              },
+              "papers": {
+                "type": "integer"
+              },
+              "years": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            },
+            "required": [
+              "questions",
+              "papers",
+              "years"
+            ]
+          },
+          "chapters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "subject": {
+                  "$ref": "#/components/schemas/SubjectRef"
+                },
+                "chapter": {
+                  "$ref": "#/components/schemas/ChapterRef"
+                },
+                "pattern_count": {
+                  "type": "integer"
+                },
+                "free_count": {
+                  "type": "integer"
+                },
+                "question_count": {
+                  "type": "integer"
+                },
+                "top_pattern": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "subject",
+                "chapter",
+                "pattern_count",
+                "free_count",
+                "question_count",
+                "top_pattern"
+              ]
+            }
+          }
+        },
+        "required": [
+          "coverage",
+          "chapters"
+        ]
+      },
+      "ChapterPatterns": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "$ref": "#/components/schemas/SubjectRef"
+          },
+          "chapter": {
+            "$ref": "#/components/schemas/ChapterRef"
+          },
+          "papers_total": {
+            "type": "integer"
+          },
+          "chapter_questions": {
+            "type": "integer"
+          },
+          "patterns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Pattern"
+            }
+          }
+        },
+        "required": [
+          "subject",
+          "chapter",
+          "papers_total",
+          "chapter_questions",
+          "patterns"
+        ]
+      },
+      "Pattern": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "locked": {
+            "type": "boolean"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "papers": {
+            "type": "integer"
+          },
+          "years": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "year": {
+                  "type": "integer"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "year",
+                "count"
+              ]
+            }
+          },
+          "asks": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "concepts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "formulas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "latex": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "latex"
+              ]
+            }
+          },
+          "approach": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "traps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sittings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slug": {
+                  "$ref": "#/components/schemas/Slug"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "year": {
+                  "type": "integer"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "slug",
+                "title",
+                "year",
+                "count"
+              ]
+            }
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/QuestionSummary"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "representative": {
+                      "type": "boolean"
+                    },
+                    "paper": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "representative",
+                    "paper"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "locked",
+          "count",
+          "papers",
+          "years",
+          "asks",
+          "concepts",
+          "formulas",
+          "approach",
+          "traps",
+          "sittings",
+          "questions"
+        ]
+      },
       "Entitlements": {
         "type": "object",
         "properties": {
@@ -12856,6 +13144,19 @@
             },
             "required": true,
             "name": "exam",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PYQ",
+                "PREDICTED"
+              ],
+              "default": "PYQ"
+            },
+            "required": false,
+            "name": "kind",
             "in": "query"
           }
         ],
@@ -26061,6 +26362,214 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/PlanItemStarted"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / ACCOUNT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/patterns": {
+      "get": {
+        "summary": "Chapters with recurring question patterns, and what the counts cover",
+        "tags": [
+          "patterns"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "$ref": "#/components/schemas/Slug"
+            },
+            "required": false,
+            "name": "exam",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (cache: PUBLIC_CONTENT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PatternIndex"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT / IDEMPOTENCY_CONFLICT / VERSION_CONFLICT / ALREADY_ATTEMPTED / INVALID_STATE_TRANSITION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/patterns/{chapter}": {
+      "get": {
+        "summary": "Recurring question patterns of one chapter",
+        "description": "Free and signed-out viewers get the FREE patterns in full and `locked: true` with counts only for the rest. Plus gets everything.",
+        "tags": [
+          "patterns"
+        ],
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "$ref": "#/components/schemas/Slug"
+            },
+            "required": true,
+            "name": "chapter",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (cache: PUBLIC_CONTENT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ChapterPatterns"
                     },
                     "meta": {
                       "$ref": "#/components/schemas/Meta"

@@ -23,6 +23,7 @@ export const COPY = {
   review: "Review list",
   progress: "Progress",
   leaderboard: "Leaderboard",
+  accelerated: "Accelerated Learning",
   studyPlan: "Study plan",
   studyPlans: "Study plans",
   pricing: "Pricing",

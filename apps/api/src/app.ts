@@ -26,6 +26,7 @@ import { registerAdminRoutes } from './routes/admin/index';
 import { registerPublic, registerSystem } from './routes/public';
 import { contentFingerprint, createResponseCache } from './lib/response-cache';
 import { createContentVersion } from './lib/content-version';
+import { registerPatterns } from './patterns/routes';
 import { registerPractice, registerStudent } from './routes/student';
 
 /** Largest JSON body any route accepts (admin content edits are the biggest, well under this). */
@@ -124,6 +125,7 @@ export function createApp(baseDeps: AppDeps): OpenAPIHono<AppEnv> {
   registerProblems(v1, guards);
   registerCuet(v1, guards);
   registerPlans(v1, guards);
+  registerPatterns(v1, guards);
   registerEntitlements(v1, guards);
   registerRewards(v1, guards);
   registerReferrals(v1, guards);

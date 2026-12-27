@@ -54,4 +54,11 @@ describe("pricing comparison (only what the server enforces and this build shows
     expect(h).toContain("The full diagnostic report, chapter by chapter");
     for (const r of rows(base).filter((x) => x.highlight)) expect(r.free).not.toEqual(r.plus);
   });
+
+  it("lists predicted papers and the pattern notebook only with published counts", () => {
+    expect(feature({ ...base, papersVisible: true, predicted: { free: 0, total: 0 }, patterns: { free: 0, total: 0 } }, "Predicted practice papers")).toBeUndefined();
+    const i = { ...base, papersVisible: true, predicted: { free: 1, total: 3 }, patterns: { free: 79, total: 457 } };
+    expect(feature(i, "Predicted practice papers")?.free.text).toBe("1 of 3");
+    expect(feature(i, "Most Repeated Question Notebook")?.free.text).toBe("79 of 457 patterns");
+  });
 });

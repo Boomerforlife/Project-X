@@ -11,6 +11,9 @@ export function VisitCounter() {
   const pathname = usePathname();
   useEffect(() => {
     if (!pathname || excluded(pathname)) return;
+    // Do Not Track or Global Privacy Control: keep nothing in the browser and send nothing.
+    const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
+    if (nav.doNotTrack === "1" || nav.globalPrivacyControl === true) return;
     if (isBot(navigator.userAgent, navigator.webdriver === true)) return;
     const section = sectionOf(pathname);
     const { visit, newVisitor } = onPage(

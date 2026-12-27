@@ -22,6 +22,8 @@ export function signInReason(next: string): string | null {
   if (/^\/(jee|neet)\/questions\//.test(p)) return "Sign in to save your answers to your progress and mistake notebook.";
   if (/^\/(jee|neet)\/[^/]+\/[^/]+\//.test(p)) return "Sign in to start a session in this chapter.";
   if (p.startsWith("/pricing/") || p.startsWith("/billing/") || p.startsWith("/pay/")) return "Sign in to get Tabby Plus on your account.";
+  if (p.startsWith("/accelerated-learning/predicted-papers/")) return "Sign in to attempt this paper and keep your score.";
+  if (p.startsWith("/accelerated-learning/")) return "Sign in to practise these patterns.";
   if (p.startsWith("/plan/") || p.startsWith("/study-plans/")) return "Sign in to see your study plan.";
   if (p.startsWith("/mistakes/") || p.startsWith("/bookmarks/") || p.startsWith("/review/")) return "Sign in to see your Notebook.";
   if (p.startsWith("/progress/") || p.startsWith("/results/")) return "Sign in to see your progress.";

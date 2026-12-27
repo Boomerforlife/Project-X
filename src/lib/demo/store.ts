@@ -31,8 +31,8 @@ export const dayKey = local.dayKey;
 export function demoLogin(name?: string) {
   if (!API) local.demoLogin(name);
 }
-export function completeOnboarding(patch: Partial<DemoUser>): Promise<void> {
-  if (API) return remote.completeOnboarding(patch);
+export function completeOnboarding(patch: Partial<DemoUser>, consent?: "ADULT" | "GUARDIAN"): Promise<void> {
+  if (API) return remote.completeOnboarding(patch, consent);
   local.completeOnboarding(patch);
   return Promise.resolve();
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { paperYear, routes, safeNext } from "./routes";
+import { paperYear, routes, safeNext, isPredictedPaper } from "./routes";
 
 describe("routes", () => {
   it("reads the year from API paper slugs", () => {
@@ -24,5 +24,13 @@ describe("routes", () => {
   it("encodes next on auth and pricing links", () => {
     expect(routes.login("/jee/pyq/?a=1")).toBe("/login/?next=%2Fjee%2Fpyq%2F%3Fa%3D1");
     expect(routes.pricing()).toBe("/pricing/");
+  });
+});
+
+describe("predicted papers", () => {
+  it("open their own page, never a PYQ page", () => {
+    expect(routes.pyqPaperFromSlug("jee", "jee-main-2027-predicted-paper-02")).toBe("/accelerated-learning/predicted-papers/jee-main-2027-predicted-paper-02/");
+    expect(isPredictedPaper("jee-main-2025-01-22-shift-1")).toBe(false);
+    expect(isPredictedPaper(null)).toBe(false);
   });
 });

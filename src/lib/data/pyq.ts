@@ -21,6 +21,9 @@ export type PyqPaper = {
   isDemo: boolean;
 };
 
+/** A predicted practice paper: original questions by TabbyPrep in the exam's pattern. Never an official paper. */
+export type PredictedPaper = { slug: string; title: string; exam: ExamId; summary: string; questionCount: number; durationMin: number; plus: boolean };
+
 /** One question in a paper's question list (paper page): a card plus its printed number and chapter name. */
 export type PyqPaperQuestion = QuestionCard & { number: string | null; chapterName: string };
 

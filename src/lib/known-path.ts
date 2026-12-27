@@ -8,6 +8,7 @@ import { TRACK_INFO, isTrack } from "@/lib/exams";
 const STATIC_ROOTS = new Set([
   "opengraph-image",
   "about",
+  "accelerated-learning",
   "account",
   "admin",
   "billing",

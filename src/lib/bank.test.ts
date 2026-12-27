@@ -66,7 +66,7 @@ describe("generated question bank", () => {
       const h = hints.get(q.id);
       if (h) check(q.id, h.body);
     }
-  });
+  }, 30_000); // about 1.5 s alone, much more when the whole suite runs in parallel
 
   it("never presents sample content as official", () => {
     for (const q of bank.questions) expect(q.source.kind).not.toBe("pyq");

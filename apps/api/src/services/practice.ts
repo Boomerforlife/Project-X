@@ -70,6 +70,12 @@ async function paperOf(r: ServiceRepos, s: SessionRow): Promise<PaperRow | null>
   return s.paper_id ? ((await r.content.papersByIds([s.paper_id]))[0] ?? null) : null;
 }
 
+/** FREE or PREMIUM for a predicted paper, null for a previous-year paper (or an unknown one, which createSession refuses). */
+export async function predictedPaperTier(store: Store, slug: string): Promise<'FREE' | 'PREMIUM' | null> {
+  const paper = await store.service((r) => r.content.paperBySlug(slug));
+  return paper?.kind === 'PREDICTED' ? (paper.access_tier ?? 'FREE') : null;
+}
+
 /** A full paper is always the whole paper: every published question, in paper order, solved or not. */
 export const FULL_PAPER_MAX_QUESTIONS = 200;
 
@@ -185,7 +191,7 @@ export async function createSession(
   deps: Pick<AppDeps, 'config' | 'logger' | 'clock'>,
   user: AuthUser,
   body: CreateSessionBody,
-  opts: { includePremium?: boolean } = {},
+  opts: { includePremium?: boolean; pattern?: { id: string; chapterId: string } | undefined } = {},
 ): Promise<{ created: boolean; data: { session: SessionSummary; questions: PracticeQuestion[] } }> {
   return store.service(async (r) => {
     const replay = async (s: SessionRow) => ({
@@ -215,6 +221,9 @@ export async function createSession(
     if (body.mode === 'PYQ_PAPER' && paper && !fullPaperSupported(paper.slug)) {
       throw new ApiError('VALIDATION_ERROR', 'This paper is not available as a full paper yet', { status: 422, details: { reason: 'PAPER_RULES_UNSUPPORTED' } });
     }
+    if (opts.pattern && (body.mode !== 'CHAPTER' || chapter?.id !== opts.pattern.chapterId)) {
+      throw validation('A pattern is practised with mode CHAPTER and its own chapter', [{ path: 'pattern', message: 'wrong mode or chapter' }]);
+    }
     const fullPaper = body.mode === 'PYQ_PAPER';
     const f = fullPaper ? undefined : body.filters;
     const ids = await r.practice.selectQuestionIds({
@@ -229,6 +238,7 @@ export async function createSession(
       types: f?.types,
       yearFrom: f?.year_from,
       yearTo: f?.year_to,
+      patternId: opts.pattern?.id,
       excludeCorrect: fullPaper ? false : (f?.exclude_correct ?? true),
       size: fullPaper ? FULL_PAPER_MAX_QUESTIONS : body.size,
       includePremium: opts.includePremium ?? false,
@@ -245,7 +255,7 @@ export async function createSession(
       chapter_id: chapter?.id ?? null,
       topic_id: topic?.id ?? null,
       paper_id: paper?.id ?? null,
-      filters: (f ?? {}) as Record<string, unknown>,
+      filters: { ...(f ?? {}), ...(opts.pattern ? { pattern: body.pattern } : {}) } as Record<string, unknown>,
       question_ids: ids,
       status: 'ACTIVE',
       started_at: deps.clock(),

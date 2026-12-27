@@ -80,7 +80,7 @@ async function candidates(tx: SqlTx, userId: string, examId: string, chapterIds:
     `select q.id as family_id, q.chapter_id, q.subject_id, q.difficulty::text as difficulty, array[q.id] as qids,
             exists (select 1 from public.attempts a where a.user_id = $1 and a.question_id = q.id) as tried
        from public.questions q
-      where q.exam_id = $2 and q.chapter_id = any($3::uuid[]) and q.family_id is null
+      where q.exam_id = $2 and q.chapter_id = any($3::uuid[]) and q.family_id is null and not q.paper_only
         and q.publication_status = 'PUBLISHED' and q.answer_key is not null and q.difficulty is not null
         and ($4::boolean or q.access_tier = 'FREE')
       order by q.id`,
@@ -113,7 +113,7 @@ async function resolveScope(tx: SqlTx, body: CreateDiagnosticBody): Promise<{ ex
   const { rows } = await tx.query<{ id: string }>(
     `select c.id from public.chapters c join public.subjects s on s.id = c.subject_id
       where ${w.join(' and ')}
-        and exists (select 1 from public.questions q where q.chapter_id = c.id and q.publication_status = 'PUBLISHED' and q.answer_key is not null and q.difficulty is not null)
+        and exists (select 1 from public.questions q where q.chapter_id = c.id and not q.paper_only and q.publication_status = 'PUBLISHED' and q.answer_key is not null and q.difficulty is not null)
       order by s.sort_order, c.sort_order`,
     p.values,
   );
@@ -261,7 +261,7 @@ async function chapterInfos(tx: SqlTx, userId: string, chapterIds: string[], plu
   const { rows: open } = await tx.query<{ chapter_id: string; difficulty: Difficulty; n: string }>(
     `select q.chapter_id, q.difficulty::text as difficulty, count(*)::text as n
        from public.questions q
-      where q.chapter_id = any($2::uuid[]) and q.publication_status = 'PUBLISHED' and q.answer_key is not null and q.difficulty is not null
+      where q.chapter_id = any($2::uuid[]) and not q.paper_only and q.publication_status = 'PUBLISHED' and q.answer_key is not null and q.difficulty is not null
         and ($3::boolean or q.access_tier = 'FREE')
         and not exists (select 1 from public.attempts a where a.user_id = $1 and a.question_id = q.id and a.is_correct)
       group by q.chapter_id, q.difficulty`,
@@ -519,7 +519,7 @@ export async function startItem(db: Db, store: Store, deps: Deps, user: AuthUser
   const loaded = await db.withService(async (tx) => {
     const p = await activePlan(tx, user.id, '', planId);
     if (!p || p.status !== 'ACTIVE') throw notFound('Plan');
-    if (!plus) throw premiumRequired('Study plans are part of Tabby Plus');
+    if (!plus) throw premiumRequired('Study plans are part of Tabby Plus', { feature: 'study_plan' });
     const it = p.plan_days.flatMap((d) => d.items).find((x) => x.key === key);
     if (!it) throw notFound('Plan item');
     return { p, it, exam: await examSlug(tx, p.exam_id), meta: await chapterMeta(tx, p.chapter_ids) };

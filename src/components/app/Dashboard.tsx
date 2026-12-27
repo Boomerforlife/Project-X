@@ -22,6 +22,7 @@ import { routes } from "@/lib/routes";
 import { LevelStrip } from "@/components/xp/LevelPanel";
 import { DemoGate } from "./DemoGate";
 import { FriendInviteProgress, InviteFriendsNudge } from "@/components/referrals/HomeReferral";
+import { Announcements } from "@/components/promo/Announcements";
 import { ReferFriendsCard } from "@/components/referrals/ReferFriendsCard";
 
 /**
@@ -123,8 +124,8 @@ function Home({ s, user }: { s: DemoState; user: DemoUser }) {
         </div>
       </section>
 
-      {/* Dismissible invite card; renders nothing while referrals are off or the card was closed. */}
-      <ReferFriendsCard className="mb-10" />
+      {/* What's new (JEE Main); then the dismissible invite card, which renders nothing while referrals are off or it was closed. */}
+      <Announcements enabled={!firstRun && user.exam === "jee-main"} fallback={<ReferFriendsCard className="mb-10" />} />
 
       {/* Only for a student who joined with a friend's invite (and only while referrals are on). */}
       <FriendInviteProgress />

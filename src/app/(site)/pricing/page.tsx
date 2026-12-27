@@ -9,7 +9,8 @@ import { ADS_CONFIG, adsenseReady } from "@/lib/ads/config";
 import { plans } from "@/lib/api/billing";
 import { freeTierEntitlements } from "@/lib/api/monetization";
 import { compareGroups, plusHighlights } from "@/lib/billing/compare";
-import { FULL_PAPERS } from "@/lib/data";
+import { FULL_PAPERS, getPatternIndex, getPredictedPapers } from "@/lib/data";
+import { LEGAL } from "@/lib/legal";
 import { pageMetadata } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 
@@ -27,16 +28,24 @@ async function loadPricing() {
   "use cache";
   cacheLife({ stale: 60, revalidate: 300, expire: 3600 });
   cacheTag("web", "billing:plans");
-  const [data, free] = await Promise.all([plans(), freeTierEntitlements()]);
-  return { data, free };
+  const [data, free, papers, index] = await Promise.all([plans(), freeTierEntitlements(), getPredictedPapers().catch(() => []), getPatternIndex().catch(() => null)]);
+  const sum = (k: "free_count" | "pattern_count") => (index?.chapters ?? []).reduce((n, c) => n + c[k], 0);
+  return {
+    data,
+    free,
+    predicted: { free: papers.filter((p) => !p.plus).length, total: papers.length },
+    patterns: { free: sum("free_count"), total: sum("pattern_count") },
+  };
 }
 
 export default async function PricingPage() {
-  const { data, free } = await loadPricing();
+  const { data, free, predicted, patterns } = await loadPricing();
   const groups = compareGroups({
     free,
     freeFullPapersPerMonth: data?.free.full_papers_per_month ?? null,
     papersVisible: FULL_PAPERS,
+    predicted,
+    patterns,
     adsLive: adsenseReady("display"),
     adsPlanned: /^ca-pub-\d{10,20}$/.test(ADS_CONFIG.client),
   });
@@ -51,7 +60,7 @@ export default async function PricingPage() {
     { q: "I already have Plus. Can I buy more?", a: "Yes. A new pass starts when your current one ends, so you never lose days." },
     { q: "Can a parent pay?", a: "Yes. From Account & billing you can create a payment link and share it. Whoever opens it can pay; Plus is added to your account." },
     { q: "Does Plus change my XP or leaderboard place?", a: "No. XP comes only from practice, and Plus gives no bonus." },
-    { q: "Refunds", a: "See the refund policy. A fully refunded pass is removed from your account." },
+    { q: "Refunds", a: `Changed your mind? Ask for a full refund within ${LEGAL.refundWindowDays} days of buying, for any reason. A refunded pass is removed from your account. The refund policy has the details.` },
   ];
 
   return (

@@ -38,7 +38,7 @@ const SOL = `s.id, s.question_id, s.version, s.final_answer, s.summary, s.steps,
  s.common_mistakes, s.sympy_checks, s.provenance, s.ai_run_id, s.based_on_version_id, s.author_id, s.edit_note, s.review_status,
  s.reviewed_by, s.reviewed_at, s.created_at`;
 const ASSET = `a.id, a.question_id, a.solution_version_id, a.source_question_id, a.kind, a.bucket, a.r2_key, a.mime_type, a.width, a.height, a.bytes, a.sha256, a.alt_text`;
-const PAPER = `p.id, p.exam_id, p.slug, p.title, p.year, p.session_label, p.exam_date::text as exam_date, p.shift, p.paper_code,
+const PAPER = `p.id, p.exam_id, p.slug, p.title, p.year, p.session_label, p.exam_date::text as exam_date, p.shift, p.paper_code, p.kind, p.access_tier::text as access_tier, p.summary,
   p.numerical_negative_marks::text as numerical_negative_marks, p.numerical_counted_per_subject,
   (select jsonb_agg(jsonb_build_object('count', (b.value ->> 'count')::int, 'question_ids',
      (select coalesce(jsonb_agg(cq.id order by cq.question_number::int), '[]'::jsonb) from public.questions cq
@@ -52,7 +52,7 @@ const ATT = `a.id, a.user_id, a.question_id, a.session_id, a.client_attempt_id, 
  a.time_spent_ms, a.activity_date::text as activity_date, a.submitted_at`;
 const SESS_RET = `id, user_id, client_request_id, mode, exam_id, subject_id, chapter_id, topic_id, paper_id, filters, question_ids, status, attempted_count, correct_count, score::text as score, started_at, completed_at, last_activity_at, ui_mode, time_limit_sec`;
 const JOB = `j.id, j.kind, j.idempotency_key, j.status, j.priority, j.attempts, j.max_attempts, j.run_after, j.locked_by, j.last_error, j.question_id, j.source_document_id, j.created_at, j.finished_at`;
-const PROFILE = `p.id, p.display_name, p.timezone, p.target_exam_id, p.target_year, p.daily_goal_attempts, p.onboarding_completed_at, p.class_level, p.leaderboard_visibility, p.leaderboard_alias, p.last_seen_release, p.created_at`;
+const PROFILE = `p.id, p.display_name, p.timezone, p.target_exam_id, p.target_year, p.daily_goal_attempts, p.onboarding_completed_at, p.class_level, p.leaderboard_visibility, p.leaderboard_alias, p.last_seen_release, p.consent_basis, p.terms_version, p.terms_accepted_at, p.created_at`;
 
 const rows = async <T>(tx: Tx, sql: string, params: readonly unknown[] = []): Promise<T[]> => (await tx.query<T>(sql, params)).rows;
 const one = async <T>(tx: Tx, sql: string, params: readonly unknown[] = []): Promise<T | null> => (await rows<T>(tx, sql, params))[0] ?? null;
@@ -68,7 +68,7 @@ function taxonomyRepo(tx: Tx): TaxonomyRepo {
     publishedCounts: async () =>
       (await rows<{ chapter_id: string; topic_id: string | null; n: number }>(
         tx,
-        `select chapter_id, topic_id, count(*)::int as n from public.questions where publication_status='PUBLISHED' and chapter_id is not null
+        `select chapter_id, topic_id, count(*)::int as n from public.questions where publication_status='PUBLISHED' and not paper_only and chapter_id is not null
            and chapter_id in (select ch.id from public.chapters ch where ch.is_active) group by chapter_id, topic_id`,
       )).map((r) => ({ ...r, n: num(r.n) })),
   };
@@ -89,7 +89,8 @@ function contentRepo(tx: Tx): ContentRepo {
   // Public (anonymous) surfaces never expose Plus-only questions: no page, no excerpt, no redirect, no sitemap entry.
   // Questions in an inactive chapter ("Not yet tagged", migration 0028) are published for full papers only: they stay
   // out of every public list, page, count and non-paper practice set. Sessions still load them by id (pubWhere).
-  const listed = `q.chapter_id in (select ch.id from public.chapters ch where ch.is_active)`;
+  // Questions of a predicted paper (paper_only, migration 0040) are reachable through that paper only.
+  const listed = `not q.paper_only and q.chapter_id in (select ch.id from public.chapters ch where ch.is_active)`;
   const publicWhere = `${pubWhere} and q.access_tier = 'FREE' and ${listed}`;
   return {
     getPublishedBySlug: async (slug) => {
@@ -140,7 +141,7 @@ function contentRepo(tx: Tx): ContentRepo {
       const p = new Params();
       // Only pages with a worked solution: an answer-key-only page is thin (the web marks it noindex too).
       const worked = 'exists (select 1 from public.solution_versions s where s.id = q.current_solution_id and jsonb_array_length(s.steps) > 0)';
-      const c = ['q.is_indexable', 'q.sitemap_include', "q.access_tier = 'FREE'", worked, keysetWhere(p, after, ['q.updated_at'], 'q.id', 'asc', ['timestamptz'])];
+      const c = ['q.is_indexable', 'q.sitemap_include', "q.access_tier = 'FREE'", 'not q.paper_only', worked, keysetWhere(p, after, ['q.updated_at'], 'q.id', 'asc', ['timestamptz'])];
       const r = await rows<Record<string, unknown>>(tx, `select q.id, q.slug, q.exam_id, q.updated_at, q.updated_at::text as _k0 from public.questions q where ${c.join(' and ')} order by q.updated_at asc, q.id asc limit ${p.add(limit)}`, p.values);
       return keyed(r, 1) as never;
     },
@@ -166,12 +167,12 @@ function contentRepo(tx: Tx): ContentRepo {
     assetsByIds: (ids) => rows<AssetRow>(tx, `select ${ASSET} from public.question_assets a where a.id in ${uuidSet(1)}`, [jsonList(ids)]),
     papersByIds: (ids) => rows(tx, `select ${PAPER} from public.exam_papers p where p.id in ${uuidSet(1)}`, [jsonList(ids)]),
     paperBySlug: (slug) => one(tx, `select ${PAPER} from public.exam_papers p where p.slug=$1`, [slug]),
-    completePapers: async (examId) => {
+    completePapers: async (examId, kind = 'PYQ') => {
       const papers = await rows<PaperRow & { question_count: number }>(
         tx,
         `select ${PAPER}, count(*) filter (where q.publication_status='PUBLISHED')::int as question_count
            from public.exam_papers p join public.questions q on q.paper_id = p.id
-          where p.exam_id = $1
+          where p.exam_id = $1 and p.kind = $2
           group by p.id
          having count(*) filter (where q.publication_status='PUBLISHED') > 0
             and count(*) filter (where q.answer_key is not null and q.publication_status<>'PUBLISHED') = 0
@@ -181,7 +182,7 @@ function contentRepo(tx: Tx): ContentRepo {
             -- ...and against the exam body's own count when recorded (0036): a source copy that lost pages is not complete.
             and (p.expected_questions is null or count(*) filter (where q.publication_status='PUBLISHED') * 10 >= p.expected_questions * 9)
           order by p.exam_date desc nulls last, p.shift desc nulls last, p.slug`,
-        [examId],
+        [examId, kind],
       );
       if (papers.length === 0) return [];
       const secs = await rows<{ paper_id: string; subject_id: string; n: number }>(
@@ -207,6 +208,9 @@ function practiceRepo(tx: Tx): PracticeRepo {
       const w = [`q.publication_status='PUBLISHED'`, `q.exam_id=${p.add(c.examId)}`, 'q.chapter_id is not null', 'q.subject_id is not null', 'q.answer_key is not null'];
       // A full paper includes its paper-only questions (inactive "Not yet tagged" chapter); every other set leaves them out.
       if (c.mode !== 'PYQ_PAPER') w.push(`q.chapter_id in (select ch.id from public.chapters ch where ch.is_active)`);
+      // A predicted paper's questions are met in that paper first; afterwards only through the student's own lists.
+      if (!['PYQ_PAPER', 'MISTAKES', 'BOOKMARKS'].includes(c.mode)) w.push('not q.paper_only');
+      if (c.patternId) w.push(`exists (select 1 from public.question_pattern_questions pq where pq.question_id = q.id and pq.pattern_id = ${p.add(c.patternId)})`);
       if (c.mode === 'SUBJECT' && c.subjectId) w.push(`q.subject_id=${p.add(c.subjectId)}`);
       if (c.mode === 'CHAPTER' && c.chapterId) w.push(`q.chapter_id=${p.add(c.chapterId)}`);
       if (c.mode === 'TOPIC' && c.topicId) w.push(`q.topic_id=${p.add(c.topicId)}`);

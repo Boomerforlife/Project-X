@@ -26,6 +26,10 @@ export type CompareInput = {
   adsLive: boolean;
   /** An ad publisher is configured, so Free is ad-supported (owner decision 2026-11-20: show "No ads" as a Plus benefit). */
   adsPlanned?: boolean;
+  /** Predicted practice papers that are published (0 total = row hidden). */
+  predicted?: { free: number; total: number };
+  /** Recurring question patterns that are published (0 total = row hidden). */
+  patterns?: { free: number; total: number };
   /** Published solutions carry alternatives / shortcuts / common mistakes (Plus-only extras). Off until content has them. */
   solutionExtras?: boolean;
 };
@@ -70,7 +74,7 @@ export function compareGroups(i: CompareInput): CompareGroup[] {
   const planning: CompareRow[] = [];
   planning.push({
     feature: "Study plan",
-    detail: "Built from your own diagnostic and practice results, covering every chapter",
+    detail: "Built from your own diagnostic and practice results, weakest chapters first",
     free: no(),
     plus: yes("1 week, 2 weeks or 1 month"),
     highlight: "A 1-week, 2-week or 1-month study plan built from your own results",
@@ -100,6 +104,27 @@ export function compareGroups(i: CompareInput): CompareGroup[] {
     });
   }
 
+  if (i.papersVisible && i.predicted?.total) {
+    const { free, total } = i.predicted;
+    exams.push({
+      feature: "Predicted practice papers",
+      detail: "Original full-length JEE Main 2027 practice papers. Not official papers",
+      free: limited(`${free} of ${total}`),
+      plus: yes(`All ${total}`),
+      highlight: `All ${total} JEE Main predicted practice papers`,
+    });
+  }
+  if (i.patterns?.total) {
+    const { free, total } = i.patterns;
+    practice.push({
+      feature: "Most Repeated Question Notebook",
+      detail: "JEE Main question types that keep coming back, chapter by chapter",
+      free: limited(`${free} of ${total} patterns`),
+      plus: yes("Every pattern"),
+      highlight: "Every pattern in the Most Repeated Question Notebook",
+    });
+  }
+
   const tracking: CompareRow[] = [
     { feature: "Bookmarks, review list, mistake notebook", free: yes(), plus: yes() },
     { feature: "Progress, streaks and history", free: yes(), plus: yes() },
@@ -117,7 +142,7 @@ export function compareGroups(i: CompareInput): CompareGroup[] {
 }
 
 /** Strongest reason to upgrade first; rows not named here follow in table order. */
-const HIGHLIGHT_ORDER = ["Study plan", "Full previous-year papers", "Paper analysis", "Diagnostic report"];
+const HIGHLIGHT_ORDER = ["Study plan", "Full previous-year papers", "Predicted practice papers", "Most Repeated Question Notebook", "Paper analysis", "Diagnostic report"];
 
 /** The "what Plus adds" list for the Plus card. */
 export function plusHighlights(groups: CompareGroup[]): string[] {

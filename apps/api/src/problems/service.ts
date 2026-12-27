@@ -143,7 +143,7 @@ export async function nextVariantId(db: Db, userId: string, plus: boolean, numbe
   return db.withService(async (tx) => {
     const fam = await familyByNumber(tx, number, userId);
     if (!fam) throw new ApiError('NOT_FOUND', 'Problem not found');
-    if (fam.access_tier === 'PREMIUM' && !plus) throw premiumRequired('This problem is part of Tabby Plus', { number });
+    if (fam.access_tier === 'PREMIUM' && !plus) throw premiumRequired('This problem is part of Tabby Plus', { feature: 'premium_problems', number });
     const { rows } = await tx.query<{ id: string; tried: boolean; correct: boolean }>(
       `select q.id,
               exists (select 1 from public.attempts a where a.user_id = $2 and a.question_id = q.id) as tried,

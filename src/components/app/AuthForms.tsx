@@ -225,6 +225,20 @@ function ApiAuthForm({ mode }: { mode: "login" | "signup" }) {
         </p>
       )}
 
+      {mode === "signup" && (
+        <p className="mt-6 text-center text-sm text-fg-muted">
+          By creating an account you agree to the{" "}
+          <Link href="/terms/" className="text-fg underline underline-offset-4">
+            Terms
+          </Link>{" "}
+          and confirm you have read the{" "}
+          <Link href="/privacy/" className="text-fg underline underline-offset-4">
+            Privacy Policy
+          </Link>
+          . Under 18? Ask a parent or guardian first.
+        </p>
+      )}
+
       <p className="mt-6 text-center text-sm text-fg-muted">
         {mode === "login" ? (
           <>

@@ -44,12 +44,12 @@ export function paperMinutes(examSlug: string, year: number | null): number {
 }
 
 /** Complete previous-year papers of an exam, newest first (every keyed question published, and at least 90% of the paper). */
-export async function listPapers(store: Store, examSlug: string): Promise<Out<PaperSummary[]>> {
+export async function listPapers(store: Store, examSlug: string, kind: 'PYQ' | 'PREDICTED' = 'PYQ'): Promise<Out<PaperSummary[]>> {
   return store.service(async (r) => {
     const tax = new TaxIndex(await r.taxonomy.load());
     const exam = tax.examBySlug.get(examSlug);
     if (!exam || !exam.is_active) throw notFound('Exam');
-    const papers = (await r.content.completePapers(exam.id)).filter((p) => fullPaperSupported(p.slug));
+    const papers = (await r.content.completePapers(exam.id, kind)).filter((p) => fullPaperSupported(p.slug));
     const data: PaperSummary[] = papers.map((p) => ({
       slug: p.slug,
       title: p.title,
@@ -60,6 +60,9 @@ export async function listPapers(store: Store, examSlug: string): Promise<Out<Pa
       question_count: p.question_count,
       duration_min: paperMinutes(exam.slug, p.year),
       numerical_counted_per_subject: p.numerical_counted_per_subject ?? null,
+      kind,
+      access_tier: p.access_tier ?? 'FREE',
+      summary: p.summary ?? null,
       sections: p.sections
         .flatMap((s) => {
           const sub = tax.subjects.get(s.subject_id);

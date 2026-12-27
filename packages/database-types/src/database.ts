@@ -748,6 +748,9 @@ export type Database = {
           numerical_counted_per_subject: number | null
           counted_blocks: Json | null
           expected_questions: number | null
+          kind: string
+          access_tier: Database['public']['Enums']['access_tier']
+          summary: string | null
         };
         Insert: {
           id?: string
@@ -766,6 +769,9 @@ export type Database = {
           numerical_counted_per_subject?: number | null
           counted_blocks?: Json | null
           expected_questions?: number | null
+          kind?: string
+          access_tier?: Database['public']['Enums']['access_tier']
+          summary?: string | null
         };
         Update: {
           id?: string
@@ -784,6 +790,9 @@ export type Database = {
           numerical_counted_per_subject?: number | null
           counted_blocks?: Json | null
           expected_questions?: number | null
+          kind?: string
+          access_tier?: Database['public']['Enums']['access_tier']
+          summary?: string | null
         };
         Relationships: [];
       };
@@ -1285,6 +1294,9 @@ export type Database = {
           leaderboard_visibility: string
           last_seen_release: string | null
           leaderboard_alias: string | null
+          consent_basis: string | null
+          terms_version: string | null
+          terms_accepted_at: string | null
         };
         Insert: {
           id: string
@@ -1300,6 +1312,9 @@ export type Database = {
           leaderboard_visibility?: string
           last_seen_release?: string | null
           leaderboard_alias?: string | null
+          consent_basis?: string | null
+          terms_version?: string | null
+          terms_accepted_at?: string | null
         };
         Update: {
           id?: string
@@ -1315,6 +1330,9 @@ export type Database = {
           leaderboard_visibility?: string
           last_seen_release?: string | null
           leaderboard_alias?: string | null
+          consent_basis?: string | null
+          terms_version?: string | null
+          terms_accepted_at?: string | null
         };
         Relationships: [];
       };
@@ -1456,6 +1474,69 @@ export type Database = {
         };
         Relationships: [];
       };
+      question_pattern_questions: {
+        Row: {
+          question_id: string
+          pattern_id: string
+          is_representative: boolean
+        };
+        Insert: {
+          question_id: string
+          pattern_id: string
+          is_representative?: boolean
+        };
+        Update: {
+          question_id?: string
+          pattern_id?: string
+          is_representative?: boolean
+        };
+        Relationships: [];
+      };
+      question_patterns: {
+        Row: {
+          id: string
+          chapter_id: string
+          slug: string
+          title: string
+          asks: string
+          concepts: Json
+          formulas: Json
+          approach: Json
+          traps: Json
+          access_tier: Database['public']['Enums']['access_tier']
+          created_at: string
+          updated_at: string
+        };
+        Insert: {
+          id?: string
+          chapter_id: string
+          slug: string
+          title: string
+          asks: string
+          concepts?: Json
+          formulas?: Json
+          approach?: Json
+          traps?: Json
+          access_tier?: Database['public']['Enums']['access_tier']
+          created_at?: string
+          updated_at?: string
+        };
+        Update: {
+          id?: string
+          chapter_id?: string
+          slug?: string
+          title?: string
+          asks?: string
+          concepts?: Json
+          formulas?: Json
+          approach?: Json
+          traps?: Json
+          access_tier?: Database['public']['Enums']['access_tier']
+          created_at?: string
+          updated_at?: string
+        };
+        Relationships: [];
+      };
       questions: {
         Row: {
           id: string
@@ -1505,6 +1586,9 @@ export type Database = {
           difficulty_source: string | null
           difficulty_set_by: string | null
           difficulty_set_at: string | null
+          paper_only: boolean
+          topic_label: string | null
+          estimated_time_sec: number | null
         };
         Insert: {
           id?: string
@@ -1553,6 +1637,9 @@ export type Database = {
           difficulty_source?: string | null
           difficulty_set_by?: string | null
           difficulty_set_at?: string | null
+          paper_only?: boolean
+          topic_label?: string | null
+          estimated_time_sec?: number | null
         };
         Update: {
           id?: string
@@ -1601,6 +1688,9 @@ export type Database = {
           difficulty_source?: string | null
           difficulty_set_by?: string | null
           difficulty_set_at?: string | null
+          paper_only?: boolean
+          topic_label?: string | null
+          estimated_time_sec?: number | null
         };
         Relationships: [];
       };

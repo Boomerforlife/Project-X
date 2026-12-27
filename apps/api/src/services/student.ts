@@ -85,6 +85,11 @@ export async function patchMe(store: Store, user: AuthUser, body: PatchMeBody): 
   if (body.leaderboard_visibility !== undefined) patch.leaderboard_visibility = body.leaderboard_visibility;
   if (body.leaderboard_alias !== undefined) patch.leaderboard_alias = body.leaderboard_alias === null ? null : cleanNickname(body.leaderboard_alias);
   if (body.last_seen_release !== undefined) patch.last_seen_release = body.last_seen_release;
+  if (body.consent) {
+    patch.consent_basis = body.consent.basis;
+    patch.terms_version = body.consent.terms_version;
+    patch.terms_accepted_at = new Date();
+  }
   if (body.onboarding_completed) patch.onboarding_completed = true;
   if (body.target_exam !== undefined) {
     if (body.target_exam === null) patch.target_exam_id = null;

@@ -15,23 +15,28 @@ export const LEGAL = {
   /** Optional: GSTIN. Leave empty if not registered for GST. */
   gstin: "",
   /** Support inbox shown on every page. */
-  supportEmail: "firstinfirstoutstudio@gmail.com",
+  supportEmail: "hello@tabbyprep.in",
   /** Optional support phone. */
   phone: "",
   /** Grievance officer name (optional for now; add a named person once registered). Can be the founder. */
   grievanceOfficer: "",
-  grievanceEmail: "firstinfirstoutstudio@gmail.com",
+  grievanceEmail: "hello@tabbyprep.in",
   /** Optional: city whose courts have jurisdiction. Empty = "courts in India". */
   courtsCity: "",
   /** When the service started. */
   established: "November 2026",
   /** Date the current version takes effect, e.g. "20 November 2026". */
-  effectiveDate: "November 2026",
+  effectiveDate: "27 December 2026",
   /** Full refund on request within this many days of purchase. */
   refundWindowDays: 5,
+  /** Grievances are acknowledged within this many hours. */
+  grievanceAckHours: 48,
   /** Grievances are resolved within this many days. */
   grievanceResponseDays: 15,
 } as const;
+
+/** Version of the Terms and Privacy Policy a student agrees to at onboarding. Change it when they change materially. */
+export const TERMS_VERSION = "2026-12";
 
 export type LegalKey = keyof typeof LEGAL;
 

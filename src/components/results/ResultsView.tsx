@@ -1,6 +1,10 @@
 "use client";
 
+import type { PlusFeature } from "@projectx/contracts";
 import { AdSlot } from "@/components/ads/AdSlot";
+import { NoAds } from "@/components/ads/NoAds";
+import { UpgradeDialog } from "@/components/billing/UpgradeDialog";
+import { PlusFeatureError } from "@/lib/billing/plus-feature";
 import { PremiumUpgradePrompt } from "@/components/billing/PremiumUpgradePrompt";
 import { SessionXp } from "@/components/xp/SessionXp";
 import { PaperAnalysis } from "./PaperAnalysis";
@@ -46,7 +50,10 @@ const OUTCOME_META: Record<Outcome, { label: string; cls: string; icon: "check" 
 const API = DATA_SOURCE === "api";
 
 export function ResultsPage() {
-  const id = useSearchParams().get("id");
+  const params = useSearchParams();
+  const id = params.get("id");
+  // The server stores a CBT as a timed session, so after a reload only the address says it was one.
+  const fromCbt = params.get("from") === "cbt";
   const s = useDemo();
   const a = s && id ? s.attempts[id] : null;
   // API mode: results of a finished session load from the server on reload / another device.
@@ -93,10 +100,10 @@ export function ResultsPage() {
   // The server's total for the session (with any paper bonus), else the sum of the answers checked in this visit.
   const checked = a.questionIds.flatMap((q) => s.earned?.[`${a.id}:${q}`]?.xp ?? []);
   const sessionXp = s.sessionXp?.[a.id] ?? (checked.length ? checked.reduce((x, y) => x + y, 0) : null);
-  return <Results attempt={a} bookmarks={s.bookmarks} allAttempts={Object.values(s.attempts)} sessionXp={sessionXp} />;
+  return <Results fromCbt={fromCbt} attempt={a} bookmarks={s.bookmarks} allAttempts={Object.values(s.attempts)} sessionXp={sessionXp} />;
 }
 
-function Results({ attempt: a, bookmarks, allAttempts, sessionXp }: { attempt: Attempt; bookmarks: Record<string, string>; allAttempts: Attempt[]; sessionXp: number | null }) {
+function Results({ fromCbt, attempt: a, bookmarks, allAttempts, sessionXp }: { fromCbt: boolean; attempt: Attempt; bookmarks: Record<string, string>; allAttempts: Attempt[]; sessionXp: number | null }) {
   const router = useRouter();
   const r = useMemo(() => scoreAttempt(a), [a]);
   const [filter, setFilter] = useState<Filter>("all");
@@ -166,13 +173,15 @@ function Results({ attempt: a, bookmarks, allAttempts, sessionXp }: { attempt: A
   }, [open, step]);
 
   const [busy, setBusy] = useState(false);
+  const [upgrade, setUpgrade] = useState<PlusFeature | null>(null);
   const launch = async (p: Promise<string>, base: "practice" | "cbt" = "practice") => {
     setBusy(true);
     try {
       const id = await p;
       router.push(base === "cbt" ? `/cbt/?id=${id}` : `/practice/session/?id=${id}`);
-    } catch {
+    } catch (e) {
       setBusy(false);
+      if (e instanceof PlusFeatureError) return setUpgrade(e.feature);
       toast("Couldn't start that session. Please try again.", { icon: "alert", tone: "warn" });
     }
   };
@@ -190,6 +199,8 @@ function Results({ attempt: a, bookmarks, allAttempts, sessionXp }: { attempt: A
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      {(fromCbt || a.mode === "cbt") && <NoAds />}
+      <UpgradeDialog feature={upgrade} onClose={() => setUpgrade(null)} />
       <nav aria-label="Breadcrumb" className="text-sm text-fg-muted">
         <Link href={back.href} className="inline-flex min-h-11 items-center hover:text-fg">
           ← {back.label}
@@ -460,7 +471,7 @@ function Results({ attempt: a, bookmarks, allAttempts, sessionXp }: { attempt: A
         </div>
       )}
       {/* After the whole review (never between a question and its solution), and never at the end of a CBT mock. */}
-      {a.mode !== "cbt" && <AdSlot placement="results-bottom" />}
+      {!fromCbt && a.mode !== "cbt" && <AdSlot placement="results-bottom" />}
     </div>
   );
 }

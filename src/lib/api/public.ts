@@ -4,6 +4,7 @@
  * `cacheTag`.
  */
 import { z } from "zod";
+import { ChapterPatternsSchema, PatternIndexSchema } from "@projectx/contracts";
 import { apiFetch, type ApiResult } from "./http";
 import { ApiError } from "./errors";
 import {
@@ -47,13 +48,23 @@ export async function taxonomyTree(exam: string) {
 }
 
 /** Complete previous-year papers of an exam (full-paper practice), newest first. */
-export async function listPapers(exam: string) {
-  return wrap(await apiFetch(`/public/papers${qs({ exam })}`, { schema: z.array(PaperSummarySchema) }));
+export async function listPapers(exam: string, kind?: "PREDICTED") {
+  return wrap(await apiFetch(`/public/papers${qs({ exam, kind })}`, { schema: z.array(PaperSummarySchema) }));
 }
 
 /** Questions of one previous-year paper, in paper order (published, free, active chapters only). */
 export async function paperQuestions(slug: string) {
   return wrap(await apiFetch(`/public/papers/${enc(slug)}/questions`, { schema: z.array(PaperQuestionSchema) }));
+}
+
+/** Chapters with recurring question patterns (GET /patterns): counts only, the same for everyone. */
+export async function patternIndex(exam: string) {
+  return wrap(await apiFetch(`/patterns${qs({ exam })}`, { schema: PatternIndexSchema }));
+}
+
+/** One chapter's patterns. Without a token: the free view. With one: what that account may see, decided by the API. */
+export async function chapterPatterns(chapter: string, token?: string) {
+  return wrap(await apiFetch(`/patterns/${enc(chapter)}`, { schema: ChapterPatternsSchema, ...(token ? { token, base: "browser" as const } : {}) }));
 }
 
 export async function publicExam(slug: string) {
