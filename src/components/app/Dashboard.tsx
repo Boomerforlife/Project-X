@@ -1,6 +1,7 @@
 "use client";
 
 import { AcceleratedPanel } from "@/components/accelerated/AcceleratedPanel";
+import { UpdatesCard } from "@/components/updates/UpdatesCard";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { useEntitlements } from "@/components/ads/AdsProvider";
 import Link from "next/link";
@@ -27,7 +28,7 @@ import { ReferFriendsCard } from "@/components/referrals/ReferFriendsCard";
 
 /**
  * Home (/dashboard/). Where am I, what next, how am I doing. Three parts, and nothing said twice:
- * today (next action, level, goal), Accelerated Learning (the one burgundy card, which holds the diagnostic and the study
+ * today (next action, level, goal), Accelerated Learning (one card, which holds the diagnostic and the study
  * plan), then practice beside the notebook. The XP breakdown, goals, achievements, the heatmap and attempt history live
  * on /progress/. A new feature belongs in one of these parts, not in a new section.
  */
@@ -96,6 +97,9 @@ function Home({ s, user, highlights }: { s: DemoState; user: DemoUser; highlight
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      {/* New students have nothing to catch up on. */}
+      {!firstRun && <UpdatesCard track={track} highlights={highlights} />}
+
       <section aria-labelledby="today-h" className="relative pb-10 pt-6 sm:pt-14">
         <div aria-hidden className="dot-grid pointer-events-none absolute inset-x-0 top-0 h-80 [mask-image:radial-gradient(ellipse_at_20%_0%,black,transparent_70%)]" />
         <div className="relative grid gap-10 lg:grid-cols-[1.45fr_1fr] lg:gap-6">

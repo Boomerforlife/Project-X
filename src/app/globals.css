@@ -29,9 +29,18 @@
   --ok: #4ade80;
   --bad: #f87171;
   --review: #fb923c;
-  /* Tabby Plus: magenta for badges, locks and upgrade buttons, over burgundy (--plus-deep) surfaces. Nothing else uses them. */
-  --plus: #e272b2;
-  --plus-deep: #3f1029;
+  /* Tabby Plus is red: badges, locks and upgrade buttons, nothing else. Kept off answer screens, where red means wrong. */
+  --plus: #ff6b63;
+  /* Accelerated Learning, a colour for each tool: papers yellow, repeated questions blue, study plan green. The fill takes
+     dark ink in both themes; -text is the same colour as words. */
+  --tool-yellow: #ffd23f;
+  --tool-yellow-text: #ffd23f;
+  --tool-blue: #5aa9ff;
+  --tool-blue-text: #74b6ff;
+  --tool-green: #3ddc84;
+  --tool-green-text: #3ddc84;
+  --tool-red: #ff5f57;
+  --tool-red-text: #ff7a72;
   --info: #93c5fd;
   --focus: #ffffff;
 
@@ -65,8 +74,11 @@
   --ok: #15803d;
   --bad: #b91c1c;
   --review: #c2410c;
-  --plus: #9b1b62;
-  --plus-deep: #f5dbe8;
+  --plus: #c0202a;
+  --tool-yellow-text: #7d5600;
+  --tool-blue-text: #1d4ed8;
+  --tool-green-text: #12703a;
+  --tool-red-text: #b91c1c;
   --info: #1d4ed8;
   --focus: #0b0b0b;
 
@@ -107,6 +119,8 @@
   --color-review: var(--review);
   --color-plus: var(--plus);
   --color-info: var(--info);
+  --color-tone: var(--tone);
+  --color-tone-text: var(--tone-text);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, sans-serif;
@@ -419,23 +433,38 @@ main:has([data-error-screen]) { padding-bottom: 0; min-height: 0; }
 /* A primary CTA whose arrow nudges on hover, and a faint glow under a Plus CTA. */
 .cta-arrow { transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .group:hover .cta-arrow, .group:focus-visible .cta-arrow { transform: translateX(3px); }
-/* Anything that belongs to Tabby Plus, for students who do not have it: a burgundy gradient over the card's own surface.
+/* Anything that belongs to Tabby Plus, for students who do not have it: a red edge on the card.
    <html data-tier="PLUS"> (set by AdsProvider) switches it off, so members see ordinary cards. */
 .plus-tint {
-  border-color: color-mix(in srgb, var(--plus) 32%, var(--line));
-  background-image: linear-gradient(135deg, var(--plus-deep), transparent 75%);
+  border-color: color-mix(in srgb, var(--plus) 36%, var(--line));
 }
 .plus-tint:is(a, button):hover { border-color: var(--plus); }
-html[data-tier="PLUS"] .plus-tint { border-color: var(--line); background-image: none; }
+html[data-tier="PLUS"] .plus-tint { border-color: var(--line); }
 
-/* Accelerated Learning's card, on Home and its own page: a `.surface` steeped in burgundy. For every tier, unlike .plus-tint. */
-.plus-panel {
-  background: linear-gradient(160deg, var(--plus-deep), color-mix(in srgb, var(--plus-deep) 28%, var(--surface)) 70%);
-  border: 1px solid color-mix(in srgb, var(--plus) 30%, var(--line));
-  border-radius: 16px;
-  box-shadow: var(--shadow), inset 0 1px 0 var(--edge);
+/* One of the four tool colours, for everything inside: bg-tone, text-tone-text, border-tone. */
+.tone-yellow { --tone: var(--tool-yellow); --tone-text: var(--tool-yellow-text); }
+.tone-blue { --tone: var(--tool-blue); --tone-text: var(--tool-blue-text); }
+.tone-green { --tone: var(--tool-green); --tone-text: var(--tool-green-text); }
+.tone-red { --tone: var(--tool-red); --tone-text: var(--tool-red-text); }
+
+/* A tool on the Accelerated Learning card: a bar of its colour on top, fading into the card. */
+.tool-cell {
+  box-shadow: inset 0 4px 0 var(--tone);
+  background-image: linear-gradient(color-mix(in srgb, var(--tone) 9%, transparent), transparent 70%);
 }
-.plus-rule { border-color: color-mix(in srgb, var(--plus) 20%, var(--line)); }
+
+/* The Plus members' update card: always dark, because fire needs the dark. */
+.fire-card {
+  --fg: #ffffff;
+  --fg-soft: #e2d2d0;
+  --fg-muted: #b8a3a1;
+  --surface-2: rgb(255 255 255 / 0.1);
+  --focus: #ffffff;
+  --plus: #ff7a72;
+  color: var(--fg);
+  background: radial-gradient(120% 90% at 50% 100%, #3a0a0c, #0d0606 70%);
+  border-color: #6b1a1c;
+}
 
 /* The fill of a button that buys or unlocks Plus. Its text is --bg: at least 4.5:1 on both ends, in both themes. */
 .plus-fill { background-image: linear-gradient(135deg, var(--plus), color-mix(in srgb, var(--plus) 93%, black)); }

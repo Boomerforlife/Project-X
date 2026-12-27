@@ -238,7 +238,7 @@ Navigation direction chosen:
 - Desktop: compact horizontal navbar.
 - Mobile: logo, compact kitty treatment, and hamburger navigation for visitors (with Sign up always visible).
 - Signed-in phones and tablets: a five-item bottom tab bar (Home, Practice, PYQs, Notebook, Progress), hidden in the practice player and the CBT; the hamburger holds account items (owner decision 2026-11-28, UX audit section E).
-- One auth-aware header on every route with chrome (`src/components/layout/nav.ts`). Signed out: Entrance exams, Practice, Accelerated Learning, Pricing. Signed in: Home, Practice, PYQs, Notebook, Progress, plus Accelerated Learning on desktop (it contains the study plan; phones reach it from the menu and Home). Leaderboard is in the avatar menu, the level card and the phone menu. Home has three parts: today, the Accelerated Learning card, then Practice beside Notebook.
+- One auth-aware header on every route with chrome (`src/components/layout/nav.ts`). Signed out: Entrance exams, Practice, Accelerated Learning, Pricing. Signed in: Home, Practice, PYQs, Notebook, Progress, plus Accelerated Learning on desktop (it contains the study plan; phones reach it from the menu and Home). Leaderboard is in the avatar menu, the level card and the phone menu. Home opens with a closable updates card (`src/lib/updates/home-updates.ts`; flames for Plus members, plain for Free), then has three parts: today, the Accelerated Learning card, then Practice beside Notebook.
 - Initial navigation concepts were Practice, PYQs, Plans, Profile; Plans moved into Home as its "what next" answer and Notebook was added for the three lists in §8.
 - Practice screen should minimize distractions.
 - CBT uses its own exam-focused shell.
@@ -271,7 +271,8 @@ The visual style is primarily **modern, minimal, academic, and high-contrast**, 
 - Chemistry: `#4ADE80`
 - Mathematics: `#FACC15`
 - Biology (future): `#C084FC`
-- Tabby Plus: magenta `#E272B2` (dark), `#9B1B62` (light) for badges, locks and upgrade buttons, over burgundy `#3F1029` surfaces (`--plus`, `--plus-deep`)
+- Tabby Plus: red `#FF6B63` (dark), `#C0202A` (light) for badges, locks and upgrade buttons (`--plus`); never on answer screens, where red means wrong
+- Accelerated Learning tools: papers yellow, repeated questions blue, study plan green (`.tone-*` in globals.css)
 
 Treat these as initial design tokens, not immutable brand law. Check contrast, especially muted text and accent colors on dark surfaces. Establish light/dark behavior only if there is a product reason; do not create a half-finished theme system.
 
