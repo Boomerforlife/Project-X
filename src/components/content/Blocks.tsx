@@ -39,13 +39,19 @@ function Block({ block, zoom }: { block: PublicContentBlock; zoom: boolean }) {
       return (
         <figure className="max-w-full">
           {zoom ? (
-            <ZoomImage src={block.url} alt={block.alt} width={block.width ?? undefined} height={block.height ?? undefined} />
+            <ZoomImage
+              src={block.url}
+              alt={block.alt}
+              width={block.width ?? undefined}
+              height={block.height ?? undefined}
+              caption={block.caption ? <Inline text={block.caption} /> : undefined}
+            />
           ) : (
             // Inside an answer option (itself a button): no nested zoom control.
             // eslint-disable-next-line @next/next/no-img-element -- remote public asset URL; dimensions are supplied by the API when known
             <img src={block.url} alt={block.alt} width={block.width ?? undefined} height={block.height ?? undefined} loading="lazy" decoding="async" className="q-img h-auto max-w-full rounded-md border border-line bg-white/5" />
           )}
-          {block.caption && (
+          {!zoom && block.caption && (
             <figcaption className="mt-1 text-xs text-fg-muted">
               <Inline text={block.caption} />
             </figcaption>
