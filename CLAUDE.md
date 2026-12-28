@@ -8,10 +8,10 @@ Everything below is built and live on https://tabbyprep.in (web and API on Googl
 
 - **Public site and SEO:** landing page, JEE hub, subject and chapter pages, PYQ hub with year and paper pages, public question pages, guides, sitemap and robots, structured data.
 - **Student app:** email and Google sign-in, onboarding, Home, practice library, Learning and Test modes, full-paper CBT with results and review, Notebook (bookmarks, review list, mistakes), Progress, Plus study plans (`/plan/`).
-- **Content (2026-12-07):** JEE Main about 5,250 published PYQs with official answer keys (worked solutions on about 4,600);
+- **Content (2026-12-28):** JEE Main 9,825 published PYQs, 2019–2026, with NTA's final keys and worked solutions on about 9,100 (sources and lessons: `docs/CONTENT_SOURCES.md` §3.2);
   NEET (UG) 1,236 PYQs (2020–2025 and the June 2026 re-exam, NTA final keys) with 5 full CBT papers, Section B scored as
   NTA does (migration 0033); CUET UG past papers (`docs/CUET_UG.md`). NEET sources and gaps: `docs/OCR_TRANSCRIPTION.md`.
-- **Readable questions:** scanned PYQs are transcribed to text (KaTeX) with the scan behind a "View original question" toggle: Mathematics 1,527, Chemistry 1,607, Physics 1,605 (diagrams kept as cropped pictures). See `docs/OCR_TRANSCRIPTION.md`.
+- **Readable questions:** scanned PYQs are transcribed to text (KaTeX) with the scan behind a "View original question" toggle: every published JEE Main PYQ since 2026-12-28 (diagrams kept as cropped pictures). See `docs/OCR_TRANSCRIPTION.md`.
 - **Money and admin:** Razorpay (live), AdSense (live, kept out of CBT and practice sessions), admin overview at `/admin/`.
 - **Referrals (2026-12-12):** "Invite friends" (`/invite/`, links `/r/CODE/`): a new friend who practises gives both students 7 days of Plus. Live behind the API flag `REFERRALS_ENABLED`; rules and rollback in `docs/REFERRALS.md`.
 - **Tour and prompts (2026-12-13):** skippable site tour for signed-in students (`src/components/tour/`, replay from the profile menu), a sign-up card for visitors and a dismissible invite card on Home (`src/components/promo/`, `ReferFriendsCard`).
