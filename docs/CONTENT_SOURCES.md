@@ -70,6 +70,33 @@ Current state (2026-11-19):
 * **Owner decision, 2026-12-05:** NTA booklet scans hosted by education or coaching sites (for example collegedunia, Careers360, Aakash, Allen) are accepted under these same rules, recorded on the `NTA_MIRROR` source. Only NTA's own printed booklet qualifies, never the site's re-typed, solved or "Questions & Answers" versions (which stay excluded under section 4); the site's watermark is removed; answers come only from NTA's own final key. A copy that a candidate wrote on is transcribed to text only: its scan is never shown and a question that needs its drawing is left out (NEET 2022 code S3, 2026 re-examination codes 80 and 70; the 2024 S4/R3 set was replaced by NTA's clean Q1 booklet on 2026-12-06). Files that a site shows only after a sign-up form are not fetched.
 * Some sets are held back (a blank copy, incomplete files, or an NTA name with no date or shift). The list is in `docs/DEPLOYMENT_GCP.md`.
 
+### 3.2 JEE Main papers added in December 2026: what we learned
+
+Counts per year are in `docs/DEPLOYMENT_GCP.md` ("Question bank"). Paper copies came from the mirror and, under the
+2026-12-05 decision, from education sites that host NTA's own files. Final keys are NTA's own.
+
+* **Check which shift a file really is.** Several mirror files carry another shift's name ("22 July 2021 S1" is 25 July
+  S1, "28 June 2022 S2" is 27 June S2, "9 Jan 2019 S2" is 9 Jan S1). NTA's paper name decides; for a set without one,
+  solve a few questions blind and compare with the key before attaching it.
+* **Never use a stamped key.** A site address printed across a key PDF gets mixed into the answers. `keys nta-final`
+  refuses such a file.
+* **A question number in the paper is not NTA's question id.** 2019 and January 2020 keys list ids, so the ids printed in
+  the paper are read and matched; NTA's letter and position keys (2022) are supported too.
+* **A site watermark can look like a fifth option, a printed answer like a question.** Look at every picture of a new
+  layout before publishing, and check for `source_questions` that were never promoted (91 were missing from 2019).
+* **Trim pictures gently.** Minus signs and dashes are often pale grey: only pixels lighter than 236 count as blank.
+* Dropped questions (NTA prints no answer) and those with every option accepted stay drafts.
+* **A question that has a key but is not published hides its whole paper** from the paper list (`completePapers` in
+  `apps/api/src/repositories/sql/store.ts`). Seven papers were hidden this way until their held questions were fixed.
+* **Numericals carried no negative marks in September 2020** (the paper prints "Wrong Marks : 0"): read the marks printed
+  in the paper, not the usual rule for the year.
+* **When a crop fails, look inside the PDF.** Options lost at a page break were recovered from the PDF's own image objects.
+* **Our working can disagree with NTA's key, and the key stays.** Example: 9 January 2020 Shift 2, Physics Q25 (two Zener
+  diodes): NTA's final key prints 12, the working gives 40. Such a question shows NTA's answer and no worked solution.
+  11 January 2019 Shift 1, Physics Q21 is odd in NTA's key itself: it accepts A, C and D but not B.
+* Left out: re-typed copies (20 July 2021, 27 and 29 Jan 2024 S2, most of January 2025, 12 Jan 2019 S2,
+  10 Apr 2019 S1), candidates' response sheets (7 Jan 2020), damaged copies (22, 23 and 28 Jan 2025).
+
 ## 4. What must never be imported
 
 * Anything from coaching-institute sites, learning apps, books, solution manuals, or scraped or shared question banks

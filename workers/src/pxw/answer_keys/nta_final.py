@@ -40,7 +40,8 @@ def _shift(v: str) -> int:
     return 1 if v.lower() in {"first", "1"} else 2
 
 
-def parse_nta_final_key(pdf_path: str | Path) -> list[KeyRow]:
+def parse_nta_final_key(pdf_path: str | Path, qid_pattern: re.Pattern[str] = QID) -> list[KeyRow]:
+    """qid_pattern: how question ids look in this key (2022 item codes can be as short as three digits)."""
     import pymupdf
 
     rows: list[KeyRow] = []
@@ -95,7 +96,7 @@ def parse_nta_final_key(pdf_path: str | Path) -> list[KeyRow]:
                 # keys an id starts ~17pt left of its "QUESTION" header, which a fixed offset cut into.
                 def qid_of(k: int, r: list[Any] = r, cols: list[tuple[float, float]] = cols) -> Any | None:
                     qx, ax = cols[k]
-                    hits = [w for w in r if qx - QID_SLACK <= w[0] < (qx + ax) / 2 and QID.match(w[4])]
+                    hits = [w for w in r if qx - QID_SLACK <= w[0] < (qx + ax) / 2 and qid_pattern.match(w[4])]
                     return hits[0] if len(hits) == 1 else None
                 for k, (qx, ax) in enumerate(cols):
                     nxt = cols[k + 1][0] if k + 1 < len(cols) else float("inf")
@@ -115,7 +116,7 @@ def parse_nta_final_key(pdf_path: str | Path) -> list[KeyRow]:
                         # next question of this column.
                         y0 = (ans_words[-1][1] + ans_words[-1][3]) / 2
                         for below in grouped[ri + 1 : ri + 4]:
-                            if (below[0][1] + below[0][3]) / 2 - y0 > 22 or any(qx - QID_SLACK <= w[0] < mid and QID.match(w[4]) for w in below):
+                            if (below[0][1] + below[0][3]) / 2 - y0 > 22 or any(qx - QID_SLACK <= w[0] < mid and qid_pattern.match(w[4]) for w in below):
                                 break
                             nums = sorted((w for w in below if mid <= w[0] < end and NUMBER.match(w[4])), key=lambda w: w[0])
                             if nums:
@@ -125,6 +126,20 @@ def parse_nta_final_key(pdf_path: str | Path) -> list[KeyRow]:
                     subj = next((s for sy, s in reversed(subjects) if sy <= y), None)
                     rows.append(KeyRow(date, shift, subj, qid_words[0][4], " ".join(w[4] for w in ans_words)))
     return rows
+
+
+SITE_STAMP = re.compile(r"[a-z]{3,}\.[a-z]", re.IGNORECASE)
+
+
+def refuse_stamped_key(rows: list[KeyRow]) -> None:
+    """Some copies of NTA's keys carry the hosting site's address across the page. It runs into the answer cells ("16
+    example.com") and can also shift neighbouring answers, so no answer in such a file can be relied on."""
+    hit = [r for r in rows if SITE_STAMP.search(r.raw_answer)]
+    if hit:
+        raise ValueError(
+            f"answer key is stamped with a site address in {len(hit)} cells (first: {hit[0].external_question_id} "
+            f"{hit[0].raw_answer!r}); use a clean copy"
+        )
 
 
 def normalize_answer(raw: str, option_ids: set[str] | None) -> dict[str, Any]:
@@ -146,6 +161,21 @@ def normalize_answer(raw: str, option_ids: set[str] | None) -> dict[str, Any]:
         # "41 or 42": every listed value is accepted.
         return {"kind": "NUMERIC", "accepted_ranges": [{"min": v, "max": v} for v in values]}
     return {"kind": "DROPPED"}  # unreadable: never guess an answer
+
+
+ITEM_CODE = re.compile(r"^\d{3,14}$")  # 2022 keys: "131", "101601"
+LABELS = {"A": "A", "B": "B", "C": "C", "D": "D", "1": "A", "2": "B", "3": "C", "4": "D"}
+
+
+def normalize_label_answer(raw: str, multiple_choice: bool) -> dict[str, Any]:
+    """2022 keys name the correct option by its letter (June: "C") or position (July: "2" = B), "1 or 4" when two were
+    accepted. Whether a digit is an option or a value depends on the question, so the caller says which it is."""
+    if not multiple_choice:
+        return normalize_answer(raw, None)
+    parts = [p for p in re.split(r"[,\s/]+", raw.strip().upper()) if p and p not in {"OR", "AND"}]
+    if parts and all(p in LABELS for p in parts):
+        return {"kind": "OPTION_LABELS", "labels": sorted({LABELS[p] for p in parts})}
+    return {"kind": "DROPPED"}  # dropped by NTA, or unreadable: never guess an answer
 
 
 def paper_slug(exam: str, exam_date: str, shift: int) -> str:

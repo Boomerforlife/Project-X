@@ -89,7 +89,7 @@ Enqueue once: a second run of a "cancel queued + enqueue" script cancels the job
 | Set | Source | Papers | Promoted (DRAFT) | Official answers |
 |---|---|---|---|---|
 | JEE Main 2026 April | NTA (`nta_cbt_image`) | 9 | 675 | 673 (+2 review) |
-| JEE Main 2019-2025 | NTA's own CBT papers via mirror (`NTA_MIRROR`, `nta_cbt_mirror`) | 64 | 5,339 (+133 review) | 2021: 1,881; 2024: 1,154 |
+| JEE Main 2019-2025 | NTA's own CBT papers via mirror and education sites (`NTA_MIRROR`; `nta_cbt_mirror`, `nta_cbt_image`, `nta_cbt_scan`, `nta_item_image`) | see right | **published**, 2026-12-28: 2019 977, 2020 1,042, 2021 2,152, 2022 1,882, 2023 890, 2024 1,610, 2025 599 (2026: 673; all years 9,825) | NTA's final keys, every published question. All readable as text since 2026-12-28 (`docs/OCR_TRANSCRIPTION.md`) |
 | NEET 2021 (code N2), 2020 (code E5) | NTA booklets via mirror (`neet_booklet`) | 2 | 380, all **published** 2026-12-05 | 380: 2021 from NTA's site (2022021699.pdf), 2020 from NTA's 2020 site via the Internet Archive |
 | NEET 2023 (code E2), 2025 (code 45) | NTA booklets (scans, OCR) via mirror (`neet_booklet`) | 2 | 380; 379 **published** 2026-12-05 (2023 Q30 dropped by NTA) | 380 from NTA's site via the Internet Archive (2023061524.pdf, 2025061450.pdf) |
 | NEET 2024 (code Q1) | NTA's own booklet via an education site (Shiksha), OCR'd | 1 | 200 **published** 2026-12-06 (replaced the S4/R3 set, archived with redirects) | 200 from NTA's revised final key (26.07.2024) |

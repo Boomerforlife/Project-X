@@ -341,6 +341,18 @@ class PgIngestionRepo:
 
         return run(self.url, fn)
 
+    def multiple_choice_ids(self, paper_id: str) -> set[str]:
+        def fn(cur: Any) -> set[str]:
+            cur.execute(
+                "select sq.external_question_id as qid from questions q join source_questions sq on sq.id = q.source_question_id "
+                "where q.paper_id = %s::uuid and q.question_type in ('SINGLE_MCQ', 'MULTI_MCQ') "
+                "and sq.external_question_id is not null",
+                (paper_id,),
+            )
+            return {r["qid"] for r in cur.fetchall()}
+
+        return run(self.url, fn)
+
     def exam_question_maps(self, exam_slug: str) -> dict[str, dict[str, list[str]]]:
         def fn(cur: Any) -> dict[str, dict[str, list[str]]]:
             cur.execute(

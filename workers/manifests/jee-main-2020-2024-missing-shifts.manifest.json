@@ -1,0 +1,150 @@
+{
+  "_comment": "JEE Main shifts missing from the bank, NTA's own CBT papers from the approved mirror. Papers with printed ids: every question id is in NTA's final key for that date and shift, and every correct option id is printed on the paper. The two 27 July 2021 papers print no ids; they were identified by worked answers against every July and August 2021 key (S2's file is titled '20072021 Shift 2' inside, but it is not 20 July: 17 of 17 worked answers match 27 July S2 and at most 3 match any other shift). Left out: the mirror's '22 July 2021 S1' is 25 July S1 again; its 23 January 2025 S2 is damaged; 20 July 2021 and 27 and 29 January 2024 S2 are re-typed there.",
+  "allowed_hosts": {
+    "NTA_MIRROR": [
+      "cdn-images.prepp.in"
+    ]
+  },
+  "entries": [
+    {
+      "source": "NTA_MIRROR",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2020-paper-1-question-paper-pdf-sep-04-2020-shift-1-1760597525.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "jee-main-2020-09-04-shift-1",
+      "paper_title": "JEE Main 2020 (4 Sep 2020, Shift 1)",
+      "year": 2020,
+      "exam": "jee-main",
+      "session": "September",
+      "shift": 1,
+      "exam_date": "2020-09-04",
+      "layout": "nta_cbt_mirror",
+      "expected_questions": 75
+    },
+    {
+      "source": "NTA_MIRROR",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2020-paper-1-question-paper-pdf-sep-05-2020-shift-2-1760597527.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "jee-main-2020-09-05-shift-2",
+      "paper_title": "JEE Main 2020 (5 Sep 2020, Shift 2)",
+      "year": 2020,
+      "exam": "jee-main",
+      "session": "September",
+      "shift": 2,
+      "exam_date": "2020-09-05",
+      "layout": "nta_cbt_mirror_ocr",
+      "expected_questions": 75
+    },
+    {
+      "source": "NTA_MIRROR",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2020-paper-1-question-paper-pdf-sep-06-2020-shift-1-1760597521.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "jee-main-2020-09-06-shift-1",
+      "paper_title": "JEE Main 2020 (6 Sep 2020, Shift 1)",
+      "year": 2020,
+      "exam": "jee-main",
+      "session": "September",
+      "shift": 1,
+      "exam_date": "2020-09-06",
+      "layout": "nta_cbt_mirror_ocr",
+      "expected_questions": 75
+    },
+    {
+      "source": "NTA_MIRROR",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2021-paper-1-question-paper-pdf-mar-16-2021-shift-1-1760417981.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "jee-main-2021-03-16-shift-1",
+      "paper_title": "JEE Main 2021 (16 Mar 2021, Shift 1)",
+      "year": 2021,
+      "exam": "jee-main",
+      "session": "March",
+      "shift": 1,
+      "exam_date": "2021-03-16",
+      "layout": "nta_cbt_mirror_ocr",
+      "expected_questions": 90
+    },
+    {
+      "source": "NTA_MIRROR",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2021-paper-1-question-paper-pdf-jul-27-2021-shift-1-1760417980.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "jee-main-2021-07-27-shift-1",
+      "paper_title": "JEE Main 2021 (27 Jul 2021, Shift 1)",
+      "year": 2021,
+      "exam": "jee-main",
+      "session": "July",
+      "shift": 1,
+      "exam_date": "2021-07-27",
+      "layout": "nta_cbt_mirror",
+      "expected_questions": 90
+    },
+    {
+      "source": "NTA_MIRROR",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2021-paper-1-question-paper-pdf-jul-27-2021-shift-2-1760417981.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "jee-main-2021-07-27-shift-2",
+      "paper_title": "JEE Main 2021 (27 Jul 2021, Shift 2)",
+      "year": 2021,
+      "exam": "jee-main",
+      "session": "July",
+      "shift": 2,
+      "exam_date": "2021-07-27",
+      "layout": "nta_cbt_mirror",
+      "expected_questions": 90
+    },
+    {
+      "source": "NTA_MIRROR",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2024-paper-1-question-paper-pdf-apr-04-2024-shift-1-1760080319.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "jee-main-2024-04-04-shift-1",
+      "paper_title": "JEE Main 2024 (4 Apr 2024, Shift 1)",
+      "year": 2024,
+      "exam": "jee-main",
+      "session": "April",
+      "shift": 1,
+      "exam_date": "2024-04-04",
+      "layout": "nta_cbt_mirror_ocr",
+      "expected_questions": 90
+    },
+    {
+      "source": "NTA_MIRROR",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2024-paper-1-question-paper-pdf-apr-04-2024-shift-2-1760080318.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "jee-main-2024-04-04-shift-2",
+      "paper_title": "JEE Main 2024 (4 Apr 2024, Shift 2)",
+      "year": 2024,
+      "exam": "jee-main",
+      "session": "April",
+      "shift": 2,
+      "exam_date": "2024-04-04",
+      "layout": "nta_cbt_mirror_ocr",
+      "expected_questions": 90
+    },
+    {
+      "source": "NTA_MIRROR",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2024-paper-1-question-paper-pdf-apr-05-2024-shift-1-1760080319.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "jee-main-2024-04-05-shift-1",
+      "paper_title": "JEE Main 2024 (5 Apr 2024, Shift 1)",
+      "year": 2024,
+      "exam": "jee-main",
+      "session": "April",
+      "shift": 1,
+      "exam_date": "2024-04-05",
+      "layout": "nta_cbt_mirror_ocr",
+      "expected_questions": 90
+    },
+    {
+      "source": "NTA_MIRROR",
+      "url": "https://cdn-images.prepp.in/public/image/jee-main-2024-paper-1-question-paper-pdf-apr-05-2024-shift-2-1760080319.pdf",
+      "kind": "QUESTION_PAPER",
+      "paper_slug": "jee-main-2024-04-05-shift-2",
+      "paper_title": "JEE Main 2024 (5 Apr 2024, Shift 2)",
+      "year": 2024,
+      "exam": "jee-main",
+      "session": "April",
+      "shift": 2,
+      "exam_date": "2024-04-05",
+      "layout": "nta_cbt_mirror_ocr",
+      "expected_questions": 90
+    }
+  ]
+}

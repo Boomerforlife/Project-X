@@ -312,3 +312,34 @@ Found with the owner's Chrome (Shiksha and collegedunia load their files with sc
   "Questions & Answers", excluded); NEET 2019 (no NTA final key archived; Aakash's P1 "Question Paper" is likely
   re-typed and was not fetched).
 
+## JEE Main additions of December 2026: 5,078 questions (2026-12-28)
+
+The papers added in December 2026 (`docs/CONTENT_SOURCES.md` §3.2) went live as pictures. All 5,078 now show as text, and
+no published JEE Main PYQ is picture-only any more.
+
+| Year | Questions | Blind answer equals NTA's key |
+|---|---|---|
+| 2019 | 976 | 967 |
+| 2020 | 526 | 515 |
+| 2021 | 320 | 317 |
+| 2022 | 1,882 | 1,860 |
+| 2023 | 890 | 878 |
+| 2024 to 2026 | 484 | 479 |
+| **All** | **5,078** | **5,016 (98.8%)** |
+
+- **Method:** Claude Sonnet sub-agents, at most about eight at a time, three batches of up to 45 questions each. Each read
+  contact sheets of the stem and option pictures and wrote text (KaTeX), figure ranges, difficulty, a chapter where none
+  was set, and a blind answer with short working. They were not given the key.
+- **Checks before anything went live:** a format check with KaTeX rendering; the blind answer against NTA's key; every
+  mismatch and flagged question looked at beside its picture; every cropped figure looked at (643 questions have one; another 121 have a table, typed as text).
+- **Worked solutions** are attached only when the blind answer equals the key, inside the database too. A solution that
+  doubts itself ("matches none of the options") is held back even if its letter matches. Where they differ, the
+  official answer is shown with no worked solution.
+- **Figures are uploaded and fetched back before the SQL is applied.** In the first group 14 questions briefly pointed at
+  pictures that had not been uploaded.
+- **Chapters:** topics no longer in the syllabus (polymers, metallurgy, surface chemistry, mathematical logic,
+  communication systems and others) stay in the hidden "Not yet tagged" chapter and are practised through their papers.
+- **Rollback:** the old content, text and options of every question are in `app_private.transcription_ledger`, batches
+  `jee-pictures-2026-12-28-w0` to `-w31`.
+- **Known gap:** 6 September 2020 Shift 1, "A sound source S is moving along a straight track": the stem says "see figure"
+  but our picture has none. It can be answered without it.

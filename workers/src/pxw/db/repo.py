@@ -58,6 +58,10 @@ class IngestionRepo(Protocol):
         """Same as paper_question_map, for the paper a source document belongs to (None if it has no paper)."""
         ...
 
+    def multiple_choice_ids(self, paper_id: str) -> set[str]:
+        """External ids of the paper's multiple-choice questions (2022 keys write option 2 and the value 2 alike)."""
+        ...
+
     def exam_question_maps(self, exam_slug: str) -> dict[str, dict[str, list[str]]]:
         """{paper_id: {external_question_id: [external option ids, printed order]}} for every paper of an exam. For
         keys that name questions by NTA id without naming the paper (CUET UG: ids are unique across papers)."""

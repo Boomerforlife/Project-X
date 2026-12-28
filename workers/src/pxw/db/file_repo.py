@@ -216,6 +216,9 @@ class FileIngestionRepo:
     def document_question_map(self, document_id: str) -> tuple[str, dict[str, list[str]]] | None:
         return None  # official keys by external id need the Postgres repo
 
+    def multiple_choice_ids(self, paper_id: str) -> set[str]:
+        return set()  # official keys by external id need the Postgres repo
+
     def exam_question_maps(self, exam_slug: str) -> dict[str, dict[str, list[str]]]:
         return {}  # official keys by external id need the Postgres repo
 
