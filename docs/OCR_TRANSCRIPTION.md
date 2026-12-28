@@ -331,7 +331,7 @@ no published JEE Main PYQ is picture-only any more.
   contact sheets of the stem and option pictures and wrote text (KaTeX), figure ranges, difficulty, a chapter where none
   was set, and a blind answer with short working. They were not given the key.
 - **Checks before anything went live:** a format check with KaTeX rendering; the blind answer against NTA's key; every
-  mismatch and flagged question looked at beside its picture; every cropped figure looked at (764 questions have one).
+  mismatch and flagged question looked at beside its picture; every cropped figure looked at (643 questions have one; another 121 have a table, typed as text).
 - **Worked solutions** are attached only when the blind answer equals the key, inside the database too. A solution that
   doubts itself ("matches none of the options") is held back even if its letter matches. Where they differ, the
   official answer is shown with no worked solution.
