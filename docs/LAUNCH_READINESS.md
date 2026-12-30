@@ -6,6 +6,11 @@ Details live elsewhere: deploy and operations `docs/DEPLOYMENT_GCP.md`, per-serv
 billing / ads / classification `docs/MONETIZATION_HANDOVER.md`, SEO `docs/SEO_LAUNCH_CHECKLIST.md`, content policy
 `docs/CONTENT_SOURCES.md`.
 
+## Live 2026-12-31: web server memory 1 GiB
+
+Web `projectx-web-00125-bek`: the same image and settings as `projectx-web-00123-lej` (the rollback), with memory raised from
+512 MiB. The old limit was exceeded 5 to 9 times a day from 28 Dec. `infra/gcp/deploy-web-staging.sh` now sets 1Gi too.
+
 ## Latest release: Accelerated Learning and Plus colours (live 2026-12-27, `main` 7405d53)
 
 | Piece | Live | Roll back to |
