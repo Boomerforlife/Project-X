@@ -6,6 +6,16 @@ Details live elsewhere: deploy and operations `docs/DEPLOYMENT_GCP.md`, per-serv
 billing / ads / classification `docs/MONETIZATION_HANDOVER.md`, SEO `docs/SEO_LAUNCH_CHECKLIST.md`, content policy
 `docs/CONTENT_SOURCES.md`.
 
+## Live 2026-12-31: password reset by email (PR #137)
+
+Web `projectx-web-00129-qic` (`web-ownerb-20261231-pwreset`, build settings of 00127-jiy plus `_AUTH_PASSWORD_RESET=on`; rollback
+`projectx-web-00127-jiy`, then run `infra/gcp/firebase-hosting.sh deploy`). No API or database change.
+
+- Supabase sends auth email through Resend as `no-reply@tabbyprep.in`: 30 an hour, 60 seconds between emails to one person.
+- **Every later web build must keep `_AUTH_PASSWORD_RESET=on`**; the default in `cloudbuild.web.yaml` is still off.
+- The email is `supabase/templates/recovery.html`, pasted into Supabase. After changing the file, paste it again.
+- Confirm email is still off (`docs/PRODUCTION_SETUP.md` §1.3, step 2); it is possible now that sending works.
+
 ## Live 2026-12-31: practice sessions no longer re-read from Postgres (PR #136)
 
 API `projectx-api-00087-moc` (rollback `projectx-api-00085-yag`), web `projectx-web-00127-jiy` (rollback `projectx-web-00125-bek`;
@@ -65,9 +75,6 @@ characters is allowed, without word filtering or uniqueness (owner decision).
 Roll back the web before the API (`gcloud run services update-traffic`), then release Firebase Hosting again to clear the CDN.
 New tables that students' activity writes to must be added to `ACTIVITY_TABLES` (`apps/api/src/lib/response-cache.ts`), or every
 answer empties the 24 h caches; `apps/api/test/xp.sql.test.ts` checks this.
-
-**Password reset is built but off.** Set up custom SMTP and paste the email template (`docs/PRODUCTION_SETUP.md` §1.3), then build the web with `_AUTH_PASSWORD_RESET=on`. Until then
-the login page sends students to Contact.
 
 ## What is live
 
