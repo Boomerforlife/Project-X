@@ -66,7 +66,7 @@ Roll back the web before the API (`gcloud run services update-traffic`), then re
 New tables that students' activity writes to must be added to `ACTIVITY_TABLES` (`apps/api/src/lib/response-cache.ts`), or every
 answer empties the 24 h caches; `apps/api/test/xp.sql.test.ts` checks this.
 
-**Password reset is built but off.** Set up custom SMTP in Supabase, then build the web with `_AUTH_PASSWORD_RESET=on`. Until then
+**Password reset is built but off.** Set up custom SMTP and paste the email template (`docs/PRODUCTION_SETUP.md` §1.3), then build the web with `_AUTH_PASSWORD_RESET=on`. Until then
 the login page sends students to Contact.
 
 ## What is live

@@ -5,6 +5,7 @@
  * headers; no cookies, no server-side session (integration plan, in git history: 2.6).
  */
 import { AUTH_MODE, type DevUserId } from "./config";
+import { isUndecided } from "./recovery";
 import { supabase } from "./supabase";
 
 const DEV_KEY = "projectx-dev-session-v1";
@@ -53,7 +54,8 @@ export async function currentAuthUser(): Promise<AuthUser | null> {
   return null;
 }
 
-export type AuthResult = { ok: true; needsEmailConfirmation?: boolean } | { ok: false; message: string };
+/** `retry`: nothing was decided (no connection, or the auth server is busy), so the same request may still work. */
+export type AuthResult = { ok: true; needsEmailConfirmation?: boolean } | { ok: false; message: string; retry?: boolean };
 
 export async function devSignIn(user: DevUserId): Promise<AuthResult> {
   try {
@@ -97,6 +99,18 @@ export async function sendPasswordReset(email: string): Promise<AuthResult> {
   if (AUTH_MODE !== "supabase") return { ok: false, message: "Email accounts are not configured in this build." };
   const { error } = await supabase().auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/reset-password/` });
   if (error) return { ok: false, message: error.status === 429 ? "Too many emails were sent. Wait a few minutes and try again." : error.message };
+  return { ok: true };
+}
+
+/**
+ * Signs in with the one-time token from our own reset email (supabase/templates/recovery.html links straight to
+ * /reset-password/#token_hash=…). Unlike Supabase's default link, a mail scanner that opens it does not use it up.
+ */
+export async function verifyRecoveryToken(tokenHash: string): Promise<AuthResult> {
+  if (AUTH_MODE !== "supabase") return { ok: false, message: "Email accounts are not configured in this build." };
+  const { error } = await supabase().auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
+  if (error) return { ok: false, message: error.message, retry: isUndecided(error.status) };
+  emit();
   return { ok: true };
 }
 
