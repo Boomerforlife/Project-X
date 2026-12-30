@@ -29,6 +29,11 @@ jwt_expiry = 3600
 enable_signup = true
 enable_anonymous_sign_ins = true
 
+# Local stack only; the hosted project gets the same file pasted into Authentication > Emails > Templates.
+[auth.email.template.recovery]
+subject = "Reset your TabbyPrep password"
+content_path = "./supabase/templates/recovery.html"
+
 [studio]
 enabled = true
 port = 54323

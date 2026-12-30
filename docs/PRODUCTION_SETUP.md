@@ -35,7 +35,14 @@ Local dev on the Windows workstation: start `next dev` from **PowerShell**. From
    1. **Custom SMTP** (Authentication → Emails → SMTP settings). Free options: Resend (3,000/month) or Brevo (300/day). Verify the
       `tabbyprep.in` domain with the provider (SPF/DKIM records at GoDaddy DNS), then enter host, port, user, the provider's SMTP
       password/API key and sender `no-reply@tabbyprep.in`. The owner enters the password; it never goes in git or chat.
-      Raise Authentication → Rate limits → emails per hour to at least 30.
+      **Done 2026-12-31:** `tabbyprep.in` is verified at Resend (region Tokyo, link tracking off) with three GoDaddy records: TXT
+      `resend._domainkey`, CNAME `rsend`, CNAME `send`. Do not delete them. SMTP: host `smtp.resend.com`, port 465, user `resend`.
+      Raise Authentication → Rate limits → emails per hour to at least 30. Turn **link/click tracking off** at the provider (it
+      rewrites the links). `_dmarc.tabbyprep.in` already says `p=quarantine`, so unverified mail lands in spam: verify the domain first.
+      **Reset password email:** paste `supabase/templates/recovery.html` into Authentication → Emails → Templates → Reset password,
+      subject `Reset your TabbyPrep password`. Its link opens `/reset-password/#token_hash=…` directly, so mail scanners do not use
+      the one-time link up (Supabase's default template also works, without that protection). Then build the web with
+      `_AUTH_PASSWORD_RESET=on` and test with an address that is not a Supabase team member.
    2. **Confirm email ON** (Authentication → Sign In / Providers → Email). Only after step 1: the built-in sender delivers only to
       team addresses, so real sign-ups would get stuck. The web already handles it (`emailSignUp` → "Check your email"), and the
       redirect `https://tabbyprep.in/onboarding/` is covered by the `https://tabbyprep.in/**` allow-list. Also turn on

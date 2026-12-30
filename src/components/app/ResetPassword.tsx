@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, inputClass } from "@/components/ui/Button";
 import { PageSkeleton } from "@/components/ui/Primitives";
-import { currentAuthUser, onAuthChange, sendPasswordReset, updatePassword } from "@/lib/auth/session";
+import { type AuthResult, currentAuthUser, onAuthChange, sendPasswordReset, updatePassword, verifyRecoveryToken } from "@/lib/auth/session";
+import { recoveryLink } from "@/lib/auth/recovery";
 import { PASSWORD_HINT, passwordProblem } from "@/lib/auth/password";
 
 /**
@@ -13,9 +14,38 @@ import { PASSWORD_HINT, passwordProblem } from "@/lib/auth/password";
  */
 export function ResetPassword() {
   const [email, setEmail] = useState<string | null | undefined>(undefined);
+  // Supabase puts a used or expired link's error in the URL fragment.
+  const [expired, setExpired] = useState(() => typeof window !== "undefined" && recoveryLink(window.location.hash).kind === "error");
+  // The token works once, so its check is kept: React may run the effect below again.
+  const token = useRef<string | null>(null);
+  const check = useRef<Promise<AuthResult> | null>(null);
+  const [unchecked, setUnchecked] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
     const read = () => void currentAuthUser().then((u) => live && setEmail(u?.email ?? null));
+    const link = recoveryLink(window.location.hash);
+    if (link.kind === "token") {
+      // Out of the address bar before it is spent, so a reload does not spend it again.
+      window.history.replaceState(null, "", window.location.pathname);
+      token.current = link.tokenHash;
+    }
+    if (token.current && !check.current) check.current = verifyRecoveryToken(token.current);
+    if (check.current) {
+      void check.current.then((r) => {
+        if (!live) return;
+        // A dead link must ask for a new one, even when someone is already signed in on this browser.
+        if (r.ok) read();
+        else if (r.retry) setUnchecked(true);
+        else {
+          setExpired(true);
+          setEmail(null);
+        }
+      });
+      return () => {
+        live = false;
+      };
+    }
     read();
     // The session in the link is picked up a moment after the page loads.
     const off = onAuthChange(read);
@@ -23,11 +53,32 @@ export function ResetPassword() {
       live = false;
       off();
     };
-  }, []);
+  }, [attempt]);
+  if (unchecked)
+    return (
+      <div className="mx-auto w-full max-w-md flex-1 px-4 py-16 sm:px-6">
+        <h1 className="text-3xl font-semibold">We couldn&apos;t check your link</h1>
+        <p role="alert" className="mt-2 text-fg-muted">
+          The connection dropped or the server is busy. Your link should still work.
+        </p>
+        <Button
+          size="lg"
+          pixel
+          className="mt-8 w-full"
+          onClick={() => {
+            check.current = null;
+            setUnchecked(false);
+            setAttempt((n) => n + 1);
+          }}
+        >
+          Try again
+        </Button>
+      </div>
+    );
   if (email === undefined) return <PageSkeleton />;
   return (
     <div className="mx-auto w-full max-w-md flex-1 px-4 py-16 sm:px-6">
-      {email ? <NewPassword email={email} /> : <AskEmail />}
+      {email ? <NewPassword email={email} /> : <AskEmail expired={expired} />}
     </div>
   );
 }
@@ -41,20 +92,24 @@ function Problem({ children }: { children: string }) {
   );
 }
 
-function AskEmail() {
+function AskEmail({ expired }: { expired: boolean }) {
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
-  // Supabase puts a used or expired link's error in the URL fragment.
-  const [expired] = useState(() => typeof window !== "undefined" && /error(_code)?=/.test(window.location.hash));
   return (
     <>
       <h1 className="text-3xl font-semibold">{sent ? "Check your email" : "Reset your password"}</h1>
       {sent ? (
-        <p role="status" className="mt-4 rounded-xl border border-line bg-surface p-4 text-sm text-fg-soft">
-          If {value.trim()} has an account, a link to choose a new password is on its way. It can take a few minutes; check spam too.
-        </p>
+        <>
+          <p role="status" className="mt-4 break-words rounded-xl border border-line bg-surface p-4 text-sm text-fg-soft">
+            If {value.trim()} has an account, a link to choose a new password is on its way. It can take a few minutes; check spam too.
+          </p>
+          <p className="mt-4 text-sm text-fg-muted">Joined with Google? You can log in with Google without a password.</p>
+          <Button variant="secondary" className="mt-6 w-full" onClick={() => setSent(false)}>
+            Nothing arrived? Send again
+          </Button>
+        </>
       ) : (
         <>
           <p className="mt-2 text-fg-muted">{expired ? "That link has expired or was already used. Send yourself a new one." : "We'll email you a link to choose a new one."}</p>
