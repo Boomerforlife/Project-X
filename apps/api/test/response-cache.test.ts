@@ -6,7 +6,7 @@ import { createResponseCache, sharedTtlMs } from '../src/lib/response-cache';
 const CONTENT = 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400, stale-if-error=86400';
 const LIST = 'public, max-age=0, s-maxage=300, stale-while-revalidate=600';
 
-function setup(over: { maxBytes?: number; maxEntryBytes?: number; longTtlMs?: number } = {}) {
+function setup(over: { maxBytes?: number; maxEntryBytes?: number; longTtlMs?: number; longPaths?: string[] } = {}) {
   let t = 1_000_000;
   let fp = 'v1';
   let fpFails = false;
@@ -18,6 +18,7 @@ function setup(over: { maxBytes?: number; maxEntryBytes?: number; longTtlMs?: nu
     maxBytes: over.maxBytes ?? 1_000_000,
     maxEntryBytes: over.maxEntryBytes ?? 100_000,
     ...(over.longTtlMs ? { longTtlMs: over.longTtlMs, longFromSMaxAgeSec: 3600 } : {}),
+    ...(over.longPaths ? { longPaths: over.longPaths } : {}),
     version: createContentVersion({
       checkEveryMs: 10_000,
       fingerprint: async () => {
@@ -134,6 +135,19 @@ describe('response cache', () => {
     s.tick(2 * 3_600_000);
     await s.get('/api/v1/public/chapters/optics');
     expect(s.calls['chapter']).toBe(2);
+  });
+
+  it('keeps the listed paths for the long lifetime, with their own header, until the content changes', async () => {
+    const s = setup({ longTtlMs: 86_400_000, longPaths: ['/api/v1/public/papers'] });
+    await s.get('/api/v1/public/papers');
+    s.tick(23 * 3_600_000);
+    const hit = await s.get('/api/v1/public/papers');
+    expect(s.calls['papers']).toBe(1);
+    expect(hit.headers.get('cache-control')).toBe(LIST);
+    s.setFp('v2');
+    s.tick(10_000);
+    await s.get('/api/v1/public/papers');
+    expect(s.calls['papers']).toBe(2);
   });
 
   it('keys on path and query string', async () => {

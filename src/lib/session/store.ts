@@ -157,25 +157,29 @@ function signedOut() {
 
 let refreshing: Promise<void> | null = null;
 let refreshAgain = false;
+/** The access token the running (or last) load used. */
+let loadedToken: string | null = null;
 function refreshAll(): Promise<void> {
   // An auth change while a load is running (signing in before the first load finished) needs one more load: the running
-  // one may have read the old token.
+  // one may have read the old token. Supabase also announces the session it restored on every page load; when that is
+  // the token already in use, a second load would only fetch everything twice.
   if (refreshing) {
     refreshAgain = true;
     return refreshing;
   }
-  refreshing = doRefresh().finally(() => {
+  refreshing = doRefresh().finally(async () => {
     refreshing = null;
-    if (refreshAgain) {
-      refreshAgain = false;
-      void refreshAll();
-    }
+    if (!refreshAgain) return;
+    refreshAgain = false;
+    const token = await getAccessToken().catch(() => null);
+    if (status !== "ready" || token !== loadedToken) void refreshAll();
   });
   return refreshing;
 }
 
 async function doRefresh() {
   const token = await getAccessToken();
+  loadedToken = token;
   if (!token) return signedOut();
   try {
     const [me] = await Promise.all([api.me(), registry.loadTaxonomy()]);

@@ -26,6 +26,7 @@ import { registerAdminRoutes } from './routes/admin/index';
 import { registerPublic, registerSystem } from './routes/public';
 import { contentFingerprint, createResponseCache } from './lib/response-cache';
 import { createContentVersion } from './lib/content-version';
+import { createContentCache } from './repositories/sql/content-cache';
 import { registerPatterns } from './patterns/routes';
 import { registerPractice, registerStudent } from './routes/student';
 
@@ -49,14 +50,20 @@ export function createApp(baseDeps: AppDeps): OpenAPIHono<AppEnv> {
         maxTtlMs: 60 * 60_000,
         longTtlMs: 24 * 60 * 60_000,
         longFromSMaxAgeSec: 3600,
+        // Lists built from content tables only: re-read every 5 minutes, they were about 15% of egress (2026-12-29).
+        longPaths: ['/api/v1/public/papers', '/api/v1/public/sitemap/questions'],
         maxBytes: 96 * 1024 * 1024,
         maxEntryBytes: 2 * 1024 * 1024,
         version,
       })
     : null;
-  // Every web-cache purge (admin edits) first empties this instance's response cache, so the page the web refetches is new.
+  // Question content read by id (practice sessions), kept while the content version is unchanged.
+  const contentCache = version
+    ? createContentCache({ version, ttlMs: 24 * 60 * 60_000, maxBytes: 24 * 1024 * 1024 })
+    : undefined;
+  // Every web-cache purge (admin edits) first empties this instance's caches, so the page the web refetches is new.
   const deps: AppDeps = responseCache
-    ? { ...baseDeps, cache: { purgeTags: (tags) => (responseCache.clear(), baseDeps.cache.purgeTags(tags)) } }
+    ? { ...baseDeps, cache: { purgeTags: (tags) => (responseCache.clear(), contentCache?.clear(), baseDeps.cache.purgeTags(tags)) } }
     : baseDeps;
   // Taxonomy + chapter counts cached outside tests (Supabase egress): 24 h while the content version is unchanged,
   // 5 minutes while it is unknown.
@@ -65,6 +72,7 @@ export function createApp(baseDeps: AppDeps): OpenAPIHono<AppEnv> {
     createSqlStore(deps.db, {
       taxonomyCacheMs: deps.config.APP_ENV === 'test' ? 0 : 5 * 60_000,
       ...(version ? { taxonomyVersion: { peek: version.peek, ttlMs: 24 * 60 * 60_000 } } : {}),
+      ...(contentCache ? { contentCache } : {}),
     });
   const root = new OpenAPIHono<AppEnv>();
   root.use('*', requestContext(deps, store));

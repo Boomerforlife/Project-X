@@ -6,6 +6,18 @@ Details live elsewhere: deploy and operations `docs/DEPLOYMENT_GCP.md`, per-serv
 billing / ads / classification `docs/MONETIZATION_HANDOVER.md`, SEO `docs/SEO_LAUNCH_CHECKLIST.md`, content policy
 `docs/CONTENT_SOURCES.md`.
 
+## Live 2026-12-31: practice sessions no longer re-read from Postgres (PR #136)
+
+API `projectx-api-00087-moc` (rollback `projectx-api-00085-yag`), web `projectx-web-00127-jiy` (rollback `projectx-web-00125-bek`;
+run `infra/gcp/firebase-hosting.sh deploy` after a web rollback). The web image also carries the figure zoom fix (PR #134).
+
+- Question content read by id stays in the API's memory (24 MB cap) while the content version is unchanged:
+  `apps/api/src/repositories/sql/content-cache.ts`. Student data never goes through it.
+- The web loads an account once per page (`refreshAll` in `src/lib/session/store.ts`); it used to load twice.
+- Paper question lists read summary columns; the paper list and question sitemap live 24 h in the API's memory.
+- Why: 65 of 219 MB read on 2026-12-29 was `GET /practice/sessions/{id}`. The Free plan allows 5 GB per cycle (13th to 13th).
+- Any write to a content table empties these caches, so load content in one batch rather than many small ones.
+
 ## Live 2026-12-31: web server memory 1 GiB
 
 Web `projectx-web-00125-bek`: the same image and settings as `projectx-web-00123-lej` (the rollback), with memory raised from
