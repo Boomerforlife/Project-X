@@ -63,6 +63,11 @@ export interface ResponseCacheOptions {
    */
   longTtlMs?: number;
   longFromSMaxAgeSec?: number;
+  /**
+   * Exact paths that also live `longTtlMs` here although they send a short s-maxage: they are built from content
+   * tables only, so the content version already drops them on any change. The header sent on is unchanged.
+   */
+  longPaths?: readonly string[];
   /** Total body bytes kept; the least recently used entries are dropped first. */
   maxBytes: number;
   /** Larger bodies are not kept. */
@@ -168,8 +173,9 @@ export function createResponseCache(opts: ResponseCacheOptions): ResponseCache {
     const res = c.res;
     if (res.status !== 200 || res.headers.has('set-cookie')) return;
     if (!(res.headers.get('content-type') ?? '').includes('application/json')) return;
-    const ttl = sharedTtlMs(res.headers.get('cache-control'), opts.maxTtlMs, long);
+    let ttl = sharedTtlMs(res.headers.get('cache-control'), opts.maxTtlMs, long);
     if (ttl <= 0) return;
+    if (long && opts.longPaths?.includes(url.pathname)) ttl = long.ttlMs;
     const body = await res.clone().text();
     const size = Buffer.byteLength(body);
     if (size > opts.maxEntryBytes || epoch !== startEpoch) return;

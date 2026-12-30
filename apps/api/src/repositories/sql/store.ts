@@ -23,6 +23,7 @@ import type {
   QuestionPatch,
   JobEventRow,
 } from '../types';
+import type { ContentCache } from './content-cache';
 import { Params, jsonList, keyed, keysetWhere, num, textArray, textSet, uuidSet, type Tx } from './util';
 
 const Q = `q.id, q.slug, q.exam_id, q.subject_id, q.chapter_id, q.topic_id, q.paper_id, q.origin, q.question_type, q.marking_scheme,
@@ -113,7 +114,7 @@ function contentRepo(tx: Tx): ContentRepo {
       ),
     countRelated: async (q) =>
       num((await one<{ n: number }>(tx, `select count(*)::int as n from public.questions q where ${publicWhere} and q.id<>$1 and q.chapter_id=$2`, [q.id, q.chapter_id]))?.n),
-    listForPaper: async (paperId) => rows<QuestionRow>(tx, `select ${Q} from public.questions q where q.paper_id=$1 and ${publicWhere}`, [paperId]),
+    listForPaper: async (paperId) => rows<QuestionSummaryRow & Pick<QuestionRow, 'question_number'>>(tx, `select ${QSUM}, q.question_number from public.questions q where q.paper_id=$1 and ${publicWhere}`, [paperId]),
     listForChapter: async (f) => {
       const p = new Params();
       const c = [`q.chapter_id=${p.add(f.chapterId)}`, publicWhere];
@@ -600,6 +601,8 @@ export interface SqlStoreOptions {
    * the version is unknown, `taxonomyCacheMs` applies as before.
    */
   taxonomyVersion?: TaxonomyVersion;
+  /** Keeps question content read by id in memory (see content-cache.ts). Absent = no cache (tests). */
+  contentCache?: ContentCache;
   now?: () => number;
 }
 
@@ -662,7 +665,7 @@ export function createSqlStore(db: Db, opts: SqlStoreOptions = {}): Store {
       db.withService((tx) => {
         const repos: ServiceRepos = {
           taxonomy: taxonomy(tx),
-          content: contentRepo(tx),
+          content: opts.contentCache ? opts.contentCache.wrap(contentRepo(tx)) : contentRepo(tx),
           practice: practiceRepo(tx),
           students: studentServiceRepo(tx),
           admin: adminRepo(tx),

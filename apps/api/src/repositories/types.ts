@@ -517,7 +517,7 @@ export interface ContentRepo {
   papersByIds(ids: string[]): Promise<PaperRow[]>;
   paperBySlug(slug: string): Promise<PaperRow | null>;
   /** Publicly listed questions of one paper (published, free, active chapter); the caller orders them. */
-  listForPaper(paperId: string): Promise<QuestionRow[]>;
+  listForPaper(paperId: string): Promise<(QuestionSummaryRow & Pick<QuestionRow, 'question_number'>)[]>;
   /**
    * Papers of an exam that can be sat whole: at least one question published and every question with an official
    * answer published. Per-subject published counts included.
