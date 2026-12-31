@@ -31,6 +31,7 @@ import { Calculator, Scratchpad } from "./Tools";
 import { formatClock, isTypingTarget, useAttemptClock } from "./useAttemptClock";
 import { DemoRequired } from "@/components/app/DemoGate";
 import { AdSlot } from "@/components/ads/AdSlot";
+import { usePromoBusy, useStudySession } from "@/lib/promo/client";
 
 const API = DATA_SOURCE === "api";
 
@@ -176,6 +177,9 @@ function Player({ attempt: a, state: s, backHref }: { attempt: Attempt; state: D
   const clock = useAttemptClock(a.id, qid, a.status === "in_progress");
   const elapsed = a.elapsedSec + clock.unflushed;
   const remaining = a.durationSec ? a.durationSec - elapsed : null;
+  // Promotions sit beside Learn mode only, never a timed test; their flames hold still while a question is open.
+  useStudySession(learning && remaining === null);
+  usePromoBusy(learning && !resp?.checked);
 
   useEffect(() => {
     document.body.dataset.shell = "focus";
@@ -449,7 +453,7 @@ function Player({ attempt: a, state: s, backHref }: { attempt: Attempt; state: D
       </div>
 
       {/* Sticky action bar: primary action always in the same place. */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 backdrop-blur-md">
+      <div data-action-bar="always" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 backdrop-blur-md">
         <div className="mx-auto flex h-[4.5rem] max-w-6xl items-center gap-2 px-4 sm:px-6">
           <Button variant="secondary" onClick={() => go(a.current - 1)} disabled={a.current === 0} aria-label="Previous question">
             <Icon name="chevronLeft" className="size-4" />

@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { DifficultyChip, SubjectTag, TypeChip, VERIFICATION_COPY, VerificationBadge } from "@/components/ui/Badges";
 import { ContinueInPlayer } from "@/components/practice/ContinueInPlayer";
 import { AdSlot } from "@/components/ads/AdSlot";
+import { BookmarkButton } from "@/components/practice/BookmarkButton";
 import { AUTHOR, DisputedNote, PROVENANCE, SolutionSteps } from "@/components/practice/SolutionPanel";
 import { PublicTry } from "@/components/practice/PublicTry";
 import { ReportButton } from "@/components/practice/ReportButton";
@@ -135,7 +136,6 @@ export default async function QuestionPage({ params }: PageProps<"/[track]/quest
               invited to sign up after a few questions. Options stay server-rendered for crawlers and KaTeX. */}
           <p className="mt-8 text-sm text-fg-muted">Pick an answer and check it: free, no sign-up needed.</p>
           <PublicTry
-            slug={q.slug}
             type={q.type}
             options={q.options.map((o) => ({ id: o.id, node: <Blocks blocks={o.blocks} fallback={o.body} zoom={false} /> }))}
             answer={sol?.answer ?? null}
@@ -149,7 +149,8 @@ export default async function QuestionPage({ params }: PageProps<"/[track]/quest
 
           <div className="mt-6 flex flex-wrap gap-3">
             <ContinueInPlayer exam={q.exams[0] ?? TRACK_INFO[track].primaryExam} subject={s.id} chapter={c.slug} chapterName={c.name} ids={ordered.map((x) => x.id)} startId={q.id} />
-            <ReportButton questionId={q.id} className="ml-auto" />
+            <BookmarkButton questionId={q.id} className="ml-auto" />
+            <ReportButton questionId={q.id} />
           </div>
 
           <SolutionBlock sol={sol} />

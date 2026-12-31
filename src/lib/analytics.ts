@@ -23,6 +23,23 @@ export type AnalyticsEvent =
   | "page_view"
   | "new_visitor"
   | "invite_shared"
+  // Sign-in prompts (src/lib/promo): dim is `<arm>_<surface>`, e.g. standard_reminder_2.
+  | "sign_in_prompt_eligible"
+  | "sign_in_prompt_shown"
+  | "sign_in_prompt_dismissed"
+  | "sign_in_cta_clicked"
+  | "sign_in_completed"
+  | "promo_experiment_session"
+  // A promotion was seen this session, and the visitor carried on afterwards (the gap is the abandonment).
+  | "promo_seen_session"
+  | "promo_continued"
+  // Public question pages: dim is the experiment arm, or "member" when signed in.
+  | "question_answered"
+  // TabbyPrep's own Plus promotions: dim is `<campaign>_<placement>`. Checkout and purchase carry where they came from.
+  | "house_ad_impression"
+  | "house_ad_clicked"
+  | "plus_checkout_started"
+  | "plus_purchase_completed"
   // The visit's channel (src/lib/channel.ts), counted on arrival, at sign-up and at the start of a practice session.
   | "visit_source"
   | "signup_source"

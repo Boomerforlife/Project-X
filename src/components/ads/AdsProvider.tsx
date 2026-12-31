@@ -105,6 +105,13 @@ export function AdsProvider({ children }: { children: React.ReactNode }) {
   const inflight = useRef<Promise<Entitlements | null> | null>(null);
   const latest = useRef<Entitlements | null>(null);
   const policy = useMemo(() => resolvePolicy(ADS_CONFIG.policyJson), []);
+  // The answer belongs to the auth state it was asked for. Drop it the moment that changes, so a student who has just
+  // signed in is never treated as the visitor they were a second ago (a Plus student must not see one promotion).
+  const [askedFor, setAskedFor] = useState(status);
+  if (askedFor !== status) {
+    setAskedFor(status);
+    setEnt(undefined);
+  }
   const budget = useRef<{ path: string; used: number }>({ path: "", used: 0 });
 
   useEffect(() => {
@@ -112,6 +119,7 @@ export function AdsProvider({ children }: { children: React.ReactNode }) {
     // A new auth state invalidates any refresh still in flight for the previous one.
     const mine = ++gen.current;
     inflight.current = null;
+    latest.current = null;
     void fetchEntitlements().then((e) => {
       if (gen.current !== mine) return;
       latest.current = e;

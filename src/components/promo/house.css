@@ -1,0 +1,156 @@
+/*
+ * House promotions: always dark, because fire needs the dark. Three shapes: in the page, down the sides of wide screens
+ * and stuck to the bottom of narrow ones. --tone is the flame's colour.
+ */
+.house {
+  --tone: #ff6b63;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  background: radial-gradient(130% 80% at 50% 100%, color-mix(in srgb, var(--tone) 34%, #0a0606), #0a0707 72%);
+  border: 2px solid color-mix(in srgb, var(--tone) 55%, #000);
+  border-radius: 0.75rem;
+  box-shadow: 0 0 2.5rem -0.75rem color-mix(in srgb, var(--tone) 55%, transparent);
+}
+.house--blaze { --tone: #ff9a1f; }
+.house--frost { --tone: #60a5fa; }
+.house--toxic { --tone: #4ade80; }
+.house--gold { --tone: #facc15; }
+.house--violet { --tone: #c084fc; }
+
+.house__fire { position: absolute; inset-inline: 0; bottom: 0; width: 100%; z-index: -1; pointer-events: none; }
+.house__sprite { width: 3rem; height: 3rem; color: var(--tone); filter: drop-shadow(0 0 0.5rem color-mix(in srgb, var(--tone) 70%, transparent)); }
+.house__brand { display: flex; align-items: center; gap: 0.4rem; font-family: var(--font-pixel); font-size: 0.6875rem; color: color-mix(in srgb, var(--tone) 45%, #fff); }
+.house__brand svg { width: 1.25rem; height: auto; flex: none; }
+.house__shout { font-family: var(--font-game); font-weight: 400; letter-spacing: 0; line-height: 0.9; text-transform: uppercase; text-shadow: 3px 3px 0 #000; }
+.house__shout span { display: block; }
+.house__shout span:last-child { color: var(--tone); }
+.house__body { color: #ece4e4; line-height: 1.45; text-shadow: 0 1px 3px #000; }
+.house__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  font-weight: 700;
+  color: #0a0707;
+  background: var(--tone);
+  cursor: pointer;
+}
+.house__cta:hover { background: color-mix(in srgb, var(--tone) 70%, #fff); }
+.house__cta:focus-visible, .house__x:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+/* A dark backing: this line can sit on the brightest part of the flames. */
+.house__price { padding: 0.1rem 0.5rem; font-size: 0.75rem; color: #fff; background: rgb(0 0 0 / 0.72); border-radius: 0.25rem; }
+.house__x {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  background: rgb(0 0 0 / 0.7);
+  border: 2px solid #fff;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.house__x:hover { color: #0a0707; background: #fff; }
+
+/* In the page: the wide banner. */
+.house--inline { container-type: inline-size; }
+.house--inline .house__copy {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "sprite brand" "shout shout" "body body" "actions actions";
+  gap: 0.6rem 0.75rem;
+  align-items: center;
+  padding: 1.25rem 1.25rem 5.25rem;
+}
+.house--inline .house__sprite { grid-area: sprite; }
+.house--inline .house__brand { grid-area: brand; }
+.house--inline .house__shout { grid-area: shout; font-size: clamp(2.5rem, 11cqi, 4.5rem); }
+.house--inline .house__body { grid-area: body; max-width: 34rem; }
+.house--inline .house__actions { grid-area: actions; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 0.35rem; }
+@container (min-width: 46rem) {
+  .house--inline .house__copy {
+    grid-template-columns: 7rem 1fr auto;
+    grid-template-areas: "sprite brand actions" "sprite shout actions" "sprite body actions";
+    gap: 0.45rem 1.5rem;
+    padding: 1.6rem 1.75rem 4.5rem;
+  }
+  .house--inline .house__sprite { width: 6.5rem; height: 6.5rem; align-self: center; }
+  .house--inline .house__shout { font-size: clamp(3rem, 6cqi, 4.75rem); }
+  .house--inline .house__shout span { display: inline; }
+  .house--inline .house__actions { flex-direction: column; justify-content: center; }
+}
+
+/* Down the sides. */
+.house--left, .house--right { container-type: inline-size; height: 100%; }
+:is(.house--left, .house--right) .house__copy { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; height: 100%; padding: 2.75rem 0.65rem 4.5rem; text-align: center; }
+/* Short screens (a laptop with its browser bars): the words give way before the button does. */
+@media (max-height: 36rem) {
+  :is(.house--left, .house--right) .house__copy { gap: 0.5rem; padding-bottom: 2rem; }
+  :is(.house--left, .house--right) .house__sprite { display: none; }
+}
+:is(.house--left, .house--right) .house__sprite { width: min(5rem, 60cqi); height: min(5rem, 60cqi); }
+:is(.house--left, .house--right) .house__shout { font-size: clamp(1.25rem, 22cqi, 2.9rem); }
+:is(.house--left, .house--right) .house__shout span + span { margin-top: 0.2rem; }
+:is(.house--left, .house--right) .house__body { font-size: 0.8125rem; }
+:is(.house--left, .house--right) .house__actions { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; width: 100%; margin-top: auto; }
+:is(.house--left, .house--right) .house__cta { width: 100%; padding-inline: 0.4rem; font-size: 0.8125rem; line-height: 1.2; }
+
+/* A slim rail (a 1366px laptop): picture, shout and button. No word is ever broken to fit. */
+@container (max-width: 9.5rem) {
+  .house--left .house__copy, .house--right .house__copy { padding-inline: 0.35rem; }
+  .house--left .house__body, .house--right .house__body, .house--left .house__brand svg, .house--right .house__brand svg { display: none; }
+  .house--left .house__brand, .house--right .house__brand { font-size: 0.5625rem; flex-wrap: wrap; justify-content: center; }
+  .house--left .house__shout, .house--right .house__shout { font-size: 1.5rem; }
+  .house--left .house__cta, .house--right .house__cta { font-size: 0.75rem; }
+  .house--left .house__price, .house--right .house__price { font-size: 0.6875rem; }
+}
+
+/* Stuck to the bottom of a narrow screen. */
+.house--dock .house__copy { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "sprite shout actions"; align-items: center; gap: 0.6rem; padding: 0.6rem 0.65rem 0.7rem; }
+.house--dock .house__sprite { grid-area: sprite; width: 2rem; height: 2rem; }
+.house--dock .house__shout { grid-area: shout; font-size: clamp(1.2rem, 5.4vw, 2.1rem); }
+.house--dock .house__actions { grid-area: actions; }
+.house--dock .house__cta { max-width: 7.5rem; min-height: 2.75rem; padding: 0.35rem 0.65rem; font-size: 0.75rem; line-height: 1.15; text-align: center; }
+@media (min-width: 30rem) {
+  .house--dock .house__cta { max-width: 12rem; font-size: 0.8125rem; }
+}
+.house--dock :is(.house__brand, .house__body, .house__price) { display: none; }
+@media (min-width: 40rem) {
+  .house--dock .house__shout span { display: inline; }
+}
+
+/* The places the side and bottom promotions are fixed to. */
+.house-rail { position: fixed; top: 4.5rem; bottom: 1rem; z-index: 30; max-height: 42rem; width: min(12.5rem, calc((100vw - 69rem) / 2 - 2rem)); display: none; }
+.house-rail--left { left: 0.625rem; }
+.house-rail--right { right: 0.625rem; }
+.house-dock { position: fixed; inset-inline: 0; bottom: var(--tabbar-h, 0px); z-index: 35; padding: 0 0.5rem 0.5rem; animation: house-in 0.35s ease-out; }
+.house-dock > .house { max-width: 48rem; margin-inline: auto; }
+/* In a practice session the action bar keeps the very bottom; the dock sits on top of it. CUET's bar is fixed on phones only. */
+body:has([data-action-bar="always"]) .house-dock { bottom: calc(4.5rem + 1px); }
+body:has([data-action-bar="phone"]) .house-dock { bottom: calc(4.25rem + 1px + env(safe-area-inset-bottom)); }
+@media (min-width: 40rem) {
+  body:has([data-action-bar="phone"]) .house-dock { bottom: 0; }
+}
+@media (min-width: 85rem) {
+  .house-rail { display: block; animation: house-in 0.45s ease-out; }
+  .house-dock { display: none; }
+}
+@media (max-width: 84.99rem) {
+  /* Room under the footer, so the last lines can be scrolled clear of the dock. */
+  html[data-dock][data-dock] body { padding-bottom: calc(5rem + var(--tabbar-h, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .house-rail, .house-dock { animation: none; }
+}
+@keyframes house-in { from { opacity: 0; transform: translateY(1rem); } }
+@media print { .house, .house-rail, .house-dock { display: none !important; } }

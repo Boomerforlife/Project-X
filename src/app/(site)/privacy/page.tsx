@@ -142,6 +142,15 @@ export default function PrivacyPage() {
                   <td>So we do not show the same thing again and again.</td>
                 </tr>
                 <tr>
+                  <td>Sign-in reminders and Plus promotions</td>
+                  <td>Session storage</td>
+                  <td>
+                    How long you have been active, how many pages and questions you have been through, what you closed or hid,
+                    which button you signed in from and what you were saving when you did (a bookmark or your last answer).
+                    Cleared when you close the tab.
+                  </td>
+                </tr>
+                <tr>
                   <td>Google AdSense and Google&apos;s ad-blocker message</td>
                   <td>Cookies and similar identifiers (Google)</td>
                   <td>Free users and visitors only. See Advertising below.</td>
@@ -152,8 +161,8 @@ export default function PrivacyPage() {
           <p>Razorpay and Google may set their own cookies on their payment and sign-in screens.</p>
           <p>
             Our own analytics count events per day, for example how many practice sessions were finished, and which kind
-            of place a visit came from (such as a search engine or a video site). The counts hold no user id, IP address or
-            cookie. They are switched off when your browser sends Do Not Track or Global Privacy Control.
+            of place a visit came from (such as a search engine or a video site), and how often our sign-in reminders and Plus
+            promotions are shown and pressed. The counts hold no user id, IP address or cookie. They are switched off when your browser sends Do Not Track or Global Privacy Control.
           </p>
         </LegalSection>
 
@@ -163,6 +172,14 @@ export default function PrivacyPage() {
             are no ads on the CBT exam screen, or in Test mode or timed practice. Untimed Learning-mode practice has one ad
             below the question tools. The results page after a test can show ads. Sign-in, onboarding, pricing, payment,
             account, study plan and legal pages have none. Plus users see no ads.
+          </p>
+          <p>
+            Visitors and free users also see our own promotions: for a free account (visitors only) and for Tabby Plus. They
+            sit in the same places or instead of an ad that has not loaded, down the sides of wide screens and along the
+            bottom of narrow ones, and beside a Learn-mode practice session, never in a timed test or on a result screen. Visitors are also asked to sign
+            in from time to time, including between questions; you can always close the window and carry on. The promotions
+            come from us, set no cookie, send nothing to anyone else and are chosen only from the page you are on, taking
+            turns. Plus users see none.
           </p>
           <p>
             Google uses cookies and similar identifiers to serve and measure ads, limit repeats and prevent fraud. Because

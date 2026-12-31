@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEntitlements } from "@/components/ads/AdsProvider";
 import { ButtonLink } from "@/components/ui/Button";
 import { apiEnabled } from "@/lib/api/env";
+import { pagePromo } from "@/lib/promo/page-claim";
 import { track } from "@/lib/analytics";
 import { PAPERS_ENABLED } from "@/lib/demo/progress";
 import { useAuthStatus } from "@/lib/session/store";
@@ -75,6 +76,10 @@ export function PremiumUpgradePrompt({ context }: { context: UpgradeContext }) {
       live = false;
     };
   }, [status, eligible, path, context]);
+
+  // One promotion a page: while this card is up, no house card joins it.
+  const up = show && eligible;
+  useEffect(() => (up ? pagePromo.hold() : undefined), [up]);
 
   if (!show || !eligible) return null;
   return (

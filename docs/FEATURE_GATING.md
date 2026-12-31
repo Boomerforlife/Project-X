@@ -15,7 +15,7 @@ window (`UpgradeDialog`), with words from `src/lib/billing/upgrade-copy.ts`.
 | Paper analysis | `paper_analysis` | Score, subject totals, solutions | Chapters, time, comparison | paper analysis endpoint |
 | Full previous-year papers | `full_papers` | Monthly limit, answered as `429 QUOTA_EXCEEDED` | Unlimited | billing quota |
 | Problem library | `premium_problems` | Free problems, limited versions | All | `problems/access.ts` |
-| Ads | none | Shown on allowed pages | None | `GET /entitlements` |
+| Ads | none | AdSense on allowed pages, plus our own promotions (below) | None | `GET /entitlements` |
 
 Always free: chapter practice, answers and written solutions, bookmarks, review list, progress, XP and leaderboard.
 
@@ -26,6 +26,25 @@ Always free: chapter practice, answers and written solutions, bookmarks, review 
 | Signed out | Free view; starting anything asks for sign-in; a Plus item opens the upgrade window |
 | Plus expired, revoked or refunded | Same as Free from the next request. Attempts, results and plans are kept; a plan is paused, and Plus papers cannot be started or answered |
 | Payment failed or closed | Nothing changes and nothing is granted |
+
+## Our own promotions and sign-in asks
+
+Built in `src/lib/promo/` (rules, pure and tested) and `src/components/promo/`. Visitors and free accounts only; Plus and
+"plan not yet known" get nothing. They never appear in the CBT, a timed test, results, the study plan, Accelerated
+Learning, pricing, payment, account, auth, admin or legal pages. Learn-mode practice sessions (JEE, NEET and CUET) do
+carry them: the player says so with `useStudySession`, so a timed test never can.
+
+| What | Where | Who |
+|---|---|---|
+| Side promotions, each can be hidden for 5 min | Both sides, screens 1360px and wider | Visitor, free |
+| Bottom promotion, cannot be closed | Narrower screens | Visitor, free |
+| Banner in the page (up to two) | In place of an AdSense unit that is not there | Visitor, free |
+| Small sign-in prompt | After 20s (answered) or 30s (browsing), then every 4 min, three times at most | Visitor |
+| Sign-in window in the way | "Next question" after 2 answers, then every 3; on the 3rd page after 45s, then 5 min apart; 4 a session at most. Never on the first page of a visit or over an unanswered question | Visitor |
+
+Timings are constants in `src/lib/promo/config.ts` (override: `NEXT_PUBLIC_PROMO_POLICY`). Each session draws an arm:
+`standard` 80% (everything), `gentle` 10% (no window in the way), `control` 10% (no unprompted asks). Daily counts carry
+the arm: compare `signup_completed` and `question_answered` across arms, each over `promo_experiment_session`.
 
 ## Upgrade prompts
 

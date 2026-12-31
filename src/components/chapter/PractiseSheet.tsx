@@ -14,6 +14,7 @@ import { routes } from "@/lib/routes";
 import { DATA_SOURCE } from "@/lib/site";
 import { useQueryState } from "./useQueryState";
 import { useWhenLoaded } from "@/lib/useWhenLoaded";
+import { promo } from "@/lib/promo/client";
 
 type Mode = "learning" | "test";
 type Diff = "any" | "easy" | "medium" | "hard";
@@ -85,14 +86,12 @@ export function PractiseSheet({
   };
 
   const here = () => `${window.location.pathname}${window.location.search}`;
-  const signInHref = (m: Mode) => {
-    const back = `${window.location.pathname}?practise=1${m === "test" ? "&mode=timed" : ""}`;
-    return routes.login(back);
-  };
+  /** Back to this chapter with the sheet open again, in the same mode. */
+  const signInReturn = (m: Mode) => `${window.location.pathname}?practise=1${m === "test" ? "&mode=timed" : ""}`;
 
   const start = async () => {
     if (!signedIn) {
-      if (API) router.push(signInHref(mode));
+      if (API) promo()?.requireAccount({ feature: "practise", returnTo: signInReturn(mode) });
       else {
         demoLogin();
         router.push(`/onboarding/?next=${encodeURIComponent(here())}`);
@@ -161,12 +160,9 @@ export function PractiseSheet({
                   <Icon name="play" className="size-3.5" /> Start free, no account
                 </Link>
               )}
-              <Link href={signInHref(mode)} className={buttonClass({ variant: "secondary" })}>
+              <Button variant="secondary" onClick={() => promo()?.requireAccount({ feature: "practise", returnTo: signInReturn(mode) })}>
                 {mode === "test" ? "Sign in for a timed test" : "Sign in to save progress"}
-              </Link>
-              <Link href={routes.signup(`${window.location.pathname}?practise=1${mode === "test" ? "&mode=timed" : ""}`)} className={buttonClass({ variant: "ghost" })}>
-                Create a free account
-              </Link>
+              </Button>
             </div>
           </div>
         ) : (

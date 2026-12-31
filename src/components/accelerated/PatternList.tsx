@@ -1,5 +1,6 @@
 "use client";
 
+import { promo } from "@/lib/promo/client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -231,7 +232,7 @@ function PractisePattern({ p, subject, chapter }: { p: Pattern; subject: Subject
   const [upgrade, setUpgrade] = useState<PlusFeature | null>(null);
   const start = useWhenLoaded(s !== null, async () => {
     if (!s?.user) {
-      router.push(routes.login(window.location.pathname));
+      promo()?.requireAccount({ feature: "pattern", returnTo: window.location.pathname });
       return;
     }
     setBusy(true);

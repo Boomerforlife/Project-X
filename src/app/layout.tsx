@@ -6,6 +6,7 @@ import "./globals.css";
 import { AdsProvider } from "@/components/ads/AdsProvider";
 import { SiteAdScript } from "@/components/ads/SiteAdScript";
 import { AppReady, NavProgress } from "@/components/layout/AppChrome";
+import { PromoRoot } from "@/components/promo/PromoRoot";
 import { VisitCounter } from "@/components/layout/VisitCounter";
 import { THEME_SCRIPT } from "@/components/theme/theme-script";
 import { Toaster } from "@/components/ui/Toast";
@@ -61,6 +62,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {/* AdSense tag on every page that may carry ads (not CBT/tests/checkout/sign-in, not Plus). */}
           <Suspense fallback={null}>
             <SiteAdScript />
+          </Suspense>
+          {/* Sign-in prompts for visitors, and the sign-in window every account-only button opens. */}
+          <Suspense fallback={null}>
+            <PromoRoot />
           </Suspense>
         </AdsProvider>
         <Toaster />

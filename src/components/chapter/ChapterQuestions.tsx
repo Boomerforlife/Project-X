@@ -18,6 +18,7 @@ import { applyFilters, filterOptions, type ChapterRow } from "@/lib/chapter-filt
 import { useQueryState } from "./useQueryState";
 import { CHAPTER_PAGE } from "./chapter-page-size";
 import { AdSlot, useInfeedPositions } from "@/components/ads/AdSlot";
+import { promo } from "@/lib/promo/client";
 import { useWhenLoaded } from "@/lib/useWhenLoaded";
 import type { RowCard } from "./RowBody";
 
@@ -85,7 +86,7 @@ export function ChapterQuestions({
   const here = () => `${window.location.pathname}${window.location.search}`;
   const practise = async (startIndex: number) => {
     if (!signedIn) {
-      router.push(routes.login(here()));
+      promo()?.requireAccount({ feature: "practise", returnTo: here() });
       return;
     }
     setBusy(true);

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { BillingMe, BillingPlan, BillingPlans } from "@projectx/contracts";
 import { useEntitlements } from "@/components/ads/AdsProvider";
+import { checkoutSource, rememberCheckoutSource } from "@/lib/promo/source";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { billingMe, createOrder, formatInr } from "@/lib/api/billing";
 import { apiEnabled } from "@/lib/api/env";
@@ -93,6 +94,7 @@ export function PricingPlans({ data, groups, highlights }: { data: BillingPlans;
 
   useEffect(() => {
     track("pricing_view");
+    rememberCheckoutSource(new URLSearchParams(window.location.search).get("ref"));
   }, []);
 
   const freeLines = groups
@@ -296,6 +298,7 @@ export function PlanButton({
     setBusy(true);
     setError(null);
     track("checkout_start", { plan: plan.code });
+    track("plus_checkout_started", { context: checkoutSource() });
     try {
       if (requestId.current?.plan !== plan.code) requestId.current = { plan: plan.code, id: crypto.randomUUID() };
       const order = await createOrder({ client_request_id: requestId.current.id, plan_code: plan.code });

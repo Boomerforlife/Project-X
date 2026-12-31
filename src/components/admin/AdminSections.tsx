@@ -711,6 +711,16 @@ export function RevenueTab({ d }: { d: Data }) {
           ) : (
             <Pending l={d.metrics} what="Upgrade events" />
           )}
+          {m && (
+            <BarList
+              title="Sign-in prompts and Plus promotions, 30 days"
+              question="Daily counts only. Detail by prompt, arm and campaign: GET /admin/analytics/daily."
+              rows={m.analytics_30d.filter((e) => PROMO_EVENTS[e.event]).map((e) => ({ key: e.event, count: e.count }))}
+              label={PROMO_EVENTS}
+              format={fmt}
+              empty="Nothing recorded yet."
+            />
+          )}
         </div>
       </Panel>
 
@@ -737,6 +747,16 @@ const UPGRADE_EVENTS: Record<string, string> = {
   checkout_submitted: "Checkout submitted",
   payment_link_created: "Payment link created",
   payment_confirmed: "Payment confirmed",
+};
+const PROMO_EVENTS: Record<string, string> = {
+  sign_in_prompt_shown: "Sign-in prompt shown",
+  sign_in_cta_clicked: "Sign-in prompt pressed",
+  sign_in_prompt_dismissed: "Sign-in prompt closed",
+  sign_in_completed: "Signed in from a prompt",
+  signup_completed: "New accounts finished",
+  question_answered: "Public questions answered",
+  house_ad_impression: "Plus promotion seen",
+  house_ad_clicked: "Plus promotion pressed",
 };
 
 /* ================================================================== CONTENT & SUPPORT */

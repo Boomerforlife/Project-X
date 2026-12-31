@@ -29,6 +29,10 @@ describe("signup_source", () => {
     await completeOnboarding({});
     await completeOnboarding({}); // revisiting: already onboarded
 
-    expect(track.mock.calls).toEqual([["signup_source", { context: "search_google" }]]);
+    // `signup_completed` says which prompt led here ("direct": none), `signup_source` which site the visit came from.
+    expect(track.mock.calls).toEqual([
+      ["signup_completed", { context: "direct" }],
+      ["signup_source", { context: "search_google" }],
+    ]);
   });
 });

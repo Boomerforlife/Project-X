@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { Order } from "@projectx/contracts";
 import { useEntitlements } from "@/components/ads/AdsProvider";
+import { checkoutSource } from "@/lib/promo/source";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Primitives";
 import { billingMe, getOrder } from "@/lib/api/billing";
@@ -43,6 +44,7 @@ export function CheckoutSuccess() {
         setOrder(o);
         if (o.status === "PAID") {
           track("payment_confirmed", { plan: o.plan_code });
+          track("plus_purchase_completed", { context: checkoutSource() });
           // One shared source for plan status: refresh it (badge, ads, locks) and read the expiry from it.
           const fresh = await refresh();
           let plusUntil = fresh?.tier === "PLUS" ? fresh.plus_until : null;

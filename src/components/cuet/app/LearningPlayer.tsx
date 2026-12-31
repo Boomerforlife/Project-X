@@ -22,6 +22,7 @@ import { startCuetPractice, startCuetReview } from "@/lib/api/cuet";
 import { ApiError, isApiError } from "@/lib/api/errors";
 import { addBookmark, completeSession, getSession, listBookmarks, removeBookmark, submitAttempt } from "@/lib/api/student";
 import { cn } from "@/lib/cn";
+import { usePromoBusy, useStudySession } from "@/lib/promo/client";
 import { applyXp, refreshXp } from "@/lib/demo/store";
 import {
   formatMarks,
@@ -208,6 +209,9 @@ function Player({ initial }: { initial: Loaded }) {
   const answeredCount = items.filter((i) => i.attempt).length;
 
   useEffect(() => saveDrafts(sessionId, drafts), [sessionId, drafts]);
+  // This player is Learn mode only (CUET mocks run in /cbt/cuet/).
+  useStudySession(true);
+  usePromoBusy(!result);
 
   // Time on question: from when it was first shown until Submit.
   useEffect(() => {
@@ -520,7 +524,7 @@ function Player({ initial }: { initial: Loaded }) {
       </main>
 
       {/* Actions: a sticky bar on phones, inline on larger screens. */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:pb-0 sm:backdrop-blur-none">
+      <div data-action-bar="phone" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:pb-0 sm:backdrop-blur-none">
         <div className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-3 sm:px-6 sm:pb-16">
           <Button variant="secondary" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Previous question">
             <Icon name="chevronLeft" className="size-4" />

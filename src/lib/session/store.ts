@@ -13,6 +13,7 @@
  * (`projectx-prefs-v1:*`), and flagged demo paper attempts.
  */
 import { track } from "@/lib/analytics";
+import { signupSource } from "@/lib/promo/source";
 import { PlusFeatureError, plusFeatureOf } from "@/lib/billing/plus-feature";
 import { TERMS_VERSION } from "@/lib/legal";
 import { QuotaExceededError, type QuotaDetails } from "@/lib/billing/quota";
@@ -1379,7 +1380,9 @@ export async function completeOnboarding(patch: Partial<DemoUser>): Promise<void
     throw e;
   }
   patchState((s) => ({ ...s, user: { ...user, onboarded: true, ...(body.last_seen_release ? { lastSeenRelease: body.last_seen_release } : {}) } }));
-  // Onboarding completes once per account, whether it was made with email or Google: count the new account's channel here.
+  // Onboarding completes once per account, whether it was made with email or Google: count the new account here, with
+  // the prompt that led to it ("direct" when none did).
+  if (firstTime) track("signup_completed", { context: signupSource() });
   const channel = firstTime && visitChannel();
   if (channel) track("signup_source", { context: channel });
   void loadPrivate(user.exam);

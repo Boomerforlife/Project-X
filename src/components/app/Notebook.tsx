@@ -1,6 +1,7 @@
 "use client";
 
 import { AdSlot } from "@/components/ads/AdSlot";
+import { pagePromo } from "@/lib/promo/page-claim";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -276,6 +277,8 @@ function Notebook({ kind, s }: { kind: Kind; s: DemoState & { user: NonNullable<
 /** The Mistakes tab without Plus: what is saved, what Plus gives, and one button. Nothing is deleted. */
 function LockedMistakes({ count }: { count: number }) {
   const [open, setOpen] = useState(false);
+  // This panel already asks for Plus: no house card on the same page.
+  useEffect(() => pagePromo.hold(), []);
   return (
     <div className="plus-tint mt-8 flex flex-col items-center rounded-xl border border-line bg-surface px-6 py-12 text-center">
       <UpgradeDialog feature={open ? "mistake_notebook" : null} onClose={() => setOpen(false)} />

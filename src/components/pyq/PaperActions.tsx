@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { PlusFeature } from "@projectx/contracts";
 import type { ExamId } from "@/contracts";
 import { useEntitlements } from "@/components/ads/AdsProvider";
+import { promo } from "@/lib/promo/client";
 import { PlusBadge } from "@/components/billing/PlusBadge";
 import { pricingHref } from "@/components/billing/pricingNext";
 import { UpgradeDialog } from "@/components/billing/UpgradeDialog";
@@ -45,7 +46,7 @@ export function attemptsFor(s: DemoState | null, slug: string): Attempt[] {
 
 const resumeHref = (a: Attempt) => (a.mode === "cbt" ? routes.cbt(a.id) : routes.session(a.id));
 
-/** Start (or resume) a paper. Signed-out visitors go to sign-in and come back to this page; a used-up Free allowance goes to the limit screen. */
+/** Start (or resume) a paper. Signed-out visitors get the sign-in window and come back to this page; a used-up Free allowance goes to the limit screen. */
 function useStartPaper(paper: PaperRef) {
   const router = useRouter();
   const pathname = usePathname() ?? routes.pyq();
@@ -61,7 +62,7 @@ function useStartPaper(paper: PaperRef) {
       return;
     }
     if (!s?.user) {
-      if (DATA_SOURCE === "api") router.push(routes.login(pathname));
+      if (DATA_SOURCE === "api") promo()?.requireAccount({ feature: "paper", returnTo: pathname });
       else {
         demoLogin();
         router.push(`/onboarding/?next=${encodeURIComponent(pathname)}`);

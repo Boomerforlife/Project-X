@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { SiteContentAd } from "@/components/ads/SiteContentAd";
 import { CatCameo } from "@/components/mascot/CatCameo";
-import { VisitorSignupCard } from "@/components/promo/VisitorSignupCard";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { PublicSiteHeader } from "@/components/layout/SiteHeader";
 
@@ -25,7 +24,6 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         <SiteFooter />
       </Suspense>
       <CatCameo />
-      <VisitorSignupCard />
     </>
   );
 }
