@@ -94,6 +94,7 @@ export function SiteAdScript() {
     <div
       role="note"
       aria-label="Ad blocker detected"
+      data-adblock-notice
       className="flex min-h-11 items-center gap-2 border-b border-line bg-surface pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] text-xs sm:justify-center sm:gap-4 sm:text-sm"
     >
       <p className="min-w-0 flex-1 truncate text-fg-soft sm:flex-none">

@@ -131,6 +131,8 @@
 
 /* The places the side and bottom promotions are fixed to. */
 .house-rail { position: fixed; top: 4.5rem; bottom: 1rem; z-index: 30; max-height: 42rem; width: min(12.5rem, calc((100vw - 69rem) / 2 - 2rem)); display: none; }
+/* The "please allow ads" bar pushes the header down: start below both, or the header covers the crosses. */
+body:has([data-adblock-notice]) .house-rail { top: 7rem; }
 .house-rail--left { left: 0.625rem; }
 .house-rail--right { right: 0.625rem; }
 .house-dock { position: fixed; inset-inline: 0; bottom: var(--tabbar-h, 0px); z-index: 35; padding: 0 0.5rem 0.5rem; animation: house-in 0.35s ease-out; }
