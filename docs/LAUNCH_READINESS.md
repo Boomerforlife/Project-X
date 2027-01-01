@@ -6,6 +6,20 @@ Details live elsewhere: deploy and operations `docs/DEPLOYMENT_GCP.md`, per-serv
 billing / ads / classification `docs/MONETIZATION_HANDOVER.md`, SEO `docs/SEO_LAUNCH_CHECKLIST.md`, content policy
 `docs/CONTENT_SOURCES.md`.
 
+## Live 2027-01-02: cheaper question pages and scraper rules (PR #139)
+
+API `projectx-api-00091-mog` (rollback `projectx-api-00060-shj`), web `projectx-web-00135-kin` (rollback `projectx-web-00088-lfd`;
+run `infra/gcp/firebase-hosting.sh deploy` after a web rollback).
+
+- A public question page reads only its own question: paper, source and related lists are shared from the API's memory
+  (about 12 KB of database reads per page before, 6 to 7 KB expected). Signed-out pattern pages use the response cache.
+- AhrefsBot is refused. `BLOCKED_NETWORKS` can refuse a scraper's network (`src/lib/scraper-guard.ts`); none is set.
+- Do not send traffic to `projectx-web-00137-pup`: its scraper rule refuses ordinary desktop Chrome (live for two minutes,
+  only our own test requests were refused).
+- **Temporary:** the web runs with `SCRAPER_TRACE=on`, which logs shortened network addresses of desktop Chrome on question
+  pages, to recognise the scraper that stopped on 1 Jan if it returns. Remove the variable afterwards:
+  `gcloud run services update projectx-web --remove-env-vars SCRAPER_TRACE`.
+
 ## Live 2026-12-31: practice sessions no longer re-read from Postgres (PR #136)
 
 API `projectx-api-00087-moc` (rollback `projectx-api-00085-yag`), web `projectx-web-00127-jiy` (rollback `projectx-web-00125-bek`;

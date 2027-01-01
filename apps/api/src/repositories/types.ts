@@ -485,8 +485,8 @@ export interface TaxonomyRepo {
 
 export interface ContentRepo {
   getPublishedBySlug(slug: string): Promise<QuestionBundle | null>;
-  /** The same question `getPublishedBySlug` finds, as a summary row only (no options, solution, paper or source). */
-  getListedSummaryBySlug(slug: string): Promise<QuestionSummaryRow | null>;
+  /** The same question `getPublishedBySlug` finds, as the few ids its related questions are looked up with. */
+  getListedRefBySlug(slug: string): Promise<Pick<QuestionRow, 'id' | 'slug' | 'chapter_id' | 'topic_id'> | null>;
   getPublishedById(id: string): Promise<QuestionBundle | null>;
   /** Returns the *current* slug of the published question that `oldSlug` redirects to. */
   findRedirectTarget(oldSlug: string): Promise<string | null>;

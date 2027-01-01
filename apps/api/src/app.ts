@@ -46,7 +46,7 @@ export function createApp(baseDeps: AppDeps): OpenAPIHono<AppEnv> {
   // Signed-out public reads answered from memory outside tests (Supabase egress, 2026-12-14; see lib/response-cache.ts).
   const responseCache = version
     ? createResponseCache({
-        prefixes: ['/api/v1/public/', '/api/v1/taxonomy/'],
+        prefixes: ['/api/v1/public/', '/api/v1/taxonomy/', '/api/v1/patterns'],
         maxTtlMs: 60 * 60_000,
         longTtlMs: 24 * 60 * 60_000,
         longFromSMaxAgeSec: 3600,

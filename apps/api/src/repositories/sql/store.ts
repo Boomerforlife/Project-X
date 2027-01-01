@@ -23,7 +23,7 @@ import type {
   QuestionPatch,
   JobEventRow,
 } from '../types';
-import type { ContentCache } from './content-cache';
+import type { ContentCache, Remember } from './content-cache';
 import { Params, jsonList, keyed, keysetWhere, num, textArray, textSet, uuidSet, type Tx } from './util';
 
 const Q = `q.id, q.slug, q.exam_id, q.subject_id, q.chapter_id, q.topic_id, q.paper_id, q.origin, q.question_type, q.marking_scheme,
@@ -75,17 +75,17 @@ function taxonomyRepo(tx: Tx): TaxonomyRepo {
   };
 }
 
-async function bundleFor(tx: Tx, q: QuestionRow): Promise<QuestionBundle> {
+async function bundleFor(tx: Tx, q: QuestionRow, remember: Remember): Promise<QuestionBundle> {
   const [options, solution, paper, source] = await Promise.all([
     rows<OptionRow>(tx, `select ${OPT} from public.question_options o where o.question_id=$1 order by o.sort_order`, [q.id]),
     q.current_solution_id ? one<SolutionRow>(tx, `select ${SOL} from public.solution_versions s where s.id=$1`, [q.current_solution_id]) : Promise.resolve(null),
-    q.paper_id ? one<PaperRow>(tx, `select ${PAPER} from public.exam_papers p where p.id=$1`, [q.paper_id]) : Promise.resolve(null),
-    q.source_id ? one<SourceRow>(tx, `select ${SRC} from public.sources s where s.id=$1`, [q.source_id]) : Promise.resolve(null),
+    q.paper_id ? remember('paper', q.paper_id, () => one<PaperRow>(tx, `select ${PAPER} from public.exam_papers p where p.id=$1`, [q.paper_id])) : Promise.resolve(null),
+    q.source_id ? remember('source', q.source_id, () => one<SourceRow>(tx, `select ${SRC} from public.sources s where s.id=$1`, [q.source_id])) : Promise.resolve(null),
   ]);
   return { question: q, options, solution, paper, source };
 }
 
-function contentRepo(tx: Tx): ContentRepo {
+function contentRepo(tx: Tx, remember: Remember = (_kind, _id, load) => load()): ContentRepo {
   const pubWhere = `q.publication_status='PUBLISHED'`;
   // Public (anonymous) surfaces never expose Plus-only questions: no page, no excerpt, no redirect, no sitemap entry.
   // Questions in an inactive chapter ("Not yet tagged", migration 0028) are published for full papers only: they stay
@@ -96,12 +96,12 @@ function contentRepo(tx: Tx): ContentRepo {
   return {
     getPublishedBySlug: async (slug) => {
       const q = await one<QuestionRow>(tx, `select ${Q} from public.questions q where q.slug=$1 and ${publicWhere}`, [slug]);
-      return q ? bundleFor(tx, q) : null;
+      return q ? bundleFor(tx, q, remember) : null;
     },
-    getListedSummaryBySlug: (slug) => one<QuestionSummaryRow>(tx, `select ${QSUM} from public.questions q where q.slug=$1 and ${publicWhere}`, [slug]),
+    getListedRefBySlug: (slug) => one(tx, `select q.id, q.slug, q.chapter_id, q.topic_id from public.questions q where q.slug=$1 and ${publicWhere}`, [slug]),
     getPublishedById: async (id) => {
       const q = await one<QuestionRow>(tx, `select ${Q} from public.questions q where q.id=$1 and ${pubWhere}`, [id]);
-      return q ? bundleFor(tx, q) : null;
+      return q ? bundleFor(tx, q, remember) : null;
     },
     findRedirectTarget: async (old) =>
       (await one<{ slug: string }>(tx, `select q.slug from public.slug_redirects r join public.questions q on q.id=r.question_id where r.old_slug=$1 and ${publicWhere}`, [old]))?.slug ?? null,
@@ -665,7 +665,7 @@ export function createSqlStore(db: Db, opts: SqlStoreOptions = {}): Store {
       db.withService((tx) => {
         const repos: ServiceRepos = {
           taxonomy: taxonomy(tx),
-          content: opts.contentCache ? opts.contentCache.wrap(contentRepo(tx)) : contentRepo(tx),
+          content: opts.contentCache ? opts.contentCache.wrap(contentRepo(tx, opts.contentCache.remember)) : contentRepo(tx),
           practice: practiceRepo(tx),
           students: studentServiceRepo(tx),
           admin: adminRepo(tx),
