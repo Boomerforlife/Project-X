@@ -73,6 +73,32 @@ describe('content cache', () => {
     expect(await s.repo.getPublishedBySlug('x')).toBe('untouched');
   });
 
+  it('shares one related list per topic, without the question itself, and matches the uncached answer', async () => {
+    const all = Array.from({ length: 9 }, (_, i) => ({ id: `q${i}`, chapter_id: 'ch', topic_id: i % 2 ? 't1' : 't2' }));
+    let reads = 0;
+    const listRelated = async (q: { id: string; topic_id: string | null }, limit: number) => {
+      reads++;
+      const rank = (x: { topic_id: string }) => (x.topic_id === q.topic_id ? 0 : 1);
+      return all.filter((x) => x.id !== q.id).sort((x, y) => rank(x) - rank(y) || x.id.localeCompare(y.id)).slice(0, limit);
+    };
+    const cache = createContentCache({ version: { peek: () => 'v1' }, ttlMs: 3_600_000, maxBytes: 1_000_000 });
+    const repo = cache.wrap({ listRelated } as unknown as ContentRepo);
+    for (const limit of [1, 4, 20]) {
+      for (const q of all) expect(await repo.listRelated(q, limit)).toEqual(await listRelated(q, limit));
+    }
+    expect(reads).toBe(3 * 9 + 3 * 2); // the comparison's own reads, plus one per topic and limit
+  });
+
+  it('remembers single rows, but not missing ones', async () => {
+    const s = setup();
+    let reads = 0;
+    const load = async () => (reads++ === 0 ? null : { code: 'NTA' });
+    expect(await s.cache.remember('source', 's1', load)).toBeNull();
+    expect(await s.cache.remember('source', 's1', load)).toEqual({ code: 'NTA' });
+    expect(await s.cache.remember('source', 's1', load)).toEqual({ code: 'NTA' });
+    expect(reads).toBe(2);
+  });
+
   it('never remembers a missing row, so a newly published question appears at once', async () => {
     const s = setup();
     expect(await s.repo.getPublishedById('d')).toBeNull();

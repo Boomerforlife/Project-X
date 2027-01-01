@@ -360,8 +360,7 @@ export async function publicQuestion(
 
 export async function relatedQuestions(store: Store, slug: string, limit: number): Promise<Out<QuestionSummary[]>> {
   return store.service(async (r) => {
-    // Summary row only: finding related questions needs no options, solution, paper or source (the full bundle).
-    const q = await r.content.getListedSummaryBySlug(slug);
+    const q = await r.content.getListedRefBySlug(slug);
     if (!q) {
       throw new ApiError('NOT_FOUND', 'Question not found', { cache: { cls: 'PUBLIC_NOT_FOUND', tags: [cacheTags.questionSlug(slug)] } });
     }
