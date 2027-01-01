@@ -1,22 +1,19 @@
 /**
- * Scrapers that pose as an ordinary browser (2027-01-02), so src/lib/blocked-crawlers.ts cannot name them. Two were seen:
+ * Scrapers that pose as an ordinary browser (2027-01-02), so src/lib/blocked-crawlers.ts cannot name them.
  *
- * 1. One opens a single question page per visit from a different home network each time, as desktop Chrome 143 to 154,
- *    and always sends the Accept-Language header `en,en`. Chrome builds that header itself, never lists a language twice
- *    and always weights the second one (`en-US,en;q=0.9`), so a person's desktop Chrome does not send it.
- *    `isScraperSignature` refuses that combination and nothing else; `SCRAPER_RULE=off` in the server's environment
- *    turns it off without a new build.
- * 2. One opened about 160 question pages an hour around the clock, with about 3,700 prefetches, rotating desktop Chrome
- *    158 to 160. It stopped on 1 Jan about 20:30 UTC, before the trace below was live, so its fingerprint is not known.
- *    Students use the same User-Agents: do not refuse it by version.
- *
- * Two more switches, both off by default:
+ * On 30 Dec to 1 Jan one of them made most of the website's requests, around the clock, rotating six desktop Chrome
+ * User-Agents. Students use the same User-Agents, so it can only be told apart by where it connects from. Two switches,
+ * both read from the server's environment and both off by default:
  *
  * - `BLOCKED_NETWORKS`: comma-separated CIDR ranges that get a 403 from src/proxy.ts. Hosting-company ranges only, never
  *   a home or mobile provider's.
  * - `SCRAPER_TRACE=on`: temporary. Logs question-page requests of desktop Chrome with a shortened network address
- *   (/24 for IPv4, /48 for IPv6: not enough to identify a person), to recognise
- *   scraper 2 if it returns. Turn it off afterwards.
+ *   (/24 for IPv4, /48 for IPv6: not enough to identify a person), to find those ranges. Turn it off afterwards.
+ *
+ * Do not refuse visitors by Accept-Language. Firebase Hosting rewrites it before the server sees it: an ordinary
+ * `en-US,en;q=0.9` arrives as `en,en`. A rule built on that (live for two minutes on 2 Jan, no visitor hit) refuses
+ * English-language desktop Chrome. Test any new rule through https://tabbyprep.in, not only on a tagged Cloud Run URL,
+ * which skips Firebase.
  */
 import { BlockList, isIP } from "node:net";
 
@@ -63,19 +60,6 @@ export function shortNetwork(ip: string): string {
 }
 
 const DESKTOP_CHROME = /\((?:Windows NT 10\.0; Win64; x64|Macintosh; Intel Mac OS X 10_15_7)\) AppleWebKit\/537\.36 \(KHTML, like Gecko\) Chrome\/(\d+)\.0\.0\.0 Safari\/537\.36$/;
-
-/** Desktop Chrome with the impossible language header described above. */
-export function isScraperSignature(headers: Headers): boolean {
-  return headers.get("accept-language")?.replace(/\s/g, "").toLowerCase() === "en,en" && DESKTOP_CHROME.test(headers.get("user-agent") ?? "");
-}
-
-const RULE_ON = process.env.SCRAPER_RULE !== "off";
-
-/** Everything src/proxy.ts refuses because of this file. */
-export function isScraper(headers: Headers): boolean {
-  return (RULE_ON && isScraperSignature(headers)) || isBlockedNetwork(headers);
-}
-
 const QUESTION_PAGE = /^\/(?:jee|neet|cuet)\/questions\/[^/]+\/$/;
 
 /** One log line's fields, or null when the request is not the pattern being looked for. */
