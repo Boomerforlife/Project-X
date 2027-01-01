@@ -6,7 +6,7 @@ import { Button, ButtonLink, inputClass } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { recordStandaloneAttempt, useDemo, type AnswerResponseInput } from "@/lib/demo/store";
 import { acceptedOptionIds, answerLabel, isCorrect } from "@/lib/practice/check";
-import { promo, usePromoBusy } from "@/lib/promo/client";
+import { promo, usePromoBusy, useResultClearOfDock } from "@/lib/promo/client";
 import { SigninSlot } from "@/components/promo/SigninPrompt";
 import { AnimatedCheck, ParticleBurst } from "./FeedbackMarks";
 import { lightHaptic, pickFeedback } from "./feedback";
@@ -75,6 +75,7 @@ export function PublicTry({
     d.addEventListener("toggle", onToggle);
     return () => d.removeEventListener("toggle", onToggle);
   }, [solutionId]);
+  const resultRef = useResultClearOfDock<HTMLParagraphElement>(result !== null);
   const endBusy = usePromoBusy(answer !== null && result === null && !solutionOpened);
 
   /** "Next question": now and then the sign-in window stands in the way first, and takes them on when closed. */
@@ -238,7 +239,7 @@ export function PublicTry({
         </div>
       )}
 
-      <p role="status" aria-live="polite" className="mt-4 min-h-6 text-sm">
+      <p ref={resultRef} role="status" aria-live="polite" className="mt-4 min-h-6 text-sm">
         {result === "correct" && (
           <span className="inline-flex items-center gap-2 font-semibold text-ok">
             <span className="fb-badge relative inline-grid size-5 place-items-center rounded-full bg-ok text-bg">

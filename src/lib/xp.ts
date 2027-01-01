@@ -21,6 +21,9 @@ export const XP_WAYS: readonly { xp: number; what: string }[] = [
 
 export const XP_LIMITS = `Repeats and answers given in under ${XP_RULES.minAnswerMs / 1000} seconds earn nothing, and question XP stops at ${XP_RULES.dailyQuestionCap.toLocaleString("en-IN")} a day.`;
 
+/** Under a finished session that earned nothing: the server says how much, not why, so both reasons are named. */
+export const XP_ZERO = `Questions answered before, or in under ${XP_RULES.minAnswerMs / 1000} seconds, earn nothing.`;
+
 /** The reason beside "+N XP" after an answer. Empty when the number says enough. */
 export function earnedNote(e: XpEarned): string {
   if (e.xp === 0) return "No XP: answered before, or answered very quickly.";

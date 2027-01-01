@@ -9,6 +9,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Primitives";
 import { billingMe, getOrder } from "@/lib/api/billing";
 import { track } from "@/lib/analytics";
+import { watchForPayment } from "@/lib/billing/watch";
 import { routes, safeNext } from "@/lib/routes";
 import { pricingHref } from "./pricingNext";
 
@@ -128,16 +129,31 @@ export function CheckoutCancelled() {
   const [paid, setPaid] = useState<boolean | null>(null);
   useEffect(() => {
     if (!orderId) return;
-    getOrder(orderId)
-      .then((o) => {
-        setPaid(o.status === "PAID");
-        if (o.status === "PAID") void refresh();
-      })
-      .catch(() => setPaid(null));
+    let live = true;
+    let stop = () => {};
+    const look = async () => (await getOrder(orderId)).status === "PAID";
+    const onPaid = () => {
+      if (!live) return;
+      setPaid(true);
+      void refresh();
+    };
+    // A bank can confirm a payment after the window was closed: keep looking while this page is open.
+    void look()
+      .catch(() => null)
+      .then((p) => {
+        if (!live) return;
+        if (p) return onPaid();
+        setPaid(p);
+        stop = watchForPayment(look, onPaid, 0);
+      });
+    return () => {
+      live = false;
+      stop();
+    };
   }, [orderId, refresh]);
   if (paid) {
     return (
-      <Shell title="This order is already paid" body="Plus is on your account. Nothing else to do.">
+      <Shell title="Your payment went through" body="Plus is on your account. Nothing else to do." live>
         <ButtonLink href={next || routes.home}>{next ? "Continue where you left off" : "Go to Home"}</ButtonLink>
       </Shell>
     );
@@ -145,8 +161,15 @@ export function CheckoutCancelled() {
   return (
     <Shell
       title="Checkout closed"
-      body={paid === false ? "No payment was completed for this order, so nothing was charged." : "You closed the payment window. If you didn't finish paying, nothing was charged."}
+      body={
+        paid === false
+          ? "No payment has reached us for this order. If you didn't finish paying, nothing was charged."
+          : "You closed the payment window. If you didn't finish paying, nothing was charged."
+      }
     >
+      <p className="mb-5 text-sm text-fg-muted">
+        Already paid? Please don&rsquo;t pay again. A bank can take a few minutes to confirm; Plus is then added to your account automatically, and this page updates by itself.
+      </p>
       <div className="flex flex-wrap gap-3">
         <ButtonLink href={pricingHref(next)}>Back to pricing</ButtonLink>
         <ButtonLink href="/account/#billing" variant="secondary">

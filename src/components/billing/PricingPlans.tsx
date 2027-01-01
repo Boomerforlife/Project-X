@@ -7,7 +7,7 @@ import type { BillingMe, BillingPlan, BillingPlans } from "@projectx/contracts";
 import { useEntitlements } from "@/components/ads/AdsProvider";
 import { checkoutSource, rememberCheckoutSource } from "@/lib/promo/source";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { billingMe, createOrder, formatInr } from "@/lib/api/billing";
+import { billingMe, createOrder, formatInr, getOrder } from "@/lib/api/billing";
 import { apiEnabled } from "@/lib/api/env";
 import { isApiError } from "@/lib/api/errors";
 import { verifyPayment } from "@/lib/api/monetization";
@@ -309,14 +309,21 @@ export function PlanButton({
         onPayment: (p) => {
           verifying = verifyPayment(order.order_id, p).catch(() => undefined);
         },
+        isPaid: async () => (await getOrder(order.order_id)).status === "PAID",
       });
+      const success = `/billing/success/?order=${order.order_id}${next ? `&next=${encodeURIComponent(next)}` : ""}`;
       if (r === "submitted") {
         track("checkout_submitted", { plan: plan.code });
         if (verifying) await Promise.race([verifying, new Promise((res) => setTimeout(res, 8000))]);
         // Payment is submitted: pick up the new plan now (the webhook may still be a moment away; the success page
         // refreshes again once the order is PAID).
         void refresh();
-        router.push(`/billing/success/?order=${order.order_id}${next ? `&next=${encodeURIComponent(next)}` : ""}`);
+        router.push(success);
+      } else if (r === "paid") {
+        track("checkout_submitted", { plan: plan.code });
+        // A full load on purpose: Razorpay's window may still cover the page, and only that removes it.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.assign(success);
       } else {
         track("checkout_dismissed", { plan: plan.code });
         router.push(`/billing/cancelled/?order=${order.order_id}${next ? `&next=${encodeURIComponent(next)}` : ""}`);

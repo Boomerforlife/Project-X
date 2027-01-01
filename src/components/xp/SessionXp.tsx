@@ -6,6 +6,7 @@ import { PixelIcon } from "@/components/ui/PixelIcon";
 import { level, xpState } from "@/lib/demo/progress";
 import { useDemo } from "@/lib/demo/store";
 import { routes } from "@/lib/routes";
+import { XP_ZERO } from "@/lib/xp";
 
 /** What a finished session earned, and where that leaves the level. Renders nothing while the amount is unknown. */
 export function SessionXp({ xp, className = "mt-4" }: { xp: number | null | undefined; className?: string }) {
@@ -23,7 +24,7 @@ export function SessionXp({ xp, className = "mt-4" }: { xp: number | null | unde
           <PixelBar value={lv.into / lv.span} segments={24} className="h-2" colorClass="bg-mathematics" label={`Progress to level ${lv.level + 1}`} />
           <p className="mt-1.5 text-sm tabular-nums text-fg-muted">
             Level {lv.level} · {lv.toNext.toLocaleString("en-IN")} XP to level {lv.level + 1}
-            {xp === 0 && ". Questions you had answered before earn nothing."}
+            {xp === 0 && `. ${XP_ZERO}`}
           </p>
         </div>
         <Link href={routes.leaderboard} className="inline-flex min-h-11 items-center gap-1 text-sm text-fg-muted hover:text-fg">

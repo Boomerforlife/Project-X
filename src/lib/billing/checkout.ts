@@ -7,6 +7,7 @@
  */
 import type { CheckoutOrder } from "@projectx/contracts";
 import { SITE } from "@/lib/site";
+import { watchForPayment } from "./watch";
 
 const SRC = "https://checkout.razorpay.com/v1/checkout.js";
 
@@ -34,7 +35,11 @@ function loadCheckout(): Promise<RazorpayCtor> {
   return loading;
 }
 
-export type CheckoutResult = "submitted" | "dismissed" | "failed";
+/**
+ * `paid`: our server says the order is paid, but Razorpay's window never told this page. That window may still cover the
+ * screen, so leave with a full page load, not a client-side navigation.
+ */
+export type CheckoutResult = "submitted" | "dismissed" | "failed" | "paid";
 
 export interface CheckoutPayment {
   razorpay_order_id: string;
@@ -44,14 +49,22 @@ export interface CheckoutPayment {
 
 export async function openCheckout(
   order: CheckoutOrder,
-  opts: { description: string; email?: string | null; onPayment?: (p: CheckoutPayment) => void },
+  opts: {
+    description: string;
+    email?: string | null;
+    onPayment?: (p: CheckoutPayment) => void;
+    /** Asks our server whether the order is paid. Used while the window is open, in case it never reports back. */
+    isPaid: () => Promise<boolean>;
+  },
 ): Promise<CheckoutResult> {
   const Razorpay = await loadCheckout();
   return new Promise<CheckoutResult>((resolve) => {
     let settled = false;
+    let stop = () => {};
     const done = (r: CheckoutResult) => {
       if (!settled) {
         settled = true;
+        stop();
         resolve(r);
       }
     };
@@ -77,5 +90,7 @@ export async function openCheckout(
       /* Razorpay shows its own retry UI; the modal stays open, so wait for handler/dismiss. */
     });
     rzp.open();
+    stop = watchForPayment(opts.isPaid, () => done("paid"));
+    if (settled) stop();
   });
 }

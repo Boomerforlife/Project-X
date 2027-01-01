@@ -18,7 +18,7 @@ import { houseEligible } from "@/lib/promo/eligibility";
 import { campaignsFor, fill, pickCampaign, type Campaign } from "@/lib/promo/house";
 import { pagePromo } from "@/lib/promo/page-claim";
 import { pricingFor } from "./HouseAdCard";
-import { countView, rotation, useLowestPrice } from "./promo-hooks";
+import { countView, rotation, usePriceLine } from "./promo-hooks";
 
 const HouseAdCard = dynamic(() => import("./HouseAdCard"), { ssr: false });
 
@@ -53,9 +53,9 @@ export default function HouseSlot({ placement, className }: { placement: Placeme
   const eligible = !noAds && solutionRead && houseEligible({ audience, tier, paymentsEnabled, placement, path });
   const held = useSyncExternalStore(pagePromo.subscribe, pagePromo.held, () => false);
   const quiet = Boolean(usePromo().modal);
-  const price = useLowestPrice();
   const freePapers = entitlements?.limits.full_papers_per_month ?? null;
   const visitor = audience === "anonymous";
+  const price = usePriceLine(visitor);
 
   const id = useId();
   const anchor = useRef<HTMLDivElement>(null);

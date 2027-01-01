@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/Primitives";
 import { billingMe, createPaymentLink, formatInr, listOrders } from "@/lib/api/billing";
 import { apiEnabled } from "@/lib/api/env";
 import { track } from "@/lib/analytics";
+import { plusEndedAt } from "@/lib/billing/ended";
 import { useAuthStatus } from "@/lib/session/store";
 
 const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
@@ -47,6 +48,7 @@ export function BillingSection() {
       setLinkBusy(false);
     }
   }
+  const ended = me && plusEndedAt(me);
   const linkUrl = link ? (link.url ?? `${window.location.origin}/pay/${link.token}/`) : null;
 
   return (
@@ -68,6 +70,7 @@ export function BillingSection() {
             ) : (
               <>
                 <strong>Free plan.</strong>{" "}
+                {ended && <>Your Plus ended on {fmt(ended)}; your progress, mistakes and study plan are kept. </>}
                 {me.quota.full_papers.limit !== null
                   ? `${me.quota.full_papers.used} of ${me.quota.full_papers.limit} full papers used this month (resets ${fmt(me.quota.full_papers.resets_on)}).`
                   : "Practice is unlimited."}
@@ -76,7 +79,7 @@ export function BillingSection() {
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <ButtonLink href={routes.pricing(routes.account)} variant="secondary" size="sm">
-              {me.tier === "PLUS" ? "Add more time" : "See Plus"}
+              {me.tier === "PLUS" ? "Add more time" : ended ? "Get Plus again" : "See Plus"}
             </ButtonLink>
             {me.payments_enabled ? (
               <Button variant="ghost" size="sm" onClick={() => void makeLink()} disabled={linkBusy}>

@@ -77,7 +77,7 @@ export default function HouseAdCard({
         <p className="house__body">{campaign.body}</p>
         <div className="house__actions">
           {action}
-          <span className="house__price">{campaign.kind === "signup" ? "No card needed." : price ? `From ${price}. No auto-renewal.` : "No auto-renewal."}</span>
+          <span className="house__price">{campaign.kind === "signup" ? "No card needed." : (price ?? "No auto-renewal.")}</span>
         </div>
       </div>
     </aside>

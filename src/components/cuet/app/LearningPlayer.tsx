@@ -22,7 +22,7 @@ import { startCuetPractice, startCuetReview } from "@/lib/api/cuet";
 import { ApiError, isApiError } from "@/lib/api/errors";
 import { addBookmark, completeSession, getSession, listBookmarks, removeBookmark, submitAttempt } from "@/lib/api/student";
 import { cn } from "@/lib/cn";
-import { usePromoBusy, useStudySession } from "@/lib/promo/client";
+import { usePromoBusy, useResultClearOfDock, useStudySession } from "@/lib/promo/client";
 import { applyXp, refreshXp } from "@/lib/demo/store";
 import {
   formatMarks,
@@ -212,6 +212,7 @@ function Player({ initial }: { initial: Loaded }) {
   // This player is Learn mode only (CUET mocks run in /cbt/cuet/).
   useStudySession(true);
   usePromoBusy(!result);
+  const resultRef = useResultClearOfDock<HTMLDivElement>(Boolean(result));
 
   // Time on question: from when it was first shown until Submit.
   useEffect(() => {
@@ -508,7 +509,7 @@ function Player({ initial }: { initial: Loaded }) {
 
           {result && (
             <section aria-label="Result" className="mt-8 space-y-6">
-              <div className={cn("flex flex-wrap items-center gap-3 rounded-xl border px-4 py-3", result.is_correct ? "border-ok/50 bg-ok/[0.06]" : "border-bad/50 bg-bad/[0.06]")}>
+              <div ref={resultRef} className={cn("flex flex-wrap items-center gap-3 rounded-xl border px-4 py-3", result.is_correct ? "border-ok/50 bg-ok/[0.06]" : "border-bad/50 bg-bad/[0.06]")}>
                 <span className={cn("grid size-8 place-items-center rounded-full text-bg", result.is_correct ? "bg-ok" : "bg-bad")} aria-hidden>
                   <Icon name={result.is_correct ? "check" : "x"} className="size-4" />
                 </span>

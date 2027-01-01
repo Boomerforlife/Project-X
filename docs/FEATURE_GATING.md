@@ -37,7 +37,7 @@ carry them: the player says so with `useStudySession`, so a timed test never can
 | What | Where | Who |
 |---|---|---|
 | Side promotions, each can be hidden for 5 min | Both sides, screens 1360px and wider | Visitor, free |
-| Bottom promotion, cannot be closed | Narrower screens | Visitor, free |
+| Bottom promotion. Cannot be closed, except in a practice session (hidden for 5 min). Makes way while an answer's result is where it sits | Narrower screens | Visitor, free |
 | Banner in the page (up to two) | In place of an AdSense unit that is not there | Visitor, free |
 | Small sign-in prompt | After 20s (answered) or 30s (browsing), then every 4 min, three times at most | Visitor |
 | Sign-in window in the way | "Next question" after 2 answers, then every 3; on the 3rd page after 45s, then 5 min apart; 4 a session at most. Never on the first page of a visit or over an unanswered question | Visitor |
