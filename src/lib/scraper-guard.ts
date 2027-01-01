@@ -1,18 +1,22 @@
 /**
- * Scrapers that pose as an ordinary browser (2027-01-02), so src/lib/blocked-crawlers.ts cannot name them.
+ * Scrapers that pose as an ordinary browser (2027-01-02), so src/lib/blocked-crawlers.ts cannot name them. Two were seen:
  *
- * On 30 Dec to 1 Jan one of them made most of the website's requests, around the clock, rotating six desktop Chrome
- * User-Agents and connecting through home networks in many countries, so neither its name nor its address gives it away.
- * Its Accept-Language does: exactly `en,en`. Chrome builds that header itself, never lists a language twice and always
- * weights the second one (`en-US,en;q=0.9`), so a person's desktop Chrome cannot send it. `isScraperSignature` refuses
- * that combination and nothing else; `SCRAPER_RULE=off` in the server's environment turns it off without a new build.
+ * 1. One opens a single question page per visit from a different home network each time, as desktop Chrome 143 to 154,
+ *    and always sends the Accept-Language header `en,en`. Chrome builds that header itself, never lists a language twice
+ *    and always weights the second one (`en-US,en;q=0.9`), so a person's desktop Chrome does not send it.
+ *    `isScraperSignature` refuses that combination and nothing else; `SCRAPER_RULE=off` in the server's environment
+ *    turns it off without a new build.
+ * 2. One opened about 160 question pages an hour around the clock, with about 3,700 prefetches, rotating desktop Chrome
+ *    158 to 160. It stopped on 1 Jan about 20:30 UTC, before the trace below was live, so its fingerprint is not known.
+ *    Students use the same User-Agents: do not refuse it by version.
  *
  * Two more switches, both off by default:
  *
  * - `BLOCKED_NETWORKS`: comma-separated CIDR ranges that get a 403 from src/proxy.ts. Hosting-company ranges only, never
  *   a home or mobile provider's.
  * - `SCRAPER_TRACE=on`: temporary. Logs question-page requests of desktop Chrome with a shortened network address
- *   (/24 for IPv4, /48 for IPv6: not enough to identify a person), to find those ranges. Turn it off afterwards.
+ *   (/24 for IPv4, /48 for IPv6: not enough to identify a person), to recognise
+ *   scraper 2 if it returns. Turn it off afterwards.
  */
 import { BlockList, isIP } from "node:net";
 
