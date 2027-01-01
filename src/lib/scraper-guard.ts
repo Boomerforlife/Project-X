@@ -2,8 +2,12 @@
  * Scrapers that pose as an ordinary browser (2027-01-02), so src/lib/blocked-crawlers.ts cannot name them.
  *
  * On 30 Dec to 1 Jan one of them made most of the website's requests, around the clock, rotating six desktop Chrome
- * User-Agents. Students use the same User-Agents, so it can only be told apart by where it connects from. Two switches,
- * both read from the server's environment and both off by default:
+ * User-Agents and connecting through home networks in many countries, so neither its name nor its address gives it away.
+ * Its Accept-Language does: exactly `en,en`. Chrome builds that header itself, never lists a language twice and always
+ * weights the second one (`en-US,en;q=0.9`), so a person's desktop Chrome cannot send it. `isScraperSignature` refuses
+ * that combination and nothing else; `SCRAPER_RULE=off` in the server's environment turns it off without a new build.
+ *
+ * Two more switches, both off by default:
  *
  * - `BLOCKED_NETWORKS`: comma-separated CIDR ranges that get a 403 from src/proxy.ts. Hosting-company ranges only, never
  *   a home or mobile provider's.
@@ -55,6 +59,19 @@ export function shortNetwork(ip: string): string {
 }
 
 const DESKTOP_CHROME = /\((?:Windows NT 10\.0; Win64; x64|Macintosh; Intel Mac OS X 10_15_7)\) AppleWebKit\/537\.36 \(KHTML, like Gecko\) Chrome\/(\d+)\.0\.0\.0 Safari\/537\.36$/;
+
+/** Desktop Chrome with the impossible language header described above. */
+export function isScraperSignature(headers: Headers): boolean {
+  return headers.get("accept-language")?.replace(/\s/g, "").toLowerCase() === "en,en" && DESKTOP_CHROME.test(headers.get("user-agent") ?? "");
+}
+
+const RULE_ON = process.env.SCRAPER_RULE !== "off";
+
+/** Everything src/proxy.ts refuses because of this file. */
+export function isScraper(headers: Headers): boolean {
+  return (RULE_ON && isScraperSignature(headers)) || isBlockedNetwork(headers);
+}
+
 const QUESTION_PAGE = /^\/(?:jee|neet|cuet)\/questions\/[^/]+\/$/;
 
 /** One log line's fields, or null when the request is not the pattern being looked for. */
