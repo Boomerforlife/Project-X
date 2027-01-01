@@ -32,6 +32,8 @@ export const BLOCKED_CRAWLERS = [
   "Timpibot",
   "ImagesiftBot",
   "omgilibot",
+  // SEO tool, not a search engine. Added 2027-01-02: it opened about 4,600 question pages in eight hours on 31 Dec.
+  "AhrefsBot",
 ] as const;
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

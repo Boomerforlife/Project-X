@@ -51,4 +51,22 @@ describe('practice sessions with the content cache', () => {
     expect((await same()).items.every((x: { attempt: unknown }) => x.attempt !== null)).toBe(true);
     expect((await cached.req(path, { token: other })).status).toBe(404);
   });
+
+  it('returns the same public question and related list', async () => {
+    const slugs = (await db.withService(async (tx) => (await tx.query<{ slug: string }>(`select slug from questions where publication_status = 'PUBLISHED'`)).rows)).map((x) => x.slug);
+    let pages = 0;
+    for (const slug of slugs) {
+      for (const path of [`/public/questions/${slug}`, `/public/questions/${slug}/related`, `/public/questions/${slug}/related?limit=1`]) {
+        const want = await plain.req(path);
+        const body = await j(want);
+        for (let i = 0; i < 2; i++) {
+          const got = await cached.req(path);
+          expect(got.status).toBe(want.status);
+          expect((await j(got)).data).toEqual(body.data);
+        }
+        pages += want.status === 200 ? 1 : 0;
+      }
+    }
+    expect(pages).toBeGreaterThan(3);
+  });
 });

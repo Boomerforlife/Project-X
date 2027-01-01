@@ -8,11 +8,20 @@
  * What is kept: question rows, options, pictures, papers and whole question bundles, which are the same for every
  * student. Nothing about a student (attempts, sessions, entitlements) goes through here.
  *
+ * Public question pages (2027-01-02: crawlers opening every page once were about 40% of a day's reads) share their paper,
+ * source and related-question rows here, so a page reads only its own question.
+ *
  * Freshness: the same content version as the response and taxonomy caches (lib/content-version.ts). Everything is
  * dropped when it changes, the cache is bypassed while it is unknown, and `clear()` empties it right after an admin
  * edit. Rows that were not found are never remembered, so a newly published question is seen at once.
  */
 import type { ContentRepo } from '../types';
+
+/** Matches no row: asks `listRelated` for a topic's list without leaving any question out. */
+const NO_QUESTION = '00000000-0000-0000-0000-000000000000';
+
+/** Returns the remembered value for `kind` + `id`, or loads and remembers it. null is never remembered. */
+export type Remember = <V>(kind: 'paper' | 'source', id: string, load: () => Promise<V | null>) => Promise<V | null>;
 
 export interface ContentCacheOptions {
   /** Must not query: called inside a transaction (see lib/content-version.ts). */
@@ -26,6 +35,7 @@ export interface ContentCacheOptions {
 
 export interface ContentCache {
   wrap(inner: ContentRepo): ContentRepo;
+  remember: Remember;
   clear(): void;
   stats(): { entries: number; bytes: number };
 }
@@ -99,15 +109,25 @@ export function createContentCache(opts: ContentCacheOptions): ContentCache {
   };
   const byId = <R extends { id: string }>(rows: R[]) => new Map(rows.map((r) => [r.id, r]));
 
+  const one = async <V>(kind: string, id: string, load: () => Promise<V | null>): Promise<V | null> =>
+    (
+      await many<V>(kind, [id], async () => {
+        const v = await load();
+        return new Map(v === null ? [] : [[id, v]]);
+      })
+    )[0] ?? null;
+
   const wrap = (inner: ContentRepo): ContentRepo => ({
     ...inner,
-    getPublishedById: async (id) =>
-      (
-        await many('bundle', [id], async ([x]) => {
-          const b = await inner.getPublishedById(x!);
-          return new Map(b ? [[x!, b]] : []);
-        })
-      )[0] ?? null,
+    // The order depends only on the chapter and topic, so every question of a topic shares one list: one row more than
+    // asked for, with the question itself taken out afterwards.
+    listRelated: async (q, limit) => {
+      const top = await one('related', `${q.chapter_id}:${q.topic_id}:${limit}`, () =>
+        inner.listRelated({ id: NO_QUESTION, chapter_id: q.chapter_id, topic_id: q.topic_id }, limit + 1),
+      );
+      return (top ?? []).filter((x) => x.id !== q.id).slice(0, limit);
+    },
+    getPublishedById: (id) => one('bundle', id, () => inner.getPublishedById(id)),
     summaries: (ids) => many('question', ids, async (m) => byId(await inner.summaries(m))),
     optionsByQuestionIds: async (ids) =>
       (
@@ -122,5 +142,5 @@ export function createContentCache(opts: ContentCacheOptions): ContentCache {
     papersByIds: (ids) => many('paper', ids, async (m) => byId(await inner.papersByIds(m))),
   });
 
-  return { wrap, clear, stats: () => ({ entries: map.size, bytes }) };
+  return { wrap, remember: one, clear, stats: () => ({ entries: map.size, bytes }) };
 }
