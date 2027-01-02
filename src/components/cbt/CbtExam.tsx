@@ -243,8 +243,8 @@ function Exam({ attempt: a, candidate }: { attempt: Attempt; candidate: string }
   const q = catalog.question(qid)!;
   const resp = a.responses[qid];
   const section = a.sections.find((s) => s.questionIds.includes(qid)) ?? a.sections[0];
-  const clock = useAttemptClock(a.id, qid, true);
-  const remaining = (a.durationSec ?? 0) - (a.elapsedSec + clock.unflushed);
+  const { unflushed, book } = useAttemptClock(a.id, qid, true);
+  const remaining = (a.durationSec ?? 0) - (a.elapsedSec + unflushed);
   const online = useSyncExternalStore(subscribeOnline, () => navigator.onLine, () => true);
   const [confirm, setConfirm] = useState(false);
   const [palette, setPalette] = useState(false);
@@ -274,6 +274,7 @@ function Exam({ attempt: a, candidate }: { attempt: Attempt; candidate: string }
     inFlight.current = true;
     setConfirm(false);
     setSubmitting(true);
+    book();
     try {
       const ok = await submitAttempt(a.id);
       if (ok) {
@@ -283,7 +284,7 @@ function Exam({ attempt: a, candidate }: { attempt: Attempt; candidate: string }
     } finally {
       inFlight.current = false;
     }
-  }, [a.id, router]);
+  }, [a.id, book, router]);
 
   useEffect(() => {
     if (a.durationSec && remaining <= 0 && !autoSubmitted.current) {

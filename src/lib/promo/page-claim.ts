@@ -10,6 +10,7 @@ const up = new Map<string, CampaignId>();
 const inline = new Set<string>();
 let holds = 0;
 let studies = 0;
+let results = 0;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
@@ -60,5 +61,11 @@ export const pagePromo = {
   study(): () => void {
     studies += 1;
     return undoable(() => (studies -= 1));
+  },
+  /** True while an answer's result lies where the bottom promotion would sit: it steps aside. */
+  resultUnderDock: () => results > 0,
+  resultAtDock(): () => void {
+    results += 1;
+    return undoable(() => (results -= 1));
   },
 };

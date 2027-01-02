@@ -9,12 +9,13 @@ import { Card } from "@/components/ui/Primitives";
 import { createLinkOrder, formatInr, publicPaymentLink } from "@/lib/api/billing";
 import { apiEnabled } from "@/lib/api/env";
 import { openCheckout } from "@/lib/billing/checkout";
+import { watchForPayment } from "@/lib/billing/watch";
 
 /** Parent payment page: no sign-in. The payer sees only the plan, price and the student's first name. */
 export function PayLink({ token }: { token: string }) {
   const { refresh } = useEntitlements();
   const [link, setLink] = useState<PublicPaymentLink | null>(null);
-  const [state, setState] = useState<"loading" | "ready" | "missing" | "paying" | "waiting" | "done" | "error">(() => (apiEnabled() ? "loading" : "missing"));
+  const [state, setState] = useState<"loading" | "ready" | "missing" | "paying" | "waiting" | "closed" | "done" | "error">(() => (apiEnabled() ? "loading" : "missing"));
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -51,6 +52,19 @@ export function PayLink({ token }: { token: string }) {
     return () => clearInterval(id);
   }, [state, token, refresh]);
 
+  // The payment window was closed: a bank can still confirm a payment made in it, so keep looking for a while.
+  useEffect(() => {
+    if (state !== "closed") return;
+    return watchForPayment(
+      async () => (await publicPaymentLink(token)).status === "PAID",
+      () => {
+        setState("done");
+        void refresh();
+      },
+      0,
+    );
+  }, [state, token, refresh]);
+
   if (state === "loading") return <Frame title="Loading…" />;
   if (state === "missing" || !link) return <Frame title="This link doesn't work" body="It may have been typed incorrectly. Ask for a new link." />;
   const who = link.student_first_name ?? "a student";
@@ -62,11 +76,15 @@ export function PayLink({ token }: { token: string }) {
     setMessage(null);
     try {
       const order = await createLinkOrder(token);
-      const r = await openCheckout(order, { description: `${link!.plan.name} for ${who}` });
+      const r = await openCheckout(order, {
+        description: `${link!.plan.name} for ${who}`,
+        isPaid: async () => (await publicPaymentLink(token)).status === "PAID",
+      });
       if (r === "submitted") setState("waiting");
+      else if (r === "paid") window.location.reload();
       else {
-        setState("ready");
-        setMessage("Payment window closed. Nothing was charged unless you completed the payment.");
+        setState("closed");
+        setMessage("Payment window closed. If you didn't finish paying, nothing was charged. Already paid? Please don't pay again: this page updates by itself once the bank confirms.");
       }
     } catch {
       setState("ready");

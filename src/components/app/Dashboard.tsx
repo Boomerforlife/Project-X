@@ -63,8 +63,8 @@ function Home({ s, user, highlights }: { s: DemoState; user: DemoUser; highlight
   const goal = user.dailyGoal;
   const left = Math.max(0, goal - td.answered);
 
-  const unfinished = inProgress(s);
-  const resume = unfinished.find((a) => a.exam === user.exam) ?? unfinished[0] ?? null;
+  // Only this exam's: a JEE student is never sent into an unfinished NEET chapter. It waits until they switch back.
+  const resume = inProgress(s).find((a) => a.exam === user.exam) ?? null;
   const serverAnswered = s.server?.chapters.some((c) => c.answered > 0) ?? false;
   const firstRun = totals(s).answered === 0 && attemptsList(s).length === 0 && !serverAnswered;
 

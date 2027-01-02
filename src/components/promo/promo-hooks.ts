@@ -1,30 +1,31 @@
 "use client";
 /** Shared by the card in the page and the side and bottom promotions: live numbers, turns, counting. */
 import { useEffect, useState } from "react";
-import { formatInr, plans } from "@/lib/api/billing";
+import type { BillingPlan } from "@projectx/contracts";
+import { plans } from "@/lib/api/billing";
 import { track } from "@/lib/analytics";
 import { promo } from "@/lib/promo/client";
 import type { CampaignId } from "@/lib/promo/house";
+import { priceLine } from "@/lib/promo/price";
 
-/** The cheapest pass on sale, asked once a tab. Null when it cannot be read: then no price is shown. */
-let cheapest: Promise<number | null> | null = null;
-export function useLowestPrice(): string | null {
-  const [price, setPrice] = useState<number | null>(null);
+/** The price list, asked once a tab. Null when it cannot be read: then no price is shown. */
+let list: Promise<BillingPlan[] | null> | null = null;
+
+/** "From ₹59. No auto-renewal.", or for someone without an account the launch price, which only new accounts get. */
+export function usePriceLine(visitor: boolean): string | null {
+  const [all, setAll] = useState<BillingPlan[] | null>(null);
   useEffect(() => {
     let live = true;
-    cheapest ??= plans().then(
-      (p) => {
-        const prices = (p?.plans ?? []).filter((x) => !x.launch_only).map((x) => x.price_paise);
-        return prices.length ? Math.min(...prices) : null;
-      },
+    list ??= plans().then(
+      (p) => p?.plans ?? null,
       () => null,
     );
-    void cheapest.then((p) => live && setPrice(p));
+    void list.then((p) => live && setAll(p));
     return () => {
       live = false;
     };
   }, []);
-  return price === null ? null : formatInr(price);
+  return all && priceLine(all, visitor);
 }
 
 const ROTATION = "tabby.promo.house";

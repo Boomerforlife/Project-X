@@ -2,8 +2,9 @@
 
 /**
  * The promotions that follow the visitor: one down each side of a wide screen, or one stuck to the bottom of a narrow
- * one. A side one can be hidden, and comes back after a few minutes; the bottom one stays. Never for Plus, never during a
- * paper or timed test, never on money, account or legal pages (lib/promo/eligibility.ts).
+ * one. A side one can be hidden, and comes back after a few minutes; the bottom one stays, except in a practice session,
+ * where it can be hidden too, and it always makes way for the result of an answer. Never for Plus, never during a paper
+ * or timed test, never on money, account or legal pages (lib/promo/eligibility.ts).
  */
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -16,11 +17,10 @@ import { sideEligible } from "@/lib/promo/eligibility";
 import { campaignsFor, fill, pickCampaign, type Campaign, type Slot } from "@/lib/promo/house";
 import { pagePromo } from "@/lib/promo/page-claim";
 import HouseAdCard, { pricingFor } from "./HouseAdCard";
-import { countView, rotation, useLowestPrice } from "./promo-hooks";
+import { countView, rotation, usePriceLine } from "./promo-hooks";
 
 type Side = Exclude<Slot, "inline">;
-type Rail = Exclude<Side, "dock">;
-/** How long a hidden side one stays away. */
+/** How long a hidden one stays away. */
 const SNOOZE_MS = 5 * 60_000;
 const SIDES: Side[] = ["left", "right", "dock"];
 const HIDDEN = "tabby.promo.hidden";
@@ -36,7 +36,7 @@ function hidden(): Partial<Record<Side, number>> {
 }
 
 /** Puts one away for its snooze, and says when that was. */
-function snooze(slot: Rail): { next: Partial<Record<Side, number>>; at: number } {
+function snooze(slot: Side): { next: Partial<Record<Side, number>>; at: number } {
   const at = Date.now();
   const next = { ...hidden(), [slot]: at + SNOOZE_MS };
   try {
@@ -54,11 +54,14 @@ export default function SideAds() {
   const noAds = useNoAds();
   const { prompt, modal } = usePromo();
   const busy = useBusy();
-  const price = useLowestPrice();
   const freePapers = entitlements?.limits.full_papers_per_month ?? null;
   const studying = useSyncExternalStore(pagePromo.subscribe, pagePromo.studying, () => false);
+  const resultUnderDock = useSyncExternalStore(pagePromo.subscribe, pagePromo.resultUnderDock, () => false);
+  /** While practising, the bottom one can be put away like the side ones. */
+  const practising = /\/practice\/session\//.test(path) || studying;
   const eligible = !noAds && sideEligible({ audience, tier, path, studying });
   const visitor = audience === "anonymous";
+  const price = usePriceLine(visitor);
 
   const [shown, setShown] = useState<{ path: string; cards: Partial<Record<Side, Campaign>> } | null>(null);
   const [until, setUntil] = useState<Partial<Record<Side, number>>>({});
@@ -97,10 +100,10 @@ export default function SideAds() {
   }, [until, now]);
 
   const cards = eligible && shown?.path === path ? shown.cards : {};
-  // The bottom one cannot be hidden.
-  const open = (slot: Side) => (cards[slot] && (slot === "dock" || (until[slot] ?? 0) <= now) ? cards[slot] : null);
+  // The bottom one can be hidden only while practising, and stays hidden only there.
+  const open = (slot: Side) => (cards[slot] && ((slot === "dock" && !practising) || (until[slot] ?? 0) <= now) ? cards[slot] : null);
   // One ask at a time along the bottom: the sign-in prompt has it first.
-  const dock = prompt || modal ? null : open("dock");
+  const dock = prompt || modal || resultUnderDock ? null : open("dock");
 
   // Count what is really in front of someone: the rails on wide screens, the dock on narrow ones.
   const ids = SIDES.map((s) => (s === "dock" && !dock ? "" : (open(s)?.id ?? ""))).join(",");
@@ -124,7 +127,7 @@ export default function SideAds() {
     };
   }, [dock]);
 
-  const hide = (slot: Rail) => {
+  const hide = (slot: Side) => {
     const { next, at } = snooze(slot);
     setUntil(next);
     setNow(at);
@@ -142,7 +145,7 @@ export default function SideAds() {
         track("house_ad_clicked", { context: `${campaign.id}_${slot}` });
         if (campaign.kind === "signup") promo()?.openFrom(`ad_${slot}`);
       }}
-      onClose={slot === "dock" ? undefined : () => hide(slot)}
+      onClose={slot === "dock" && !practising ? undefined : () => hide(slot)}
     />
   );
   const left = open("left");

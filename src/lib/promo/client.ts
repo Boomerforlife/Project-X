@@ -1,7 +1,7 @@
 "use client";
 
 /** The browser's one sign-in controller (./controller.ts) and the hooks React reads it through. */
-import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
 import { useEntitlements } from "@/components/ads/AdsProvider";
 import { track } from "@/lib/analytics";
 import { useDemo } from "@/lib/demo/store";
@@ -72,6 +72,40 @@ export function usePromoBusy(active: boolean): () => void {
 /** A Learn-mode session is on screen: the side and bottom promotions may sit beside it. Never pass true for a test. */
 export function useStudySession(learnMode: boolean): void {
   useEffect(() => (learnMode ? pagePromo.study() : undefined), [learnMode]);
+}
+
+/** How much of the bottom of the screen the fixed bar and the bottom promotion can take up, with a little air. */
+const DOCK_ZONE_PX = 180;
+
+/**
+ * Put the returned ref on an answer's result. While `shown` and any of it lies in the bottom strip of the screen, the
+ * bottom promotion makes way, so "Correct" or "Not quite" is never covered. It comes back once the result is clear of it.
+ */
+export function useResultClearOfDock<T extends HTMLElement>(shown: boolean): RefObject<T | null> {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!shown || !el) return;
+    let release: (() => void) | null = null;
+    const set = (under: boolean) => {
+      if (under) release ??= pagePromo.resultAtDock();
+      else {
+        release?.();
+        release = null;
+      }
+    };
+    const box = el.getBoundingClientRect();
+    set(box.top < window.innerHeight && box.bottom > window.innerHeight - DOCK_ZONE_PX);
+    const io = new IntersectionObserver((es) => set(es[es.length - 1]!.isIntersecting), {
+      rootMargin: `-${Math.max(0, window.innerHeight - DOCK_ZONE_PX)}px 0px 0px 0px`,
+    });
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      set(false);
+    };
+  }, [shown]);
+  return ref;
 }
 
 /* ------------------------------------------------------------------ inline slot */

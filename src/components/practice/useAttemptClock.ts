@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { tick } from "@/lib/demo/store";
 
 /**
  * Counts active seconds on the current question. Time is buffered and flushed
  * to the store every few seconds, on question change, and when the tab is
  * hidden or closed — so nothing is lost on reload. Returns the seconds not yet
- * flushed, to add to the stored total for a live clock.
+ * flushed, to add to the stored total for a live clock, and `book`, which stores
+ * them now: call it before sending an answer, or up to four seconds of it are
+ * lost (and an answer given in under five counts as 0 s and earns no XP).
  */
 export function useAttemptClock(attemptId: string | null, questionId: string | null, running: boolean) {
   const pending = useRef(0);
@@ -45,8 +47,16 @@ export function useAttemptClock(attemptId: string | null, questionId: string | n
     };
   }, [attemptId, questionId, running]);
 
+  const book = useCallback(() => {
+    const { a, q } = target.current;
+    if (!a || !q || pending.current === 0) return;
+    tick(a, q, pending.current);
+    pending.current = 0;
+    setBuf({ key: `${a}:${q}`, n: 0 });
+  }, []);
+
   // Buffered seconds belong to the current question only; a stale buffer reads as 0.
-  return { unflushed: buf.key === key ? buf.n : 0 };
+  return { unflushed: buf.key === key ? buf.n : 0, book };
 }
 
 export function formatClock(sec: number) {

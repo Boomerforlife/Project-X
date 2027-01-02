@@ -31,7 +31,7 @@ import { Calculator, Scratchpad } from "./Tools";
 import { formatClock, isTypingTarget, useAttemptClock } from "./useAttemptClock";
 import { DemoRequired } from "@/components/app/DemoGate";
 import { AdSlot } from "@/components/ads/AdSlot";
-import { usePromoBusy, useStudySession } from "@/lib/promo/client";
+import { usePromoBusy, useResultClearOfDock, useStudySession } from "@/lib/promo/client";
 
 const API = DATA_SOURCE === "api";
 
@@ -174,8 +174,8 @@ function Player({ attempt: a, state: s, backHref }: { attempt: Attempt; state: D
   const [shortcuts, setShortcuts] = useState(false);
   const [report, setReport] = useState(false);
   const [announce, setAnnounce] = useState("");
-  const clock = useAttemptClock(a.id, qid, a.status === "in_progress");
-  const elapsed = a.elapsedSec + clock.unflushed;
+  const { unflushed, book } = useAttemptClock(a.id, qid, a.status === "in_progress");
+  const elapsed = a.elapsedSec + unflushed;
   const remaining = a.durationSec ? a.durationSec - elapsed : null;
   // Promotions sit beside Learn mode only, never a timed test; their flames hold still while a question is open.
   useStudySession(learning && remaining === null);
@@ -201,10 +201,11 @@ function Player({ attempt: a, state: s, backHref }: { attempt: Attempt; state: D
   const finish = useCallback(async () => {
     if (finishing.current) return;
     finishing.current = true;
+    book();
     const ok = await submitAttempt(a.id);
     finishing.current = false;
     if (ok) router.push(`/results/?id=${a.id}`);
-  }, [a.id, router]);
+  }, [a.id, book, router]);
 
   // Timed test: auto-submit when time runs out. Answers are already saved.
   useEffect(() => {
@@ -213,6 +214,7 @@ function Player({ attempt: a, state: s, backHref }: { attempt: Attempt; state: D
 
   const checking = usePending(a.id, qid);
   const outcome = q && learning && resp?.checked ? outcomeFor(a, q, resp).outcome : null;
+  const resultRef = useResultClearOfDock<HTMLDivElement>(outcome !== null);
   const earned = useDemo()?.earned?.[`${a.id}:${qid}`] ?? null;
 
   // Encouragement line, chosen on the client only after the student checks an answer (never on SSR or resume).
@@ -236,6 +238,7 @@ function Player({ attempt: a, state: s, backHref }: { attempt: Attempt; state: D
   const check = async () => {
     if (!q || !isAnswered(resp?.answer) || checking) return;
     justChecked.current = qid;
+    book();
     await checkAnswer(a.id, qid);
     // The outcome comes from the store (the server in API mode) once the check settles.
     // If the feedback effect has not announced yet, fall back to the plain message.
@@ -345,13 +348,14 @@ function Player({ attempt: a, state: s, backHref }: { attempt: Attempt; state: D
 
           {learning && resp?.checked && outcome && (
             <div
+              ref={resultRef}
               role="status"
               className={cn(
                 "pop mt-6 flex items-center gap-3 rounded-xl border px-4 py-3",
                 outcome === "correct" ? "border-ok/50 bg-ok/[0.07]" : outcome === "partial" ? "border-review/50 bg-review/[0.07]" : "border-bad/50 bg-bad/[0.07]",
               )}
             >
-              <span className={cn("fb-badge relative grid size-8 place-items-center rounded-full text-bg", outcome === "correct" ? "bg-ok" : outcome === "partial" ? "bg-review" : "bg-bad")}>
+              <span className={cn("fb-badge relative grid size-8 shrink-0 place-items-center rounded-full text-bg", outcome === "correct" ? "bg-ok" : outcome === "partial" ? "bg-review" : "bg-bad")}>
                 {outcome === "correct" ? <AnimatedCheck className="size-4" /> : <Icon name="x" className="size-4" />}
                 {outcome === "correct" && feedbackMsg && <ParticleBurst />}
               </span>

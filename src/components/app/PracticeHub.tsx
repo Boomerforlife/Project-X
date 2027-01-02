@@ -71,7 +71,7 @@ function Hub({ s }: { s: S }) {
 
   const counts = useMemo(() => catalog.chapterCounts(exam), [exam]);
 
-  const resumable = inProgress(s);
+  const resumable = inProgress(s).filter((a) => a.exam === exam);
   const openMistakes = Object.values(s.mistakes).filter((m) => m.status === "open").map((m) => m.questionId);
   const bookmarks = Object.keys(s.bookmarks);
   const lockedMistakes = s.mistakesLocked ?? 0;

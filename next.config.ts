@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import renamedQuestionSlugs from "./src/lib/renamed-question-slugs.json";
 import { pageOnlyCrawlerRewrites } from "./src/lib/blocked-crawlers";
+import { oldTestRedirects } from "./src/lib/old-test-redirects";
 
 /** Origin ("https://host[:port]") of a URL-ish env value, or null when unset/invalid. */
 function originOf(value: string | undefined): string | null {
@@ -99,6 +100,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/reels/", destination: "/", permanent: true },
+      // Papers moved from /tests/ to /<track>/pyq/ (2026-11-28). Sent from here, not from a page: a cached page that only
+      // redirects answered now and then with a broken address ("/jee/pyq/,/jee/pyq/"). /tests/limit/ is a real page.
+      ...oldTestRedirects(),
       // NEET's paper has Botany and Zoology sections; the site groups both under Biology (/neet/biology/, chapter URLs
       // /neet/biology/<chapter>/), so the section names people search for lead there instead of a not-found page.
       { source: "/neet/:section(botany|zoology)/:rest*", destination: "/neet/biology/:rest*", permanent: true },
